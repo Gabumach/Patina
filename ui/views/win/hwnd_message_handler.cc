@@ -36,6 +36,7 @@
 #include "base/win/scoped_gdi_object.h"
 #include "base/win/win_util.h"
 #include "base/win/windows_version.h"
+#include "base/command_line.h"
 #include "services/tracing/public/cpp/perfetto/macros.h"
 #include "third_party/perfetto/protos/perfetto/trace/track_event/chrome_window_handle_event_info.pbzero.h"
 #include "third_party/skia/include/core/SkPath.h"
@@ -87,6 +88,28 @@
 
 namespace views {
 namespace {
+
+// Same as ShouldCustomDrawSystemTitlebar() in chrome/browser/win/titlebar_config.cc: ui/views can't call into chrome/
+// (that fails to link in a component build). True when Chromium draws the titlebar itself: Windows 10+ unless
+// --disable-windows10-custom-titlebar or --windows11-mica-titlebar is given, or whenever desktop composition is off.
+bool ShouldCustomDrawSystemTitlebar() {
+  BOOL composition = FALSE;
+  using DwmIsCompositionEnabledFunc = HRESULT(WINAPI*)(BOOL*);
+  static const auto is_enabled = reinterpret_cast<DwmIsCompositionEnabledFunc>(
+      ::GetProcAddress(::LoadLibraryW(L"dwmapi.dll"), "DwmIsCompositionEnabled"));
+  if (!is_enabled || FAILED(is_enabled(&composition))) {
+    return true;
+  }
+  static const bool custom_titlebar_disabled =
+      base::CommandLine::InitializedForCurrentProcess() &&
+      (base::CommandLine::ForCurrentProcess()->HasSwitch(
+           "disable-windows10-custom-titlebar") ||
+       base::CommandLine::ForCurrentProcess()->HasSwitch(
+           "windows11-mica-titlebar"));
+  return (!custom_titlebar_disabled &&
+          base::win::GetVersion() >= base::win::Version::WIN10) ||
+         !composition;
+}
 
 // MoveLoopMouseWatcher is used to determine if the user canceled or completed a
 // move. win32 doesn't appear to offer a way to determine the result of a move,
@@ -386,7 +409,8 @@ class HWNDMessageHandler::ScopedRedrawLock {
         hwnd_(owner_->hwnd()),
         should_lock_(owner_->IsVisible() && !owner->HasChildRenderingWindow() &&
                      ::IsWindow(hwnd_) && !owner_->IsHeadless() &&
-                     (!(::GetWindowLong(hwnd_, GWL_STYLE) & WS_CAPTION))) {
+                     (!(GetWindowLong(hwnd_, GWL_STYLE) & WS_CAPTION) ||
+					  ShouldCustomDrawSystemTitlebar())) {
     if (should_lock_) {
       owner_->LockUpdates();
     }
@@ -719,7 +743,8 @@ std::vector<HWND> HWNDMessageHandler::GetOwnedWindows() {
 }
 
 void HWNDMessageHandler::SetDwmFrameExtension(DwmFrameState state) {
-  if (!delegate_->HasFrame() && !is_translucent_) {
+  if (!delegate_->HasFrame() && !ShouldCustomDrawSystemTitlebar() &&
+	  !is_translucent_) {
     gfx::Insets insets;
     if (state == DwmFrameState::kOn && !IsMaximized()) {
       insets.set_top(1);
@@ -788,7 +813,7 @@ void HWNDMessageHandler::Show(ui::mojom::WindowShowState show_state,
     native_show_state = SW_SHOWMAXIMIZED;
   } else {
     const bool is_maximized_or_arranged =
-        IsMaximized() || IsWindowArranged(hwnd());
+        IsMaximized();
 
     // Use SW_SHOW/SW_SHOWNA instead of SW_SHOWNORMAL/SW_SHOWNOACTIVATE so that
     // the window is not restored to its original position if it is maximized.
@@ -2151,7 +2176,8 @@ void HWNDMessageHandler::OnEnterSizeMove() {
 
 LRESULT HWNDMessageHandler::OnEraseBkgnd(HDC dc) {
   gfx::Insets insets;
-  if (delegate_->GetDwmFrameInsetsInPixels(&insets) && !insets.IsEmpty() &&
+  if (!ShouldCustomDrawSystemTitlebar() &&
+	  delegate_->GetDwmFrameInsetsInPixels(&insets) && !insets.IsEmpty() &&
       needs_dwm_frame_clear_) {
     // This is necessary to avoid white flashing in the titlebar area around the
     // minimize/maximize/close buttons.
@@ -2750,6 +2776,7 @@ void HWNDMessageHandler::OnNCPaint(HRGN rgn) {
   // It's required to avoid some native painting artifacts from appearing when
   // the window is resized.
   if (!delegate_->HasNonClientView() || IsFrameSystemDrawn()) {
+    if (!ShouldCustomDrawSystemTitlebar()) {
     // The default WM_NCPAINT handler under Aero Glass doesn't clear the
     // nonclient area, so it'll remain the default white color. That area is
     // invisible initially (covered by the window border) but can become
@@ -2775,6 +2802,7 @@ void HWNDMessageHandler::OnNCPaint(HRGN rgn) {
     ::FillRect(dc, &dirty_region, brush);
     ::DeleteObject(brush);
     ::ReleaseDC(hwnd(), dc);
+    }
     SetMsgHandled(FALSE);
     return;
   }
@@ -3210,10 +3238,11 @@ void HWNDMessageHandler::OnWindowPosChanging(WINDOWPOS* window_pos) {
 
       // If the browser window is arranged by Snap, then we should not change
       // its position but let Windows do it.
+      // Most of the Supermium target platforms have no provision for arranged windows,
+      // so let's ignore them. Pretending otherwise results in strange window handling issues.
       if (same_monitor &&
           (incorrect_maximized_bounds || fullscreen_without_hack ||
-           work_area_changed) &&
-          !IsWindowArranged(hwnd())) {
+           work_area_changed)) {
         // A rect for the monitor we're on changed.  Normally Windows notifies
         // us about this (and thus we're reaching here due to the SetWindowPos()
         // call in OnSettingChange() above), but with some software (e.g.
@@ -3823,7 +3852,6 @@ bool HWNDMessageHandler::IsSynthesizedMouseMessage(unsigned int message,
 }
 
 void HWNDMessageHandler::PerformDwmTransition() {
-  CHECK(IsFrameSystemDrawn());
 
   dwm_transition_desired_ = false;
   delegate_->HandleFrameChanged();
@@ -3834,7 +3862,8 @@ void HWNDMessageHandler::UpdateDwmFrame() {
   TRACE_EVENT0("ui", "HWNDMessageHandler::UpdateDwmFrame");
 
   gfx::Insets insets;
-  if (delegate_->GetDwmFrameInsetsInPixels(&insets)) {
+  if (!ShouldCustomDrawSystemTitlebar() &&
+      delegate_->GetDwmFrameInsetsInPixels(&insets)) {
     // Avoid redundant cross-process DWM calls when the margins haven't changed.
     if (last_dwm_frame_insets_ == insets) {
       return;

@@ -3451,6 +3451,7 @@ static_library("ui") {
       "//chrome/browser/ui/views/frame:windows_taskbar_icon_updater",
       "//chrome/browser/ui/views/frame:windows_taskbar_icon_updater_impl",
       "//chrome/browser/win:impl",
+      "//chrome/browser/win:mica_titlebar",
       "//components/search_engines",
       "//third_party/wtl",
     ]

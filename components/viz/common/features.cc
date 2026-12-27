@@ -518,10 +518,10 @@ bool IsCrosContentAdjustedRefreshRateEnabled() {
 
 #if BUILDFLAG(IS_WIN)
 bool ShouldRemoveRedirectionBitmap() {
-  // Limit to Win11 because there are a high number of D3D9 users on Win10;
-  // which requires the redirection bitmap. 22H2 is specified because it is the
-  // lowest version supporting DWM system backdrop.
-  if (base::win::GetVersion() < base::win::Version::WIN11_22H2) {
+  // Chromium limits this to Win11 22H2+ (many D3D9 users on Win10 need the
+  // redirection bitmap). Allowed on Win10 here: without it, the bitmap paints
+  // solid over the DWM-drawn title bar, so Aero glass and its buttons can't show.
+  if (base::win::GetVersion() < base::win::Version::WIN10) {
     return false;
   }
 
