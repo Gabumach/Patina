@@ -68,9 +68,29 @@
 #include "ui/views/view_utils.h"
 #include "ui/views/widget/widget.h"
 
+#if BUILDFLAG(IS_WIN)
+#include <windows.h>
+
+#include <vsstyle.h>
+
+#include "ui/classic/classic_era.h"
+#include "ui/classic/look.h"
+#include "ui/compositor/compositor.h"
+#include "ui/views/win/classic_theme_part.h"
+#endif
+
 namespace views {
 
 namespace {
+
+// Only Windows has them.
+bool HasOldMenus() {
+#if BUILDFLAG(IS_WIN)
+  return classic::HasOldMenus();
+#else
+  return false;
+#endif
+}
 
 // VerticalSeparator ----------------------------------------------------------
 
@@ -957,7 +977,9 @@ ProposedLayout MenuItemView::CalculateProposedLayout(
 
     if (submenu_arrow_image_view_) {
       const int right_border =
-          submenu->trailing_padding() - config.item_horizontal_padding +
+          (HasOldMenus()
+               ? 0
+               : submenu->trailing_padding() - config.item_horizontal_padding) +
           (type_ == Type::kActionableSubMenu
                ? config.actionable_submenu_arrow_to_edge_padding
                : config.arrow_to_edge_padding);
@@ -1308,6 +1330,40 @@ void MenuItemView::PaintBackground(gfx::Canvas* canvas,
     rrect.setRectRadii(gfx::RectToSkRect(bounds), radii);
     canvas->sk_canvas()->drawRRect(rrect, flags);
   }
+#if BUILDFLAG(IS_WIN)
+  // Chrome 5: MenuItemView::Paint(). Windows draws all of it.
+  const bool enabled = GetEnabledInViewsSubtree();
+  if (HasOldMenus() && mode != PaintMode::kForDrag && !IsContainer()) {
+    const SubmenuView* const submenu = GetContainingSubmenu();
+    if (GetMenuController() && GetMenuController()->IsCombobox()) {
+      if (paint_as_selected) {
+        canvas->FillRect(GetLocalBounds(),
+                         GetColorProvider()->GetColor(
+                             ui::kColorMenuItemBackgroundSelected));
+      }
+      return;
+    }
+    PaintClassicThemePart(
+        canvas, GetMirroredRect(submenu->GetClassicGutterBounds(height())),
+        L"Menu", MENU_POPUPGUTTER, MPI_NORMAL);
+    if (paint_as_selected) {
+      PaintClassicThemePart(canvas, GetLocalBounds(), L"Menu", MENU_POPUPITEM,
+                            enabled ? MPI_HOT : MPI_DISABLEDHOT);
+    }
+    if (type_ == Type::kCheckbox && GetDelegate() &&
+        GetDelegate()->IsItemChecked(GetCommand())) {
+      // The little frame behind a check mark.
+      const gfx::Rect check(0, 0, submenu->content_start() + kMenuCheckSize,
+                            height());
+      PaintClassicThemePart(canvas, GetMirroredRect(check), L"Menu",
+                            MENU_POPUPCHECKBACKGROUND,
+                            enabled ? MCB_NORMAL : MCB_DISABLED);
+    }
+    if (type_ != Type::kHighlighted && !is_alerted_) {
+      return;
+    }
+  }
+#endif
   const auto& config = MenuConfig::instance();
   if (type_ == Type::kHighlighted || is_alerted_ ||
       (paint_as_selected && selected_color_id_.has_value())) {
@@ -1417,6 +1473,11 @@ void MenuItemView::PaintMinorIconAndText(gfx::Canvas* canvas, SkColor color) {
       max_minor_text_width - submenu_arrow_width -
           (minor_icon_on_right_ ? minor_icon_width : 0),
       height() - vertical_margin * 2);
+  if (HasOldMenus()) {
+    // On one line with the label.
+    minor_text_bounds.set_y(GetTopMargin());
+    minor_text_bounds.set_height(height() - GetTopMargin() - GetBottomMargin());
+  }
   minor_text_bounds.set_x(GetMirroredXForRect(minor_text_bounds));
 
   auto paint_minor_icon = [&](bool paint_on_right) {
@@ -1497,6 +1558,11 @@ MenuItemView::Colors MenuItemView::CalculateColors(
                         : GetTextColor(/*minor=*/false, paint_as_selected);
   colors.icon_color = color_utils::DeriveDefaultIconColor(colors.fg_color);
   colors.minor_fg_color = GetTextColor(/*minor=*/true, paint_as_selected);
+#if BUILDFLAG(IS_WIN)
+  if (HasOldMenus() && GetEnabledInViewsSubtree()) {
+    colors.minor_fg_color = SkColor{classic::Numbers().menu_shortcut_color};
+  }
+#endif
   return colors;
 }
 
@@ -1555,7 +1621,12 @@ gfx::Size MenuItemView::GetChildPreferredSize() const {
 
   // If there is no icon view it returns a height of 0 to indicate that
   // we should use the title height instead.
-  const int height = icon_view_ ? icon_view_->GetPreferredSize({}).height() : 0;
+  int height = icon_view_ ? icon_view_->GetPreferredSize({}).height() : 0;
+  // Chrome 5: a bigger icon doesn't make its row higher. (The yellow folder is
+  // 18 px high.)
+  if (HasOldMenus()) {
+    height = std::min(height, kMenuCheckSize);
+  }
 
   return gfx::Size(width, height);
 }
@@ -1583,9 +1654,16 @@ MenuItemView::MenuItemDimensions MenuItemView::CalculateDimensions() const {
   }
 
   const gfx::FontList& font_list = GetFontList();
-  const int title_width = gfx::GetStringWidth(title_, font_list);
+  // Without the "&" of old menus, where every pixel counts.
+  const int title_width = gfx::GetStringWidth(
+      HasOldMenus() ? gfx::RemoveAccelerator(title_) : title_, font_list);
   dimensions.standard_width = GetLabelStartForThisItem() + title_width +
                               GetContainingSubmenu()->trailing_padding();
+#if BUILDFLAG(IS_WIN)
+  if (GetContainingSubmenu()->IsClassicWithoutIcons()) {
+    dimensions.standard_width += classic::Numbers().menu_space_after_text;
+  }
+#endif
   // Add additional padding to ensure that titles have enough space between
   // themselves and child views.
   if (title_width && dimensions.children_width) {
@@ -1629,7 +1707,9 @@ MenuItemView::MenuItemDimensions MenuItemView::CalculateDimensions() const {
     }
     dimensions.minor_text_width += minor_icon_width;
   }
-  if (!config.reserve_dedicated_arrow_column && HasSubmenu()) {
+  // Chrome 5: SubmenuView::trailing_padding() has it.
+  if (!HasOldMenus() && !config.reserve_dedicated_arrow_column &&
+      HasSubmenu()) {
     if (dimensions.minor_text_width) {
       dimensions.minor_text_width += config.item_horizontal_padding;
     }
@@ -1792,6 +1872,32 @@ void MenuItemView::UpdateSelectionBasedState(bool paint_as_selected) {
         radio_icon, radio_icon_color, kMenuCheckSize));
   }
 
+#if BUILDFLAG(IS_WIN)
+  // Chrome 5: Windows' own arrow, check mark and dot.
+  const float scale =
+      GetWidget()->GetCompositor()
+          ? GetWidget()->GetCompositor()->device_scale_factor()
+          : 1.0f;
+  const bool enabled = GetEnabledInViewsSubtree();
+  auto theme_image = [&](int size, int part, int state) {
+    return ui::ImageModel::FromImageSkia(CreateClassicThemePartImage(
+        gfx::Size(size, size), scale, L"Menu", part, state));
+  };
+  if (HasOldMenus() && submenu_arrow_image_view_) {
+    submenu_arrow_image_view_->SetImage(
+        theme_image(MenuConfig::instance().arrow_size, MENU_POPUPSUBMENU,
+                    enabled ? MSM_NORMAL : MSM_DISABLED));
+  }
+  if (HasOldMenus() && radio_check_image_view_ && delegate &&
+      delegate->IsItemChecked(GetCommand())) {
+    radio_check_image_view_->SetImage(theme_image(
+        kMenuCheckSize, MENU_POPUPCHECK,
+        type_ == Type::kCheckbox
+            ? (enabled ? MC_CHECKMARKNORMAL : MC_CHECKMARKDISABLED)
+            : (enabled ? MC_BULLETNORMAL : MC_BULLETDISABLED)));
+  }
+#endif
+
   // Update the main icon view color.
   if (icon_view_) {
     ui::ImageModel icon_model = icon_view_->GetImageModel();
@@ -1886,6 +1992,27 @@ int MenuItemView::CalculateIconX(const ImageView* icon_view) const {
   const int centering_offset = (icon_area_width - icon_width) / 2;
 
   return icon_area_start_x + centering_offset;
+}
+
+int MenuItemView::GetTopMargin() const {
+  // Chrome 5: item_top_margin. Its menus without icons were Windows' own, with
+  // rows as high as those with icons. Only lists of comboboxes are lower.
+  if (HasOldMenus() && !top_margin_.has_value() &&
+      !vertical_margin_.has_value()) {
+    const auto* const controller = GetMenuController();
+    return controller && controller->IsCombobox() ? 1 : 3;
+  }
+  return top_margin_.value_or(GetVerticalMargin());
+}
+
+int MenuItemView::GetBottomMargin() const {
+  // Chrome 5: item_bottom_margin (4). Its text was 1 px less high.
+  if (HasOldMenus() && !bottom_margin_.has_value() &&
+      !vertical_margin_.has_value()) {
+    const auto* const controller = GetMenuController();
+    return controller && controller->IsCombobox() ? 2 : 3;
+  }
+  return bottom_margin_.value_or(GetVerticalMargin());
 }
 
 int MenuItemView::GetVerticalMargin() const {

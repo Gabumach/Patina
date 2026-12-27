@@ -4,6 +4,7 @@
 
 #include "ui/views/controls/menu/menu_separator.h"
 
+#include <algorithm>
 #include <variant>
 
 #include "build/build_config.h"
@@ -21,7 +22,14 @@
 #include "ui/views/view_utils.h"
 
 #if BUILDFLAG(IS_WIN)
+#include <windows.h>
+
+#include <vsstyle.h>
+
+#include "ui/classic/classic_era.h"
+#include "ui/classic/look.h"
 #include "ui/display/win/dpi.h"
+#include "ui/views/win/classic_theme_part.h"
 #endif
 
 namespace views {
@@ -37,6 +45,28 @@ void MenuSeparator::OnPaint(gfx::Canvas* canvas) {
   if (type_ == ui::SPACING_SEPARATOR) {
     return;
   }
+
+#if BUILDFLAG(IS_WIN)
+  // Chrome 5: MenuSeparator::Paint(). The gutter goes on, and the line starts
+  // after it.
+  if (classic::HasOldMenus() && type_ != ui::VERTICAL_SEPARATOR) {
+    int x = 0;
+    if (const auto* const submenu = views::AsViewClass<SubmenuView>(parent())) {
+      const gfx::Rect gutter = submenu->GetClassicGutterBounds(height());
+      PaintClassicThemePart(canvas, GetMirroredRect(gutter), L"Menu",
+                            MENU_POPUPGUTTER, MPI_NORMAL);
+      x = gutter.right();
+    }
+    // Windows stretches the line if there's more space.
+    const int line_height = std::min(height(), 6);
+    PaintClassicThemePart(
+        canvas,
+        GetMirroredRect(gfx::Rect(x, (height() - line_height) / 2, width() - x,
+                                  line_height)),
+        L"Menu", MENU_POPUPSEPARATOR, MPI_NORMAL);
+    return;
+  }
+#endif
 
   const int horizontal_padding =
       type_ == ui::MENU_ITEM_SEPARATOR
@@ -118,6 +148,12 @@ gfx::Size MenuSeparator::CalculatePreferredSize(
       break;
     default:
       height = menu_config.separator_height;
+#if BUILDFLAG(IS_WIN)
+      if (const auto* const submenu = views::AsViewClass<SubmenuView>(parent());
+          submenu && submenu->IsClassicWithoutIcons()) {
+        height = classic::Numbers().menu_line_height;
+      }
+#endif
       break;
   }
   return gfx::Size(10,  // Just in case we're the only item in a menu.

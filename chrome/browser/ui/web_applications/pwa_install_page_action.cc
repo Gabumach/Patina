@@ -31,6 +31,9 @@
 
 namespace {
 
+// 156 originally: always.
+constexpr bool kShowInstallButton = false;
+
 // Site engagement score threshold to show In-Product Help.
 // Add x_ prefix so the IPH feature engagement tracker can ignore this.
 const base::FeatureParam<int> kIphSiteEngagementThresholdParam{
@@ -151,6 +154,12 @@ PwaInstallPageActionController::~PwaInstallPageActionController() {
 }
 
 void PwaInstallPageActionController::UpdateVisibility() {
+  // Old Chromes had no "Install" in the address bar. It's hidden from the
+  // start.
+  if (!kShowInstallButton) {
+    return;
+  }
+
   content::WebContents* web_contents = tab_interface_->GetContents();
   if (!web_contents) {
     return;

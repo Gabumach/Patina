@@ -92,6 +92,7 @@
 #include "chrome/browser/profiles/profile_window.h"
 #include "chrome/browser/reading_list/reading_list_model_factory.h"
 #include "chrome/browser/renderer_context_menu/accessibility_labels_menu_observer.h"
+#include "chrome/browser/renderer_context_menu/classic_context_menu.h"
 #include "chrome/browser/renderer_context_menu/context_menu_content_type_factory.h"
 #include "chrome/browser/renderer_context_menu/dictation_menu_observer.h"
 #include "chrome/browser/renderer_context_menu/link_to_text_menu_observer.h"
@@ -112,6 +113,7 @@
 #include "chrome/browser/ui/browser_window/public/browser_window_interface_iterator.h"
 #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
 #include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
+#include "chrome/browser/ui/bubble_anchor_util.h"
 #include "chrome/browser/ui/chrome_pages.h"
 #include "chrome/browser/ui/exclusive_access/exclusive_access_manager.h"
 #include "chrome/browser/ui/exclusive_access/keyboard_lock_controller.h"
@@ -124,6 +126,7 @@
 #include "chrome/browser/ui/omnibox/omnibox_controller.h"
 #include "chrome/browser/ui/omnibox/omnibox_edit_model.h"
 #include "chrome/browser/ui/omnibox/omnibox_view.h"
+#include "chrome/browser/ui/page_info/page_info_dialog.h"
 #include "chrome/browser/ui/passwords/ui_utils.h"
 #include "chrome/browser/ui/profiles/profile_colors_util.h"
 #include "chrome/browser/ui/profiles/profile_view_utils.h"
@@ -283,6 +286,9 @@
 #include "ui/base/ui_base_features.h"
 #include "ui/base/window_open_disposition.h"
 #include "ui/base/window_open_disposition_utils.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
+#include "ui/classic/look.h"
 #include "ui/color/color_provider.h"
 #include "ui/display/types/display_constants.h"
 #include "ui/gfx/favicon_size.h"
@@ -532,6 +538,7 @@ int UmaEnumForCommand(int key, UmaEnumIdLookupType type) {
        {IDC_CONTENT_CONTEXT_RESTART_PACKAGED_APP, 26},
        {IDC_PRINT, 27},
        {IDC_VIEW_SOURCE, 28},
+       {IDC_CLASSIC_VIEW_PAGE_INFO, 29},
        {IDC_CONTENT_CONTEXT_INSPECTELEMENT, 29},
        {IDC_CONTENT_CONTEXT_INSPECTBACKGROUNDPAGE, 30},
        // Removed: {IDC_CONTENT_CONTEXT_VIEWPAGEINFO, 31},
@@ -1468,7 +1475,8 @@ void RenderViewContextMenu::InitMenu() {
 #endif  // !BUILDFLAG(IS_CHROMEOS)
 
   // Spell check, language settings, and writing direction.
-  if (editable && params_.misspelled_word.empty()) {
+  if (editable &&
+      (params_.misspelled_word.empty() || classic::HasOldMenuItems())) {
     menu_model_.AddSeparator(ui::NORMAL_SEPARATOR);
 
     // Spell check and language settings are not supported by media plugins.
@@ -1589,6 +1597,10 @@ void RenderViewContextMenu::InitMenu() {
         !took_simplified_page_items_path) {
       AppendReadAnythingItem();
     }
+  }
+
+  if (classic::HasOldMenuItems()) {
+    MakeClassicContextMenu(menu_model_, params_);
   }
 }
 
@@ -1874,6 +1886,12 @@ void RenderViewContextMenu::AppendDeveloperItems() {
   if (content_type_->SupportsGroup(ContextMenuContentType::ITEM_GROUP_PAGE)) {
     menu_model_.AddItemWithStringId(IDC_VIEW_SOURCE,
                                     IDS_CONTENT_CONTEXT_VIEWPAGESOURCE);
+    // Chrome 5: also page info, and a separator before "Inspect".
+    if (GetBrowser() && classic::HasOldMenuItems()) {
+      menu_model_.AddItemWithStringId(IDC_CLASSIC_VIEW_PAGE_INFO,
+                                      IDS_CLASSIC_VIEW_PAGE_INFO);
+      menu_model_.AddSeparator(ui::NORMAL_SEPARATOR);
+    }
   }
   if (content_type_->SupportsGroup(ContextMenuContentType::ITEM_GROUP_FRAME)) {
     menu_model_.AddItemWithStringId(IDC_CONTENT_CONTEXT_VIEWFRAMESOURCE,
@@ -3499,6 +3517,9 @@ bool RenderViewContextMenu::IsCommandIdEnabled(int id) const {
     case IDC_CONTENT_CONTEXT_VIEWFRAMESOURCE:
       return IsViewSourceEnabled();
 
+    case IDC_CLASSIC_VIEW_PAGE_INFO:
+      return true;
+
     case IDC_CONTENT_CONTEXT_INSPECTELEMENT:
     case IDC_CONTENT_CONTEXT_INSPECTBACKGROUNDPAGE:
     case IDC_CONTENT_CONTEXT_INSPECTELEMENT_WITH_DEVTOOLS:
@@ -4148,6 +4169,11 @@ void RenderViewContextMenu::ExecuteCommand(int id, int event_flags) {
     case IDC_CONTENT_CONTEXT_EXIT_FULLSCREEN:
       base::RecordAction(base::UserMetricsAction("ExitFullscreen_ContextMenu"));
       ExecExitFullscreen();
+      break;
+
+    case IDC_CLASSIC_VIEW_PAGE_INFO:
+      ShowPageInfoDialog(embedder_web_contents_, base::DoNothing(),
+                         bubble_anchor_util::Anchor::kLocationBar);
       break;
 
     case IDC_VIEW_SOURCE:
@@ -5606,6 +5632,7 @@ void RenderViewContextMenu::ExecRestartPackagedApp() {
 void RenderViewContextMenu::ExecPrint() {
 #if BUILDFLAG(ENABLE_PRINTING)
   const bool print_preview_disabled =
+      !classic::Numbers().has_print_preview ||
       GetPrefs(browser_context_)->GetBoolean(prefs::kPrintPreviewDisabled);
   if (params_.media_type != ContextMenuDataMediaType::kNone) {
     RenderFrameHost* rfh = GetRenderFrameHost();

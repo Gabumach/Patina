@@ -45,6 +45,15 @@ namespace user_education {
 
 namespace {
 
+// The blue bubbles that explain or advertise something new. Old Chromes had
+// none. chrome://internals/user-education can still show them.
+// 156 originally: always.
+constexpr bool kShowPromos = false;
+
+}  // namespace
+
+namespace {
+
 constexpr base::TimeDelta kDemoTimeout = base::Seconds(20);
 constexpr FeaturePromoResult::Failure kDemoOverrideFailure =
     FeaturePromoResult::kBlockedByPromo;
@@ -231,6 +240,9 @@ FeaturePromoResult FeaturePromoControllerImpl::CanShowPromo(
   if (!spec) {
     return FeaturePromoResult::kError;
   }
+  if (!kShowPromos) {
+    return FeaturePromoResult::kBlockedByConfig;
+  }
   auto result = private_->queues.CanShow(*spec, params, context);
   if (result &&
       !private_->tracker_->WouldTriggerHelpUI(
@@ -265,6 +277,13 @@ void FeaturePromoControllerImpl::MaybeShowPromo(
     PostShowPromoResult(*params.feature,
                         std::move(params.show_promo_result_callback),
                         FeaturePromoResult::kError);
+    return;
+  }
+
+  if (!kShowPromos) {
+    PostShowPromoResult(*params.feature,
+                        std::move(params.show_promo_result_callback),
+                        FeaturePromoResult::kBlockedByConfig);
     return;
   }
 

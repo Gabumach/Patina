@@ -8,6 +8,7 @@
 
 #include <Vssym32.h>
 
+#include "ui/classic/look.h"
 #include "ui/gfx/system_fonts_win.h"
 
 namespace views {
@@ -24,6 +25,25 @@ void MenuConfig::InitPlatform() {
   SystemParametersInfo(SPI_GETMENUSHOWDELAY, 0, &show_delay, 0);
   separator_upper_height = 5;
   separator_lower_height = 7;
+
+  if (classic::HasOldMenus()) {
+    // Chrome 5's menus: square, 3 px of border around the items, and little
+    // space between them. The numbers are the defaults in its menu_config.h.
+    corner_radius = 0;
+    auxiliary_corner_radius = 0;
+    nonrounded_menu_vertical_border_size = 3;
+    menu_horizontal_border_size = 3;
+    submenu_horizontal_overlap = 3;
+    separator_height = 6;
+    separator_upper_height = 6;
+    separator_lower_height = 6;
+    item_horizontal_padding = 4;         // Chrome 5: item_left_margin
+    item_horizontal_border_padding = 0;  // No space outside the items.
+    use_outer_border = true;             // A grey line around the menu.
+    arrow_size = 9;
+    arrow_to_edge_padding = 5;
+    always_reserve_check_region = true;
+  }
 
   use_bubble_border = corner_radius > 0;
 }

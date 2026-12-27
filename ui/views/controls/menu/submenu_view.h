@@ -175,6 +175,17 @@ class VIEWS_EXPORT SubmenuView : public View,
   int min_icon_height() const { return min_icon_height_; }
   int label_start() const { return label_start_; }
   int trailing_padding() const { return trailing_padding_; }
+
+  // Chrome 5: some item in this menu has an icon.
+  bool has_icons() const { return has_icons_; }
+
+  // An old menu, not the list of a combobox, and no item has an icon. Chrome 5
+  // let Windows show most of these.
+  bool IsClassicWithoutIcons() const;
+
+  // Chrome 5: the line between the icons and the texts. Empty in the list of a
+  // combobox, which has none.
+  gfx::Rect GetClassicGutterBounds(int item_height) const;
   int content_start() const { return content_start_; }
 
   // Max width of minor text (accelerator or subtitle) in child menu items. This
@@ -257,6 +268,7 @@ class VIEWS_EXPORT SubmenuView : public View,
   // The width of the padding after the minor text. If there is a dedicated
   // submenu arrow column, it fits inside this.
   int trailing_padding_ = 0;
+  bool has_icons_ = false;
 
   // X-coordinate of where the content (icon / gutter) starts.
   int content_start_ = 0;

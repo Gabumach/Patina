@@ -207,12 +207,10 @@ class VIEWS_EXPORT MenuItemView : public View, public LayoutDelegate {
   }
 
   void set_top_margin(int top_margin) { top_margin_ = top_margin; }
-  int GetTopMargin() const { return top_margin_.value_or(GetVerticalMargin()); }
+  int GetTopMargin() const;
 
   void set_bottom_margin(int bottom_margin) { bottom_margin_ = bottom_margin; }
-  int GetBottomMargin() const {
-    return bottom_margin_.value_or(GetVerticalMargin());
-  }
+  int GetBottomMargin() const;
 
   std::optional<MenuItemBackground> GetMenuItemBackground() {
     return menu_item_background_;

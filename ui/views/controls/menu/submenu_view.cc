@@ -39,7 +39,26 @@
 #include "ui/views/widget/root_view.h"
 #include "ui/views/widget/widget.h"
 
+#if BUILDFLAG(IS_WIN)
+#include "ui/classic/classic_era.h"
+#include "ui/classic/look.h"
+#endif
+
 namespace views {
+
+namespace {
+
+// Chrome 5: gutter_width (it asked Windows) and gutter_to_label.
+constexpr int kGutterWidth = 2;
+constexpr int kGutterToLabel = 5;
+
+// The list of a combobox is a menu too, but shouldn't look like one.
+bool IsClassicCombobox(const MenuItemView* menu_item) {
+  const auto* const controller = menu_item->GetMenuController();
+  return controller && controller->IsCombobox();
+}
+
+}  // namespace
 
 namespace {
 
@@ -109,6 +128,23 @@ PrefixSelector* SubmenuView::GetPrefixSelector() {
   return &prefix_selector_;
 }
 
+bool SubmenuView::IsClassicWithoutIcons() const {
+#if BUILDFLAG(IS_WIN)
+  return classic::HasOldMenus() && !has_icons_ &&
+         !IsClassicCombobox(parent_menu_item_);
+#else
+  return false;
+#endif
+}
+
+gfx::Rect SubmenuView::GetClassicGutterBounds(int item_height) const {
+  if (IsClassicCombobox(parent_menu_item_)) {
+    return gfx::Rect();
+  }
+  return gfx::Rect(label_start_ - kGutterToLabel - kGutterWidth, 0,
+                   kGutterWidth, item_height);
+}
+
 void SubmenuView::UpdateMenuPartSizes() {
   const MenuConfig& config = MenuConfig::instance();
 
@@ -175,6 +211,39 @@ void SubmenuView::UpdateMenuPartSizes() {
   if (config.icons_in_label) {
     icon_area_width_ = max_icon_width;
   }
+
+#if BUILDFLAG(IS_WIN)
+  // Chrome 5: MenuItemView::UpdateMenuPartSizes(). From left to right:
+  //   4 | check mark or icon, 16 | 8 (only with icons) | gutter | 5 | text |
+  //   10 | submenu arrow, 9 | 5
+  // The room for the arrow is always there.
+  // A folder inside a menu with icons counts too, even an empty one.
+  has_icons_ = false;
+  if (classic::HasOldMenus()) {
+    const MenuItemView* const outer_item =
+        parent_menu_item_->GetParentMenuItem();
+    const SubmenuView* const outer =
+        outer_item ? outer_item->GetSubmenu() : nullptr;
+    has_icons_ = max_icon_width > 0 || (outer && outer->has_icons());
+    constexpr int kIconToLabelPadding = 8;
+    constexpr int kNoIconToLabelPadding = 5;
+    constexpr int kLabelToArrowPadding = 10;
+    if (IsClassicCombobox(parent_menu_item_)) {
+      label_start_ = content_start_;
+      trailing_padding_ = content_start_;
+    } else {
+      label_start_ =
+          content_start_ + icon_area_width_ +
+          (has_icons_ ? kIconToLabelPadding : kNoIconToLabelPadding) +
+          kGutterWidth + kGutterToLabel;
+      trailing_padding_ = kLabelToArrowPadding + config.arrow_size +
+                          config.arrow_to_edge_padding;
+      if (!has_icons_) {
+        trailing_padding_ = classic::Numbers().menu_space_at_end;
+      }
+    }
+  }
+#endif
 
   if (get_metrics() != old_metrics) {
     InvalidateLayout();
@@ -290,7 +359,13 @@ gfx::Size SubmenuView::CalculatePreferredSize(
   }
   const auto& config = MenuConfig::instance();
   if (max_minor_text_width_ > 0) {
+#if BUILDFLAG(IS_WIN)
+    max_minor_text_width_ += IsClassicWithoutIcons()
+                                 ? classic::Numbers().menu_space_before_shortcut
+                                 : config.item_horizontal_padding;
+#else
     max_minor_text_width_ += config.item_horizontal_padding;
+#endif
   }
 
   // Finish calculating our optimum width.

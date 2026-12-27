@@ -6,7 +6,9 @@
 
 #include "base/debug/dump_without_crashing.h"
 #include "base/no_destructor.h"
+#include "build/build_config.h"
 #include "ui/base/ui_base_features.h"
+#include "ui/classic/look.h"
 #include "ui/views/controls/menu/menu_controller.h"
 #include "ui/views/controls/menu/menu_item_view.h"
 #include "ui/views/layout/layout_provider.h"
@@ -97,6 +99,14 @@ void MenuConfig::InitCommon() {
 
 // static
 const MenuConfig& MenuConfig::instance() {
+#if BUILDFLAG(IS_WIN)
+  // Two, because it can change while running. Each is made when it's needed for
+  // the first time, so InitPlatform() sees the right one.
+  if (classic::HasOldMenus()) {
+    static base::NoDestructor<MenuConfig> old_instance;
+    return *old_instance;
+  }
+#endif
   static base::NoDestructor<MenuConfig> instance;
   return *instance;
 }

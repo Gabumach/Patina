@@ -32,6 +32,7 @@ source_set("impl") {
     "//content/public/browser",
     "//ui/aura",
     "//ui/base",
+    "//ui/classic",
     "//ui/events",
     "//ui/strings",
     "//ui/views",

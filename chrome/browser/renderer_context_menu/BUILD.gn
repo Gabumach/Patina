@@ -33,7 +33,10 @@ source_set("renderer_context_menu") {
       allow_circular_includes_from = [ "//chrome/browser/ui/cocoa" ]
     }
 
-    public = [ "render_view_context_menu.h" ]
+    public = [
+      "classic_context_menu.h",
+      "render_view_context_menu.h",
+    ]
 
     public_deps = [
       ":bubble_models",
@@ -100,6 +103,7 @@ source_set("impl") {
     sources += [
       "accessibility_labels_bubble_model.cc",
       "accessibility_labels_menu_observer.cc",
+      "classic_context_menu.cc",
       "context_menu_content_type_glic.cc",
       "context_menu_content_type_glic.h",
       "context_menu_content_type_read_anything.cc",
@@ -190,6 +194,7 @@ source_set("impl") {
       "//services/metrics/public/cpp:metrics_cpp",
       "//services/metrics/public/cpp:ukm_builders",
       "//services/service_manager/public/cpp",
+      "//ui/classic",
       "//ui/gfx",
       "//ui/menus",
       "//url",
