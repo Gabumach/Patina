@@ -66,6 +66,7 @@
 #include "ui/base/mojom/themes.mojom.h"
 #include "ui/base/resource/resource_scale_factor.h"
 #include "ui/base/ui_base_features.h"
+#include "ui/classic/classic_era.h"
 #include "ui/color/color_id.h"
 #include "ui/color/color_provider.h"
 #include "ui/color/color_provider_key.h"
@@ -289,7 +290,11 @@ ThemeService::BrowserThemeProvider::GetRawData(
 
 CustomThemeSupplier* ThemeService::BrowserThemeProvider::GetThemeSupplier()
     const {
-  return incognito_ ? nullptr : delegate_->GetThemeSupplier();
+  // Old Chromes had themes in incognito windows too, with a darker frame. 156's
+  // own color themes still stay out.
+  CustomThemeSupplier* const supplier = delegate_->GetThemeSupplier();
+  return !incognito_ || ThemeHelper::IsExtensionTheme(supplier) ? supplier
+                                                                : nullptr;
 }
 
 // ThemeService ---------------------------------------------------------------
@@ -713,6 +718,9 @@ void ThemeService::SetBrowserColorScheme(
 }
 
 ThemeService::BrowserColorScheme ThemeService::GetBrowserColorScheme() const {
+  if (!classic::Numbers().dark_mode) {
+    return BrowserColorScheme::kLight;  // Chrome 5: there's nothing else.
+  }
   return static_cast<BrowserColorScheme>(
       profile_->GetPrefs()->GetInteger(prefs::kBrowserColorScheme));
 }
@@ -736,9 +744,8 @@ ui::ColorProviderKey ThemeService::GetColorProviderKey(
   const bool is_isolated = profile->IsEnterpriseIsolatedModeProfile();
 
   // color_mode.
-  if (is_incognito) {
-    key.color_mode = ui::ColorProviderKey::ColorMode::kDark;
-  } else if (is_isolated) {
+  // Chrome 5: incognito keeps the light toolbar; only the frame is darker.
+  if (is_incognito || is_isolated) {
     key.color_mode = ui::ColorProviderKey::ColorMode::kLight;
   } else {
     const auto browser_color_scheme = GetBrowserColorScheme();
@@ -792,7 +799,8 @@ ui::ColorProviderKey ThemeService::GetColorProviderKey(
   }
 
   // custom_theme.
-  if (is_incognito || is_isolated) {
+  if (is_isolated ||
+      (is_incognito && !ThemeHelper::IsExtensionTheme(GetThemeSupplier()))) {
     key.custom_theme = nullptr;
   } else if (!key.custom_theme && !UsingDeviceTheme()) {
     key.custom_theme = GetThemeSupplier();

@@ -8,6 +8,7 @@ assert(toolkit_views)
 
 source_set("omnibox") {
   public = [
+    "classic_popup_frame.h",
     "full_webui_omnibox_frame.h",
     "omnibox_aim_popup_webui_content.h",
     "omnibox_context_menu.h",
@@ -81,6 +82,7 @@ source_set("omnibox") {
 
 source_set("impl") {
   sources = [
+    "classic_popup_frame.cc",
     "full_webui_omnibox_frame.cc",
     "omnibox_aim_popup_webui_content.cc",
     "omnibox_context_menu.cc",
@@ -117,6 +119,8 @@ source_set("impl") {
   deps = [
     ":omnibox",
     "//chrome/app:command_ids",
+    "//chrome/app/theme:theme_resources",
+    "//chrome/app/theme:theme_resources_grit",
     "//chrome/app/vector_icons",
     "//chrome/browser:file_select_helper",
     "//chrome/browser/autocomplete:aim_eligibility_service",
@@ -170,6 +174,7 @@ source_set("impl") {
     "//content/public/browser",
     "//extensions/common:common_constants",
     "//ui/base:data_exchange",
+    "//ui/classic",
     "//ui/content_accelerators",
     "//ui/strings:ui_strings_grit",
   ]

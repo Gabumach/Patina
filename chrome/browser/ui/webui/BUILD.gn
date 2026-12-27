@@ -69,6 +69,8 @@ source_set("configs") {
     "//chrome/browser/ui/webui/connectors_internals",
     "//chrome/browser/ui/webui/content_settings",
     "//chrome/browser/ui/webui/context_hub",
+    "//chrome/browser/ui/webui/classic_ntp",
+    "//chrome/browser/ui/webui/classic_pages",
     "//chrome/browser/ui/webui/crashes",
     "//chrome/browser/ui/webui/data_sharing_internals",
     "//chrome/browser/ui/webui/device_log",
@@ -339,6 +341,7 @@ if (enable_extensions_core || enable_webui_ntp ||
       "//content/public/browser",
     ]
     deps = [
+      "//chrome/app/theme:theme_resources",
       "//chrome/browser/favicon",
       "//chrome/browser/history",
       "//chrome/browser/profiles:profile",
@@ -443,6 +446,7 @@ if (!is_android || enable_extensions_core || enable_webui_history) {
     if (!is_android) {
       deps += [
         "//chrome/browser/themes",
+        "//chrome/browser/ui/webui/classic_theme",
         "//chrome/browser/ui/webui/ntp:ntp_resource_cache",
       ]
     }
@@ -567,6 +571,8 @@ source_set("chrome_web_ui_controller_factory") {
     "//chrome/browser/ui:ui_features",
     "//chrome/browser/ui/webui/about",
     "//chrome/browser/ui/webui/components",
+    "//chrome/browser/ui/webui/classic_ntp",
+    "//chrome/browser/ui/webui/classic_pages",
     "//chrome/browser/ui/webui/crashes",
     "//chrome/browser/ui/webui/download_internals",
     "//chrome/browser/ui/webui/flags",

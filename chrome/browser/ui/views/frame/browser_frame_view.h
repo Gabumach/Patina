@@ -22,6 +22,10 @@
 #include "ui/views/view_tracker.h"
 #include "ui/views/window/frame_view.h"
 
+namespace classic {
+class AvatarButton;
+}
+
 class BrowserView;
 class BrowserWidget;
 
@@ -191,7 +195,11 @@ class BrowserFrameView : public views::FrameView {
   // Sets the bounds of `frame_`.
   virtual void SetFrameBounds(const gfx::Rect& bounds);
 
+  // Opens the menu of the picture left of the tabs. False: there's no picture.
+  bool ShowClassicAvatarMenu();
+
   // views::FrameView:
+  int NonClientHitTest(const gfx::Point& point) override;
   void Layout(PassKey) override;
   Views GetChildrenInZOrder() override;
 
@@ -262,6 +270,9 @@ class BrowserFrameView : public views::FrameView {
   // The BrowserView hosted within `frame_`. Have to watch to reset this so it
   // doesn't dangle.
   views::ViewTracker browser_view_;
+
+  // Chrome 25: the user's picture. Null if it's not a window with tabs.
+  raw_ptr<classic::AvatarButton> classic_avatar_ = nullptr;
 
   // Subscription to receive notifications when the frame's PaintAsActive state
   // changes.

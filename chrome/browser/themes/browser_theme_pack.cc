@@ -107,7 +107,8 @@ constexpr int kTallestFrameHeight = kTallestTabHeight + 19;
 // changed default theme assets, if you need themes to recreate their generated
 // images (which are cached), if you changed how missing values are
 // generated, or if you changed any constants.
-const int kThemePackVersion = 106;
+// Classic: Chromium's version * 100 + ours.
+const int kThemePackVersion = 10602;
 
 // IDs that are in the DataPack won't clash with the positive integer
 // uint16_t. kHeaderID should always have the maximum value because we want the
@@ -540,7 +541,11 @@ class TabBackgroundImageSource : public gfx::CanvasImageSource {
     // If the theme has a custom tab background image, overlay it.  Vertical
     // mirroring is used for the same reason as above.  This behavior needs to
     // stay in sync with how tabs are drawn.
-    if (!overlay_.isNull()) {
+    if (!overlay_.isNull() && !image_to_tint_.isNull()) {
+      // Classic: old Chromes painted it only once from top to bottom. A picture
+      // that's 1 px high is a line on top of the tinted frame.
+      canvas->TileImageInt(overlay_, 0, 0, size().width(), overlay_.height());
+    } else if (!overlay_.isNull()) {
       canvas->TileImageInt(overlay_, 0, 0, 0, 0, size().width(),
                            size().height(), 1.0f, SkTileMode::kRepeat,
                            SkTileMode::kMirror);
@@ -1327,9 +1332,6 @@ void BrowserThemePack::ParseImageNamesFromJSON(
   }
 }
 
-
-
-
 void BrowserThemePack::AddFileAtScaleToMap(const std::string& image_name,
                                            ui::ResourceScaleFactor scale_factor,
                                            const base::FilePath& image_path,
@@ -1783,6 +1785,21 @@ color_utils::HSL BrowserThemePack::GetTintInternal(int id) const {
   color_utils::HSL hsl;
   if (GetTint(id, &hsl)) {
     return hsl;
+  }
+
+  // Classic: Chrome 5's and 25's defaults, which old themes were made for.
+  // 156's are for its own gray frame and make most of these almost black.
+  switch (id) {
+    case TP::TINT_FRAME_INACTIVE:
+      return {-1, -1, 0.75};
+    case TP::TINT_FRAME_INCOGNITO:
+      return {-1, 0.2, 0.35};
+    case TP::TINT_FRAME_INCOGNITO_INACTIVE:
+      return {-1, 0.3, 0.6};
+    case TP::TINT_BACKGROUND_TAB:
+      return {-1, 0.5, 0.75};
+    default:
+      break;
   }
 
   int original_id = id;

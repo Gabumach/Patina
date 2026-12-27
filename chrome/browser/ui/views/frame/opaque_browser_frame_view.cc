@@ -17,6 +17,7 @@
 #include "chrome/browser/ui/views/frame/browser_widget.h"
 #include "chrome/browser/ui/views/frame/caption_button_placeholder_container.h"
 #include "chrome/browser/ui/views/frame/opaque_browser_frame_view_layout.h"
+#include "chrome/browser/ui/views/frame/themed_background.h"
 #include "chrome/browser/ui/views/frame/top_container_view.h"
 #include "chrome/browser/ui/views/tab_icon_view.h"
 #include "chrome/browser/ui/views/tabs/new_tab_button.h"
@@ -428,8 +429,14 @@ int OpaqueBrowserFrameView::NonClientHitTest(const gfx::Point& point) {
         gfx::Insets::TLBR(resize_border.top(), resize_border.right(),
                           resize_border.bottom(), resize_border.left());
   }
-  // The top resize border has extra thickness.
-  resize_border.set_top(FrameTopBorderThickness(false));
+  // Chrome 5: only the top 3 px resize (its border thickness 4 minus
+  // kTopResizeAdjust 1); the space above the tabs below that drags the
+  // window. 156 made the whole top border, 15 px here, a resize edge.
+  resize_border.set_top(FrameBorderInsets(false).top() > 0
+                            ? OpaqueBrowserFrameViewLayout::kFrameBorderThickness - 1
+                            : 0);
+  // 156 originally:
+  // resize_border.set_top(FrameTopBorderThickness(false));
   int window_component =
       GetHTComponentForFrame(point, resize_border, kResizeAreaCornerSize,
                              kResizeAreaCornerSize, delegate->CanResize());
@@ -445,7 +452,26 @@ void OpaqueBrowserFrameView::GetWindowMask(const gfx::Size& size,
     return;
   }
 
-  views::GetDefaultWindowMask(size, window_mask);
+  // Chrome 5's window shape: rounded top corners, square bottom corners
+  // (Chrome 5 opaque_browser_frame_view.cc GetWindowMask()).
+  const SkScalar width = SkIntToScalar(size.width());
+  const SkScalar height = SkIntToScalar(size.height());
+  *window_mask = SkPath::Polygon(
+      {
+          {0, 3},
+          {1, 2},
+          {1, 1},
+          {2, 1},
+          {3, 0},
+          {width - 3, 0},
+          {width - 2, 1},
+          {width - 1, 1},
+          {width - 1, 2},
+          {width, 3},
+          {width, height},
+          {0, height},
+      },
+      /*isClosed=*/true);
 }
 
 void OpaqueBrowserFrameView::ResetWindowControls() {
@@ -689,6 +715,7 @@ void OpaqueBrowserFrameView::OnPaint(gfx::Canvas* canvas) {
   if (!GetBrowserView()->toolbar()->custom_tab_bar()) {
     PaintClientEdge(canvas);
   }
+  ThemedBackground::PaintClassicIncognitoAvatar(canvas, this, GetBrowserView());
 }
 
 OpaqueBrowserFrameView::BoundsAndMargins
@@ -916,7 +943,9 @@ void OpaqueBrowserFrameView::PaintMaximizedFrameBorder(
 }
 
 void OpaqueBrowserFrameView::PaintClientEdge(gfx::Canvas* canvas) const {
-  const bool tabstrip_visible = GetBrowserView()->ShouldDrawTabStrip();
+  // Chrome 5's shadow line along the top of the toolbar, also when maximized.
+  ThemedBackground::PaintClassicToolbarTopEdge(canvas, this, GetBrowserView());
+  // const bool tabstrip_visible = GetBrowserView()->ShouldDrawTabStrip();
   const gfx::Rect client_bounds =
       layout_->CalculateClientAreaBounds(width(), height());
 
@@ -925,7 +954,7 @@ void OpaqueBrowserFrameView::PaintClientEdge(gfx::Canvas* canvas) const {
     return;
   }
 
-  if (tabstrip_visible || !IsToolbarVisible()) {
+/*if (tabstrip_visible || !IsToolbarVisible()) {
     // Do nothing.
     return;
   }
@@ -941,7 +970,60 @@ void OpaqueBrowserFrameView::PaintClientEdge(gfx::Canvas* canvas) const {
                  toolbar_height);
   canvas->FillRect(side, location_bar_border_color);
   side.Offset(client_bounds.width() + kLocationBarBorderThickness, 0);
-  canvas->FillRect(side, location_bar_border_color);
+  canvas->FillRect(side, location_bar_border_color); */
+  const ui::ThemeProvider* tp = GetThemeProvider();
+  static constexpr int kClientEdgeThickness = 1;
+  // Chrome 5's toolbar colour in light mode (native_chrome_color_mixer_win.cc).
+  const SkColor toolbar_color = GetColorProvider()->GetColor(kColorToolbar);
+  // int client_area_top = frame_->GetWindow()->GetClientView()->y();
+  // Like Chrome 5, the side edges start at the toolbar, not at the tab strip.
+  int client_area_top = client_bounds.y();
+  if (IsToolbarVisible()) {
+    const views::View* toolbar = GetBrowserView()->toolbar();
+    client_area_top =
+        views::View::ConvertRectToTarget(toolbar, this, toolbar->GetLocalBounds())
+            .y();
+  }
+  int client_area_bottom =
+      std::max(client_area_top, height() - 5);
+  int client_area_height = client_area_bottom - client_area_top;
+
+  // Draw the toolbar color so that the one pixel areas down the sides
+  // show the right color even if not covered by the toolbar image.
+  const int edge_bottom = client_area_bottom - 1 + kClientEdgeThickness;
+  canvas->FillRect(
+      gfx::Rect(client_bounds.x() - kClientEdgeThickness, client_area_top, 1,
+                edge_bottom - client_area_top + 1),
+      toolbar_color);
+  canvas->FillRect(
+      gfx::Rect(client_bounds.x() - kClientEdgeThickness, edge_bottom,
+                client_bounds.width() + 2 * kClientEdgeThickness, 1),
+      toolbar_color);
+  canvas->FillRect(
+      gfx::Rect(client_bounds.right() - 1 + kClientEdgeThickness,
+                client_area_top, 1, edge_bottom - client_area_top + 1),
+      toolbar_color);
+
+  const gfx::ImageSkia* right = tp->GetImageSkiaNamed(IDR_CONTENT_RIGHT_SIDE);
+  canvas->TileImageInt(*right, client_bounds.right(), client_area_top,
+                       right->width(), client_area_height);
+  canvas->DrawImageInt(
+      *tp->GetImageSkiaNamed(IDR_CONTENT_BOTTOM_RIGHT_CORNER),
+      client_bounds.right(), client_area_bottom);
+
+  const gfx::ImageSkia* bottom = tp->GetImageSkiaNamed(IDR_CONTENT_BOTTOM_CENTER);
+  canvas->TileImageInt(*bottom, client_bounds.x(),
+      client_area_bottom, client_bounds.width(),
+      bottom->height());
+
+  const gfx::ImageSkia* bottom_left =
+      tp->GetImageSkiaNamed(IDR_CONTENT_BOTTOM_LEFT_CORNER);
+  canvas->DrawImageInt(*bottom_left,
+      client_bounds.x() - bottom_left->width(), client_area_bottom);
+
+  const gfx::ImageSkia* left = tp->GetImageSkiaNamed(IDR_CONTENT_LEFT_SIDE);
+  canvas->TileImageInt(*left, client_bounds.x() - left->width(),
+      client_area_top, left->width(), client_area_height);
 }
 
 void OpaqueBrowserFrameView::

@@ -28,6 +28,7 @@
 #include "net/ssl/ssl_connection_status_flags.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/ui_base_features.h"
+#include "ui/classic/classic_era.h"
 #include "ui/gfx/text_elider.h"
 #include "ui/gfx/vector_icon_types.h"
 #include "url/gurl.h"
@@ -111,8 +112,12 @@ std::u16string LocationBarModelImpl::GetFormattedURL(
   // Reset |format_types| to prevent elision of URLs when relevant extension or
   // pref is enabled.
   if (delegate_->ShouldPreventElision()) {
-    format_types = url_formatter::kFormatUrlOmitDefaults &
-                   ~url_formatter::kFormatUrlOmitHTTP;
+    // Chrome 5 hides only a user name and password: "http://www.google.com/".
+    // 156 originally: also the slash at the end of a bare host name.
+    // Chrome 25 also hides "http://" and that slash.
+    format_types = classic::Numbers().hides_http
+                       ? url_formatter::kFormatUrlOmitDefaults
+                       : url_formatter::kFormatUrlOmitUsernamePassword;
   }
 
   GURL url(GetURL());

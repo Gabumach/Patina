@@ -679,6 +679,7 @@ if (!is_android) {
       "//components/wallet/core/common:features",
       "//net",
       "//ui/base/unowned_user_data",
+      "//ui/classic",
       "//ui/webui",
     ]
 

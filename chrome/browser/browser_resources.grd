@@ -11,6 +11,9 @@
       <if expr="not is_android">
         <!-- Incognito and Guest mode, new tab page WebUI. -->
         <structure name="IDR_INCOGNITO_TAB_HTML" file="resources\new_tab_page_incognito_guest\incognito_tab.html" flattenhtml="true" type="chrome_html" />
+        <!-- The same page from the old Chromes. -->
+        <structure name="IDR_CLASSIC_INCOGNITO_TAB_HTML" file="resources\classic_ntp\incognito_tab_5.html" flattenhtml="true" type="chrome_html" />
+        <structure name="IDR_ERA25_INCOGNITO_TAB_HTML" file="resources\classic_ntp\incognito_tab_25.html" flattenhtml="true" type="chrome_html" />
         <structure name="IDR_ISOLATED_TAB_HTML" file="resources\new_tab_page_incognito_guest\isolated_tab.html" flattenhtml="true" type="chrome_html" />
         <structure name="IDR_INCOGNITO_TAB_THEME_CSS" file="resources\new_tab_page_incognito_guest\incognito_tab_theme.css" flattenhtml="true" type="chrome_html" />
         <structure name="IDR_GUEST_TAB_HTML" file="resources\new_tab_page_incognito_guest\guest_tab.html" flattenhtml="true" type="chrome_html" />
@@ -92,6 +95,46 @@
       </if>
     </structures>
     <includes>
+      <!-- Chrome 5: its new tab page -->
+      <include name="IDR_CLASSIC_NTP_HTML" file="resources\classic_ntp\new_new_tab.html" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_CSS" file="resources\classic_ntp\new_new_tab.css" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_THEME_CSS" file="resources\classic_ntp\newtab_theme_default.css" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_IMAGES_CHECKBOX_BLACK_PNG" file="resources\classic_ntp\images\checkbox_black.png" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_IMAGES_CHECKBOX_WHITE_PNG" file="resources\classic_ntp\images\checkbox_white.png" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_IMAGES_CLOSE_BAR_PNG" file="resources\classic_ntp\images\close_bar.png" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_IMAGES_CLOSE_BAR_H_PNG" file="resources\classic_ntp\images\close_bar_h.png" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_IMAGES_CLOSE_BAR_P_PNG" file="resources\classic_ntp\images\close_bar_p.png" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_IMAGES_CLOSED_WINDOW_PNG" file="resources\classic_ntp\images\closed_window.png" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_IMAGES_DEFAULT_THUMBNAIL_PNG" file="resources\classic_ntp\images\default_thumbnail.png" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_IMAGES_NTP_CLOSE_PNG" file="resources\classic_ntp\images\ntp_close.png" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_IMAGES_NTP_CLOSE_H_PNG" file="resources\classic_ntp\images\ntp_close_h.png" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_IMAGES_NTP_CLOSE_P_PNG" file="resources\classic_ntp\images\ntp_close_p.png" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_IMAGES_NTP_EXTENSIONS_PROMO_PNG" file="resources\classic_ntp\images\ntp_extensions_promo.png" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_IMAGES_NTP_LIST_OFF_PNG" file="resources\classic_ntp\images\ntp_list_off.png" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_IMAGES_NTP_LIST_OFF_H_PNG" file="resources\classic_ntp\images\ntp_list_off_h.png" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_IMAGES_NTP_LIST_OFF_P_PNG" file="resources\classic_ntp\images\ntp_list_off_p.png" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_IMAGES_NTP_LIST_ON_PNG" file="resources\classic_ntp\images\ntp_list_on.png" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_IMAGES_NTP_LIST_ON_H_PNG" file="resources\classic_ntp\images\ntp_list_on_h.png" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_IMAGES_NTP_LIST_ON_P_PNG" file="resources\classic_ntp\images\ntp_list_on_p.png" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_IMAGES_NTP_MENU_MASK_PNG" file="resources\classic_ntp\images\ntp_menu_mask.png" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_IMAGES_NTP_OPTION_PNG" file="resources\classic_ntp\images\ntp_option.png" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_IMAGES_NTP_OPTION_H_PNG" file="resources\classic_ntp\images\ntp_option_h.png" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_IMAGES_NTP_OPTION_P_PNG" file="resources\classic_ntp\images\ntp_option_p.png" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_IMAGES_NTP_PIN_OFF_PNG" file="resources\classic_ntp\images\ntp_pin_off.png" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_IMAGES_NTP_PIN_OFF_H_PNG" file="resources\classic_ntp\images\ntp_pin_off_h.png" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_IMAGES_NTP_PIN_OFF_P_PNG" file="resources\classic_ntp\images\ntp_pin_off_p.png" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_IMAGES_NTP_PIN_ON_PNG" file="resources\classic_ntp\images\ntp_pin_on.png" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_IMAGES_NTP_PIN_ON_H_PNG" file="resources\classic_ntp\images\ntp_pin_on_h.png" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_IMAGES_NTP_PIN_ON_P_PNG" file="resources\classic_ntp\images\ntp_pin_on_p.png" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_IMAGES_NTP_THUMB_OFF_PNG" file="resources\classic_ntp\images\ntp_thumb_off.png" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_IMAGES_NTP_THUMB_OFF_H_PNG" file="resources\classic_ntp\images\ntp_thumb_off_h.png" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_IMAGES_NTP_THUMB_OFF_P_PNG" file="resources\classic_ntp\images\ntp_thumb_off_p.png" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_IMAGES_NTP_THUMB_ON_PNG" file="resources\classic_ntp\images\ntp_thumb_on.png" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_IMAGES_NTP_THUMB_ON_H_PNG" file="resources\classic_ntp\images\ntp_thumb_on_h.png" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_IMAGES_NTP_THUMB_ON_P_PNG" file="resources\classic_ntp\images\ntp_thumb_on_p.png" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_JS" file="resources\classic_ntp\new_new_tab.js" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_I18N_TEMPLATE_JS" file="resources\classic_ntp\i18n_template.js" type="BINDATA" />
+      <include name="IDR_CLASSIC_NTP_LOCAL_STRINGS_JS" file="resources\classic_ntp\local_strings.js" type="BINDATA" />
       <if expr="is_win or is_macosx or is_linux">
         <!-- First Run audio resources -->
         <include name="IDR_INTRO_SOUND_ALL_SET_FLAC" file="resources\intro\sounds\all_set.flac" type="BINDATA" />

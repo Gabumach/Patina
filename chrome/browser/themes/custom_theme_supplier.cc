@@ -211,6 +211,36 @@ void CustomThemeSupplier::AddColorMixers(
     }
   }
 
+  // Old Chromes had themes in incognito windows too. Those windows use the
+  // grayscale color source, see ThemeService::GetColorProviderKey().
+  if (get_theme_type() == ThemeType::kExtension &&
+      key.user_color_source ==
+          ui::ColorProviderKey::UserColorSource::kGrayscale) {
+    constexpr struct {
+      int property_id;
+      int color_id;
+    } kIncognitoPropertiesMap[] = {
+        {TP::COLOR_FRAME_ACTIVE_INCOGNITO, ui::kColorFrameActive},
+        {TP::COLOR_FRAME_INACTIVE_INCOGNITO, ui::kColorFrameInactive},
+        {TP::COLOR_TAB_BACKGROUND_INACTIVE_FRAME_ACTIVE_INCOGNITO,
+         kColorTabBackgroundInactiveFrameActive},
+        {TP::COLOR_TAB_BACKGROUND_INACTIVE_FRAME_INACTIVE_INCOGNITO,
+         kColorTabBackgroundInactiveFrameInactive},
+        {TP::COLOR_TAB_FOREGROUND_INACTIVE_FRAME_ACTIVE_INCOGNITO,
+         kColorTabForegroundInactiveFrameActive},
+        {TP::COLOR_TAB_FOREGROUND_INACTIVE_FRAME_INACTIVE_INCOGNITO,
+         kColorTabForegroundInactiveFrameInactive},
+        {TP::COLOR_WINDOW_CONTROL_BUTTON_BACKGROUND_INCOGNITO_ACTIVE,
+         kColorWindowControlButtonBackgroundActive},
+        {TP::COLOR_WINDOW_CONTROL_BUTTON_BACKGROUND_INCOGNITO_INACTIVE,
+         kColorWindowControlButtonBackgroundInactive}};
+    for (const auto& entry : kIncognitoPropertiesMap) {
+      if (GetColor(entry.property_id, &color)) {
+        mixer[entry.color_id] = {color};
+      }
+    }
+  }
+
   if (GetColor(TP::COLOR_TOOLBAR_BUTTON_ICON, &color)) {
     mixer[kColorBookmarkFavicon] = {kColorToolbarButtonIcon};
   }

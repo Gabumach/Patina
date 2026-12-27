@@ -37,7 +37,7 @@ class OpaqueBrowserFrameViewLayout : public views::LayoutManager {
   static constexpr int kFrameBorderThickness = 4;
 
   // Constants public for testing only.
-  static constexpr int kNonClientExtraTopThickness = 1;
+  static constexpr int kNonClientExtraTopThickness = 11;
   static constexpr int kFrameShadowThickness = 1;
   static const int kTopFrameEdgeThickness;
   static const int kSideFrameEdgeThickness;

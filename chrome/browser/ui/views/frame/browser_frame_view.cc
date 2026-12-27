@@ -17,10 +17,12 @@
 #include "chrome/browser/ui/tabs/tab_style.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/browser_widget.h"
+#include "chrome/browser/ui/views/frame/classic_avatar.h"
 #include "chrome/browser/ui/views/frame/safe_invoke/safe_invoke.h"
 #include "chrome/browser/ui/web_applications/app_browser_controller.h"
 #include "chrome/grit/theme_resources.h"
 #include "third_party/skia/include/core/SkColor.h"
+#include "ui/base/hit_test.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/base/theme_provider.h"
 #include "ui/color/color_id.h"
@@ -121,9 +123,32 @@ BrowserFrameView::BrowserFrameView(BrowserWidget* browser_widget,
           kShowBrowserFrameRegionsCommandLineSwitch)) {
     AddChildView(std::make_unique<ShowBrowserFrameRegionsView>(*this));
   }
+  if (browser_view->GetIsNormalType()) {
+    classic_avatar_ =
+        AddChildView(std::make_unique<classic::AvatarButton>(browser_view));
+  }
 }
 
-BrowserFrameView::~BrowserFrameView() = default;
+BrowserFrameView::~BrowserFrameView() {
+  // It's a child, and those go after this.
+  classic_avatar_ = nullptr;
+}
+
+bool BrowserFrameView::ShowClassicAvatarMenu() {
+  if (!classic_avatar_ || !classic_avatar_->GetVisible()) {
+    return false;
+  }
+  classic_avatar_->ShowMenu();
+  return true;
+}
+
+int BrowserFrameView::NonClientHitTest(const gfx::Point& point) {
+  if (classic_avatar_ && classic_avatar_->GetVisible() &&
+      classic_avatar_->GetMirroredBounds().Contains(point)) {
+    return HTCLIENT;
+  }
+  return FrameView::NonClientHitTest(point);
+}
 
 BrowserLayoutParams BrowserFrameView::GetBrowserLayoutParams() const {
   BrowserLayoutParams params;
@@ -337,10 +362,7 @@ gfx::ImageSkia BrowserFrameView::GetFrameImage(
   const int frame_image_id = ShouldPaintAsActiveForState(active_state)
                                  ? IDR_THEME_FRAME
                                  : IDR_THEME_FRAME_INACTIVE;
-  return (tp->HasCustomImage(frame_image_id) ||
-          tp->HasCustomImage(IDR_THEME_FRAME))
-             ? *tp->GetImageSkiaNamed(frame_image_id)
-             : gfx::ImageSkia();
+  return *tp->GetImageSkiaNamed(frame_image_id);
 }
 
 gfx::ImageSkia BrowserFrameView::GetFrameOverlayImage(
@@ -362,6 +384,9 @@ gfx::ImageSkia BrowserFrameView::GetFrameOverlayImage(
 
 void BrowserFrameView::Layout(PassKey p) {
   LayoutSuperclass<FrameView>(this);
+  if (classic_avatar_) {
+    classic_avatar_->UpdatePlace();
+  }
   // If the show browser frame view is present, make it fills this entire frame.
   if (auto* view = ShowBrowserFrameRegionsView::Find(*this)) {
     view->SetBoundsRect(GetLocalBounds());

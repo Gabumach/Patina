@@ -45,6 +45,7 @@
 #include "ui/base/mojom/window_show_state.mojom.h"
 #include "ui/base/theme_provider.h"
 #include "ui/base/win/hwnd_metrics.h"
+#include "ui/classic/look.h"
 #include "ui/display/screen.h"
 #include "ui/display/win/screen_win.h"
 #include "ui/gfx/geometry/point.h"
@@ -568,7 +569,11 @@ bool BrowserDesktopWindowTreeHostWin::ShouldUseNativeFrame() const {
   // theme is active for normal browser windows, we don't want to use the custom
   // frame for popups/apps.
   if (!browser_view_->GetIsNormalType()) {
-    return true;
+    // The blue frame is also around popups and developer tools, as on XP.
+    const auto type = browser_view_->browser()->GetType();
+    return classic::GetWindowFrame() != classic::WindowFrame::kBlue ||
+           (type != BrowserWindowInterface::Type::TYPE_POPUP &&
+            type != BrowserWindowInterface::Type::TYPE_DEVTOOLS);
   }
   // Otherwise, we use the native frame when we're told we should by the theme
   // provider (e.g. no custom theme is active).

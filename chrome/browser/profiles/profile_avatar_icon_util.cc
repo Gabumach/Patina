@@ -1041,8 +1041,11 @@ base::ListValue GetCustomProfileAvatarIconsAndLabels(
     size_t selected_avatar_idx) {
   base::ListValue avatars;
 
-  for (size_t i = GetModernAvatarIconStartIndex();
-       i < GetDefaultAvatarIconCount(); ++i) {
+  // Classic: the old ones too. 156 only has them for users who still have one.
+  for (size_t i = 0; i < GetDefaultAvatarIconCount(); ++i) {
+    if (i == GetPlaceholderAvatarIndex()) {
+      continue;
+    }
     avatars.Append(GetAvatarIconAndLabelDict(
         profiles::GetDefaultAvatarIconUrl(i),
         l10n_util::GetStringUTF16(

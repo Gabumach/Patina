@@ -11,6 +11,7 @@
 #include "chrome/common/url_constants.h"
 #include "chrome/common/webui_url_constants.h"
 #include "chrome/grit/platform_locale_settings.h"
+#include "chrome/grit/theme_resources.h"
 #include "components/favicon/content/content_favicon_driver.h"
 #include "components/favicon/core/fallback_url_util.h"
 #include "components/favicon/core/favicon_service.h"
@@ -54,9 +55,11 @@ SkColor ComputeBackgroundColorForUrl(const GURL& icon_url) {
 }
 
 // Gets the appropriate light or dark rasterized default favicon.
-gfx::Image GetDefaultFaviconForColorScheme(bool is_dark) {
+gfx::Image GetDefaultFaviconForColorScheme([[maybe_unused]] bool is_dark) {
   const int resource_id =
-      is_dark ? IDR_DEFAULT_FAVICON_DARK : IDR_DEFAULT_FAVICON;
+      // Chrome 5's empty sheet of paper, on every background. (156 originally:
+      // a globe, IDR_DEFAULT_FAVICON_DARK or IDR_DEFAULT_FAVICON.)
+      IDR_CLASSIC_DEFAULT_FAVICON;
   return ui::ResourceBundle::GetSharedInstance().GetNativeImageNamed(
       resource_id);
 }

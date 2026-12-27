@@ -44,6 +44,10 @@ class NewTabButton : public TabStripControlButton,
  protected:
   // TabStripControlButton:
   void UpdateBackground() override;
+  void UpdateIcon() override;
+  gfx::Size CalculatePreferredSize(
+      const views::SizeBounds& available_size) const override;
+  void OnPaintBackground(gfx::Canvas* canvas) override;
 
  private:
   std::unique_ptr<NewTabButtonMenuModel> context_menu_model_;

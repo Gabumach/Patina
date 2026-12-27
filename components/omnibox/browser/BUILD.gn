@@ -581,6 +581,7 @@ static_library("location_bar") {
     "//third_party/re2",
     "//ui/base",
     "//ui/gfx",
+    "//ui/classic",
   ]
 
   if (is_chromeos) {

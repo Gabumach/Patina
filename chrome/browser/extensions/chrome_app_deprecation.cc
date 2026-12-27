@@ -19,27 +19,31 @@ bool g_enable_chrome_apps_for_testing = false;
 #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
 bool IsExtensionUnsupportedDeprecatedApp(content::BrowserContext* context,
                                          const std::string& extension_id) {
-  if (testing::g_enable_chrome_apps_for_testing) {
-    return false;
-  }
-
-  if (extension_id == extensions::kWebStoreAppId) {
-    return false;
-  }
-
-  auto* registry = ExtensionRegistry::Get(context);
-  // May be nullptr in unit tests.
-  if (!registry) {
-    return false;
-  }
-
-  const extensions::Extension* app = registry->GetExtensionById(
-      extension_id, extensions::ExtensionRegistry::EVERYTHING);
-  if (!app || !app->is_app()) {
-    return false;
-  }
-
-  return true;
+  // Chrome 5: apps are allowed. Everything that launches an app asks here first,
+  // so this one answer brings back packaged and hosted apps.
+  return false;
+  // 156 originally:
+  //   if (testing::g_enable_chrome_apps_for_testing) {
+  //     return false;
+  //   }
+  //
+  //   if (extension_id == extensions::kWebStoreAppId) {
+  //     return false;
+  //   }
+  //
+  //   auto* registry = ExtensionRegistry::Get(context);
+  //   // May be nullptr in unit tests.
+  //   if (!registry) {
+  //     return false;
+  //   }
+  //
+  //   const extensions::Extension* app = registry->GetExtensionById(
+  //       extension_id, extensions::ExtensionRegistry::EVERYTHING);
+  //   if (!app || !app->is_app()) {
+  //     return false;
+  //   }
+  //
+  //   return true;
 }
 #endif
 

@@ -860,7 +860,9 @@ source_set("themed_background_impl") {
     "//chrome/browser/ui/color:color_headers",
     "//chrome/browser/ui/views/frame:browser_view_header",
     "//chrome/browser/ui/views/tabs:tab_strip",
+    "//chrome/browser/ui/views/toolbar",
     "//ui/base",
+    "//ui/classic",
     "//ui/color",
     "//ui/gfx",
     "//ui/views",
@@ -1443,6 +1445,7 @@ if (is_win) {
       ":frame",
       ":minimize_button_metrics_win",
       ":safe_invoke",
+      ":themed_background",
       "//chrome/app:chrome_dll_resources",
       "//chrome/app:command_ids",
       "//chrome/browser/themes",
@@ -1458,10 +1461,12 @@ if (is_win) {
       "//chrome/browser/ui/window_feature_controller",
       "//chrome/browser/web_applications",
       "//chrome/browser/win",
+      "//chrome/browser/win:mica_titlebar",
       "//content/public/browser",
       "//skia",
       "//ui/base",
       "//ui/base:features",
+      "//ui/classic",
       "//ui/display",
       "//ui/gfx",
       "//ui/strings:ui_strings",
@@ -2171,6 +2176,7 @@ source_set("opaque_browser_frame_view_layout") {
     "//ui/views",
   ]
   deps = [
+    "//ui/classic",
     ":caption_button_placeholder_container",
     "//base:i18n",
     "//build:buildflag_header_h",
@@ -2192,6 +2198,7 @@ if (!is_chromeos) {
       ":browser_widget",
       ":caption_button_placeholder_container",
       ":opaque_browser_frame_view_layout",
+      ":themed_background",
       ":top_container_view",
       "//base",
       "//build:buildflag_header_h",
@@ -2331,10 +2338,12 @@ source_set("browser_view_layout_delegate_impl") {
   ]
 
   deps = [
+    ":classic_avatar",
     ":browser_frame_view",
     ":browser_view_layout",
     ":browser_widget",
     ":glass_frame_service",
+    ":themed_background",
     "//build:buildflag_header_h",
     "//chrome/browser/profiles:profile",
     "//chrome/browser/ui/animation",
@@ -2464,11 +2473,44 @@ source_set("browser_view_tabbed_layout_impl") {
     "//chrome/browser/ui/views/side_panel",
     "//chrome/browser/ui/views/tabs/organizer",
     "//ui/base:features",
+    "//ui/classic",
     "//ui/compositor",
   ]
   if (is_mac) {
     deps += [ "//chrome/browser/ui:fullscreen_util_mac" ]
   }
+}
+
+source_set("classic_avatar") {
+  public = [ "classic_avatar.h" ]
+  public_deps = [
+    "//base",
+    "//chrome/browser/profiles:profile",
+    "//ui/base/metadata",
+    "//ui/gfx",
+    "//ui/views",
+  ]
+}
+
+source_set("classic_avatar_impl") {
+  sources = [ "classic_avatar.cc" ]
+  public_deps = [
+    ":classic_avatar",
+    "//chrome/browser:browser_public_dependencies",
+  ]
+  deps = [
+    ":browser_view_header",
+    ":themed_background",
+    "//base",
+    "//chrome/app:generated_resources",
+    "//chrome/app/theme:theme_resources",
+    "//chrome/browser/profiles",
+    "//ui/base",
+    "//ui/base/mojom:ui_base_types",
+    "//ui/classic",
+    "//ui/gfx",
+    "//ui/views",
+  ]
 }
 
 source_set("browser_frame_view") {
@@ -2492,6 +2534,7 @@ source_set("browser_frame_view_impl") {
   deps = [
     ":browser_view_header",
     ":browser_widget",
+    ":classic_avatar",
     ":safe_invoke",
     "//base",
     "//build:buildflag_header_h",
@@ -2754,6 +2797,7 @@ source_set("browser_widget_impl") {
     "//chrome/browser/ui/immersive:immersive_mode_controller",
     "//chrome/browser/ui/sessions",
     "//chrome/browser/ui/web_applications",
+    "//chrome/browser/win:mica_titlebar",
     "//chrome/common:constants",
     "//content/public/browser",
     "//media/capture:capture_switches",

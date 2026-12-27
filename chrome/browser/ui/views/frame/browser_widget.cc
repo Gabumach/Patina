@@ -14,6 +14,7 @@
 #include "chrome/browser/app_mode/app_mode_utils.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/themes/custom_theme_supplier.h"
+#include "chrome/browser/themes/theme_helper.h"
 #include "chrome/browser/themes/theme_service.h"
 #include "chrome/browser/themes/theme_service_factory.h"
 #include "chrome/browser/ui/browser_init_state.h"
@@ -362,11 +363,14 @@ const ui::ThemeProvider* BrowserWidget::GetBaseThemeProvider() const {
 
 ui::ColorProviderKey::ThemeInitializerSupplier* BrowserWidget::GetCustomTheme()
     const {
-  // Do not return any custom theme if this is an incognito browser, an
+  // Do not return any custom theme if this is an incognito browser (except old
+  // themes with pictures, see ThemeService::GetColorProviderKey()), an
   // enterprise isolated mode browser, or if there is a user color override
   // (e.g. Focus Mode).
-  if (IsIncognitoBrowser() || IsEnterpriseIsolatedModeBrowser() ||
-      user_color_override().has_value()) {
+  if ((IsIncognitoBrowser() &&
+       !ThemeHelper::IsExtensionTheme(ThemeService::GetThemeSupplierForProfile(
+           browser_view_->browser()->GetProfile()))) ||
+      IsEnterpriseIsolatedModeBrowser() || user_color_override().has_value()) {
     return nullptr;
   }
 

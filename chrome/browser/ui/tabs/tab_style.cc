@@ -10,6 +10,7 @@
 #include "chrome/browser/ui/tabs/features.h"
 #include "chrome/browser/ui/ui_features.h"
 #include "ui/base/ui_base_features.h"
+#include "ui/classic/classic_era.h"
 #include "ui/color/color_provider.h"
 #include "ui/gfx/color_utils.h"
 #include "ui/gfx/favicon_size.h"
@@ -42,7 +43,8 @@ int TabStyle::GetStandardWidth(const bool is_split) const {
     return kTabWidth / 2 + GetBottomCornerRadius() + GetTabOverlap() / 2;
   } else {
     // The full width includes two extensions with the bottom corner radius.
-    return kTabWidth + 2 * GetBottomCornerRadius();
+    // return kTabWidth + 2 * GetBottomCornerRadius();
+    return classic::Numbers().tab_width;
   }
 }
 
@@ -104,9 +106,10 @@ int TabStyle::GetBottomCornerRadius() const {
 
 int TabStyle::GetTabOverlap() const {
   // The overlap removes the width and the margins of the separator.
-  const float total_separator_width =
-      GetSeparatorMargins().width() + GetSeparatorSize().width();
-  return 2 * GetBottomCornerRadius() - total_separator_width;
+/*   const float total_separator_width =
+      GetSeparatorMargins().width() + GetSeparatorSize().width(); */
+  // return 2 * GetBottomCornerRadius() - total_separator_width;
+  return classic::Numbers().tab_overlap;
 }
 
 gfx::Size TabStyle::GetPreviewImageSize() const {
@@ -302,15 +305,13 @@ SkColor TabStyle::GetCurrentTabBackgroundColor(
 }
 
 gfx::Insets TabStyle::GetContentsInsets() const {
+  // 156 originally: kTabVerticalPadding above and below. The icon and the close
+  // button go here. The title is centered in the whole tab.
+  const classic::EraNumbers& era = classic::Numbers();
+  const int strip_padding = GetLayoutConstant(LayoutConstant::kTabStripPadding);
   return gfx::Insets::TLBR(
-      GetLayoutConstant(LayoutConstant::kTabVerticalPadding) +
-          GetLayoutConstant(LayoutConstant::kTabStripPadding),
-      GetBottomCornerRadius() +
-          GetLayoutConstant(LayoutConstant::kTabHorizontalPadding),
-      GetLayoutConstant(LayoutConstant::kTabVerticalPadding) +
-          GetLayoutConstant(LayoutConstant::kTabStripPadding),
-      GetBottomCornerRadius() +
-          GetLayoutConstant(LayoutConstant::kTabHorizontalPadding));
+      era.tab_top_padding + strip_padding, era.tab_left_padding,
+      era.tab_bottom_padding + strip_padding, era.tab_right_padding);
 }
 
 float TabStyle::GetSelectedTabOpacity() const {

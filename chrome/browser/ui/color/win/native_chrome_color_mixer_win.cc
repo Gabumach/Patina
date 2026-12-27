@@ -17,6 +17,7 @@
 #include "chrome/browser/win/mica_titlebar.h"
 #include "chrome/grit/theme_resources.h"
 #include "ui/base/ui_base_features.h"
+#include "ui/classic/classic_era.h"
 #include "ui/color/color_id.h"
 #include "ui/color/color_mixer.h"
 #include "ui/color/color_provider.h"
@@ -93,10 +94,28 @@ FrameTransforms GetSystemFrameTransforms(const ui::ColorProviderKey& key) {
   return frame_transforms;
 }
 
+// Chrome 5 colours: drawn frame, no theme, light mode.
+bool UseClassicColors(const ui::ColorProviderKey& key) {
+  return key.frame_style != ui::ColorProviderKey::FrameStyle::kSystem &&
+         !key.custom_theme &&
+         key.color_mode == ui::ColorProviderKey::ColorMode::kLight;
+}
+
 FrameTransforms GetFrameTransforms(const ui::ColorProviderKey& key) {
   FrameTransforms frame_transforms;
   if (key.frame_style == ui::ColorProviderKey::FrameStyle::kSystem) {
     frame_transforms = GetSystemFrameTransforms(key);
+  }
+  // Chrome 5's default frame colours for the drawn (non-Aero) frame.
+  // Incognito windows use the grayscale colour source (theme_service.cc).
+  if (UseClassicColors(key)) {
+    const bool incognito = key.user_color_source ==
+                           ui::ColorProviderKey::UserColorSource::kGrayscale;
+    frame_transforms.active = {incognito ? SkColorSetRGB(83, 106, 139)
+                                         : classic::Numbers().frame_color};
+    frame_transforms.inactive = {incognito
+                                     ? SkColorSetRGB(126, 139, 156)
+                                     : classic::Numbers().frame_inactive_color};
   }
   if (auto color = GetThemeColor(key, ThemeProperties::COLOR_FRAME_ACTIVE)) {
     frame_transforms.active = {color.value()};
@@ -258,6 +277,21 @@ void AddNativeNonHighContrastColors(ui::ColorMixer& mixer,
     mixer[ui::kColorSysStateHeaderHoverInactive] =
         ui::AlphaBlend(ui::kColorSysBase, ui::kColorSysHeaderInactive, 0x66);
     mixer[ui::kColorSysHeaderContainerInactive] = {ui::kColorSysBase};
+  }
+
+  // Chrome 5's toolbar colour (browser_theme_provider.cc), also used for the
+  // 1 px client edge in OpaqueBrowserFrameView::PaintClientEdge().
+  if (UseClassicColors(key)) {
+    mixer[kColorToolbar] = {SkColor{classic::Numbers().toolbar_color}};
+    // Chrome 5's selected tab is the same colour as the toolbar under it.
+    mixer[kColorTabBackgroundActiveFrameActive] = {kColorToolbar};
+    mixer[kColorTabBackgroundActiveFrameInactive] = {kColorToolbar};
+    // 156 originally: whatever is easy to read on the frame's color.
+    const SkColor tab_text = classic::Numbers().background_tab_text_color;
+    mixer[kColorTabForegroundInactiveFrameActive] = {tab_text};
+    mixer[kColorTabForegroundInactiveFrameInactive] = {tab_text};
+    mixer[kColorTabForegroundActiveFrameActive] = {SK_ColorBLACK};
+    mixer[kColorTabForegroundActiveFrameInactive] = {SK_ColorBLACK};
   }
 
   if (ShouldDefaultThemeUseMicaTitlebar() && !key.app_controller) {

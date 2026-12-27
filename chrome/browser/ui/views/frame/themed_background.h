@@ -10,6 +10,8 @@
 #include "base/memory/raw_ptr.h"
 #include "chrome/browser/ui/color/chrome_color_id.h"
 #include "third_party/skia/include/core/SkColor.h"
+#include "ui/gfx/geometry/point.h"
+#include "ui/gfx/geometry/rect.h"
 #include "ui/views/background.h"
 
 class BrowserView;
@@ -62,6 +64,55 @@ class ThemedBackground : public views::Background {
                                     ThemeChoice theme_choice = kToolbarTheme);
 
   // Similar to PaintThemeCustomImage but the image is supplied.
+  // Chrome 5: where the toolbar picture starts for `view`. Row 0 of the
+  // picture is at the top of the tab strip, so the selected tab and the
+  // toolbar under it show one continuous picture. Used by the toolbar (and
+  // anything else painted with the toolbar theme) and by the selected tab.
+  static gfx::Point GetClassicToolbarImageOrigin(
+      const views::View* view,
+      const BrowserView* browser_view);
+
+  // Chrome 5: the picture that background tabs are filled with, and where it
+  // starts for `view`, so that it lines up with the frame's picture.
+  // On Windows 10 the frame can be drawn by us and still count as native,
+  // that's what IsClassicGlass() is for.
+  static bool IsClassicGlass(const views::View* view,
+                             const BrowserView* browser_view);
+  static int GetClassicBackgroundTabImageId(const views::View* view,
+                                            const BrowserView* browser_view);
+  static gfx::Point GetClassicFrameImageOrigin(const views::View* view,
+                                               const BrowserView* browser_view);
+
+  // Where the first tab starts, counted from the left end of the toolbar.
+  // `has_avatar`: there's space for incognito's spy or the user's picture.
+  static int GetClassicTabStripIndent(bool has_avatar);
+
+  // Where these two are in `frame`. A picture of a user has the place of the
+  // spy, whatever its own size is.
+  static gfx::Rect GetClassicAvatarBounds(const views::View* frame,
+                                          const BrowserView* browser_view);
+
+  // Chrome 5: paints the incognito spy next to the tabs. For `frame`, the view
+  // that paints the window's frame.
+  static void PaintClassicIncognitoAvatar(gfx::Canvas* canvas,
+                                          const views::View* frame,
+                                          const BrowserView* browser_view);
+
+  // Chrome 25: the light line under that shadow, and the round corners.
+  static void PaintClassicToolbarShine(gfx::Canvas* canvas,
+                                       const views::View* toolbar);
+
+  // Chrome 5: paints the thin shadow line along the top edge of the toolbar
+  // (the top 2 rows of IDR_CONTENT_TOP_CENTER and its corner pieces), just
+  // above the toolbar. The tabs paint over it, so it only shows between and
+  // beside them. Called by the frame views, which paint before the tabs.
+  // `full_corners`: draw the whole corner pictures (the glass frame, where
+  // they also shade the sides of the toolbar), not just their top 2 rows.
+  static void PaintClassicToolbarTopEdge(gfx::Canvas* canvas,
+                                         const views::View* frame_view,
+                                         const BrowserView* browser_view,
+                                         bool full_corners = false);
+
   static void PaintThemeAlignedImage(gfx::Canvas* canvas,
                                      const views::View* view,
                                      const BrowserView* browser_view,

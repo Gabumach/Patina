@@ -29,6 +29,7 @@
 #include "chrome/browser/ui/color/chrome_color_provider_utils.h"
 #include "chrome/browser/ui/webui/current_channel_logo.h"
 #if !BUILDFLAG(IS_ANDROID)
+#include "chrome/browser/ui/webui/classic_theme/classic_theme_css.h"
 #include "chrome/browser/ui/webui/ntp/ntp_resource_cache.h"
 #include "chrome/browser/ui/webui/ntp/ntp_resource_cache_factory.h"
 #endif
@@ -127,6 +128,14 @@ void ThemeSource::StartDataRequest(
         NTPResourceCache::GetWindowType(profile_);
     NTPResourceCache* cache = NTPResourceCacheFactory::GetForProfile(profile_);
     std::move(callback).Run(cache->GetNewTabCSS(type, wc_getter));
+    return;
+  }
+#endif
+
+#if !BUILDFLAG(IS_ANDROID)
+  if (parsed_path == classic::kThemeCssPath) {
+    std::move(callback).Run(base::MakeRefCounted<base::RefCountedString>(
+        classic::GetThemeCss(profile_)));
     return;
   }
 #endif

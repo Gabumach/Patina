@@ -55,6 +55,7 @@
 #include "ui/base/metadata/metadata_header_macros.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/base/ui_base_features.h"
+#include "ui/classic/classic_era.h"
 #include "ui/compositor/layer.h"
 #include "ui/gfx/geometry/insets.h"
 #include "ui/gfx/geometry/point.h"
@@ -386,12 +387,12 @@ void HorizontalTabStripRegionViewOld::Layout(PassKey) {
 
     // The y position is measured from the bottom of the tabstrip, and then
     // padding and button height are removed.
-    int x = tab_strip_->bounds().right() -
-            TabStyle::Get()->GetBottomCornerRadius() +
+    int x = tab_strip_->bounds().right() + classic::Numbers().new_tab_button_x +
             GetLayoutConstant(LayoutConstant::kTabStripPadding) +
             GetLayoutConstant(LayoutConstant::kNewTabButtonLeadingMargin);
 
-    gfx::Point button_new_position = gfx::Point(x, GetInsets().top());
+    gfx::Point button_new_position =
+        gfx::Point(x, GetInsets().top() + classic::Numbers().new_tab_button_y);
     gfx::Rect button_new_bounds = gfx::Rect(button_new_position, button_size);
 
     // If the tabsearch button is before the tabstrip container, then manually

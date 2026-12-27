@@ -12,6 +12,7 @@
 #include "base/trace_event/trace_event.h"
 #include "build/build_config.h"
 #include "chrome/browser/ui/views/frame/caption_button_placeholder_container.h"
+#include "ui/classic/classic_era.h"
 #include "ui/compositor/layer.h"
 #include "ui/views/controls/button/image_button.h"
 #include "ui/views/controls/label.h"
@@ -43,10 +44,10 @@ const int OpaqueBrowserFrameViewLayout::kTopFrameEdgeThickness = 2;
 // The frame has a 1 px 3D edge along the side.  This is overridable by
 // subclasses, so RestoredFrameEdgeInsets() should be used instead of using this
 // constant directly.
-const int OpaqueBrowserFrameViewLayout::kSideFrameEdgeThickness = 1;
+const int OpaqueBrowserFrameViewLayout::kSideFrameEdgeThickness = 3;
 
 // The icon is inset 1 px from the left frame border.
-const int OpaqueBrowserFrameViewLayout::kIconLeftSpacing = 1;
+const int OpaqueBrowserFrameViewLayout::kIconLeftSpacing = 2;
 
 // There is a 4 px gap between the icon and the title text.
 const int OpaqueBrowserFrameViewLayout::kIconTitleSpacing = 4;
@@ -129,6 +130,14 @@ int OpaqueBrowserFrameViewLayout::FrameTopBorderThickness(bool restored) const {
 
 int OpaqueBrowserFrameViewLayout::NonClientTopHeight(bool restored) const {
   if (!delegate_->ShouldShowWindowTitle()) {
+#if BUILDFLAG(IS_WIN)
+    // Like BrowserFrameViewWin::TopAreaHeight(): maximized, the tabs' shadow is
+    // off the top of the screen.
+    if (!restored && delegate_->IsMaximized() && !delegate_->IsFullscreen() &&
+        delegate_->IsTabStripVisible()) {
+      return -classic::Numbers().tabs_above_screen;
+    }
+#endif
     return FrameTopBorderThickness(restored);
   }
 
@@ -159,7 +168,7 @@ int OpaqueBrowserFrameViewLayout::DefaultCaptionButtonY(bool restored) const {
   // Maximized buttons start at window top, since the window has no border. This
   // offset is for the image (the actual clickable bounds extend all the way to
   // the top to take Fitts' Law into account).
-  return kFrameShadowThickness;
+  return restored || !delegate_->IsMaximized() ? kFrameShadowThickness : 0;
 }
 
 int OpaqueBrowserFrameViewLayout::CaptionButtonY(views::FrameButton button_id,
@@ -175,15 +184,17 @@ gfx::Rect OpaqueBrowserFrameViewLayout::CalculateClientAreaBounds(
     int width,
     int height) const {
   auto border_thickness = FrameBorderInsets(false);
+  // Chrome 5's 3 px client edge, only when there's a border (not maximised).
+  const int edge = border_thickness.left() > 0 ? 1 : 0;
   int top_height =
       (is_window_controls_overlay_enabled_ || is_unframed_mode_enabled_ ||
        delegate_->WebAppButtonHeight() > 0)
           ? border_thickness.top()
           : NonClientTopHeight(false);
   return gfx::Rect(
-      border_thickness.left(), top_height,
-      std::max(0, width - border_thickness.width()),
-      std::max(0, height - top_height - border_thickness.bottom()));
+      border_thickness.left() + edge, top_height,
+      std::max(0, width - border_thickness.width() - 2 * edge),
+      std::max(0, height - top_height - border_thickness.bottom() - edge));
 }
 
 int OpaqueBrowserFrameViewLayout::GetWindowCaptionSpacing(
@@ -258,7 +269,11 @@ gfx::Insets OpaqueBrowserFrameViewLayout::RestoredFrameEdgeInsets() const {
 }
 
 int OpaqueBrowserFrameViewLayout::NonClientExtraTopThickness() const {
+#if BUILDFLAG(IS_WIN)
+  return classic::Numbers().space_above_tabs;
+#else
   return kNonClientExtraTopThickness;
+#endif
 }
 
 bool OpaqueBrowserFrameViewLayout::IsFrameEdgeVisible(bool restored) const {

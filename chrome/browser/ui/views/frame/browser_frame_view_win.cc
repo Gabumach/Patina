@@ -203,6 +203,11 @@ BrowserFrameViewWin::~BrowserFrameViewWin() = default;
 BrowserLayoutParams BrowserFrameViewWin::GetBrowserLayoutParams() const {
   BrowserLayoutParams params;
   params.visual_client_area = client_view_bounds_;
+  if (!ShouldBrowserCustomDrawTitlebar(GetBrowserView()) &&
+      !GetBrowserView()->GetIsNormalType()) {
+    // Popups and developer tools: Windows' title bar is above all of this.
+    return params;
+  }
   const int top = params.visual_client_area.y();
   const auto& caption = caption_button_container_->bounds();
   // In some cases, the top of the client area is moved down, but slightly

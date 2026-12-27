@@ -191,9 +191,11 @@ struct NewTabURLDetails {
       }
     }
 #else
-    const GURL local_url(default_is_google
+   /*  const GURL local_url(default_is_google
                              ? chrome::ChromeUINewTabPageURLAsGURL()
-                             : GURL(chrome::kChromeUINewTabPageThirdPartyURL));
+                             : GURL(chrome::kChromeUINewTabPageThirdPartyURL)); */
+    const GURL local_url(chrome::kChromeUIClassicNtpUrl);
+    
     if (default_is_google) {
       return NewTabURLDetails(local_url, NEW_TAB_URL_VALID);
     }

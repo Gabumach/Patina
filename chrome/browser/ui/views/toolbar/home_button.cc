@@ -24,6 +24,7 @@
 #include "chrome/browser/ui/views/toolbar/pinned_action_toolbar_button_menu_model.h"
 #include "chrome/common/pref_names.h"
 #include "chrome/grit/generated_resources.h"
+#include "chrome/grit/theme_resources.h"
 #include "components/prefs/pref_service.h"
 #include "components/user_prefs/user_prefs.h"
 #include "ui/base/dragdrop/mojom/drag_drop_types.mojom.h"
@@ -158,6 +159,9 @@ HomeButton::HomeButton(BrowserWindowInterface* browser_window_interface,
                  features::IsRoundedIconsEnabled() ? kHomeIcon
                                                    : kNavigateHomeTouchOldIcon);
   SetTooltipText(l10n_util::GetStringUTF16(IDS_TOOLTIP_HOME));
+  // Chrome 5's home button pictures.
+  SetClassicImages(IDR_HOME, IDR_HOME_H, IDR_HOME_P, 0,
+                   IDR_CLASSIC_BUTTON_MASK);
   GetViewAccessibility().SetName(l10n_util::GetStringUTF16(IDS_ACCNAME_HOME));
   SetID(VIEW_ID_HOME_BUTTON);
   SizeToPreferredSize();

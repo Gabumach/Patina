@@ -16,6 +16,7 @@
 #include <vector>
 
 #include "base/check.h"
+#include "base/containers/adapters.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback.h"
 #include "base/i18n/rtl.h"
@@ -858,7 +859,7 @@ class TabStrip::TabDragContextImpl : public TabDragContext,
 
   void PaintChildren(const views::PaintInfo& paint_info) override {
     std::vector<ZOrderableTabContainerElement> orderable_children;
-    for (views::View* child : children()) {
+    for (views::View* child : base::Reversed(children())) {
       // The compositor handles painting children with layers separately.
       if (!child->layer()) {
         orderable_children.emplace_back(child);
@@ -866,7 +867,7 @@ class TabStrip::TabDragContextImpl : public TabDragContext,
     }
 
     // Sort in ascending order by z-value. Stable sort breaks ties by child
-    // index.
+    // index, the last one first (see TabContainerImpl).
     std::stable_sort(orderable_children.begin(), orderable_children.end());
 
     for (const ZOrderableTabContainerElement& child : orderable_children) {

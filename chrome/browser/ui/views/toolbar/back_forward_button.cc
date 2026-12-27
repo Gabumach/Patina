@@ -18,6 +18,7 @@
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/grit/browser_resources.h"
 #include "chrome/grit/generated_resources.h"
+#include "chrome/grit/theme_resources.h"
 #include "components/strings/grit/components_strings.h"
 #include "components/vector_icons/vector_icons.h"
 #include "content/public/browser/web_contents.h"
@@ -57,6 +58,9 @@ BackForwardButton::BackForwardButton(Direction direction,
     GetViewAccessibility().SetDescription(
         l10n_util::GetStringUTF8(IDS_ACCDESCRIPTION_BACK));
     SetID(VIEW_ID_BACK_BUTTON);
+    // Chrome 5's back button pictures.
+    SetClassicImages(IDR_BACK, IDR_BACK_H, IDR_BACK_P, IDR_BACK_D,
+                     IDR_CLASSIC_BACK_MASK);
     SetProperty(views::kElementIdentifierKey, kToolbarBackButtonElementId);
     set_menu_identifier(kToolbarBackButtonMenuElementId);
   } else {
@@ -72,6 +76,9 @@ BackForwardButton::BackForwardButton(Direction direction,
     GetViewAccessibility().SetDescription(
         l10n_util::GetStringUTF8(IDS_ACCDESCRIPTION_FORWARD));
     SetID(VIEW_ID_FORWARD_BUTTON);
+    // Chrome 5's forward button pictures.
+    SetClassicImages(IDR_FORWARD, IDR_FORWARD_H, IDR_FORWARD_P, IDR_FORWARD_D,
+                     IDR_CLASSIC_FORWARD_MASK);
     SetProperty(views::kElementIdentifierKey, kToolbarForwardButtonElementId);
     set_menu_identifier(kToolbarForwardButtonMenuElementId);
   }

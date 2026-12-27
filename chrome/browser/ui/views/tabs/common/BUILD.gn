@@ -148,6 +148,7 @@ source_set("impl") {
     "//ui/base/clipboard",
     "//ui/base/dragdrop:types",
     "//ui/base/metadata",
+    "//ui/classic",
     "//ui/color",
     "//ui/compositor",
     "//ui/display",

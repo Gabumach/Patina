@@ -8,6 +8,7 @@
 #include <memory>
 
 #include "base/check.h"
+#include "base/containers/adapters.h"
 #include "base/i18n/rtl.h"
 #include "chrome/browser/ui/layout_constants.h"
 #include "chrome/browser/ui/tabs/tab_enums.h"
@@ -1834,7 +1835,9 @@ void TabContainerImpl::UpdateZOrderCacheIfDirty() {
   }
   z_ordered_children_cache_.clear();
   z_ordered_children_cache_.reserve(children().size());
-  for (views::View* child : children()) {
+  // Chrome 5: TabStrip::PaintChildren() went from the last tab to the first, so
+  // a tab lies over the one to its right. (156 originally: the other way.)
+  for (views::View* child : base::Reversed(children())) {
     if (!ZOrderableTabContainerElement::CanOrderView(child)) {
       continue;
     }
