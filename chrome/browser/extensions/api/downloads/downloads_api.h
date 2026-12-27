@@ -264,7 +264,6 @@ class DownloadsOpenFunction : public DownloadsFunction {
   void OpenPromptDone(int download_id, bool accept);
 };
 
-// TODO(crbug.com/40858206): Remove this deprecated function.
 class DownloadsSetShelfEnabledFunction : public ExtensionFunction {
  public:
   DECLARE_EXTENSION_FUNCTION("downloads.setShelfEnabled",

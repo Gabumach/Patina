@@ -1174,6 +1174,9 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
       side_panel_is_animating || vertical_tab_strip_animation.current_motion,
       is_origin_changing);
 
+  params.visual_client_area =
+      LayoutDownloadShelf(layout, params.visual_client_area);
+
   // Lay out contents container. The contents container contains the multi-
   // contents view when multi-contents are enabled. The checks here are to
   // force the logic to be updated when multi-contents is fully rolled-out.

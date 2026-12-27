@@ -43,6 +43,7 @@
 #include "chrome/browser/download/download_file_icon_extractor.h"
 #include "chrome/browser/download/download_prefs.h"
 #include "chrome/browser/download/download_query.h"
+#include "chrome/browser/download/download_shelf.h"
 #include "chrome/browser/download/download_stats.h"
 #include "chrome/browser/download/download_ui_safe_browsing_util.h"
 #include "chrome/browser/extensions/api/downloads/download_extension_errors.h"
@@ -1759,6 +1760,8 @@ ExtensionFunction::ResponseAction DownloadsSetShelfEnabledFunction::Run() {
     BrowserWindow* browser_window = BrowserWindow::FromBrowser(browser);
     if (browser_window && browser_window->GetDownloadBubbleUIController()) {
       browser_window->GetDownloadBubbleUIController()->HideDownloadUi();
+    } else if (browser_window && browser_window->IsDownloadShelfVisible()) {
+      browser_window->GetDownloadShelf()->Close();
     }
 #endif
   }
@@ -1810,6 +1813,8 @@ ExtensionFunction::ResponseAction DownloadsSetUiOptionsFunction::Run() {
     BrowserWindow* browser_window = BrowserWindow::FromBrowser(browser);
     if (browser_window && browser_window->GetDownloadBubbleUIController()) {
       browser_window->GetDownloadBubbleUIController()->HideDownloadUi();
+    } else if (browser_window && browser_window->IsDownloadShelfVisible()) {
+      browser_window->GetDownloadShelf()->Close();
     }
 #endif
   }

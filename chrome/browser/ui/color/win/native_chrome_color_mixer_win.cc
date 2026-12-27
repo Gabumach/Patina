@@ -160,6 +160,8 @@ ui::ColorTransform GetCaptionForegroundColor(
 }
 
 void AddNativeHighContrastColors(ui::ColorMixer& mixer) {
+  mixer[kColorDownloadShelfContentAreaSeparator] = {
+      kColorToolbarContentAreaSeparator};
   mixer[kColorInfoBarContentAreaSeparator] = {
       kColorToolbarContentAreaSeparator};
   mixer[kColorLocationBarBorder] = {ui::kColorNativeWindowText};

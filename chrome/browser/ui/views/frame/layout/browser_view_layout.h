@@ -91,6 +91,7 @@ struct BrowserViewLayoutViews {
 
   // These views are dynamically set.
   raw_ptr<BookmarkBarView> bookmark_bar = nullptr;
+  raw_ptr<views::View> download_shelf = nullptr;
 };
 
 // The layout manager used in chrome browser.
@@ -127,6 +128,9 @@ class BrowserViewLayout : public views::LayoutManager {
   // Sets or updates views that are not available when |this| is initialized.
   void set_bookmark_bar(BookmarkBarView* bookmark_bar) {
     views_.bookmark_bar = bookmark_bar;
+  }
+  void set_download_shelf(views::View* download_shelf) {
+    views_.download_shelf = download_shelf;
   }
   void set_side_panel_animation_content(
       SidePanelAnimationContentView* contents_to_animate) {

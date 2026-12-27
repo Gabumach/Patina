@@ -250,10 +250,12 @@ void BrowserFrameViewMac::UpdateFullscreenTopUI() {
   // Update to the new toolbar style if needed.
   FullscreenToolbarStyle new_style;
   if (fullscreen_utils::IsInContentFullscreen(browser)) {
+    GetBrowserView()->HideDownloadShelf();
     new_style = FullscreenToolbarStyle::TOOLBAR_NONE;
   } else {
     bool always_show = fullscreen_utils::IsAlwaysShowToolbarEnabled(browser);
     new_style = GetUserPreferredToolbarStyle(always_show);
+    GetBrowserView()->UnhideDownloadShelf();
   }
 
   if (WindowFeatureController::From(GetBrowserView()->browser())

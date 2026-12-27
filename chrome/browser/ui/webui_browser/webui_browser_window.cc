@@ -980,6 +980,21 @@ ShowTranslateBubbleResult WebUIBrowserWindow::ShowTranslateBubble(
   return ShowTranslateBubbleResult::kBrowserWindowNotValid;
 }
 
+bool WebUIBrowserWindow::IsDownloadShelfVisible() const {
+  return false;
+}
+
+DownloadShelf* WebUIBrowserWindow::GetDownloadShelf() {
+  return nullptr;
+}
+
+views::View* WebUIBrowserWindow::GetTopContainer() {
+  return nullptr;
+}
+
+views::View* WebUIBrowserWindow::GetLensOverlayView() {
+  return nullptr;
+}
 DownloadBubbleUIController*
 WebUIBrowserWindow::GetDownloadBubbleUIController() {
   NOTIMPLEMENTED_LOG_ONCE();

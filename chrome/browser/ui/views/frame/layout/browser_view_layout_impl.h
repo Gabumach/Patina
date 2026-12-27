@@ -119,6 +119,11 @@ class BrowserViewLayoutImpl : public BrowserViewLayout {
       const gfx::Rect& local_bounds,
       const BrowserLayoutParams& parent_params) const;
 
+  // Positions the download shelf at the bottom of `available_bounds` and
+  // returns the remaining space for contents.
+  gfx::Rect LayoutDownloadShelf(ProposedLayout& layout,
+                                gfx::Rect available_bounds) const;
+
   // Override these methods to customize layout for specific browser types.
 
   // Hierarchical version of views::ProposedLayout that will allow us to run

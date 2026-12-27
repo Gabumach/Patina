@@ -88,6 +88,7 @@ class BrowserUiController {
   // split view, there will be multiple status bubbles with the active one
   // listed first.
   std::vector<StatusBubble*> GetStatusBubbles();
+  void UpdateDownloadShelfVisibility(bool visible);
 
   // Updates the loading state for the window and tabstrip.
   void UpdateWindowForLoadingStateChanged(content::WebContents* source,

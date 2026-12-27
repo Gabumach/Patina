@@ -97,6 +97,9 @@ BrowserViewPopupLayoutImpl::CalculateProposedLayout(
     layout.AddChild(views().infobar_container, infobar_bounds, infobar_visible);
   }
 
+  params.visual_client_area =
+      LayoutDownloadShelf(layout, params.visual_client_area);
+
   // Lay out contents container.
   CHECK(IsParentedToAndVisible(views().multi_contents_view,
                                views().browser_view));

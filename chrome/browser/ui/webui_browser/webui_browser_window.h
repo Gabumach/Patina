@@ -130,7 +130,10 @@ class WebUIBrowserWindow : public BrowserWindow,
       const std::string& target_language,
       translate::TranslateErrors error_type,
       bool is_user_gesture) override;
-
+  bool IsDownloadShelfVisible() const override;
+  DownloadShelf* GetDownloadShelf() override;
+  views::View* GetTopContainer() override;
+  views::View* GetLensOverlayView() override;
   DownloadBubbleUIController* GetDownloadBubbleUIController() override;
   void ConfirmBrowserCloseWithPendingDownloads(
       int download_count,

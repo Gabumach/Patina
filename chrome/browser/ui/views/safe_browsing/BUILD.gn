@@ -14,13 +14,17 @@ assert(toolkit_views)
 # //chrome/browser/safe_browsing.
 source_set("safe_browsing") {
   public = [
+    "deep_scanning_modal_dialog.h",
     "password_reuse_modal_warning_dialog.h",
+    "prompt_for_scanning_modal_dialog.h",
     "tailored_security_desktop_dialog_manager.h",
     "tailored_security_unconsented_modal.h",
   ]
 
   sources = [
+    "deep_scanning_modal_dialog.cc",
     "password_reuse_modal_warning_dialog.cc",
+    "prompt_for_scanning_modal_dialog.cc",
     "tailored_security_desktop_dialog_manager.cc",
     "tailored_security_unconsented_modal.cc",
   ]

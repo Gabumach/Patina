@@ -35,6 +35,7 @@
 class BrowserView;
 class BrowserWindowInterface;
 class DownloadBubbleUIController;
+class DownloadShelf;
 class ExclusiveAccessContext;
 class FindBar;
 class GURL;
@@ -73,6 +74,10 @@ class ColorProvider;
 class NativeTheme;
 class ThemeProvider;
 }  // namespace ui
+
+namespace views {
+class View;
+}  // namespace views
 
 namespace web_modal {
 class WebContentsModalDialogHost;
@@ -373,6 +378,19 @@ class BrowserWindow : public ui::BaseWindow {
       const std::string& target_language,
       translate::TranslateErrors error_type,
       bool is_user_gesture) = 0;
+
+  // Whether or not the shelf view is visible.
+  virtual bool IsDownloadShelfVisible() const = 0;
+
+  // Returns the DownloadShelf. Returns null if download shelf is disabled. This
+  // can happen if the new download bubble UI is enabled.
+  virtual DownloadShelf* GetDownloadShelf() = 0;
+
+  // Returns the TopContainerView.
+  virtual views::View* GetTopContainer() = 0;
+
+  // Returns the LensOverlayView.
+  virtual views::View* GetLensOverlayView() = 0;
 
   // Returns the DownloadBubbleUIController. Returns null if Download Bubble
   // UI is not enabled, or if the download toolbar button does not exist.

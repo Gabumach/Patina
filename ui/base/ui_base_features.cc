@@ -415,6 +415,12 @@ bool IsVariableRefreshRateAlwaysOn() {
 
 BASE_FEATURE(kBubbleMetricsApi, base::FEATURE_DISABLED_BY_DEFAULT);
 
+BASE_FEATURE(kDownloadShelf, "DownloadShelf", base::FEATURE_DISABLED_BY_DEFAULT);
+
+bool UseDownloadShelf() {
+  return base::FeatureList::IsEnabled(kDownloadShelf);
+}
+
 #if BUILDFLAG(IS_WIN)
 BASE_FEATURE(kUseGammaContrastRegistrySettings,
              base::FEATURE_ENABLED_BY_DEFAULT);

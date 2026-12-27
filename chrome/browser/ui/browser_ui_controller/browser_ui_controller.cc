@@ -277,6 +277,12 @@ std::vector<StatusBubble*> BrowserUiController::GetStatusBubbles() {
   return window_->GetStatusBubbles();
 }
 
+void BrowserUiController::UpdateDownloadShelfVisibility(bool visible) {
+  for (StatusBubble* status_bubble : GetStatusBubbles()) {
+    status_bubble->UpdateDownloadShelfVisibility(visible);
+  }
+}
+
 void BrowserUiController::UpdateWindowForLoadingStateChanged(
     content::WebContents* source,
     bool should_show_loading_ui) {

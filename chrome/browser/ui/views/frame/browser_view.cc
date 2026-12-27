@@ -46,6 +46,7 @@
 #include "chrome/browser/desktop_to_mobile_promos/promos_utils.h"
 #include "chrome/browser/devtools/devtools_ui_controller.h"
 #include "chrome/browser/devtools/devtools_window.h"
+#include "chrome/browser/download/bubble/download_bubble_prefs.h"
 #include "chrome/browser/enterprise/data_protection/data_protection_navigation_observer.h"
 #include "chrome/browser/enterprise/data_protection/data_protection_overlay_view.h"
 #include "chrome/browser/enterprise/watermark/settings.h"
@@ -85,6 +86,7 @@
 #include "chrome/browser/ui/browser_element_identifiers.h"
 #include "chrome/browser/ui/browser_init_state.h"
 #include "chrome/browser/ui/browser_tabstrip.h"
+#include "chrome/browser/ui/browser_ui_controller/browser_ui_controller.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_features.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/create_browser_window.h"
@@ -151,6 +153,7 @@
 #include "chrome/browser/ui/views/bubble_anchor_util_views.h"
 #include "chrome/browser/ui/views/color_provider_browser_helper.h"
 #include "chrome/browser/ui/views/download/download_in_progress_dialog_view.h"
+#include "chrome/browser/ui/views/download/download_shelf_view.h"
 #include "chrome/browser/ui/views/exclusive_access/exclusive_access_bubble_views.h"
 #include "chrome/browser/ui/views/exclusive_access/exclusive_access_bubble_views_context.h"
 #include "chrome/browser/ui/views/extensions/extension_keybinding_registry_views.h"
@@ -1145,6 +1148,7 @@ BrowserView::~BrowserView() {
   toolbar_ = nullptr;
   top_container_separator_ = nullptr;
   find_bar_host_view_ = nullptr;
+  download_shelf_ = nullptr;
   infobar_container_ = nullptr;
   multi_contents_view_ = nullptr;
   main_shadow_overlay_ = nullptr;
@@ -1214,6 +1218,10 @@ BrowserView* BrowserView::GetBrowserViewForBrowser(
     return nullptr;
   }
   return GetBrowserViewForNativeWindow(browser->GetWindow()->GetNativeWindow());
+}
+
+void BrowserView::SetDownloadShelfForTest(DownloadShelf* download_shelf) {
+  download_shelf_ = download_shelf;
 }
 
 // static
@@ -3178,6 +3186,50 @@ ShowTranslateBubbleResult BrowserView::ShowTranslateBubble(
   return ShowTranslateBubbleResult::kSuccess;
 }
 
+void BrowserView::SetDownloadShelfVisible(bool visible) {
+  DCHECK(download_shelf_);
+  BrowserUiController::From(browser_)->UpdateDownloadShelfVisibility(visible);
+
+  // SetDownloadShelfVisible can force-close the shelf, so make sure we lay out
+  // everything correctly, as if the animation had finished. This doesn't
+  // matter for showing the shelf, as the show animation will do it.
+  ToolbarSizeChanged(false);
+}
+
+bool BrowserView::IsDownloadShelfVisible() const {
+  return download_shelf_ && download_shelf_->IsShowing();
+}
+
+DownloadShelf* BrowserView::GetDownloadShelf() {
+#if BUILDFLAG(IS_CHROMEOS)
+  // ChromeOS uses download notifications instead of the desktop shelf.
+  return nullptr;
+#else
+  // Don't show download shelf if download bubble is enabled, except that the
+  // shelf is already showing (this can happen if prefs were changed at
+  // runtime).
+  if (download::ShouldShowDownloadBubble(browser_->GetProfile()) &&
+      !download_shelf_) {
+    return nullptr;
+  }
+  if (!download_shelf_) {
+    download_shelf_ =
+        AddChildView(std::make_unique<DownloadShelfView>(browser_.get(), this));
+    GetBrowserViewLayout()->set_download_shelf(download_shelf_->GetView());
+    EnsureFocusOrder();
+  }
+  return download_shelf_;
+#endif  // BUILDFLAG(IS_CHROMEOS)
+}
+
+views::View* BrowserView::GetTopContainer() {
+  return top_container_;
+}
+
+views::View* BrowserView::GetLensOverlayView() {
+  return multi_contents_view_->GetViewByID(VIEW_ID_LENS_OVERLAY);
+}
+
 DownloadBubbleUIController* BrowserView::GetDownloadBubbleUIController() {
 #if !BUILDFLAG(IS_CHROMEOS)
   if (auto* download_controller =
@@ -3911,6 +3963,14 @@ void BrowserView::EnsureFocusOrder() {
     infobar_container_->InsertAfterInFocusList(top_container_);
   }
 
+  // We want the download shelf to come after the contents container (which also
+  // contains the debug console, etc.) This prevents it from intruding into the
+  // focus order, but makes it easily accessible by using SHIFT-TAB (reverse
+  // focus traversal) from the toolbar/omnibox.
+  if (download_shelf_ && multi_contents_view_) {
+    download_shelf_->GetView()->InsertAfterInFocusList(multi_contents_view_);
+  }
+
 #if DCHECK_IS_ON()
   // Make sure we didn't create any cycles in the focus order.
   CheckFocusListForCycles(top_container_);
@@ -4529,6 +4589,9 @@ void BrowserView::GetAccessiblePanes(std::vector<views::View*>* panes) {
   }
   if (side_panel_) {
     panes->push_back(side_panel_);
+  }
+  if (download_shelf_) {
+    panes->push_back(download_shelf_->GetView());
   }
   for (views::View* pane : multi_contents_view_->GetAccessiblePanes()) {
     panes->push_back(pane);
@@ -5406,7 +5469,7 @@ bool BrowserView::MaybeShowBookmarkBar(WebContents* contents) {
 
 bool BrowserView::MaybeShowInfoBar(WebContents* contents) {
   // TODO(beng): Remove this function once the interface between
-  //             InfoBarContainer and WebContents and this
+  //             InfoBarContainer, DownloadShelfView and WebContents and this
   //             view is sorted out.
   return true;
 }
@@ -6020,6 +6083,23 @@ bool BrowserView::FindCommandIdForAccelerator(
 // BrowserView, ExclusiveAccessContext implementation:
 Profile* BrowserView::GetProfile() const {
   return browser_->GetProfile();
+}
+
+void BrowserView::UnhideDownloadShelf() {
+  if (download_shelf_) {
+    download_shelf_->Unhide();
+  }
+}
+
+void BrowserView::HideDownloadShelf() {
+  if (download_shelf_) {
+    download_shelf_->Hide();
+  }
+
+  std::vector<StatusBubble*> status_bubbles = GetStatusBubbles();
+  for (StatusBubble* status_bubble : status_bubbles) {
+    status_bubble->Hide();
+  }
 }
 
 void BrowserView::OnGlobalErrorsChanged() {

@@ -24,6 +24,7 @@
 #include "chrome/browser/apps/app_service/app_service_proxy_factory.h"
 #include "chrome/browser/bookmarks/bookmark_model_factory.h"
 #include "chrome/browser/download/bubble/download_bubble_ui_controller.h"
+#include "chrome/browser/download/download_shelf.h"
 #include "chrome/browser/extensions/extension_util.h"
 #include "chrome/browser/file_system_access/file_system_access_features.h"
 #include "chrome/browser/policy/profile_policy_connector.h"
@@ -378,6 +379,9 @@ void ShowDownloads(BrowserWindowInterface* browser) {
     browser_window->GetDownloadBubbleUIController()
         ->GetDownloadDisplayController()
         ->HideBubble();
+  }
+  if (browser_window && browser_window->IsDownloadShelfVisible()) {
+    browser_window->GetDownloadShelf()->Close();
   }
 #endif
   ShowSingletonTabOverwritingNTP(browser, GURL(kChromeUIDownloadsURL));

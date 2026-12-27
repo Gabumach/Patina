@@ -1,4 +1,4 @@
-// Copyright 2022 The Chromium Authors
+// Copyright 2026 The Chromium Authors and Alex313031
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
@@ -9,6 +9,7 @@
 #include "chrome/browser/headless/headless_mode_util.h"
 #include "chrome/common/pref_names.h"
 #include "components/prefs/pref_service.h"
+#include "ui/base/ui_base_features.h"
 
 namespace download {
 
@@ -16,6 +17,9 @@ bool ShouldShowDownloadBubble(Profile* profile) {
   // There is no need to display download bubble in headless mode. This prevents
   // http://crbug.com/379994807 but also makes sense on other platforms.
   if (headless::IsHeadlessMode()) {
+    return false;
+  }
+  if (features::UseDownloadShelf()) {
     return false;
   }
   // If the download UI is disabled by at least one extension, do not show the
