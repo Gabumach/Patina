@@ -30,11 +30,13 @@
 #include "third_party/skia/include/core/SkPathBuilder.h"
 #include "third_party/skia/include/core/SkRRect.h"
 #include "ui/base/theme_provider.h"
+#include "ui/classic/classic_era.h"
 #include "ui/gfx/animation/tween.h"
 #include "ui/gfx/canvas.h"
 #include "ui/gfx/favicon_size.h"
 #include "ui/gfx/geometry/insets.h"
 #include "ui/gfx/geometry/skia_conversions.h"
+#include "ui/gfx/image/image_skia_operations.h"
 #include "ui/gfx/scoped_canvas.h"
 #include "ui/views/controls/separator.h"
 #include "ui/views/widget/widget.h"
@@ -358,22 +360,177 @@ std::optional<SkPath> HorizontalTabStyleViews::GetChildClipPath(
 }
 
 void HorizontalTabStyleViews::PaintTab(gfx::Canvas* canvas) const {
-  std::optional<int> active_tab_fill_id;
-  if (delegate_->GetView()->GetThemeProvider()->HasCustomImage(
-          IDR_THEME_TOOLBAR)) {
-    active_tab_fill_id = IDR_THEME_TOOLBAR;
-  }
-  BrowserFrameView* const browser_frame_view = GetBrowserFrameView();
-  const std::optional<int> inactive_tab_fill_id =
-      browser_frame_view ? browser_frame_view->GetCustomBackgroundId(
-                               BrowserFrameActiveState::kUseCurrent)
-                         : std::nullopt;
+  // Chrome 5 tabs: drawn from pictures instead of 156's rounded shape.
+  PaintClassicTab(canvas);
 
-  if (active_tab_fill_id.has_value() || inactive_tab_fill_id.has_value()) {
-    PaintTabBackgroundWithImages(canvas, active_tab_fill_id,
-                                 inactive_tab_fill_id);
-  } else {
-    PaintTabBackground(canvas, IsHoverAnimationActive(), std::nullopt);
+  // 156's original drawing, kept for reference:
+  // std::optional<int> active_tab_fill_id;
+  // if (delegate_->GetView()->GetThemeProvider()->HasCustomImage(
+  //         IDR_THEME_TOOLBAR)) {
+  //   active_tab_fill_id = IDR_THEME_TOOLBAR;
+  // }
+  // BrowserFrameView* const browser_frame_view = GetBrowserFrameView();
+  // const std::optional<int> inactive_tab_fill_id =
+  //     browser_frame_view ? browser_frame_view->GetCustomBackgroundId(
+  //                              BrowserFrameActiveState::kUseCurrent)
+  //                        : std::nullopt;
+  //
+  // if (active_tab_fill_id.has_value() || inactive_tab_fill_id.has_value()) {
+  //   PaintTabBackgroundWithImages(canvas, active_tab_fill_id,
+  //                                inactive_tab_fill_id);
+  // } else {
+  //   PaintTabBackground(canvas, IsHoverAnimationActive(), std::nullopt);
+  // }
+}
+
+// Chrome 5's tab drawing, ported from Chrome 5's tab_renderer.cc
+// (PaintActiveTabBackground() and PaintInactiveTabBackground()).
+//
+// A Chrome 5 tab is two layers:
+//  1. The fill: a picture (the toolbar picture for the selected tab, the
+//     background-tab picture for the others), cut to the tab's slanted shape
+//     by two mask pictures, IDR_TAB_ALPHA_LEFT and IDR_TAB_ALPHA_RIGHT.
+//  2. The outline pictures on top: a left edge, a tiled middle, a right edge.
+void HorizontalTabStyleViews::PaintClassicTab(gfx::Canvas* canvas) const {
+  const views::View* const view = delegate_->GetView();
+  const ui::ThemeProvider* const tp = view->GetThemeProvider();
+  const views::Widget* const widget = view->GetWidget();
+  BrowserWindowInterface* const browser_window =
+      delegate_->GetBrowserWindowInterface();
+  BrowserView* const browser_view =
+      browser_window ? BrowserView::GetBrowserViewForBrowser(browser_window)
+                     : nullptr;
+  if (!tp || !widget || !browser_view) {
+    return;
+  }
+
+  // Chrome 5: the top 2 px of the middle part are the outline's shadow, not
+  // fill (tab_renderer.cc kDropShadowHeight). 4 px in Chrome 25.
+  const int drop_shadow_height = classic::Numbers().tab_shadow_height;
+  // How far tabs reach down over the toolbar's top edge (1 px, as in Chrome 5).
+  const int toolbar_overlap =
+      GetLayoutConstant(LayoutConstant::kTabstripToolbarOverlap);
+  const int width = view->width();
+  const int height = view->height();
+  const bool active =
+      GetSelectionState() == TabStyle::TabSelectionState::kActive;
+
+  // Which picture fills a background tab, and which part of it, so that it
+  // lines up with the frame behind it (Chrome 5's `offset` and
+  // background_offset_).
+  const int background_tab_id =
+      ThemedBackground::GetClassicBackgroundTabImageId(view, browser_view);
+  const gfx::Point offset =
+      ThemedBackground::GetClassicFrameImageOrigin(view, browser_view);
+
+  const gfx::ImageSkia* const alpha_left =
+      tp->GetImageSkiaNamed(IDR_TAB_ALPHA_LEFT);
+  const gfx::ImageSkia* const alpha_right =
+      tp->GetImageSkiaNamed(IDR_TAB_ALPHA_RIGHT);
+  const int left_width = alpha_left->width();
+  const int right_width = alpha_right->width();
+  const int image_height = alpha_left->height();  // 27 px in Chrome 5.
+
+  // Chrome 5's fill, step by step (tab_renderer.cc):
+  //  - left edge: a piece of the picture, cut to shape with the left mask,
+  //  - right edge: the same with the right mask,
+  //  - middle: a plain rectangle of the picture, starting below the shadow.
+  // `picture_y` is the row of the picture that lands on the tab's top row.
+  auto paint_fill = [&](int image_id, int picture_y) {
+    const gfx::ImageSkia& picture = *tp->GetImageSkiaNamed(image_id);
+
+    const gfx::ImageSkia left_piece = gfx::ImageSkiaOperations::CreateTiledImage(
+        picture, offset.x(), picture_y, left_width, image_height);
+    canvas->DrawImageInt(
+        gfx::ImageSkiaOperations::CreateMaskedImage(left_piece, *alpha_left),
+        0, 0);
+
+    const gfx::ImageSkia right_piece =
+        gfx::ImageSkiaOperations::CreateTiledImage(
+            picture, offset.x() + width - right_width, picture_y, right_width,
+            image_height);
+    canvas->DrawImageInt(
+        gfx::ImageSkiaOperations::CreateMaskedImage(right_piece, *alpha_right),
+        width - right_width, 0);
+
+    canvas->TileImageInt(picture, offset.x() + left_width,
+                         picture_y + drop_shadow_height, left_width,
+                         drop_shadow_height, width - left_width - right_width,
+                         image_height - drop_shadow_height);
+  };
+
+  // The toolbar picture's row on this tab's top edge. The toolbar works it out
+  // the same way, so the selected tab and the toolbar join without a seam.
+  const int toolbar_picture_y =
+      ThemedBackground::GetClassicToolbarImageOrigin(view, browser_view).y();
+
+  // On glass, Chrome 25's background tabs are a little see-through.
+  const int opacity_on_glass = classic::Numbers().glass_tab_opacity;
+  const bool see_through =
+      !active && ThemedBackground::IsClassicGlass(view, browser_view) &&
+      opacity_on_glass < 255;
+  if (see_through) {
+    // First cut this tab's shape out of the neighbor it lies over. Otherwise
+    // the two would add up there. (Chrome 25 painted all of them and then faded
+    // the whole strip.)
+    gfx::ScopedCanvas scoped_canvas(canvas);
+    canvas->ClipRect(gfx::Rect(0, 0, width, height - toolbar_overlap));
+    cc::PaintFlags cut_out;
+    cut_out.setBlendMode(SkBlendMode::kDstOut);
+    canvas->DrawImageInt(*alpha_left, 0, 0, cut_out);
+    canvas->DrawImageInt(*alpha_right, width - right_width, 0, cut_out);
+    cut_out.setColor(SK_ColorBLACK);
+    canvas->DrawRect(gfx::Rect(left_width, drop_shadow_height,
+                               width - left_width - right_width, height),
+                     cut_out);
+  }
+  if (see_through) {
+    canvas->SaveLayerAlpha(static_cast<uint8_t>(opacity_on_glass));
+  }
+
+  // 1. The fill.
+  {
+    gfx::ScopedCanvas scoped_canvas(canvas);
+    // Background tabs stop above the toolbar's top line, so they look like
+    // they sit behind it. Only the selected tab joins the toolbar.
+    if (!active) {
+      canvas->ClipRect(gfx::Rect(0, 0, width, height - toolbar_overlap));
+    }
+
+    if (active) {
+      // The toolbar picture, lined up with the toolbar under the tab so the
+      // two look like one piece.
+      paint_fill(IDR_THEME_TOOLBAR, toolbar_picture_y);
+    } else {
+      // Background tabs: the picture lines up with the frame behind them.
+      paint_fill(background_tab_id, offset.y());
+
+      // Hover: 156 fades the selected tab's fill in over a background tab
+      // while the mouse is over it. Chrome 5 showed a glow; this is close.
+      const float opacity = GetCurrentActiveOpacity();
+      if (opacity > 0) {
+        canvas->SaveLayerAlpha(base::ClampRound<uint8_t>(opacity * 0xff));
+        paint_fill(IDR_THEME_TOOLBAR, toolbar_picture_y);
+        canvas->Restore();
+      }
+    }
+  }
+
+  // 2. The outline pictures, drawn over the fill.
+  const gfx::ImageSkia* const left = tp->GetImageSkiaNamed(
+      active ? IDR_TAB_ACTIVE_LEFT : IDR_TAB_INACTIVE_LEFT);
+  const gfx::ImageSkia* const center = tp->GetImageSkiaNamed(
+      active ? IDR_TAB_ACTIVE_CENTER : IDR_TAB_INACTIVE_CENTER);
+  const gfx::ImageSkia* const right = tp->GetImageSkiaNamed(
+      active ? IDR_TAB_ACTIVE_RIGHT : IDR_TAB_INACTIVE_RIGHT);
+  canvas->DrawImageInt(*left, 0, 0);
+  canvas->TileImageInt(*center, left->width(), 0,
+                       width - left->width() - right->width(),
+                       center->height());
+  canvas->DrawImageInt(*right, width - right->width(), 0);
+
+  if (see_through) {
+    canvas->Restore();
   }
 }
 

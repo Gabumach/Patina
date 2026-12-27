@@ -26,6 +26,7 @@
 #include "chrome/browser/ui/views/omnibox/omnibox_text_view.h"
 #include "chrome/browser/ui/views/omnibox/remove_suggestion_bubble.h"
 #include "chrome/grit/generated_resources.h"
+#include "chrome/grit/theme_resources.h"
 #include "components/omnibox/browser/autocomplete_match_type.h"
 #include "components/omnibox/browser/omnibox.mojom-shared.h"
 #include "components/omnibox/browser/omnibox_client.h"
@@ -38,6 +39,7 @@
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/metadata/metadata_header_macros.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
+#include "ui/base/resource/resource_bundle.h"
 #include "ui/base/ui_base_features.h"
 #include "ui/base/window_open_disposition.h"
 #include "ui/color/color_id.h"
@@ -94,7 +96,35 @@ class OmniboxResultViewButton : public views::ImageButton {
 BEGIN_METADATA(OmniboxResultViewButton)
 END_METADATA
 
-constexpr float kIPHBackgroundBorderRadius = 8;
+// Chrome 5: AutocompleteResultView::GetIcon(). Every icon comes in a second
+// version for the selected row, which has a dark background.
+int GetClassicIcon(const AutocompleteMatch& match,
+                   bool is_bookmark,
+                   bool selected) {
+  if (is_bookmark) {
+    return selected ? IDR_O2_STAR_SELECTED : IDR_O2_STAR;
+  }
+  switch (match.type) {
+    case omnibox::AutocompleteMatchType::kHistoryTitle:
+    case omnibox::AutocompleteMatchType::kHistoryBody:
+    case omnibox::AutocompleteMatchType::kHistoryKeyword:
+    case omnibox::AutocompleteMatchType::kHistoryEmbeddings:
+      return selected ? IDR_O2_HISTORY_SELECTED : IDR_O2_HISTORY;
+    // Not in Chrome 5: suggestions that do something else than open a page.
+    case omnibox::AutocompleteMatchType::kPedal:
+    case omnibox::AutocompleteMatchType::kHistoryCluster:
+      return selected ? IDR_O2_MORE_SELECTED : IDR_O2_MORE;
+    case omnibox::AutocompleteMatchType::kStarterPack:
+    case omnibox::AutocompleteMatchType::kFeaturedEnterpriseSearch:
+      return selected ? IDR_O2_SEARCH_SELECTED : IDR_O2_SEARCH;
+    default:
+      break;
+  }
+  if (AutocompleteMatch::IsSearchType(match.type)) {
+    return selected ? IDR_O2_SEARCH_SELECTED : IDR_O2_SEARCH;
+  }
+  return selected ? IDR_O2_GLOBE_SELECTED : IDR_O2_GLOBE;
+}
 
 }  // namespace
 
@@ -336,21 +366,20 @@ std::unique_ptr<views::Background> OmniboxResultView::GetPopupCellBackground(
     return nullptr;
   }
 
-  if (part_state == OmniboxPartState::IPH) {
-    return views::CreateRoundedRectBackground(
-        GetOmniboxBackgroundColorId(part_state),
-        /*radius=*/kIPHBackgroundBorderRadius,
-        /*for_border_thickness=*/0);
-  }
-
-  const float half_row_height = OmniboxMatchCellView::kRowHeight / 2;
-  gfx::RoundedCornersF radii = {0, half_row_height, half_row_height, 0};
-  return views::CreateRoundedRectBackground(
-      GetOmniboxBackgroundColorId(part_state), radii);
+  // Chrome 5 fills the whole row. 156 originally: rounded on the right.
+  return views::CreateSolidBackground(GetOmniboxBackgroundColorId(part_state));
 }
 
 void OmniboxResultView::SetMatch(const AutocompleteMatch& match) {
-  match_ = match.GetMatchWithContentsAndDescriptionPossiblySwapped();
+  // Chrome 5 always has the address first and the title after it. 156
+  // originally: GetMatchWithContentsAndDescriptionPossiblySwapped()
+  match_ = match;
+
+  // Chrome 5: PaintMatch() draws the description in gray, whatever it is.
+  for (ACMatchClassification& part : match_.description_class) {
+    part.style = (part.style & ACMatchClassification::MATCH) |
+                 ACMatchClassification::DIM;
+  }
 
   suggestion_view_->SetProperty(views::kMarginsKey,
                                 gfx::Insets::TLBR(0, 0, 0, 0));
@@ -490,30 +519,17 @@ void OmniboxResultView::ApplyThemeAndRefreshIcons(bool force_reapply_styles) {
         match_.IsIphSuggestion() || match_.IsToolbelt()
             ? kColorOmniboxResultsTextDimmed
             : kColorOmniboxText);
-  } else if (force_reapply_styles || PrefersHighContrast(this)) {
-    // Normally, OmniboxTextView caches its appearance, but in high contrast,
-    // selected-ness changes the text colors, so the styling of the text part of
-    // the results needs to be recomputed.
+  } else {
+    // 156 originally: only in high contrast. In Chrome 5 the selected row has
+    // other text colors (white on blue), so always do it.
     suggestion_view_->content()->ReapplyStyling();
     suggestion_view_->description()->ReapplyStyling();
   }
 
   button_row_->SetThemeState(GetThemeState());
 
-  // The selection indicator indicates when the suggestion is focused. Do not
-  // show the selection indicator if an auxiliary button is selected.
-  if (match_.HasInstantKeyword(
-          popup_view_->controller()->client()->GetTemplateURLService())) {
-    const auto line_state = popup_view_->GetSelection().state;
-    selection_indicator_->SetVisible(
-        selected &&
-        (line_state == OmniboxPopupSelection::LineState::kNormal ||
-         line_state == OmniboxPopupSelection::LineState::kKeywordMode));
-  } else {
-    selection_indicator_->SetVisible(
-        selected && popup_view_->GetSelection().state ==
-                        OmniboxPopupSelection::LineState::kNormal);
-  }
+  // Chrome 5 has no line at the left of the selected row.
+  selection_indicator_->SetVisible(false);
 
   if (suggestion_view_->iph_link_view()->GetVisible()) {
     views::FocusRing::Get(suggestion_view_->iph_link_view())->Refresh();
@@ -674,25 +690,9 @@ void OmniboxResultView::OpenIphLink() {
 }
 
 gfx::Image OmniboxResultView::GetIcon() const {
-  // Usually, use kColorOmniboxResultsIcon[Selected] for icon color. Except for
-  // history cluster suggestions which want to stand out. They reuse the
-  // kColorOmniboxResultsUrl[Selected] color which is intended for the URL text
-  // in suggestion texts.
-  ui::ColorId vector_icon_color_id;
-  if (match_.type == omnibox::AutocompleteMatchType::kStarterPack ||
-      match_.type ==
-          omnibox::AutocompleteMatchType::kFeaturedEnterpriseSearch) {
-    vector_icon_color_id = kColorOmniboxResultsStarterPackIcon;
-  } else if (match_.type == omnibox::AutocompleteMatchType::kHistoryCluster ||
-             match_.type == omnibox::AutocompleteMatchType::kPedal) {
-    vector_icon_color_id = kColorOmniboxAnswerIconGM3Foreground;
-  } else {
-    vector_icon_color_id = GetMatchSelected() ? kColorOmniboxResultsIconSelected
-                                              : kColorOmniboxResultsIcon;
-  }
-
-  return popup_view_->GetMatchIcon(
-      match_, GetColorProvider()->GetColor(vector_icon_color_id));
+  return ui::ResourceBundle::GetSharedInstance().GetImageNamed(GetClassicIcon(
+      match_, popup_view_->controller()->edit_model()->IsStarredMatch(match_),
+      GetThemeState() == OmniboxPartState::SELECTED));
 }
 
 void OmniboxResultView::UpdateHoverState() {

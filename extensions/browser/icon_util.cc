@@ -23,7 +23,7 @@ namespace extensions {
 #if BUILDFLAG(IS_ANDROID)
 constexpr int kActionIconSize = extension_misc::EXTENSION_ICON_MINI;
 #else
-constexpr int kActionIconSize = extension_misc::EXTENSION_ICON_BITTY;
+constexpr int kActionIconSize = extension_misc::EXTENSION_ICON_ACTION;
 #endif
 // LINT.ThenChange(/extensions/browser/extension_action.cc:ActionIconSize)
 

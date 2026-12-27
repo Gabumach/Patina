@@ -725,6 +725,8 @@ void FindBarHost::AnimationProgressed(const gfx::Animation* animation) {
   // This call makes sure |view_| appears in the right location, the size and
   // shape is correct and that it slides in the right direction.
   view_->SetPosition(gfx::Point(0, view_offset));
+  // Chrome 5: it looks different while it slides, see FindBarView::OnPaint().
+  view_->SchedulePaint();
 }
 
 void FindBarHost::AnimationEnded(const gfx::Animation* animation) {

@@ -32,6 +32,7 @@ class Range;
 }
 
 namespace views {
+class Label;
 class Painter;
 class Separator;
 class Textfield;
@@ -94,6 +95,10 @@ class FindBarView : public views::BoxLayoutView,
   // don't have focus.
   bool ContainsFocus() const;
 
+  // Chrome 5: paints the pictures behind everything.
+  void OnPaint(gfx::Canvas* canvas) override;
+  void OnThemeChanged() override;
+
   // views::View:
   bool OnMousePressed(const ui::MouseEvent& event) override;
   gfx::Size CalculatePreferredSize(
@@ -130,6 +135,16 @@ class FindBarView : public views::BoxLayoutView,
   // Updates the appearance for the match count label.
   void UpdateMatchCountAppearance(bool no_match);
 
+  // Chrome 5's find bar, in classic_find_bar.cc. Called last when the find bar
+  // is made: gives the parts their old pictures, colors and places.
+  void ApplyClassicStyle();
+  void UpdateClassicPictures();
+  // `match_count_text_`, for code that only needs to know it's a label.
+  views::Label* match_count_label() const;
+  gfx::Size GetClassicPreferredSize() const;
+  // Where the number of matches is red because there are none.
+  gfx::Rect GetClassicMatchCountBounds() const;
+
   // Returns the color for the icons on the buttons per the current NativeTheme.
   SkColor GetTextColorForIcon();
 
@@ -149,6 +164,9 @@ class FindBarView : public views::BoxLayoutView,
   raw_ptr<views::ImageButton> find_previous_button_;
   raw_ptr<views::ImageButton> find_next_button_;
   raw_ptr<views::ImageButton> close_button_;
+
+  // Chrome 5: the number of matches has a red background.
+  bool classic_no_match_ = false;
 };
 
 BEGIN_VIEW_BUILDER(/* no export */, FindBarView, views::BoxLayoutView)

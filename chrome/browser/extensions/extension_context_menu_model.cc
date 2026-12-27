@@ -876,9 +876,10 @@ void ExtensionContextMenuModel::InitMenuWithFeature(
                                              : vector_icons::kBusinessOldIcon,
                                          ui::kColorIcon, 16));
     } else {
-      int message_id = is_pinned_
-                           ? IDS_EXTENSIONS_CONTEXT_MENU_UNPIN_FROM_TOOLBAR
-                           : IDS_EXTENSIONS_CONTEXT_MENU_PIN_TO_TOOLBAR;
+      int message_id = is_pinned_ ? IDS_CLASSIC_EXTENSION_HIDE_BUTTON
+                                  : IDS_CLASSIC_EXTENSION_SHOW_BUTTON;
+      // 156 originally: IDS_EXTENSIONS_CONTEXT_MENU_UNPIN_FROM_TOOLBAR and
+      // IDS_EXTENSIONS_CONTEXT_MENU_PIN_TO_TOOLBAR
       AddItemWithStringId(TOGGLE_VISIBILITY, message_id);
     }
     SetElementIdentifierAt(GetIndexOfCommandId(TOGGLE_VISIBILITY).value(),

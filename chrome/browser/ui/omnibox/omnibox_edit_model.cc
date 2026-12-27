@@ -1257,49 +1257,10 @@ void OmniboxEditModel::OnSetFocus(bool control_down) {
 
 void OmniboxEditModel::StartZeroSuggestRequest(
     bool user_clobbered_permanent_text) {
-  // In Full WebUI mode, the WebUI searchbox manages zero-suggest queries
-  // directly via `SearchboxHandler`.
-  if (view_ && view_->IsFullWebUIOmnibox()) {
-    return;
-  }
-
-  // Early exit if a query is already in progress or the popup is already open.
-  // This is what allows this method to be called multiple times in multiple
-  // code locations without harm.
-  if (!autocomplete_controller()->done() || controller_->IsPopupOpen()) {
-    return;
-  }
-
-  // Early exit if the page has not loaded yet, so we don't annoy users.
-  if (!controller_->client()->CurrentPageExists()) {
-    return;
-  }
-
-  // Early exit if the user already has a navigation or search query in mind.
-  if (user_input_in_progress_ && !user_clobbered_permanent_text) {
-    return;
-  }
-
-  TRACE_EVENT0("omnibox", "OmniboxEditModel::StartZeroSuggestRequest");
-
-  // Send the textfield contents exactly as-is, as otherwise the verbatim
-  // match can be wrong. The full page URL is anyways in set_current_url().
-  // Don't attempt to use https as the default scheme for these requests.
-  input_ = AutocompleteInput(
-      GetText(), GetPageClassification(),
-      controller_->client()->GetSchemeClassifier(),
-      /*should_use_https_as_default_scheme=*/false,
-      controller_->client()->GetHttpsPortForTesting(),
-      controller_->client()->IsUsingFakeHttpsForHttpsUpgradeTesting());
-  input_.set_current_url(controller_->client()->GetURL());
-  input_.set_current_title(controller_->client()->GetTitle());
-  input_.set_focus_type(metrics::OmniboxFocusType::INTERACTION_FOCUS);
-  // Set the lens overlay suggest inputs, if available.
-  if (std::optional<lens::proto::LensOverlaySuggestInputs> suggest_inputs =
-          controller_->client()->GetLensOverlaySuggestInputs()) {
-    input_.set_lens_overlay_suggest_inputs(*suggest_inputs);
-  }
-  controller_->StartAutocomplete(input_);
+  // Chrome 5 suggests nothing until you type. 156 originally: opened the list
+  // with your recent searches here, when you click the address bar or empty it.
+  // The Down key still opens it for the text in the bar, see
+  // MaybeStartQueryForPopup().
 }
 
 void OmniboxEditModel::SetCaretVisibility(bool visible) {

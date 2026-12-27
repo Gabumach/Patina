@@ -384,6 +384,12 @@ class VIEWS_EXPORT TreeView : public View,
                           const gfx::Rect& node_bounds,
                           bool expanded);
 
+  // Paints the lines that connect the node to its parent.
+  void PaintClassicLines(gfx::Canvas* canvas,
+                         InternalNode* node,
+                         const gfx::Rect& bounds,
+                         int depth);
+
   // Paints the icon for the specified |node| in |bounds| to |canvas|.
   void PaintNodeIcon(gfx::Canvas* canvas,
                      InternalNode* node,

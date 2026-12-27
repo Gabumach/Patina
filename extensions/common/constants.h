@@ -282,6 +282,8 @@ inline constexpr ExtensionIcons EXTENSION_ICON_SMALLISH = 24;
 // 20dp isn't provided by the developers, so we are sacrificing some quality due
 // to downscaling.
 inline constexpr ExtensionIcons EXTENSION_ICON_MINI = 20;
+// Chrome 5 to 52: the icon on an extension's button in the toolbar.
+inline constexpr ExtensionIcons EXTENSION_ICON_ACTION = 19;
 inline constexpr ExtensionIcons EXTENSION_ICON_BITTY = 16;
 inline constexpr ExtensionIcons EXTENSION_ICON_INVALID = 0;
 

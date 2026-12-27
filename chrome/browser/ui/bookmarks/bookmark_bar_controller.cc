@@ -6,18 +6,15 @@
 
 #include "base/feature_list.h"
 #include "base/types/to_address.h"
-#include "chrome/browser/bookmarks/bookmark_model_factory.h"
 #include "chrome/browser/defaults.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/search/search.h"
-#include "chrome/browser/tab_group_sync/tab_group_sync_service_factory.h"
 #include "chrome/browser/ui/bookmarks/bookmark_bar.h"
 #include "chrome/browser/ui/bookmarks/bookmark_utils.h"
 #include "chrome/browser/ui/browser_window.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/fullscreen/browser_window_fullscreen_controller.h"
 #include "chrome/browser/ui/sad_tab.h"
-#include "chrome/browser/ui/tabs/saved_tab_groups/saved_tab_group_utils.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/ui_features.h"
 #include "chrome/browser/ui/user_education/browser_user_education_interface.h"
@@ -26,12 +23,11 @@
 #include "chrome/browser/ui/webui/ntp/new_tab_ui.h"
 #include "chrome/common/pref_names.h"
 #include "chrome/common/url_constants.h"
-#include "components/bookmarks/browser/bookmark_model.h"
+#include "chrome/common/webui_url_constants.h"
 #include "components/bookmarks/common/bookmark_bar_visibility_state.h"
 #include "components/bookmarks/common/bookmark_pref_names.h"
 #include "components/feature_engagement/public/feature_constants.h"
 #include "components/prefs/pref_service.h"
-#include "components/saved_tab_groups/public/tab_group_sync_service.h"
 #include "components/search/ntp_features.h"
 #include "components/tabs/public/split_tab_data.h"
 #include "components/tabs/public/tab_interface.h"
@@ -39,6 +35,7 @@
 #include "content/public/browser/navigation_entry.h"
 #include "content/public/browser/navigation_handle.h"
 #include "content/public/browser/web_contents.h"
+#include "content/public/common/url_constants.h"
 
 namespace {
 
@@ -59,6 +56,11 @@ bool IsShowingNTP(content::WebContents* web_contents) {
     entry = web_contents->GetController().GetVisibleEntry();
   }
   const GURL& url = entry->GetURL();
+  // Chrome 5's new tab page, chrome://classic-ntp.
+  if (url.SchemeIs(content::kChromeUIScheme) &&
+      url.host() == chrome::kChromeUIClassicNtpHost) {
+    return true;
+  }
   return NewTabUI::IsNewTab(url) || NewTabPageUI::IsNewTabPageOrigin(url) ||
          NewTabPageThirdPartyUI::IsNewTabPageOrigin(url) ||
          search::NavEntryIsInstantNTP(web_contents, entry);
@@ -187,8 +189,7 @@ void BookmarkBarController::ClearForceShowBookmarkBarFlag(ForceShowFlag flag) {
 }
 
 void BookmarkBarController::UpdateBookmarkBarState(StateChangeReason reason) {
-  BookmarkBar::State state =
-      ShouldShowBookmarkBar() ? BookmarkBar::SHOW : BookmarkBar::HIDDEN;
+  BookmarkBar::State state = CalculateBookmarkBarState();
 
   if (state == bookmark_bar_state_) {
     return;
@@ -220,10 +221,10 @@ void BookmarkBarController::OnSplitTabChanged(const SplitTabChange& change) {
   }
 }
 
-bool BookmarkBarController::ShouldShowBookmarkBar() const {
+BookmarkBar::State BookmarkBarController::CalculateBookmarkBarState() const {
   Profile* profile = browser_->GetProfile();
   if (profile->IsGuestSession()) {
-    return false;
+    return BookmarkBar::HIDDEN;
   }
 
   PrefService* prefs = profile->GetPrefs();
@@ -238,62 +239,51 @@ bool BookmarkBarController::ShouldShowBookmarkBar() const {
   if (browser_defaults::bookmarks_enabled && should_show_bar &&
       !BrowserWindowFullscreenController::From(base::to_address(browser_))
            ->ShouldHideUIForFullscreen()) {
-    return true;
+    return BookmarkBar::SHOW;
   }
 
   if (force_show_bookmark_bar_flags_ != ForceShowFlag::kNone) {
-    return true;
+    return BookmarkBar::SHOW;
   }
 
   if (!browser_defaults::bookmarks_enabled) {
-    return false;
+    return BookmarkBar::HIDDEN;
   }
 
   if (base::FeatureList::IsEnabled(
           ntp_features::kNtpSimplificationBookmarkBar)) {
     if (prefs->GetInteger(bookmarks::prefs::kBookmarkBarVisibilityState) ==
         static_cast<int>(bookmarks::BookmarkBarVisibilityState::kAlwaysHide)) {
-      return false;
+      return BookmarkBar::HIDDEN;
     }
   } else {
     if (prefs->IsManagedPreference(bookmarks::prefs::kShowBookmarkBar) &&
         !prefs->GetBoolean(bookmarks::prefs::kShowBookmarkBar)) {
-      return false;
+      return BookmarkBar::HIDDEN;
     }
   }
 
   std::vector<tabs::TabInterface*> tabs = tab_strip_model_->GetForegroundTabs();
   if (tabs.empty()) {
-    return false;
+    return BookmarkBar::HIDDEN;
   }
 
-  bookmarks::BookmarkModel* bookmark_model =
-      BookmarkModelFactory::GetForBrowserContext(profile);
-  const bool has_bookmarks = bookmark_model && bookmark_model->HasBookmarks();
-
-  tab_groups::TabGroupSyncService* tab_group_service =
-      tab_groups::TabGroupSyncServiceFactory::GetForProfile(profile);
-  const bool has_saved_tab_groups =
-      tab_group_service && !tab_group_service->GetAllGroups().empty() &&
-      chrome::ShouldShowTabGroupsInBookmarkBar(profile);
-
-  // The bookmark bar is only shown if the user has added something to it.
-  if (!has_bookmarks && !has_saved_tab_groups) {
-    return false;
-  }
+  // 156 originally: with no bookmarks and no saved tab groups, there was no bar
+  // here. Chrome 5 used the empty bar to explain what it's for.
 
   // Prevent the bookmark bar from showing itself when entering fullscreen if
   // fullscreen is entered through webview (TAB). This creates a consistent
   // experience for split view fullscreen and the rest of the UI.
   const tabs::TabInterface* active_tab = tab_strip_model_->GetActiveTab();
   if (active_tab->GetContents()->IsFullscreen()) {
-    return false;
+    return BookmarkBar::HIDDEN;
   }
 
-  return std::any_of(
+  const bool showing_ntp = std::any_of(
       tabs.begin(), tabs.end(), [](const tabs::TabInterface* tab) {
         return tab->GetContents() && IsShowingNTP(tab->GetContents());
       });
+  return showing_ntp ? BookmarkBar::DETACHED : BookmarkBar::HIDDEN;
 }
 
 void BookmarkBarController::OnTabStripModelChanged(

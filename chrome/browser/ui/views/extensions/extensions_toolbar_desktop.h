@@ -28,9 +28,12 @@
 #include "ui/base/models/image_model.h"
 #include "ui/base/unowned_user_data/scoped_unowned_user_data.h"
 #include "ui/compositor/layer_tree_owner.h"
+#include "ui/views/controls/resize_area_delegate.h"
 #include "ui/views/widget/widget_observer.h"
 
 class BrowserWindowInterface;
+class ClassicExtensionsChevron;
+class ClassicExtensionsGripper;
 class ExtensionsToolbarButton;
 class ToolbarActionViewModel;
 class ExtensionsMenuCoordinator;
@@ -42,7 +45,8 @@ class ExtensionsToolbarDesktop : public ToolbarIconContainerView,
                                  public ExtensionsContainerViews,
                                  public ToolbarActionView::Delegate,
                                  public ExtensionsToolbarViewModel::Delegate,
-                                 public ExtensionsToolbarViewModel::Observer {
+                                 public ExtensionsToolbarViewModel::Observer,
+                                 public views::ResizeAreaDelegate {
   METADATA_HEADER(ExtensionsToolbarDesktop, ToolbarIconContainerView)
 
  public:
@@ -160,6 +164,13 @@ class ExtensionsToolbarDesktop : public ToolbarIconContainerView,
     return extension_with_open_context_menu_id_;
   }
 
+  // The buttons that aren't in the toolbar: hidden ones, and those there is no
+  // room for.
+  std::vector<ToolbarActionsModel::ActionId> GetHiddenClassicButtons();
+
+  // Shows or hides the ">>". The toolbar calls this when its size changes.
+  void UpdateClassicChevron();
+
   int GetNumberOfActionsForTesting() { return model_->action_ids().size(); }
 
   ToolbarButton* GetCloseSidePanelButtonForTesting() {
@@ -222,6 +233,9 @@ class ExtensionsToolbarDesktop : public ToolbarIconContainerView,
                            const gfx::Point& press_pt,
                            const gfx::Point& p) override;
   bool IsFocusOnExtensionAction() const override;
+
+  // views::ResizeAreaDelegate, for the grip in front of the buttons:
+  void OnResize(int resize_amount, bool done_resizing) override;
 
   // ExtensionsToolbarViewModel::Delegate:
   std::unique_ptr<ExtensionActionViewModel> CreateActionViewModel(
@@ -368,6 +382,16 @@ class ExtensionsToolbarDesktop : public ToolbarIconContainerView,
       extensions_button_;
   raw_ptr<ExtensionsRequestAccessButton, DanglingUntriaged>
       request_access_button_ = nullptr;
+
+  // Around the buttons, only in a normal window. (Windows of web apps keep
+  // 156's puzzle piece.)
+  raw_ptr<ClassicExtensionsGripper> classic_gripper_ = nullptr;
+  raw_ptr<ClassicExtensionsChevron> classic_chevron_ = nullptr;
+  raw_ptr<views::View> classic_divider_ = nullptr;
+  // All buttons when you started dragging the grip, the shown ones first, and
+  // how many those were.
+  std::vector<ToolbarActionsModel::ActionId> classic_resize_ids_;
+  int classic_resize_count_ = 0;
 
   // View for every action, does not imply pinned or currently shown.
   ToolbarIcons icons_;

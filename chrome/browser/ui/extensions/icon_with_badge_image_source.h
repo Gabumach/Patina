@@ -70,6 +70,9 @@ class IconWithBadgeImageSource : public gfx::CanvasImageSource {
   // Paints |badge_|, if any, on |canvas|.
   void PaintBadge(gfx::Canvas* canvas);
 
+  // The same, as Chrome 5 and 25 did it.
+  void PaintClassicBadge(gfx::Canvas* canvas);
+
   // Paints a decoration over the base icon to indicate that the action wants to
   // run.
   void PaintPageActionDecoration(gfx::Canvas* canvas);

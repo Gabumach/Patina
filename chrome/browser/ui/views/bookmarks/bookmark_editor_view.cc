@@ -4,6 +4,8 @@
 
 #include "chrome/browser/ui/views/bookmarks/bookmark_editor_view.h"
 
+#include <windows.h>
+
 #include <algorithm>
 #include <set>
 #include <string>
@@ -22,8 +24,10 @@
 #include "chrome/browser/ui/browser_element_identifiers.h"
 #include "chrome/browser/ui/dialogs/browser_dialogs.h"
 #include "chrome/browser/ui/views/chrome_layout_provider.h"
+#include "chrome/browser/ui/views/controls/classic_native_controls.h"
 #include "chrome/grit/generated_resources.h"
 #include "chrome/grit/locale_settings.h"
+#include "chrome/grit/theme_resources.h"
 #include "components/bookmarks/browser/bookmark_model.h"
 #include "components/bookmarks/browser/bookmark_node.h"
 #include "components/bookmarks/browser/bookmark_utils.h"
@@ -32,7 +36,9 @@
 #include "components/history/core/browser/history_service.h"
 #include "components/strings/grit/components_strings.h"
 #include "components/url_formatter/url_fixer.h"
+#include "components/url_formatter/url_formatter.h"
 #include "components/user_prefs/user_prefs.h"
+#include "skia/ext/skia_utils_win.h"
 #include "ui/accessibility/ax_node_data.h"
 #include "ui/base/clipboard/clipboard.h"
 #include "ui/base/l10n/l10n_util.h"
@@ -40,10 +46,13 @@
 #include "ui/base/mojom/dialog_button.mojom.h"
 #include "ui/base/mojom/menu_source_type.mojom-forward.h"
 #include "ui/base/mojom/ui_base_types.mojom-shared.h"
+#include "ui/base/resource/resource_bundle.h"
 #include "ui/events/event.h"
+#include "ui/strings/grit/ui_strings.h"
 #include "ui/views/accessibility/view_accessibility.h"
 #include "ui/views/background.h"
 #include "ui/views/controls/button/md_text_button.h"
+#include "ui/views/controls/focus_ring.h"
 #include "ui/views/controls/label.h"
 #include "ui/views/controls/menu/menu_runner.h"
 #include "ui/views/controls/scroll_view.h"
@@ -77,7 +86,38 @@ namespace {
 
 static const size_t kMaxClipboardTextLength = 500 * 1024;
 
+// Chrome 5: views/standard_layout.h
+constexpr int kPanelMargin = 13;
+constexpr int kRelatedControlHorizontalSpacing = 8;
+constexpr int kRelatedControlVerticalSpacing = 8;
+constexpr int kButtonVEdgeMargin = 6;
+constexpr int kButtonHEdgeMargin = 7;
+constexpr int kRelatedButtonHSpacing = 6;
+constexpr int kUnrelatedControlVerticalSpacing = 20;
+
+// Chrome 5: IDS_EDITBOOKMARK_DIALOG_WIDTH_CHARS and _HEIGHT_LINES, in Segoe UI.
+constexpr gfx::Size kDialogSize(420, 412);
+
 }  // namespace
+
+BookmarkEditorView::EditorTreeModel::EditorTreeModel(
+    std::unique_ptr<EditorNode> root)
+    : ui::TreeNodeModel<EditorNode>(std::move(root)) {}
+
+BookmarkEditorView::EditorTreeModel::~EditorTreeModel() = default;
+
+void BookmarkEditorView::EditorTreeModel::GetIcons(
+    std::vector<ui::ImageModel>* icons) {
+  for (int id : {IDR_CLASSIC_FOLDER_CLOSED, IDR_CLASSIC_FOLDER_OPEN}) {
+    icons->push_back(ui::ImageModel::FromImageSkia(
+        *ui::ResourceBundle::GetSharedInstance().GetImageSkiaNamed(id)));
+  }
+}
+
+std::optional<size_t> BookmarkEditorView::EditorTreeModel::GetIconIndex(
+    ui::TreeModelNode* node) {
+  return tree_view_ && tree_view_->GetSelectedNode() == node ? 1 : 0;
+}
 
 BookmarkEditorView::BookmarkEditorView(
     Profile* profile,
@@ -94,21 +134,20 @@ BookmarkEditorView::BookmarkEditorView(
   DCHECK(!bb_model_->client()->IsNodeManaged(details_.parent_node));
   SetCanResize(true);
   SetModalType(ui::mojom::ModalType::kWindow);
-  SetShowCloseButton(false);
+  // Chrome 5: a normal window with a title bar. (156 originally: a rounded box
+  // over the page, with no title bar or X.)
+  set_use_custom_frame(false);
   SetAcceptCallback(base::BindOnce(&BookmarkEditorView::ApplyEdits,
                                    base::Unretained(this), nullptr));
-  SetTitle(details_.GetWindowTitleId());
-  SetButtonLabel(ui::mojom::DialogButton::kOk,
-                 l10n_util::GetStringUTF16(IDS_SAVE));
-  if (show_tree_) {
-    new_folder_button_ = SetExtraView(std::make_unique<views::MdTextButton>(
-        base::BindRepeating(&BookmarkEditorView::NewFolderButtonPressed,
-                            base::Unretained(this)),
-        l10n_util::GetStringUTF16(IDS_BOOKMARK_EDITOR_NEW_FOLDER_BUTTON)));
-    new_folder_button_->SetEnabled(bb_model_->loaded());
-  }
-  set_margins(ChromeLayoutProvider::Get()->GetDialogInsetsForContentType(
-      views::DialogContentType::kControl, views::DialogContentType::kControl));
+  SetTitle(details_.GetWindowTitleId() == IDS_BOOKMARK_EDITOR_TITLE
+               ? IDS_CLASSIC_BOOKMARK_EDITOR_TITLE
+               : details_.GetWindowTitleId());
+  // The buttons are in AddButtons(), so that they look like Windows' own.
+  SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
+  set_margins(gfx::Insets());
+  SetBackground(views::CreateSolidBackground(
+      skia::COLORREFToSkColor(::GetSysColor(COLOR_3DFACE))));
+  AddAccelerator(ui::Accelerator(ui::VKEY_RETURN, ui::EF_NONE));
   SetProperty(views::kElementIdentifierKey, kBookmarkEditorId);
   Init();
 
@@ -177,12 +216,20 @@ bool BookmarkEditorView::IsDialogButtonEnabled(
 gfx::Size BookmarkEditorView::CalculatePreferredSize(
     const views::SizeBounds& available_size) const {
   if (!show_tree_) {
-    return views::View::CalculatePreferredSize(available_size);
+    // Only the name (and URL): as wide as the big one, as high as needed.
+    return gfx::Size(
+        kDialogSize.width(),
+        GetLayoutManager()->GetPreferredHeightForWidth(this,
+                                                       kDialogSize.width()));
   }
 
-  return gfx::Size(views::Widget::GetLocalizedContentsSize(
-      IDS_EDITBOOKMARK_DIALOG_WIDTH_CHARS,
-      IDS_EDITBOOKMARK_DIALOG_HEIGHT_LINES));
+  return kDialogSize;
+}
+
+bool BookmarkEditorView::AcceleratorPressed(
+    const ui::Accelerator& accelerator) {
+  OkButtonPressed();
+  return true;
 }
 
 void BookmarkEditorView::OnTreeViewSelectionChanged(
@@ -192,7 +239,7 @@ void BookmarkEditorView::OnTreeViewSelectionChanged(
   //
   // The save button is updated through
   // DialogModelChanged()->IsDialogButtonEnabled().
-  DialogModelChanged();
+  UpdateOkButton();
   if (new_folder_button_) {
     new_folder_button_->SetEnabled(IsBookmarkFolderSelected());
   }
@@ -289,11 +336,6 @@ void BookmarkEditorView::ExecuteCommand(int command_id, int event_flags) {
 
 void BookmarkEditorView::Show(gfx::NativeWindow parent) {
   constrained_window::CreateBrowserModalDialogViews(this, parent);
-
-  if (views::View* ok_button = GetOkButton()) {
-    ok_button->SetProperty(views::kElementIdentifierKey,
-                           kBookmarkEditorOkButtonId);
-  }
 
   UserInputChanged();
   if (show_tree_ && bb_model_->loaded()) {
@@ -399,9 +441,10 @@ void BookmarkEditorView::Init() {
 
   views::BoxLayout* layout =
       SetLayoutManager(std::make_unique<views::BoxLayout>(
-          views::BoxLayout::Orientation::kVertical, gfx::Insets(),
-          ChromeLayoutProvider::Get()->GetDistanceMetric(
-              views::DISTANCE_RELATED_CONTROL_VERTICAL)));
+          views::BoxLayout::Orientation::kVertical,
+          gfx::Insets::TLBR(kPanelMargin, kPanelMargin, kButtonVEdgeMargin,
+                            kPanelMargin),
+          kRelatedControlVerticalSpacing));
 
   // The `MOVE` version does not have a title or URL text field.
   if (details_.type != BookmarkEditor::EditDetails::MOVE) {
@@ -416,7 +459,14 @@ void BookmarkEditorView::Init() {
     auto* scroll_view = AddChildView(
         views::TreeView::CreateScrollViewWithTree(std::move(tree_view)));
     layout->SetFlexForView(scroll_view, 1);
+    // Chrome 5: no blue ring when the tree has the focus.
+    if (auto* const ring = views::FocusRing::Get(scroll_view)) {
+      ring->SetHasFocusPredicate(
+          base::BindRepeating([](const views::View*) { return false; }));
+    }
   }
+
+  AddButtons();
 
   if (!show_tree_ || bb_model_->loaded()) {
     Reset();
@@ -436,6 +486,7 @@ void BookmarkEditorView::Reset() {
   tree_view_->SetModel(nullptr);
 
   tree_model_ = std::make_unique<EditorTreeModel>(CreateRootNode());
+  tree_model_->set_tree_view(tree_view_);
 
   tree_view_->SetModel(tree_model_.get());
   tree_view_->SetController(this);
@@ -461,9 +512,11 @@ GURL BookmarkEditorView::GetInputURL() const {
 void BookmarkEditorView::UserInputChanged() {
   if (url_tf_) {
     const GURL url(GetInputURL());
-    url_tf_->SetInvalid(!url.is_valid());
+    // Chrome 5: kErrorColor. (156 originally: a red border.)
+    url_tf_->SetBackgroundColor(url.is_valid() ? SK_ColorWHITE
+                                               : SkColorSetRGB(0xFF, 0xBC, 0xBC));
   }
-  DialogModelChanged();
+  UpdateOkButton();
 }
 
 void BookmarkEditorView::NewFolderButtonPressed() {
@@ -523,16 +576,18 @@ void BookmarkEditorView::AddLabels() {
                   views::TableLayout::kFixedSize,
                   views::TableLayout::ColumnSize::kUsePreferred, 0, 0)
       .AddPaddingColumn(views::TableLayout::kFixedSize,
-                        ChromeLayoutProvider::Get()->GetDistanceMetric(
-                            views::DISTANCE_RELATED_CONTROL_HORIZONTAL))
+                        kRelatedControlHorizontalSpacing)
       .AddColumn(views::LayoutAlignment::kStretch,
                  views::LayoutAlignment::kCenter, 1.0f,
                  views::TableLayout::ColumnSize::kUsePreferred, 0, 0)
       .AddRows(1, views::TableLayout::kFixedSize);
 
-  labels->AddChildView(std::make_unique<views::Label>(
-      l10n_util::GetStringUTF16(IDS_BOOKMARK_EDITOR_NAME_LABEL)));
+  labels
+      ->AddChildView(std::make_unique<views::Label>(
+          l10n_util::GetStringUTF16(IDS_CLASSIC_BOOKMARK_BUBBLE_NAME)))
+      ->SetEnabledColor(SK_ColorBLACK);
   title_tf_ = labels->AddChildView(std::make_unique<views::Textfield>());
+  MakeClassicTextfield(title_tf_);
   title_tf_->GetViewAccessibility().SetName(
       l10n_util::GetStringUTF16(IDS_BOOKMARK_AX_EDITOR_NAME_LABEL));
   title_tf_->SetText(title);
@@ -542,14 +597,19 @@ void BookmarkEditorView::AddLabels() {
   if (details_.CanChangeUrl()) {
     label_layout
         ->AddPaddingRow(views::TableLayout::kFixedSize,
-                        ChromeLayoutProvider::Get()->GetDistanceMetric(
-                            views::DISTANCE_RELATED_CONTROL_VERTICAL))
+                        kRelatedControlVerticalSpacing)
         .AddRows(1, views::TableLayout::kFixedSize);
 
-    labels->AddChildView(std::make_unique<views::Label>(
-        l10n_util::GetStringUTF16(IDS_BOOKMARK_EDITOR_URL_LABEL)));
+    labels
+        ->AddChildView(std::make_unique<views::Label>(
+            l10n_util::GetStringUTF16(IDS_CLASSIC_BOOKMARK_EDITOR_URL)))
+        ->SetEnabledColor(SK_ColorBLACK);
     url_tf_ = labels->AddChildView(std::make_unique<views::Textfield>());
-    url_tf_->SetText(chrome::FormatBookmarkURLForDisplay(url));
+    MakeClassicTextfield(url_tf_);
+    // Chrome 5: the whole address. (156 leaves out "http://".)
+    url_tf_->SetText(url_formatter::FormatUrl(
+        url, url_formatter::kFormatUrlOmitNothing, base::UnescapeRule::NONE,
+        nullptr, nullptr, nullptr));
     url_tf_->set_controller(this);
     url_tf_->GetViewAccessibility().SetName(
         l10n_util::GetStringUTF16(IDS_BOOKMARK_AX_EDITOR_URL_LABEL));
@@ -557,7 +617,70 @@ void BookmarkEditorView::AddLabels() {
   }
 }
 
+void BookmarkEditorView::AddButtons() {
+  auto* const row = AddChildView(std::make_unique<views::View>());
+  // Closer to the edge than the rest of the dialog, and further below it.
+  row->SetProperty(
+      views::kMarginsKey,
+      gfx::Insets::TLBR(
+          kUnrelatedControlVerticalSpacing - kRelatedControlVerticalSpacing, 0,
+          0, kButtonHEdgeMargin - kPanelMargin));
+  auto* const layout = row->SetLayoutManager(std::make_unique<views::BoxLayout>(
+      views::BoxLayout::Orientation::kHorizontal, gfx::Insets(),
+      kRelatedButtonHSpacing));
+
+  if (show_tree_) {
+    new_folder_button_ = row->AddChildView(std::make_unique<ClassicNativeButton>(
+        base::BindRepeating(&BookmarkEditorView::NewFolderButtonPressed,
+                            base::Unretained(this)),
+        l10n_util::GetStringUTF16(IDS_BOOKMARK_EDITOR_NEW_FOLDER_BUTTON)));
+    new_folder_button_->SetEnabled(bb_model_->loaded());
+  }
+  // Takes all the room that's left, which pushes the others to the right.
+  auto* const spacer = row->AddChildView(std::make_unique<views::View>());
+  layout->SetFlexForView(spacer, 1);
+
+  ok_button_ = row->AddChildView(std::make_unique<ClassicNativeButton>(
+      base::BindRepeating(&BookmarkEditorView::OkButtonPressed,
+                          base::Unretained(this)),
+      l10n_util::GetStringUTF16(IDS_APP_OK), /*is_default=*/true));
+  ok_button_->SetProperty(views::kElementIdentifierKey,
+                          kBookmarkEditorOkButtonId);
+  row->AddChildView(std::make_unique<ClassicNativeButton>(
+      base::BindRepeating(&BookmarkEditorView::CancelDialog,
+                          base::Unretained(this)),
+      l10n_util::GetStringUTF16(IDS_APP_CANCEL)));
+}
+
+void BookmarkEditorView::UpdateOkButton() {
+  if (ok_button_) {
+    ok_button_->SetEnabled(
+        IsDialogButtonEnabled(ui::mojom::DialogButton::kOk));
+  }
+}
+
+void BookmarkEditorView::OkButtonPressed() {
+  if (IsDialogButtonEnabled(ui::mojom::DialogButton::kOk)) {
+    // Runs ApplyEdits() and closes the window.
+    AcceptDialog();
+  } else if (url_tf_) {
+    // "The url is invalid, focus the url field."
+    url_tf_->SelectAll(false);
+    url_tf_->RequestFocus();
+  }
+}
+
 void BookmarkEditorView::ExpandAndSelect() {
+  // Chrome 5: opens all folders. (156 only those that were open last time, and
+  // TreeView::ExpandAll() stops after two levels.)
+  auto expand = [this](auto& self, EditorNode* node) -> void {
+    tree_view_->ExpandAll(node);
+    for (const auto& child : node->children()) {
+      self(self, child.get());
+    }
+  };
+  expand(expand, tree_model_->GetRoot());
+
   const BookmarkNode* to_select = details_.parent_node;
   if (details_.type == EditDetails::EXISTING_NODE) {
     to_select = details_.existing_node->parent();

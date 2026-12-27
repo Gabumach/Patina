@@ -106,6 +106,8 @@ class HorizontalTabStyleViews : public TabStyleViews {
   float GetHoverOpacity() const;
 
   // Painting helper functions:
+  // Chrome 5's picture-based tab (see the .cc file).
+  void PaintClassicTab(gfx::Canvas* canvas) const;
   void PaintTabBackground(gfx::Canvas* canvas,
                           bool hovered,
                           std::optional<int> fill_id) const;

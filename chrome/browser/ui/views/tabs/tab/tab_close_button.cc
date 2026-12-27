@@ -10,9 +10,11 @@
 #include "chrome/browser/ui/layout_constants.h"
 #include "chrome/browser/ui/views/tabs/tab.h"
 #include "chrome/browser/ui/views/tabs/tab_slot_controller.h"
+#include "chrome/grit/theme_resources.h"
 #include "components/strings/grit/components_strings.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
+#include "ui/base/resource/resource_bundle.h"
 #include "ui/base/ui_base_features.h"
 #include "ui/compositor/layer.h"
 #include "ui/gfx/canvas.h"
@@ -57,7 +59,7 @@ TabCloseButton::TabCloseButton(PressedCallback pressed_callback,
   // inkdrop state.
   SetHasInkDropActionOnClick(true);
 
-  views::InkDrop::Get(this)->SetMode(views::InkDropHost::InkDropMode::ON);
+  views::InkDrop::Get(this)->SetMode(views::InkDropHost::InkDropMode::OFF); // no chrome background P: (
   views::InkDrop::Get(this)->SetHighlightOpacity(0.16f);
   views::InkDrop::Get(this)->SetVisibleOpacity(0.14f);
 
@@ -205,23 +207,34 @@ bool TabCloseButton::GetHitTestMask(SkPath* mask) const {
   *mask = SkPath::Rect(gfx::RectToSkRect(GetMirroredRect(GetContentsBounds())));
   return true;
 }
-void TabCloseButton::UpdateIcon() {
-  const auto& icon = features::IsRoundedIconsEnabled()
-                         ? kCloseWeight500CustomIcon
-                         : kCloseTabChromeRefreshOldIcon;
+void TabCloseButton::OnThemeChanged() {
+  views::LabelButton::OnThemeChanged();
+  UpdateIcon();  // The era's picture can have changed.
+}
 
+void TabCloseButton::UpdateIcon() {
+/*   const auto& icon = features::IsRoundedIconsEnabled()
+                         ? kCloseWeight500CustomIcon
+                         : kCloseTabChromeRefreshOldIcon; */
+
+  ui::ResourceBundle& rb = ui::ResourceBundle::GetSharedInstance();
+  // Chrome 5's idle ×: the tab's text colour cut to the × shape by the mask.
+  // Then the picture again on top, because Chrome 5 painted that as the
+  // button's background (ImageButton::SetBackground()).
+  const gfx::ImageSkia& picture = *rb.GetImageSkiaNamed(IDR_TAB_CLOSE);
   SetImageModel(views::Button::STATE_NORMAL,
-                ui::ImageModel::FromVectorIcon(
-                    icon, colors_.foreground_color,
-                    GetLayoutConstant(LayoutConstant::kTabCloseButtonSize)));
+                ui::ImageModel::FromImageSkia(
+                    gfx::ImageSkiaOperations::CreateSuperimposedImage(
+                        gfx::ImageSkiaOperations::CreateButtonBackground(
+                            colors_.foreground_color, picture,
+                            *rb.GetImageSkiaNamed(IDR_TAB_CLOSE_MASK)),
+                        picture)));
   SetImageModel(views::Button::STATE_HOVERED,
-                ui::ImageModel::FromVectorIcon(
-                    icon, colors_.foreground_color,
-                    GetLayoutConstant(LayoutConstant::kTabCloseButtonSize)));
+                ui::ImageModel::FromImageSkia(
+                    *ui::ResourceBundle::GetSharedInstance().GetImageSkiaNamed(IDR_TAB_CLOSE_H)));
   SetImageModel(views::Button::STATE_PRESSED,
-                ui::ImageModel::FromVectorIcon(
-                    icon, colors_.foreground_color,
-                    GetLayoutConstant(LayoutConstant::kTabCloseButtonSize)));
+                ui::ImageModel::FromImageSkia(
+                    *ui::ResourceBundle::GetSharedInstance().GetImageSkiaNamed(IDR_TAB_CLOSE_P)));
 }
 
 BEGIN_METADATA(TabCloseButton)

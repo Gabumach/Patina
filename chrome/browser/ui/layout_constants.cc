@@ -11,6 +11,7 @@
 #include "components/omnibox/common/omnibox_features.h"
 #include "ui/base/pointer/touch_ui_controller.h"
 #include "ui/base/ui_base_features.h"
+#include "ui/classic/classic_era.h"
 #include "ui/gfx/geometry/insets.h"
 
 #if BUILDFLAG(IS_CHROMEOS)
@@ -26,19 +27,16 @@ int GetLayoutConstant(LayoutConstant constant) {
       return 30;
     case LayoutConstant::kAppMenuButtonImageLabelPadding:
       return features::IsToolbarGlowUpEnabled() ? 4 : 2;
-    case LayoutConstant::kBookmarkBarHeight: {
-      // The fixed margin ensures the bookmark buttons appear centered relative
-      // to the white space above and below.
-      const int bookmark_bar_attached_vertical_margin = 6;
-      return GetLayoutConstant(LayoutConstant::kBookmarkBarButtonHeight) +
-             bookmark_bar_attached_vertical_margin;
-    }
+    case LayoutConstant::kBookmarkBarHeight:
+      // Chrome 5: 1 above the buttons, 2 below, the last being the line.
+      // (156: 6 more than the buttons.)
+      return GetLayoutConstant(LayoutConstant::kBookmarkBarButtonHeight) + 3;
     case LayoutConstant::kBookmarkBarButtonHeight:
-      return touch_ui ? 36 : 28;
+      return touch_ui ? 36 : classic::Numbers().bookmark_button_height;
     case LayoutConstant::kBookmarkBarButtonPadding:
-      return GetLayoutConstant(LayoutConstant::kToolbarElementPadding);
+      return 0;  // 156: kToolbarElementPadding
     case LayoutConstant::kBookmarkBarButtonImageLabelPadding:
-      return 6;
+      return 5;  // Chrome 5: kIconTextPadding (156: 6)
     case LayoutConstant::kWebAppMenuButtonSize:
       return 24;
     case LayoutConstant::kWebAppPageActionIconSize:
@@ -74,7 +72,8 @@ int GetLayoutConstant(LayoutConstant constant) {
     case LayoutConstant::kLocationBarTrailingDecorationInnerPadding:
       return touch_ui ? 3 : 8;
     case LayoutConstant::kLocationBarHeight:
-      return touch_ui ? 36 : 34;
+      // Chrome 5: 29, the height of its address bar picture (156: 34).
+      return touch_ui ? 36 : 29;
     // LINT.IfChange(LocationBarIconSize)
     case LayoutConstant::kLocationBarIconSize:
       return touch_ui ? 20 : 16;
@@ -98,18 +97,22 @@ int GetLayoutConstant(LayoutConstant constant) {
     case LayoutConstant::kTabAlertIndicatorIconWidth:
       return touch_ui ? 12 : 16;
     case LayoutConstant::kTabCloseButtonSize:
-      return touch_ui ? 24 : (features::IsRoundedIconsEnabled() ? 14 : 16);
+      return classic::Numbers().tab_close_button_size;
     case LayoutConstant::kTabHeight:
-      return 34 + GetLayoutConstant(LayoutConstant::kTabstripToolbarOverlap);
+      // The part of a tab above the toolbar, and the part the toolbar covers.
+      return classic::Numbers().tab_height +
+             GetLayoutConstant(LayoutConstant::kTabstripToolbarOverlap);
     case LayoutConstant::kTabStripHeight:
       return GetLayoutConstant(LayoutConstant::kTabHeight) +
              GetLayoutConstant(LayoutConstant::kTabStripPadding);
     case LayoutConstant::kTabStripPadding:
-      return 6;
+      // Chrome 5: no extra space under the tabs; the toolbar starts right
+      // under them (156: 6).
+      return 0;
     case LayoutConstant::kTabSeparatorHeight:
       return touch_ui ? 24 : 20;
     case LayoutConstant::kTabPreTitlePadding:
-      return 8;
+      return 4;
     case LayoutConstant::kTabVerticalPadding:
       return 6;
     case LayoutConstant::kTabHorizontalPadding:
@@ -117,9 +120,9 @@ int GetLayoutConstant(LayoutConstant constant) {
     case LayoutConstant::kTabStackDistance:
       return touch_ui ? 4 : 6;
     case LayoutConstant::kTabstripToolbarOverlap:
-      return 1;
+      return 2;
     case LayoutConstant::kToolbarButtonHeight:
-      return touch_ui ? 48 : 34;
+      return touch_ui ? 48 : classic::Numbers().toolbar_button_height;
     case LayoutConstant::kToolbarButtonIconSize:
       return touch_ui ? kDefaultTouchableIconSize
                       : kDefaultIconSizeChromeRefresh;
@@ -138,7 +141,8 @@ int GetLayoutConstant(LayoutConstant constant) {
     case LayoutConstant::kToolbarButtonRefreshExpandedMargin:
       return 5;
     case LayoutConstant::kLocationBarMargin:
-      return touch_ui ? 12 : 9;
+      // Chrome 5: none, the star and go buttons touch the address bar (156: 9).
+      return 0;
     case LayoutConstant::kSidePanelInset:
       return 8;
     case LayoutConstant::kPageInfoIconSize:
@@ -236,7 +240,15 @@ gfx::Insets GetLayoutInsets(LayoutInset inset) {
       }
 
     case TOOLBAR_INTERIOR_MARGIN:
-      return touch_ui ? gfx::Insets::VH(4, 0) : gfx::Insets::VH(6, 6);
+      // Chrome 5: 4 above the buttons, 4 below, 3 before the back button and
+      // 2 after the wrench (156: 6 on every side).
+      if (touch_ui) {
+        return gfx::Insets::VH(4, 0);
+      } else {
+        const classic::EraNumbers& era = classic::Numbers();
+        return gfx::Insets::TLBR(era.toolbar_top, era.toolbar_left,
+                                 era.toolbar_bottom, era.toolbar_right);
+      }
 
     case WEBUI_TAB_STRIP_TOOLBAR_INTERIOR_MARGIN:
       return gfx::Insets::VH(4, 0);

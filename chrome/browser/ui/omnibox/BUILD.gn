@@ -211,6 +211,7 @@ source_set("impl") {
       "//ui/base:types",
       "//ui/base/clipboard",
       "//ui/base/data_transfer_policy",
+      "//ui/classic",
       "//ui/display",
       "//ui/gfx",
       "//ui/menus",

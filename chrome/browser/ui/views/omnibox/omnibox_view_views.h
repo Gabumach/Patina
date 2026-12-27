@@ -234,6 +234,9 @@ class OmniboxViewViews
   virtual bool IsFullWebUIOmniboxReady() const;
 
  private:
+  // Chrome 5: crosses out the "https" of a page with a bad certificate.
+  void PaintClassicSlash(gfx::Canvas* canvas);
+
   friend class TestingOmniboxView;
   FRIEND_TEST_ALL_PREFIXES(OmniboxPopupViewViewsTest, EmitAccessibilityEvents);
   // TODO(tommycli): Remove the rest of these friends after porting these
@@ -434,6 +437,9 @@ class OmniboxViewViews
 
   // |location_bar_view_| can be NULL in tests.
   raw_ptr<LocationBarView> location_bar_view_;
+
+  // Chrome 5: the "https" that has a slash through it. Empty without one.
+  gfx::Range classic_insecure_scheme_;
 
 #if BUILDFLAG(IS_CHROMEOS)
   // True if the IME candidate window is open. When this is true, we want to

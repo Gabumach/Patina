@@ -95,7 +95,9 @@ NewTabUI::NewTabUI(content::WebUI* web_ui) : content::WebUIController(web_ui) {
   if (profile->IsEnterpriseIsolatedModeProfile()) {
     title_resource_id = IDS_NEW_ISOLATED_TAB_TITLE;
   } else if (profile->IsIncognitoProfile()) {
-    title_resource_id = IDS_NEW_INCOGNITO_TAB_TITLE;
+    // Chrome 5: also just "New Tab"; the spy says the rest.
+    // 156 originally: IDS_NEW_INCOGNITO_TAB_TITLE
+    title_resource_id = IDS_NEW_TAB_TITLE;
   }
   web_ui->OverrideTitle(l10n_util::GetStringUTF16(title_resource_id));
 

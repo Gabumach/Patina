@@ -937,8 +937,14 @@ source_set("extension_popup_impl") {
 }
 
 source_set("extensions_toolbar_desktop") {
-  public = [ "extensions_toolbar_desktop.h" ]
-  sources = [ "extensions_toolbar_desktop.cc" ]
+  public = [
+    "classic_extension_buttons.h",
+    "extensions_toolbar_desktop.h",
+  ]
+  sources = [
+    "classic_extension_buttons.cc",
+    "extensions_toolbar_desktop.cc",
+  ]
   public_deps = [
     ":extensions_container_views",
     ":extensions_request_access_button",
@@ -959,12 +965,16 @@ source_set("extensions_toolbar_desktop") {
     ":extensions_toolbar_button",
     ":extensions_toolbar_desktop_view_controller",
     ":extensions_views_utils",
+    "//chrome/app:generated_resources",
+    "//chrome/app/theme:theme_resources",
     "//chrome/browser/ui:ui_features",
     "//chrome/browser/ui/user_education",
+    "//chrome/browser/ui/views/bookmarks",
     "//chrome/browser/ui/views/frame:browser_view_header",
     "//chrome/browser/ui/views/frame:toolbar_button_provider",
     "//chrome/browser/ui/views/toolbar",
     "//chrome/browser/user_education",
     "//ui/base/dragdrop/mojom",
+    "//ui/classic",
   ]
 }

@@ -73,17 +73,13 @@ bool OmniboxPopupSelection::IsControlPresentOnMatch(
     }
     case LineState::kKeywordMode:
       return !match.associated_keyword.empty();
-    case LineState::kFocusedButtonAction: {
-      // Actions buttons should not be shown in keyword mode.
-      return !match.from_keyword && action_index < match.actions.size();
-    }
+    // Chrome 5's list has no buttons, so the Tab key has none to stop at. (156:
+    // actions, thumbs up and down, remove, and links in its own tips.)
+    case LineState::kFocusedButtonAction:
     case LineState::kFocusedButtonThumbsUp:
     case LineState::kFocusedButtonThumbsDown:
-      return match.type == omnibox::AutocompleteMatchType::kHistoryEmbeddings;
     case LineState::kFocusedButtonRemoveSuggestion:
-      return match.SupportsDeletion();
     case LineState::kFocusedIphLink:
-      return match.IsIphSuggestion() && !match.iph_link_url.is_empty();
     case LineState::kFocusedButtonAim:
     case LineState::kCtrlEnter:
       return false;

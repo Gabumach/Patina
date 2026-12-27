@@ -55,18 +55,21 @@ using ui::TreeModelNode;
 namespace views {
 
 // Insets around the view.
-static constexpr int kHorizontalInset = 2;
+// Chrome 5 used Windows' own tree, which leaves no room for a [-] in front of
+// the outermost folders. So the first 12 px are outside of the view.
+// (156 originally: 2)
+static constexpr int kHorizontalInset = -12;
 // Padding before/after the image.
 static constexpr int kImagePadding = 4;
 // Size of the arrow region.
 static constexpr int kArrowRegionSize = 12;
 // Padding around the text (on each side).
-static constexpr int kTextVerticalPadding = 3;
+static constexpr int kTextVerticalPadding = 1;  // 156 originally: 3
 static constexpr int kTextHorizontalPadding = 2;
 // Padding between the auxiliary text and the end of the line, handles RTL.
 static constexpr int kAuxiliaryTextLineEndPadding = 5;
 // How much children are indented from their parent.
-static constexpr int kIndent = 20;
+static constexpr int kIndent = 22;  // 156 originally: 20
 
 // The horizontal padding (10 pixels) of the Textfield is retrieved via
 // DISTANCE_TEXTFIELD_HORIZONTAL_TEXT_PADDING. This value is excessively large
@@ -1184,6 +1187,7 @@ void TreeView::PaintRow(gfx::Canvas* canvas,
     }
   }
 
+  PaintClassicLines(canvas, node, bounds, depth);
   if (!model_->GetChildren(node->model_node()).empty()) {
     PaintExpandControl(canvas, bounds, node->is_expanded());
   }
@@ -1239,28 +1243,65 @@ void TreeView::PaintRow(gfx::Canvas* canvas,
       internal_bounds);
 }
 
+// The dotted lines from a folder to the folders in it.
+void TreeView::PaintClassicLines(gfx::Canvas* canvas,
+                                 InternalNode* node,
+                                 const gfx::Rect& bounds,
+                                 int depth) {
+  constexpr SkColor kLineColor = SkColorSetRGB(128, 128, 128);
+  // Every other pixel. Counting from the corner of the view (not of the row)
+  // makes the dots of two rows meet.
+  auto dot = [&](int x, int y) {
+    if ((x + y) % 2 == 0) {
+      canvas->FillRect(gfx::Rect(GetMirroredXWithWidthInView(x, 1), y, 1, 1),
+                       kLineColor);
+    }
+  };
+  const int middle_y = bounds.y() + bounds.height() / 2;
+  bool is_own_line = true;
+  for (InternalNode* n = node; depth > 0 && n->parent();
+       n = n->parent(), --depth) {
+    const int x = depth * kIndent + kHorizontalInset + kArrowRegionSize / 2;
+    const auto& siblings = n->parent()->children();
+    const bool is_last = siblings.empty() || siblings.back().get() == n;
+    if (is_own_line) {
+      // To the folder's picture.
+      for (int i = x; i < x + kArrowRegionSize; ++i) {
+        dot(i, middle_y);
+      }
+    }
+    // Down to this folder, and on to the next one if there is one.
+    const int bottom = !is_last      ? bounds.bottom()
+                       : is_own_line ? middle_y
+                                     : bounds.y();
+    for (int y = bounds.y(); y < bottom; ++y) {
+      dot(x, y);
+    }
+    is_own_line = false;
+  }
+}
+
 void TreeView::PaintExpandControl(gfx::Canvas* canvas,
                                   const gfx::Rect& node_bounds,
                                   bool expanded) {
-  gfx::ImageSkia arrow = gfx::CreateVectorIcon(
-      features::IsRoundedIconsEnabled() ? vector_icons::kArrowRightFlippableIcon
-                                        : vector_icons::kSubmenuArrowOldIcon,
-      color_utils::DeriveDefaultIconColor(
-          drawing_provider()->GetTextColorForNode(this, nullptr)));
-  if (expanded) {
-    arrow = gfx::ImageSkiaOperations::CreateRotatedImage(
-        arrow, base::i18n::IsRTL() ? SkBitmapOperations::ROTATION_270_CW
-                                   : SkBitmapOperations::ROTATION_90_CW);
+  // A little box with a minus, or a plus while closed.
+  // (156 originally: an arrow that turns.)
+  constexpr int kBoxSize = 9;
+  constexpr SkColor kFrameColor = SkColorSetRGB(145, 145, 145);
+  constexpr SkColor kSignColor = SkColorSetRGB(75, 99, 167);
+  const int left = base::i18n::IsRTL() ? node_bounds.right() - kArrowRegionSize
+                                       : node_bounds.x();
+  gfx::Rect box(left + kArrowRegionSize / 2 - kBoxSize / 2,
+                node_bounds.y() + node_bounds.height() / 2 - kBoxSize / 2,
+                kBoxSize, kBoxSize);
+  canvas->FillRect(box, kFrameColor);
+  box.Inset(1);
+  canvas->FillRect(box, SK_ColorWHITE);
+  const gfx::Point center = box.CenterPoint();
+  canvas->FillRect(gfx::Rect(center.x() - 2, center.y(), 5, 1), kSignColor);
+  if (!expanded) {
+    canvas->FillRect(gfx::Rect(center.x(), center.y() - 2, 1, 5), kSignColor);
   }
-  gfx::Rect arrow_bounds = node_bounds;
-  arrow_bounds.Inset(
-      gfx::Insets::VH((node_bounds.height() - arrow.height()) / 2,
-                      (kArrowRegionSize - arrow.width()) / 2));
-  canvas->DrawImageInt(arrow,
-                       base::i18n::IsRTL()
-                           ? arrow_bounds.right() - arrow.width()
-                           : arrow_bounds.x(),
-                       arrow_bounds.y());
 }
 
 void TreeView::PaintNodeIcon(gfx::Canvas* canvas,

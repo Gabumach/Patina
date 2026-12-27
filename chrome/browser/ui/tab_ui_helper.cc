@@ -185,6 +185,13 @@ bool TabUIHelper::ShouldDisplayFavicon() {
     return false;
   }
 
+  // Chrome 5: new tabs don't have one.
+  if (GetVisibleURL().SchemeIs(content::kChromeUIScheme) &&
+      (GetVisibleURL().host() == chrome::kChromeUINewTabHost ||
+       GetVisibleURL().host() == chrome::kChromeUINewTabPageHost)) {
+    return false;
+  }
+
   // Otherwise, always display the favicon.
   return true;
 }

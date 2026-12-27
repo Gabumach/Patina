@@ -58,7 +58,11 @@ void ApplyCommonFontStyles(int context,
     case CONTEXT_OMNIBOX_POPUP_ROW_CHIP:
     case CONTEXT_OMNIBOX_TOOLBELT_BUTTON: {
       const bool is_touch_ui = ui::TouchUiController::Get()->touch_ui();
-      int desired_font_size = is_touch_ui ? 15 : 14;
+      // Chrome 5: the address bar's font is 3 bigger than the 12 px of the rest
+      // of the window, and the suggestions' font 1 smaller than that. (156: 14
+      // for both.)
+      int desired_font_size =
+          is_touch_ui || context == CONTEXT_OMNIBOX_PRIMARY ? 15 : 14;
       const int omnibox_primary_delta =
           GetFontSizeDeltaBoundedByAvailableHeight(
               LocationBarView::GetAvailableTextHeight(), desired_font_size);

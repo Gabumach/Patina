@@ -233,6 +233,7 @@
 #include "chrome/browser/ui/views/toolbar/avatar_toolbar_button_interface.h"
 #include "chrome/browser/ui/views/toolbar/browser_app_menu_button.h"
 #include "chrome/browser/ui/views/toolbar/chrome_labs/chrome_labs_coordinator.h"
+#include "chrome/browser/ui/views/toolbar/classic_go_button.h"
 #include "chrome/browser/ui/views/toolbar/pinned_toolbar_actions_container.h"
 #include "chrome/browser/ui/views/toolbar/reload_control.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_view.h"
@@ -334,6 +335,7 @@
 #include "ui/base/ui_base_features.h"
 #include "ui/base/window_open_disposition.h"
 #include "ui/base/window_open_disposition_utils.h"
+#include "ui/classic/classic_era.h"
 #include "ui/color/color_id.h"
 #include "ui/compositor/debug_utils.h"
 #include "ui/compositor/layer.h"
@@ -1232,6 +1234,28 @@ void BrowserView::SetDisableRevealerDelayForTesting(bool disable) {
 gfx::Rect BrowserView::GetFindBarBoundingBox() const {
   gfx::Rect contents_bounds = multi_contents_view_->ConvertRectToWidget(
       multi_contents_view_->GetLocalBounds());
+
+  // Chrome 5 (BrowserViewLayout::GetFindBarBoundingBox()): the find bar hangs
+  // from the toolbar, or from the bookmark bar if that's pinned under it, and
+  // covers its last line. It stays left of the page's scroll bar.
+  if (GetIsNormalType() && IsToolbarVisible() &&
+      !ImmersiveModeController::From(browser())->IsEnabled()) {
+    const views::View* above = toolbar_;
+    if (bookmark_bar_view_ && IsBookmarkBarVisible() &&
+        !bookmark_bar_view_->IsDetached()) {
+      above = bookmark_bar_view_;
+    }
+    const int top =
+        above->ConvertRectToWidget(above->GetLocalBounds()).bottom() -
+        classic::Numbers().find_bar_toolbar_overlap;
+    const int right_space =
+        gfx::scrollbar_size() +
+        (IsMaximized() ? 0 : classic::Numbers().find_bar_right_space);
+    return gfx::Rect(contents_bounds.x(), top,
+                     std::max(0, contents_bounds.width() - right_space),
+                     std::max(0, contents_bounds.bottom() - top));
+  }
+  // 156 originally: under the address bar.
 
   // If the location bar is visible use it to position the bounding box,
   // otherwise use the contents container.
@@ -2384,6 +2408,15 @@ void BrowserView::SetFocusToLocationBar(bool is_user_initiated) {
 }
 
 void BrowserView::UpdateReloadStopState(bool is_loading, bool force) {
+  // Chrome 5: the go button turns into stop while a page loads, and reload
+  // stays reload. (App windows have no go button and do it 156's way, below.)
+  if (toolbar_ && toolbar_->go_button()) {
+    toolbar_->go_button()->ChangeMode(is_loading ? ClassicGoButton::Mode::kStop
+                                                 : ClassicGoButton::Mode::kGo,
+                                      force);
+    return;
+  }
+
   ReloadControl::Mode mode =
       is_loading ? ReloadControl::Mode::kStop : ReloadControl::Mode::kReload;
   ReloadControl* reload_button =
@@ -5098,6 +5131,10 @@ void BrowserView::AddedToWidget() {
 #endif
 
   toolbar_->Init();
+  if (toolbar_->location_bar_view()) {
+    infobar_container_->SetClassicArrowTarget(
+        toolbar_->location_bar_view()->GetClassicLocationIcon());
+  }
 
   if (omnibox::IsWebUIOmniboxInBrowserViewEnabled()) {
     // When the WebUI Omnibox is embedded directly in the `BrowserView` (instead
@@ -5445,16 +5482,16 @@ bool BrowserView::MaybeShowBookmarkBar(WebContents* contents) {
   bool needs_layout = false;
   if (show_bookmark_bar && detached_bookmark_bar_view_) {
     // Add the bookmark bar to the view hierarchy if it might be shown.
-    top_container_->AddChildView(std::move(detached_bookmark_bar_view_));
-    // Make sure the contents separator is painted last as the background for
-    // BookmarkVieBar may paint over it otherwise.
-    top_container_->ReorderChildView(top_container_separator_,
-                                     top_container_->children().size());
+    // Chrome 5: it belongs to the window, right after the toolbar, so it can
+    // cover a bit of the toolbar when pinned and be under an infobar on the new
+    // tab page. (156 originally: always in `top_container_`, with the toolbar.)
+    AddChildViewAt(std::move(detached_bookmark_bar_view_),
+                   GetIndexOf(top_container_).value() + 1);
     needs_layout = true;
   } else if (!show_bookmark_bar && !detached_bookmark_bar_view_) {
     // Remove the bookmark bar from the view hierarchy if it should be hidden.
     detached_bookmark_bar_view_ =
-        top_container_->RemoveChildViewT(bookmark_bar_view_);
+        RemoveChildViewT(bookmark_bar_view_);
     needs_layout = true;
   }
 
@@ -5923,6 +5960,9 @@ void BrowserView::ShowAvatarBubbleFromAvatarButton(bool is_source_accelerator) {
   // be more precise -- about being the same as button being pressed instead of
   // just showing the avatar bubble since the action can be modified within the
   // button itself, like dismissing some other bubbles.
+  if (GetFrameView() && GetFrameView()->ShowClassicAvatarMenu()) {
+    return;
+  }
   if (AvatarToolbarButtonInterface* avatar_button =
           ToolbarButtonProvider::From(browser_)
               ->GetAvatarToolbarButtonInterface()) {

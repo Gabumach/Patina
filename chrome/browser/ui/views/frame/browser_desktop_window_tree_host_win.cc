@@ -380,8 +380,18 @@ bool BrowserDesktopWindowTreeHostWin::GetClientAreaInsets(
         GetWidget()->IsMaximized()) {
       top_thickness = frame_thickness;
     }
-    *insets = gfx::Insets::TLBR(top_thickness, frame_thickness, frame_thickness,
-                                frame_thickness);
+    // Chrome 5: in a restored glass window, its 3 px client edge sits over the
+    // inner 3 px of Windows' frame, so the page starts where it did in
+    // Chrome 5 (measured side by side on Windows 10 with a glass frame; its
+    // code says 1 px, BrowserFrameWin::GetClientAreaInsets, but Windows 10
+    // gives old programs a thinner frame).
+    int side_thickness = frame_thickness;
+    if (!ShouldBrowserCustomDrawTitlebar(browser_view_) &&
+        browser_view_->GetIsNormalType() && !GetWidget()->IsMaximized()) {
+      side_thickness = std::max(0, frame_thickness - 3);
+    }
+    *insets = gfx::Insets::TLBR(top_thickness, side_thickness, side_thickness,
+                                side_thickness);
   }
   return true;
 }
@@ -416,7 +426,19 @@ bool BrowserDesktopWindowTreeHostWin::GetDwmFrameInsetsInPixels(
         display::win::GetScreenWin()
             ->DIPToClientPoint(GetHWND(), gfx::Point(0, bottom))
             .y();
-    *insets = gfx::Insets::TLBR(tabstrip_region_bottom, 0, 0, 0);
+    // Chrome 5: in a restored window the glass also reaches into the window
+    // on the sides and bottom, under its client edge
+    // (BrowserFrameWin::UpdateDWMFrame). Chrome 5 used 2 px; we use 4,
+    // 1 px past the 3 px edge: Windows draws a dark line on the last column of
+    // glass, and at 2 px that line doubled the shadow. At 4 px it's under the
+    // page, where it can't be seen.
+    int side = 0;
+    if (!GetWidget()->IsMaximized()) {
+      side = display::win::GetScreenWin()
+                 ->DIPToClientPoint(GetHWND(), gfx::Point(4, 0))
+                 .x();
+    }
+    *insets = gfx::Insets::TLBR(tabstrip_region_bottom, side, side, side);
   }
   return true;
 }

@@ -126,6 +126,10 @@ class ToolbarActionsModel
   // Returns the extension name corresponding to the `action_id`.
   const std::u16string GetExtensionName(const ActionId& action_id) const;
 
+  // Returns true if the extension asked for a button. (156 lists every
+  // extension; Chrome 5 and 25 had buttons only for those that did.)
+  bool HasOwnButton(const ActionId& action_id) const;
+
   // Returns true if `action_id` is in the toolbar model.
   bool HasAction(const ActionId& action_id) const;
 
@@ -204,6 +208,10 @@ class ToolbarActionsModel
 
   // Returns true if the given |extension| should be added to the toolbar.
   bool ShouldAddExtension(const extensions::Extension* extension);
+
+  // Puts the buttons of new extensions in the toolbar. (In 156 you do that
+  // yourself.) Only once per extension, so you can still hide them.
+  void PinNewButtons();
 
   // Adds |action_id| to the toolbar.  If the action has an existing preference
   // for toolbar position, that will be used to determine its location.

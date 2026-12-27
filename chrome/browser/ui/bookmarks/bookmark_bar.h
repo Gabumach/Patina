@@ -16,8 +16,12 @@ class BookmarkBar {
     // The bookmark bar is visible.
     SHOW = 1,
 
+    // Chrome 5: the bar isn't pinned, but this is the new tab page, where it
+    // always shows, as a box that belongs to the page. (156: the same as SHOW.)
+    DETACHED = 2,
+
     // Constant used by the histogram macros.
-    kMaxValue = SHOW
+    kMaxValue = DETACHED
   };
 
   // Used when the state changes to indicate if the transition should be

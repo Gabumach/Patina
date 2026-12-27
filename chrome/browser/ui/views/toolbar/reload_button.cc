@@ -21,6 +21,7 @@
 #include "chrome/browser/ui/waap/waap_ui_metrics_recorder.h"
 #include "chrome/grit/browser_resources.h"
 #include "chrome/grit/generated_resources.h"
+#include "chrome/grit/theme_resources.h"
 #include "components/vector_icons/vector_icons.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
@@ -281,6 +282,9 @@ void ReloadButton::SetVisibleMode(Mode mode) {
       }
       animate_transitions_ = false;
       SetVectorIcons(*reload_icon_, *reload_touch_icon_);
+      // Chrome 5's reload pictures.
+      SetClassicImages(IDR_RELOAD, IDR_RELOAD_H, IDR_RELOAD_P, 0,
+                       IDR_CLASSIC_BUTTON_MASK);
       break;
     case Mode::kStop:
       if (play_animation && visible_mode_ == Mode::kReload) {
@@ -297,6 +301,8 @@ void ReloadButton::SetVisibleMode(Mode mode) {
             config);
       }
       SetVectorIcons(*stop_icon_, *stop_touch_icon_);
+      // Chrome 5's stop pictures.
+      SetClassicImages(IDR_STOP, IDR_STOP_H, IDR_STOP_P);
       break;
   }
   visible_mode_ = mode;

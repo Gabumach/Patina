@@ -117,6 +117,16 @@ class ToolbarButton : public views::LabelButton,
   // icon state changes, e.g. in response to theme or touch mode changes.
   virtual void UpdateIcon();
 
+  // Chrome 5: draw this button from pictures (normal, hover, pressed and
+  // disabled) instead of a vector icon, with no hover circle, background or
+  // padding. `disabled_id` 0 means "use the normal picture".
+  // `mask_id` is the shape of what a theme paints behind the button, if any.
+  void SetClassicImages(int normal_id,
+                        int hovered_id,
+                        int pressed_id,
+                        int disabled_id = 0,
+                        int mask_id = 0);
+
   // Returns the button's corner radius for `edge`.
   virtual float GetCornerRadiusFor(ToolbarButton::Edge edge) const;
 
@@ -382,6 +392,22 @@ class ToolbarButton : public views::LabelButton,
   // Reacts to theme changes using default colors.
   std::optional<VectorIcons> vector_icons_;
 
+  // Chrome 5 pictures set by SetClassicImages(), or nothing.
+  struct ClassicImageIds {
+    int normal;
+    int hovered;
+    int pressed;
+    int disabled;
+    int mask;
+  };
+  std::optional<ClassicImageIds> classic_image_ids_;
+
+ protected:
+  // Sets the Chrome 5 pictures if SetClassicImages() was used. Returns false
+  // if it wasn't, so the caller draws its normal icon instead.
+  bool ApplyClassicImages();
+
+ private:
   // Class responsible for animating highlight color (calling a callback on
   // |this| to refresh UI).
   HighlightColorAnimation highlight_color_animation_;

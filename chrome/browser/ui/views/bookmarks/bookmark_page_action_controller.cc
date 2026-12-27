@@ -122,11 +122,10 @@ void BookmarkPageActionController::OnDiscardContents(
 }
 
 void BookmarkPageActionController::UpdatePageActionVisibility() {
-  if (ShouldShowPageAction()) {
-    page_action_controller_->Show(kActionBookmarkThisTab);
-  } else {
-    page_action_controller_->Hide(kActionBookmarkThisTab);
-  }
+  // Chrome 5: the star is a toolbar button (ClassicStarButton), so the one
+  // inside the address bar stays hidden. 156 showed it if
+  // ShouldShowPageAction().
+  page_action_controller_->Hide(kActionBookmarkThisTab);
 }
 
 bool BookmarkPageActionController::ShouldShowPageAction() const {

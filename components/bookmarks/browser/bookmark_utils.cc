@@ -205,8 +205,10 @@ std::vector<raw_ptr<const BookmarkNode>> GetMostRecentlyModifiedUserFolders(
       model->account_mobile_node() ? model->account_mobile_node()
                                    : model->mobile_node();
 #else   // BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_IOS).
-      model->account_other_node() ? model->account_other_node()
-                                  : model->other_node();
+      // Chrome 5: the first bookmark goes on the bookmarks bar.
+      // 156 originally: "Other bookmarks".
+      model->account_bookmark_bar_node() ? model->account_bookmark_bar_node()
+                                         : model->bookmark_bar_node();
 #endif  // BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_IOS)
 
   auto more_recently_modified = [account_permanent_nodes_possibly_null,

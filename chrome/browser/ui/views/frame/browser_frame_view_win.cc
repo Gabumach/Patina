@@ -27,6 +27,7 @@
 #include "chrome/browser/ui/views/frame/minimize_button_metrics_win.h"
 #include "chrome/browser/ui/views/frame/safe_invoke/safe_invoke.h"
 #include "chrome/browser/ui/views/frame/tab_strip_region_view.h"
+#include "chrome/browser/ui/views/frame/themed_background.h"
 #include "chrome/browser/ui/views/tabs/new_tab_button.h"
 #include "chrome/browser/ui/views/tabs/tab.h"
 #include "chrome/browser/ui/views/tabs/tab_strip.h"
@@ -37,6 +38,7 @@
 #include "chrome/browser/web_applications/web_app_provider.h"
 #include "chrome/browser/win/mica_titlebar.h"
 #include "chrome/browser/win/titlebar_config.h"
+#include "chrome/grit/theme_resources.h"
 #include "content/public/browser/web_contents.h"
 #include "skia/ext/image_operations.h"
 #include "ui/base/l10n/l10n_util.h"
@@ -45,6 +47,7 @@
 #include "ui/base/theme_provider.h"
 #include "ui/base/ui_base_features.h"
 #include "ui/base/win/hwnd_metrics.h"
+#include "ui/classic/classic_era.h"
 #include "ui/color/color_provider_key.h"
 #include "ui/display/win/dpi.h"
 #include "ui/display/win/screen_win.h"
@@ -57,6 +60,7 @@
 #include "ui/gfx/win/icon_util.h"
 #include "ui/strings/grit/ui_strings.h"
 #include "ui/views/metadata/view_factory.h"
+#include "ui/views/resources/grit/views_resources.h"
 #include "ui/views/widget/widget.h"
 #include "ui/views/widget/widget_observer.h"
 #include "ui/views/win/hwnd_util.h"
@@ -377,10 +381,12 @@ int BrowserFrameViewWin::NonClientHitTest(const gfx::Point& point) {
   // pixels at the end of the top and bottom edges trigger diagonal resizing.
   constexpr int kResizeCornerWidth = 16;
 
+  // Chrome 5: the top frame border resizes the window; the empty glass
+  // under it drags it. (156 used kTabStripPadding, which is 0 here.)
   const int top_border_thickness =
       (GetBrowserView()->GetIsWebAppType() || IsFrameCondensed())
           ? FrameTopBorderThickness(false)
-          : GetLayoutConstant(LayoutConstant::kTabStripPadding);
+          : ClassicFrameBorderThickness();
 
   const int window_component = GetHTComponentForFrame(
       point, gfx::Insets::TLBR(top_border_thickness, 0, 0, 0),
@@ -555,6 +561,100 @@ void BrowserFrameViewWin::OnPaint(gfx::Canvas* canvas) {
   if (ShouldBrowserCustomDrawTitlebar(GetBrowserView())) {
     PaintTitlebar(canvas);
   }
+  // Chrome 5's client edge, then the shadow line and corners along the top
+  // of the toolbar on top of it.
+  if (UseClassicGlassBorder()) {
+    PaintClassicGlassClientEdge(canvas);
+  }
+  if (GetBrowserView()->GetTabStripVisible()) {
+    ThemedBackground::PaintClassicToolbarTopEdge(
+        canvas, this, GetBrowserView(),
+        /*full_corners=*/UseClassicGlassBorder());
+    ThemedBackground::PaintClassicIncognitoAvatar(canvas, this,
+                                                  GetBrowserView());
+  }
+}
+
+bool BrowserFrameViewWin::UseClassicGlassBorder() const {
+  return !ShouldBrowserCustomDrawTitlebar(GetBrowserView()) &&
+         GetBrowserView()->GetIsNormalType() &&
+         GetBrowserView()->GetTabStripVisible() && !IsMaximized() &&
+         !browser_widget()->IsFullscreen();
+}
+
+void BrowserFrameViewWin::PaintClassicGlassClientEdge(
+    gfx::Canvas* canvas) const {
+  // Chrome 5's GlassBrowserFrameView::PaintRestoredClientEdge().
+  constexpr int kClientEdgeThickness = 1;
+  const ui::ThemeProvider* tp = GetThemeProvider();
+  const gfx::Rect client = client_view_bounds_;
+
+  // The side edges start below the toolbar's corner pictures (drawn by
+  // PaintClassicToolbarTopEdge, 2 px above the toolbar).
+  int client_area_top = client.y();
+  if (GetBrowserView()->IsToolbarVisible()) {
+    const views::View* const toolbar = GetBrowserView()->toolbar();
+    const gfx::Rect toolbar_bounds = views::View::ConvertRectToTarget(
+        toolbar, this, toolbar->GetLocalBounds());
+    client_area_top = toolbar_bounds.y() - 2 +
+                      tp->GetImageSkiaNamed(IDR_CONTENT_TOP_LEFT_CORNER)->height();
+
+    // Chrome 5 painted the toolbar picture 1 px wider on each side
+    // (PaintToolbarBackground), under the corner pictures, down to where the
+    // side lines start.
+    const gfx::ImageSkia* const toolbar_image =
+        tp->GetImageSkiaNamed(IDR_THEME_TOOLBAR);
+    const int src_y =
+        ThemedBackground::GetClassicToolbarImageOrigin(toolbar,
+                                                       GetBrowserView())
+            .y();
+    const int strip_height =
+        std::min(client_area_top, toolbar_bounds.bottom()) - toolbar_bounds.y();
+    for (const int x : {toolbar_bounds.x() - kClientEdgeThickness,
+                        toolbar_bounds.right()}) {
+      canvas->TileImageInt(*toolbar_image, 0, src_y, x, toolbar_bounds.y(),
+                           kClientEdgeThickness, strip_height);
+    }
+  }
+  const int client_area_bottom =
+      std::max(client_area_top, height() - kClassicClientEdgeThickness);
+  const int client_area_height = client_area_bottom - client_area_top;
+
+  // The toolbar colour down the 1 px inner line on each side and the bottom.
+  const SkColor toolbar_color = GetColorProvider()->GetColor(kColorToolbar);
+  canvas->FillRect(gfx::Rect(client.x() - kClientEdgeThickness,
+                             client_area_top, kClientEdgeThickness,
+                             client_area_height + kClientEdgeThickness),
+                   toolbar_color);
+  canvas->FillRect(gfx::Rect(client.x() - kClientEdgeThickness,
+                             client_area_bottom,
+                             client.width() + 2 * kClientEdgeThickness,
+                             kClientEdgeThickness),
+                   toolbar_color);
+  canvas->FillRect(gfx::Rect(client.right(), client_area_top,
+                             kClientEdgeThickness,
+                             client_area_height + kClientEdgeThickness),
+                   toolbar_color);
+
+  // The shadow pictures.
+  const gfx::ImageSkia* const right =
+      tp->GetImageSkiaNamed(IDR_CONTENT_RIGHT_SIDE);
+  canvas->TileImageInt(*right, client.right(), client_area_top,
+                       right->width(), client_area_height);
+  canvas->DrawImageInt(*tp->GetImageSkiaNamed(IDR_CONTENT_BOTTOM_RIGHT_CORNER),
+                       client.right(), client_area_bottom);
+  const gfx::ImageSkia* const bottom =
+      tp->GetImageSkiaNamed(IDR_CONTENT_BOTTOM_CENTER);
+  canvas->TileImageInt(*bottom, client.x(), client_area_bottom, client.width(),
+                       bottom->height());
+  const gfx::ImageSkia* const bottom_left =
+      tp->GetImageSkiaNamed(IDR_CONTENT_BOTTOM_LEFT_CORNER);
+  canvas->DrawImageInt(*bottom_left, client.x() - bottom_left->width(),
+                       client_area_bottom);
+  const gfx::ImageSkia* const left =
+      tp->GetImageSkiaNamed(IDR_CONTENT_LEFT_SIDE);
+  canvas->TileImageInt(*left, client.x() - left->width(), client_area_top,
+                       left->width(), client_area_height);
 }
 
 void BrowserFrameViewWin::Layout(PassKey) {
@@ -635,8 +735,30 @@ int BrowserFrameViewWin::TopAreaHeight(bool restored) const {
     return 0;
   }
 
+  // Chrome 5: in a restored window there's empty glass above the tabs, the
+  // frame border plus 11 px (kNonClientRestoredExtraThickness), to drag the
+  // window by. Maximized, the tabs go to the top of the screen.
+  if ((restored || !IsMaximized()) && GetBrowserView()->GetTabStripVisible()) {
+    return ClassicFrameBorderThickness() + classic::Numbers().space_above_tabs;
+  }
+
+  // Chrome 5: the top 1 px of the tab strip is only the tabs' shadow, so in a
+  // maximized window it's pushed off the top of the screen. The tabs then
+  // touch the edge, where they are easiest to hit with the mouse.
+  if (IsMaximized() && !restored && GetBrowserView()->GetTabStripVisible()) {
+    return FrameTopBorderThickness(restored) -
+           classic::Numbers().tabs_above_screen;
+  }
+
   // The tabstrip controls its own top padding.
   return FrameTopBorderThickness(restored);
+}
+
+int BrowserFrameViewWin::ClassicFrameBorderThickness() const {
+  // Windows' frame border in DIPs, rounded down like FrameTopBorderThickness.
+  return std::floor(
+      FrameTopBorderThicknessPx(/*restored=*/true) /
+      display::win::GetScreenWin()->GetScaleFactorForHWND(HWNDForView(this)));
 }
 
 int BrowserFrameViewWin::TitlebarMaximizedVisualHeight() const {
@@ -908,6 +1030,12 @@ void BrowserFrameViewWin::LayoutClientView() {
     top_inset = browser_widget()->IsFullscreen() ? 0 : WindowTopY();
   }
   client_view_bounds_.Inset(gfx::Insets::TLBR(top_inset, 0, 0, 0));
+  // Chrome 5: 3 px of client edge on the sides and bottom, on the glass.
+  if (UseClassicGlassBorder()) {
+    client_view_bounds_.Inset(gfx::Insets::TLBR(
+        0, kClassicClientEdgeThickness, kClassicClientEdgeThickness,
+        kClassicClientEdgeThickness));
+  }
 }
 
 void BrowserFrameViewWin::StartThrobber() {

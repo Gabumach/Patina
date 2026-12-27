@@ -20,7 +20,9 @@
 #include "chrome/browser/ui/views/frame/browser_frame_view.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/browser_widget.h"
+#include "chrome/browser/ui/views/frame/classic_avatar.h"
 #include "chrome/browser/ui/views/frame/glass_frame_service.h"
+#include "chrome/browser/ui/views/frame/themed_background.h"
 #include "chrome/browser/ui/views/infobars/infobar_container_view.h"
 #include "chrome/browser/ui/views/tabs/organizer/organizer_panel_host.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_view.h"
@@ -150,6 +152,12 @@ bool BrowserViewLayoutDelegateImpl::IsToolbarVisible() const {
 
 bool BrowserViewLayoutDelegateImpl::IsBookmarkBarVisible() const {
   return browser_view_->IsBookmarkBarVisible();
+}
+
+int BrowserViewLayoutDelegateImpl::GetClassicTabStripIndent() const {
+  return ThemedBackground::GetClassicTabStripIndent(
+      browser_view_->GetIncognito() ||
+      classic::ShouldShowAvatar(&*browser_view_));
 }
 
 bool BrowserViewLayoutDelegateImpl::IsInfobarVisible() const {

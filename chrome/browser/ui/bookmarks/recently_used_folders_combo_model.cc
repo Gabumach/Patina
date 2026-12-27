@@ -14,6 +14,7 @@
 #include "chrome/grit/generated_resources.h"
 #include "components/bookmarks/browser/bookmark_model.h"
 #include "components/bookmarks/browser/bookmark_utils.h"
+#include "components/strings/grit/components_strings.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/models/combobox_model_observer.h"
 
@@ -109,7 +110,7 @@ std::u16string RecentlyUsedFoldersComboModel::GetItemAt(size_t index) const {
     case Item::TYPE_DEVICE_BOOKMARK_HEADING:
       return l10n_util::GetStringUTF16(IDS_BOOKMARKS_DEVICE_BOOKMARKS);
     case Item::TYPE_ALL_BOOKMARKS_NODE:
-      return l10n_util::GetStringUTF16(IDS_BOOKMARKS_ALL_BOOKMARKS);
+      return l10n_util::GetStringUTF16(IDS_BOOKMARK_BAR_OTHER_FOLDER_NAME);
     case Item::TYPE_SEPARATOR:
       // This function should not be called for separators.
       NOTREACHED();

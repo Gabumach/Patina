@@ -65,6 +65,8 @@ class BrowserAppMenuButton : public AppMenuButton {
   gfx::Size GetMinimumSize() const override;
 
  private:
+  void ShowModernMenu(int run_types);
+
   void OnTouchUiChanged();
 
   void ButtonPressed(const ui::Event& event);

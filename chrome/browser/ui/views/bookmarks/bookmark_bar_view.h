@@ -60,6 +60,9 @@ namespace tab_groups {
 class SavedTabGroupBar;
 }
 
+class ClassicBookmarkBarInstructions;
+class ClassicBookmarkBarSeparator;
+
 namespace views {
 class MenuButton;
 class MenuItemView;
@@ -85,6 +88,12 @@ class BookmarkBarView : public views::AccessiblePaneView,
 
  public:
   class ButtonSeparatorView;
+
+  // Chrome 5: on the new tab page, the space around the box, and the height of
+  // the bar with the box and that space.
+  static constexpr int kNewTabHorizontalPadding = 8;
+  static constexpr int kNewTabVerticalPadding = 12;
+  static constexpr int kNewTabBarHeight = 57;
 
   // |browser_view| can be NULL during tests.
   BookmarkBarView(BrowserWindowInterface* browser,
@@ -112,6 +121,23 @@ class BookmarkBarView : public views::AccessiblePaneView,
   // Changes the state of the bookmark bar.
   void SetBookmarkBarState(BookmarkBar::State state,
                            BookmarkBar::AnimateChangeType animate_type);
+
+  // Chrome 5: the bar is (partly) a box on the new tab page. It isn't while
+  // pinned under the address bar.
+  bool IsDetached() const;
+
+  // How much of a box it is: 1 = a box, 0 = pinned, and in between while Ctrl+B
+  // turns one into the other.
+  double GetDetachedAmount() const;
+
+  // Chrome 5: a pinned bar covers the last few pixels of the toolbar, so its
+  // buttons can sit closer to the address bar. Returns how many pixels.
+  int GetToolbarOverlap() const;
+
+  // Chrome 5: makes the button that shows `node`, or the folder it's in, light
+  // up again and again. Used while the bookmark bubble is open.
+  void StartThrobbing(const bookmarks::BookmarkNode* node);
+  void StopThrobbing(bool immediate);
 
   // If |loc| is over a bookmark button that is a folder, the folder
   // corresponding to the button is returned and |model_start_index| is set to
@@ -384,9 +410,6 @@ class BookmarkBarView : public views::AccessiblePaneView,
   // Returns true if something changed and a LayoutAndPaint() is needed.
   bool UpdateOtherAndManagedButtonsVisibility();
 
-  // Updates the visibility of |bookmarks_separator_view_|.
-  void UpdateBookmarksSeparatorVisibility();
-
   void LayoutAndPaint() {
     InvalidateLayout();
     SchedulePaint();
@@ -482,7 +505,15 @@ class BookmarkBarView : public views::AccessiblePaneView,
   // This is used to populate the overflow bookmarks button.
   size_t first_hidden_node_idx_ = 0;
 
-  raw_ptr<ButtonSeparatorView> bookmarks_separator_view_ = nullptr;
+  // The line before "Other bookmarks".
+  raw_ptr<ClassicBookmarkBarSeparator> bookmarks_separator_view_ = nullptr;
+
+  // The text on an empty bar.
+  raw_ptr<ClassicBookmarkBarInstructions> instructions_ = nullptr;
+
+  // The button that is throbbing, if any.
+  raw_ptr<views::Button> throbbing_button_ = nullptr;
+
   raw_ptr<ButtonSeparatorView> saved_tab_groups_separator_view_ = nullptr;
 
   const raw_ptr<BrowserWindowInterface> browser_;
@@ -492,10 +523,14 @@ class BookmarkBarView : public views::AccessiblePaneView,
   // True if the owning browser is showing an infobar.
   bool infobar_visible_ = false;
 
-  // Animation controlling showing and hiding of the bar.
+  // Animation controlling showing and hiding of the bar. Chrome 5 used the same
+  // one on the new tab page, where 0 means a box instead of hidden.
   gfx::SlideAnimation size_animation_{this};
 
   BookmarkBar::State bookmark_bar_state_ = BookmarkBar::SHOW;
+
+  // `size_animation_` goes to and from a box.
+  bool on_new_tab_page_ = false;
 
   base::ObserverList<BookmarkBarViewObserver>::Unchecked observers_;
 

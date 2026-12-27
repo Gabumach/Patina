@@ -8,6 +8,7 @@
 #include <string_view>
 
 #include "chrome/browser/ui/views/bookmarks/bookmark_button_util.h"
+#include "chrome/browser/ui/views/bookmarks/classic_bookmark_bar_parts.h"
 #include "chrome/browser/ui/views/chrome_layout_provider.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_ink_drop_util.h"
 #include "ui/views/controls/button/button.h"
@@ -56,7 +57,8 @@ BookmarkMenuButtonBase::BookmarkMenuButtonBase(
     IsDraggingCallback is_dragging_callback,
     std::u16string_view title)
     : MenuButton(PressedCallback(), title) {
-  ConfigureInkDrop(this);
+  // 156 originally: ConfigureInkDrop(this);
+  MakeClassicTextButton(this);
   SetImageLabelSpacing(ChromeLayoutProvider::Get()->GetDistanceMetric(
       DISTANCE_RELATED_LABEL_HORIZONTAL_LIST));
   views::InstallPillHighlightPathGenerator(this);

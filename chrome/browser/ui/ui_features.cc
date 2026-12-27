@@ -90,8 +90,12 @@ bool IsTabStripDeclutterEnabled() {
 }
 
 bool IsToolbarGlowUpEnabled() {
-  return base::FeatureList::IsEnabled(kDesktopGlowUp) ||
-         base::FeatureList::IsEnabled(kToolbarGlowUp);
+  // Chrome 5: no animated toolbar icons (reload spin, back/forward and menu
+  // animations). Developer builds turn them on through a test experiment.
+  return false;
+  // 156 originally:
+  // return base::FeatureList::IsEnabled(kDesktopGlowUp) ||
+  //        base::FeatureList::IsEnabled(kToolbarGlowUp);
 }
 
 bool IsToolbarGlowUpReloadEnabled() {
@@ -393,17 +397,27 @@ BASE_FEATURE(kWebUIMediaButton, base::FEATURE_DISABLED_BY_DEFAULT);
 BASE_FEATURE(kWebUIGlicButton, base::FEATURE_DISABLED_BY_DEFAULT);
 
 bool IsWebUIReloadButtonEnabled() {
-  return !IsProcessOverheadExperimentActive() &&
-         base::FeatureList::IsEnabled(features::kInitialWebUI) &&
-         (base::FeatureList::IsEnabled(features::kWebUIToolbar) ||
-          base::FeatureList::IsEnabled(features::kWebUIReloadButton));
+  // Chrome 5: always use the normal toolbar buttons (drawn from pictures),
+  // never the web-page version. Developer builds turn it on through a test
+  // experiment.
+  return false;
+  // 156 originally:
+  // return !IsProcessOverheadExperimentActive() &&
+  //          base::FeatureList::IsEnabled(features::kInitialWebUI) &&
+  //          (base::FeatureList::IsEnabled(features::kWebUIToolbar) ||
+  //           base::FeatureList::IsEnabled(features::kWebUIReloadButton));
 }
 
 bool IsWebUIHomeButtonEnabled() {
-  return !IsProcessOverheadExperimentActive() &&
-         base::FeatureList::IsEnabled(features::kInitialWebUI) &&
-         (base::FeatureList::IsEnabled(features::kWebUIToolbar) ||
-          base::FeatureList::IsEnabled(features::kWebUIHomeButton));
+  // Chrome 5: always use the normal toolbar buttons (drawn from pictures),
+  // never the web-page version. Developer builds turn it on through a test
+  // experiment.
+  return false;
+  // 156 originally:
+  // return !IsProcessOverheadExperimentActive() &&
+  //          base::FeatureList::IsEnabled(features::kInitialWebUI) &&
+  //          (base::FeatureList::IsEnabled(features::kWebUIToolbar) ||
+  //           base::FeatureList::IsEnabled(features::kWebUIHomeButton));
 }
 
 bool IsWebUIBatterySaverButtonEnabled() {
@@ -421,10 +435,15 @@ bool IsWebUIAppMenuButtonEnabled() {
 }
 
 bool IsWebUIBackForwardButtonEnabled() {
-  return !IsProcessOverheadExperimentActive() &&
-         base::FeatureList::IsEnabled(features::kInitialWebUI) &&
-         (base::FeatureList::IsEnabled(features::kWebUIToolbar) ||
-          base::FeatureList::IsEnabled(features::kWebUIBackForwardButton));
+  // Chrome 5: always use the normal toolbar buttons (drawn from pictures),
+  // never the web-page version. Developer builds turn it on through a test
+  // experiment.
+  return false;
+  // 156 originally:
+  // return !IsProcessOverheadExperimentActive() &&
+  //          base::FeatureList::IsEnabled(features::kInitialWebUI) &&
+  //          (base::FeatureList::IsEnabled(features::kWebUIToolbar) ||
+  //           base::FeatureList::IsEnabled(features::kWebUIBackForwardButton));
 }
 
 bool IsWebUIPinnedToolbarActionsEnabled() {
@@ -442,10 +461,15 @@ bool IsWebUIExtensionsContainerEnabled() {
 }
 
 bool IsWebUISplitTabsButtonEnabled() {
-  return !IsProcessOverheadExperimentActive() &&
-         base::FeatureList::IsEnabled(features::kInitialWebUI) &&
-         (base::FeatureList::IsEnabled(features::kWebUIToolbar) ||
-          base::FeatureList::IsEnabled(features::kWebUISplitTabsButton));
+  // Chrome 5: always use the normal toolbar buttons (drawn from pictures),
+  // never the web-page version. Developer builds turn it on through a test
+  // experiment.
+  return false;
+  // 156 originally:
+  // return !IsProcessOverheadExperimentActive() &&
+  //          base::FeatureList::IsEnabled(features::kInitialWebUI) &&
+  //          (base::FeatureList::IsEnabled(features::kWebUIToolbar) ||
+  //           base::FeatureList::IsEnabled(features::kWebUISplitTabsButton));
 }
 
 bool IsWebUIAvatarButtonEnabled() {

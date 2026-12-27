@@ -49,6 +49,12 @@ class BrowserViewTabbedLayoutImpl : public BrowserViewLayoutImpl {
   void DoPostLayoutCleanup() override;
 
  private:
+  // Places the bookmark bar if it's now the kind that `detached` asks for, and
+  // moves the top of `params` below it.
+  void LayoutClassicBookmarkBar(BrowserLayoutParams& params,
+                                ProposedLayout& layout,
+                                bool detached) const;
+
   struct HorizontalLayout;
   struct SeparatorInfo;
   struct SidePanelContentAnimation;

@@ -16,7 +16,8 @@ constexpr uint32_t Rgb(uint32_t red, uint32_t green, uint32_t blue) {
 }
 
 // What differs from era to era and is just a number, a yes or no, or a color.
-// Every era fills in one of these: era_chrome5.cc, era_chrome25.cc.
+// Every era fills in one of these: era_chrome5.cc, era_chrome25.cc,
+// era_chrome66.cc.
 //
 // To add one: put it here, give it a value in *each* era_*.cc, and use it with
 // classic::Numbers().your_number. An era.json can set it by that name. Nothing
@@ -42,6 +43,8 @@ struct EraNumbers {
   int tab_bottom_padding;
   int tab_left_padding;
   int tab_right_padding;
+  // Between the icon and the title.
+  int tab_title_gap;
   // How much lower the title is than the middle of the tab.
   int tab_title_y;
   // The rows at the top of the tab pictures that are only shadow.
@@ -98,6 +101,16 @@ struct EraNumbers {
   int address_bar_edge_padding;
   // Between the text and the icons next to it.
   int address_bar_text_gap;
+  // The size of the letters, in pixels.
+  int address_bar_font_size;
+  // "Secure" next to the lock and "Chromium" on Chromium's own pages, with a
+  // line after it. If not, only the company names some certificates have.
+  bool has_security_text;
+  // The list of suggestions: a gray line for the chosen one, and blue
+  // addresses. If not: Windows' colors, and green ones.
+  bool suggestions_are_gray;
+  // Google's buttons for questions about a page: "Ask" (Lens) and "AI Mode".
+  bool has_ask_button;
 
   // ---- Bookmark bar
   int bookmark_button_height;
@@ -127,6 +140,12 @@ struct EraNumbers {
   // The window that asks if you want an extension: Chrome 25 has the icon on
   // the right.
   bool install_icon_on_the_right;
+  // Dialogs are white and drawn by us, with flat buttons and text fields. If
+  // not, they're windows with Windows' own buttons.
+  bool dialogs_are_flat;
+  // Which old developer tools: 66 is classic/devtools/66. 0: today's.
+  // #classic-devtools in chrome://flags wins.
+  int devtools_version;
   // A crashed page has a "Reload" button and is violet if the page was killed.
   bool sad_tab_has_button;
 
@@ -171,6 +190,8 @@ struct EraNumbers {
   bool info_bar_buttons_at_end;
   // Buttons like Windows draws them, or the infobarbutton pictures.
   bool info_bar_windows_buttons;
+  // What's written on the infobarbutton pictures.
+  uint32_t info_bar_button_text_color;
   // The small arrow that points at the icon in the address bar.
   bool has_info_bar_arrow;
   // May a page know where you are, save the password and so on are asked in a
@@ -221,6 +242,9 @@ struct EraNumbers {
   // Menus as Windows draws them, with the old entries. If not: Chromium's own,
   // and the rest here doesn't count. #classic-menus in chrome://flags wins.
   bool has_old_menus;
+  // Drawn by us instead: white and flat, and the main menu is the one of Chrome
+  // 66, with rows for the zoom and for cut, copy and paste.
+  bool menus_are_flat;
   // "Paste as plain text" when you right-click a text field.
   bool menu_has_plain_paste;
   // In menus without icons: the space with a line between two items, ...
@@ -282,6 +306,8 @@ struct EraNumbers {
   // The text on background tabs.
   uint32_t background_tab_text_color;
   uint32_t bookmark_text_color;
+  // The line around the bookmark bar on a new tab. A theme's ntp_header wins.
+  uint32_t new_tab_bar_outline_color;
   // The address bar on secure pages, and the word "https" there.
   uint32_t secure_background_color;
   uint32_t secure_scheme_color;

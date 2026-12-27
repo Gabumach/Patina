@@ -100,16 +100,9 @@ views::View* OmniboxRowView::GetActiveAuxiliaryButtonForAccessibility() const {
 }
 
 gfx::Insets OmniboxRowView::GetInsets() const {
-  if (result_view_->GetThemeState() == OmniboxPartState::IPH) {
-    int LRInsets = OmniboxMatchCellView::kIphOffset;
-    return gfx::Insets::TLBR(8, LRInsets, 8, LRInsets);
-  }
-
-  if (result_view_->GetThemeState() == OmniboxPartState::TOOLBELT) {
-    return gfx::Insets::TLBR(0, 0, 0, 0);
-  }
-
-  return gfx::Insets::TLBR(0, 0, 0, 16);
+  // Chrome 5: rows are as wide as the list. 156 originally: 16 px of room on the
+  // right.
+  return gfx::Insets();
 }
 
 BEGIN_METADATA(OmniboxRowView)

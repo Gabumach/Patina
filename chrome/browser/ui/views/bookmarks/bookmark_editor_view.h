@@ -70,14 +70,23 @@ class BookmarkEditorView : public BookmarkEditor,
   // empty strings. Public purely for testing.
   class EditorTreeModel : public ui::TreeNodeModel<EditorNode> {
    public:
-    explicit EditorTreeModel(std::unique_ptr<EditorNode> root)
-        : ui::TreeNodeModel<EditorNode>(std::move(root)) {}
+    explicit EditorTreeModel(std::unique_ptr<EditorNode> root);
+    ~EditorTreeModel() override;
 
     EditorTreeModel(const EditorTreeModel&) = delete;
     EditorTreeModel& operator=(const EditorTreeModel&) = delete;
 
     void SetTitle(ui::TreeModelNode* node,
                   const std::u16string& title) override;
+
+    // Chrome 5's yellow folders. The selected one is open.
+    // (156 originally: the tree's own icon.)
+    void GetIcons(std::vector<ui::ImageModel>* icons) override;
+    std::optional<size_t> GetIconIndex(ui::TreeModelNode* node) override;
+    void set_tree_view(views::TreeView* tree_view) { tree_view_ = tree_view; }
+
+   private:
+    raw_ptr<views::TreeView> tree_view_ = nullptr;
   };
 
   BookmarkEditorView(Profile* profile,
@@ -94,6 +103,8 @@ class BookmarkEditorView : public BookmarkEditor,
   // views::View:
   gfx::Size CalculatePreferredSize(
       const views::SizeBounds& available_size) const override;
+
+  bool AcceleratorPressed(const ui::Accelerator& accelerator) override;
 
   // views::TreeViewController:
   void OnTreeViewSelectionChanged(views::TreeView* tree_view) override;
@@ -228,6 +239,15 @@ class BookmarkEditorView : public BookmarkEditor,
   // only a title field.
   void AddLabels();
 
+  // Creates the row with "New folder", OK and Cancel.
+  void AddButtons();
+
+  // Greys out the OK button, or not.
+  void UpdateOkButton();
+
+  // Closes the window and saves, if that's possible at the moment.
+  void OkButtonPressed();
+
   void OnReadTextForBeforePaste(
       base::OnceCallback<void(std::optional<std::u16string>)> callback,
       std::u16string text);
@@ -253,6 +273,9 @@ class BookmarkEditorView : public BookmarkEditor,
 
   // Displays star folder.
   raw_ptr<views::TreeView> tree_view_ = nullptr;
+
+  // OK. Greyed out while the URL makes no sense.
+  raw_ptr<views::LabelButton> ok_button_ = nullptr;
 
   // Used to create a new folder.
   raw_ptr<views::LabelButton> new_folder_button_ = nullptr;

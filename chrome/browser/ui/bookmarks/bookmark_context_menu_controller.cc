@@ -245,65 +245,24 @@ size_t BookmarkContextMenuController::GetIndexForNewNodes() const {
 }
 
 void BookmarkContextMenuController::BuildMenu() {
-  bool isolated_mode_enabled =
-      enterprise_isolated_mode::IsolatedModeReplacesIncognito(profile_);
-
+  // 156 originally: more ways to open (split view, tab group), with the number
+  // of bookmarks behind "Open all", and more things to show or hide at the end.
   if (selection_.size() == 1 && selection_[0]->is_url()) {
-    AddItem(IDC_BOOKMARK_BAR_OPEN_ALL, IDS_BOOKMARK_BAR_OPEN_IN_NEW_TAB);
+    AddItem(IDC_BOOKMARK_BAR_OPEN_ALL, IDS_CLASSIC_BOOKMARK_OPEN_NEW_TAB);
     AddItem(IDC_BOOKMARK_BAR_OPEN_ALL_NEW_WINDOW,
-            IDS_BOOKMARK_BAR_OPEN_IN_NEW_WINDOW);
-    AddItem(IDC_BOOKMARK_BAR_OPEN_SPLIT_VIEW,
-            IDS_BOOKMARK_BAR_OPEN_IN_SPLIT_VIEW);
+            IDS_CLASSIC_BOOKMARK_OPEN_NEW_WINDOW);
     AddItem(IDC_BOOKMARK_BAR_OPEN_ALL_INCOGNITO,
-            IDS_BOOKMARK_BAR_OPEN_INCOGNITO);
-
-    if (isolated_mode_enabled) {
-      AddItem(IDC_BOOKMARK_BAR_OPEN_ALL_ISOLATED,
-              IDS_BOOKMARK_BAR_OPEN_ISOLATED);
-    }
+            IDS_CLASSIC_BOOKMARK_OPEN_INCOGNITO);
   } else {
-    int count = bookmarks::OpenCount(selection_);
-    AddItem(IDC_BOOKMARK_BAR_OPEN_ALL,
-            l10n_util::GetPluralStringFUTF16(IDS_BOOKMARK_BAR_OPEN_ALL_COUNT,
-                                             count));
+    AddItem(IDC_BOOKMARK_BAR_OPEN_ALL, IDS_CLASSIC_BOOKMARK_OPEN_ALL);
     AddItem(IDC_BOOKMARK_BAR_OPEN_ALL_NEW_WINDOW,
-            l10n_util::GetPluralStringFUTF16(
-                IDS_BOOKMARK_BAR_OPEN_ALL_COUNT_NEW_WINDOW, count));
-
-    if (features::IsMenuSimplificationEnabled()) {
-      AddItem(IDC_BOOKMARK_BAR_OPEN_ALL_NEW_TAB_GROUP,
-              l10n_util::GetPluralStringFUTF16(
-                  IDS_BOOKMARK_BAR_OPEN_ALL_COUNT_NEW_TAB_GROUP, count));
-
-      int incognito_count = bookmarks::OpenCount(selection_, profile_);
-      AddItem(IDC_BOOKMARK_BAR_OPEN_ALL_INCOGNITO,
-              l10n_util::GetPluralStringFUTF16(
-                  IDS_BOOKMARK_BAR_OPEN_ALL_COUNT_INCOGNITO, incognito_count));
-      if (isolated_mode_enabled) {
-        AddItem(IDC_BOOKMARK_BAR_OPEN_ALL_ISOLATED,
-                l10n_util::GetPluralStringFUTF16(
-                    IDS_BOOKMARK_BAR_OPEN_ALL_COUNT_ISOLATED, incognito_count));
-      }
-    } else {
-      int incognito_count = bookmarks::OpenCount(selection_, profile_);
-      AddItem(IDC_BOOKMARK_BAR_OPEN_ALL_INCOGNITO,
-              l10n_util::GetPluralStringFUTF16(
-                  IDS_BOOKMARK_BAR_OPEN_ALL_COUNT_INCOGNITO, incognito_count));
-      if (isolated_mode_enabled) {
-        AddItem(IDC_BOOKMARK_BAR_OPEN_ALL_ISOLATED,
-                l10n_util::GetPluralStringFUTF16(
-                    IDS_BOOKMARK_BAR_OPEN_ALL_COUNT_ISOLATED, incognito_count));
-      }
-
-      AddItem(IDC_BOOKMARK_BAR_OPEN_ALL_NEW_TAB_GROUP,
-              l10n_util::GetPluralStringFUTF16(
-                  IDS_BOOKMARK_BAR_OPEN_ALL_COUNT_NEW_TAB_GROUP, count));
-    }
+            IDS_CLASSIC_BOOKMARK_OPEN_ALL_NEW_WINDOW);
+    AddItem(IDC_BOOKMARK_BAR_OPEN_ALL_INCOGNITO,
+            IDS_CLASSIC_BOOKMARK_OPEN_ALL_INCOGNITO);
   }
 
   AddSeparator();
-  // Permanent folders representation should show the `Rename` option, that will
-  // be disabled.
+  // The folders that are always there ("Other bookmarks") get a grey "Rename".
   if ((selection_.size() == 1 && selection_[0]->is_folder()) ||
       IsSelectionPermanentBookmarkFolder(selection_)) {
     AddItem(IDC_BOOKMARK_BAR_RENAME_FOLDER, IDS_BOOKMARK_BAR_RENAME_FOLDER);
@@ -318,40 +277,14 @@ void BookmarkContextMenuController::BuildMenu() {
 
   AddSeparator();
   AddItem(IDC_BOOKMARK_BAR_REMOVE, IDS_BOOKMARK_BAR_REMOVE);
-  if (base::CommandLine::ForCurrentProcess()->HasSwitch(
-          switches::kEnableBookmarkUndo)) {
-    AddItem(IDC_BOOKMARK_BAR_UNDO, IDS_BOOKMARK_BAR_UNDO);
-    AddItem(IDC_BOOKMARK_BAR_REDO, IDS_BOOKMARK_BAR_REDO);
-  }
 
   AddSeparator();
   AddItem(IDC_BOOKMARK_BAR_ADD_NEW_BOOKMARK, IDS_BOOKMARK_BAR_ADD_NEW_BOOKMARK);
   AddItem(IDC_BOOKMARK_BAR_NEW_FOLDER, IDS_BOOKMARK_BAR_NEW_FOLDER);
 
   AddSeparator();
-  if (features::IsMenuSimplificationEnabled()) {
-    AddItem(IDC_BOOKMARK_MANAGER, IDS_BOOKMARK_MANAGER_V2);
-  } else {
-    AddItem(IDC_BOOKMARK_MANAGER, IDS_BOOKMARK_MANAGER);
-  }
-
-  if (base::FeatureList::IsEnabled(
-          ntp_features::kNtpSimplificationBookmarkBar)) {
-    AddSubmenuItems();
-  } else {
-    // Use the native host desktop type in tests.
-    if (chrome::IsAppsShortcutEnabled(profile_)) {
-      AddCheckboxItem(IDC_BOOKMARK_BAR_SHOW_APPS_SHORTCUT,
-                      IDS_BOOKMARK_BAR_SHOW_APPS_SHORTCUT);
-    }
-    if (tab_groups::SavedTabGroupUtils::IsEnabledForProfile(profile_)) {
-      AddCheckboxItem(IDC_BOOKMARK_BAR_TOGGLE_SHOW_TAB_GROUPS,
-                      IDS_BOOKMARK_BAR_SHOW_TAB_GROUPS);
-    }
-    AddCheckboxItem(IDC_BOOKMARK_BAR_SHOW_MANAGED_BOOKMARKS,
-                    IDS_BOOKMARK_BAR_SHOW_MANAGED_BOOKMARKS_DEFAULT_NAME);
-    AddCheckboxItem(IDC_BOOKMARK_BAR_ALWAYS_SHOW, IDS_SHOW_BOOKMARK_BAR);
-  }
+  AddItem(IDC_BOOKMARK_MANAGER, IDS_CLASSIC_BOOKMARK_MANAGER);
+  AddCheckboxItem(IDC_BOOKMARK_BAR_ALWAYS_SHOW, IDS_CLASSIC_BOOKMARK_SHOW_BAR);
 }
 
 void BookmarkContextMenuController::AddItem(int id, const std::u16string str) {

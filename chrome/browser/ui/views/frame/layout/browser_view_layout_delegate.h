@@ -48,6 +48,8 @@ class BrowserViewLayoutDelegate {
   virtual views::LayoutAlignment GetWindowTitleAlignment() const = 0;
   virtual bool IsToolbarVisible() const = 0;
   virtual bool IsBookmarkBarVisible() const = 0;
+  // Chrome 5: see ThemedBackground::GetClassicTabStripIndent().
+  virtual int GetClassicTabStripIndent() const;
   virtual bool IsInfobarVisible() const = 0;
   virtual bool IsContentsSeparatorEnabled() const = 0;
   virtual bool IsActiveTabSplit() const = 0;
@@ -70,5 +72,9 @@ class BrowserViewLayoutDelegate {
       base::RepeatingCallback<void(bool)> callback,
       bool* current_state_out) = 0;
 };
+
+inline int BrowserViewLayoutDelegate::GetClassicTabStripIndent() const {
+  return 0;
+}
 
 #endif  // CHROME_BROWSER_UI_VIEWS_FRAME_LAYOUT_BROWSER_VIEW_LAYOUT_DELEGATE_H_

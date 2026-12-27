@@ -860,9 +860,11 @@ void BookmarkMenuDelegate::AddBookmarkNode(const bookmarks::BookmarkNode* node,
   // is inserted relative to that.
   if (new_parent_folder.as_permanent_folder() ==
       BookmarkParentFolder::PermanentFolderType::kOtherNode) {
-    CHECK(other_node_menu_separator_);
-    *insertion_idx +=
-        SubmenuIndexOf(new_parent_menu, other_node_menu_separator_) + 1;
+    // Chrome 5 has no header, see BuildOtherNodeMenuHeader().
+    if (other_node_menu_separator_) {
+      *insertion_idx +=
+          SubmenuIndexOf(new_parent_menu, other_node_menu_separator_) + 1;
+    }
   }
 
   BuildNodeMenuItemAt(node, new_parent_menu, *insertion_idx);
@@ -1319,35 +1321,10 @@ void BookmarkMenuDelegate::RemoveBookmarksTitle() {
 }
 
 MenuItemView* BookmarkMenuDelegate::UpdateOtherNodeSeparator() {
-  const BookmarkParentFolder other_folder = BookmarkParentFolder::OtherFolder();
-
-  // The menu hasn't been built yet, so no update required.
-  if (!built_nodes_.contains(other_folder)) {
-    return nullptr;
-  }
-
-  const bool should_have_separator =
-      GetBookmarkMergedSurfaceService()->GetChildrenCount(other_folder);
-  // Check if we need to add/remove the separator. If not, then return
-  // null since the parent menu doesn't need to be updated.
-  if (!should_have_separator && !other_node_menu_separator_) {
-    return nullptr;
-  }
-  if (should_have_separator && other_node_menu_separator_) {
-    return nullptr;
-  }
-
-  MenuItemView* other_node_menu =
-      node_to_menu_map_[BookmarkFolderOrURL(other_folder)];
-  if (other_node_menu_separator_) {
-    views::View* separator = other_node_menu_separator_.get();
-    other_node_menu_separator_ = nullptr;
-    other_node_menu->RemoveMenuItem(separator);
-  } else {
-    other_node_menu->RemoveAllMenuItems();
-    BuildOtherNodeMenuHeader(other_node_menu);
-  }
-  return other_node_menu;
+  // Chrome 5: without a header there is no separator to keep up to date.
+  // 156 originally: added or removed it when the folder got its first bookmark
+  // or lost its last one.
+  return nullptr;
 }
 
 void BookmarkMenuDelegate::BuildOtherNodeMenuHeader(MenuItemView* menu) {
@@ -1357,20 +1334,11 @@ void BookmarkMenuDelegate::BuildOtherNodeMenuHeader(MenuItemView* menu) {
   if (menu->HasSubmenu()) {
     menu->RemoveAllMenuItems();
   }
-  ui::ImageModel bookmarks_side_panel_icon = ui::ImageModel::FromVectorIcon(
-      features::IsRoundedIconsEnabled() ? kHotelClassIcon
-                                        : kBookmarksSidePanelOldIcon,
-      ui::kColorMenuIcon, ui::SimpleMenuModel::kDefaultIconSize);
-  menu->AppendMenuItem(
-      IDC_SHOW_BOOKMARK_SIDE_PANEL,
-      l10n_util::GetStringUTF16(IDS_BOOKMARKS_ALL_BOOKMARKS_OPEN_SIDE_PANEL),
-      bookmarks_side_panel_icon);
-  bool other_folder_children_count =
-      GetBookmarkMergedSurfaceService()->GetChildrenCount(
-          BookmarkParentFolder::OtherFolder());
-  if (other_folder_children_count) {
-    menu->AppendSeparator();
-    other_node_menu_separator_ = menu->GetSubmenu()->children().back().get();
+  // Chrome 5: only the bookmarks.
+  // 156 originally: an item here that opens the bookmarks in the side panel, and
+  // a separator below it (other_node_menu_separator_).
+  if (!menu->HasSubmenu()) {
+    menu->CreateSubmenu();
   }
 }
 

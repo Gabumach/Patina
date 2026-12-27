@@ -10,6 +10,7 @@
 
 #include "base/feature_list.h"
 #include "base/i18n/number_formatting.h"
+#include "base/strings/strcat.h"
 #include "base/strings/string_util.h"
 #include "build/build_config.h"
 #include "chrome/app/vector_icons/vector_icons.h"
@@ -42,6 +43,7 @@
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/base/theme_provider.h"
 #include "ui/base/ui_base_features.h"
+#include "ui/classic/classic_era.h"
 #include "ui/color/color_id.h"
 #include "ui/color/color_provider.h"
 #include "ui/events/event.h"
@@ -64,13 +66,6 @@
 #include "ui/views/view_class_properties.h"
 #include "ui/views/views_features.h"
 #include "ui/views/widget/widget.h"
-
-namespace {
-void SetCommonButtonAttributes(views::ImageButton* button) {
-  views::ConfigureVectorImageButton(button);
-  views::InstallCircleHighlightPathGenerator(button);
-}
-}  // namespace
 
 DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(FindBarView, kElementId);
 DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(FindBarView, kTextField);
@@ -98,7 +93,10 @@ class FindBarMatchCountLabel : public views::Label {
     // side (otherwise there will be a jump when our size changes between empty
     // and non-empty).
     gfx::Size size = views::Label::CalculatePreferredSize(available_size);
-    size.set_width(std::max(1, size.width()));
+    // Chrome 5: space around the number (kMatchCountExtraWidth), and never
+    // narrower than kMatchCountMinWidth.
+    size.set_width(std::max(30, size.width() + 9));
+    // 156 originally: size.set_width(std::max(1, size.width()));
     return size;
   }
 
@@ -125,10 +123,10 @@ class FindBarMatchCountLabel : public views::Label {
     last_result_ = result;
     // TODO(crbug.com/40939931): Get NO_RESULTS to be announced under Orca and
     // ChromeVox.
-    SetText(l10n_util::GetStringFUTF16(
-        IDS_FIND_IN_PAGE_COUNT,
-        base::FormatNumber(last_result_->active_match_ordinal()),
-        base::FormatNumber(last_result_->number_of_matches())));
+    // Chrome 5: "1 of 5". (156 originally: IDS_FIND_IN_PAGE_COUNT, "1/5")
+    SetText(base::StrCat(
+        {base::FormatNumber(last_result_->active_match_ordinal()), u" of ",
+         base::FormatNumber(last_result_->number_of_matches())}));
     UpdateAccessibleName();
 
     if (last_result_->final_update()) {
@@ -355,9 +353,10 @@ FindBarView::FindBarView(FindBarHost* host) {
   find_text_->SetFontList(
       views::Textfield::GetDefaultFontList().DeriveWithWeight(
           gfx::Font::Weight::MEDIUM));
-  SetCommonButtonAttributes(find_previous_button_);
-  SetCommonButtonAttributes(find_next_button_);
-  SetCommonButtonAttributes(close_button_);
+  // Chrome 5: pictures instead of the icons, the round background and all
+  // spacing from above. (156 originally:
+  // SetCommonButtonAttributes() for the three buttons.)
+  ApplyClassicStyle();
 }
 
 FindBarView::~FindBarView() = default;
@@ -470,12 +469,9 @@ FindBarView::GetFindBarMatchCountLabelViewAccessibilityForTesting() {
 
 gfx::Size FindBarView::CalculatePreferredSize(
     const views::SizeBounds& available_size) const {
-  gfx::Size size = views::View::CalculatePreferredSize(available_size);
-  // Ignore the preferred size for the match count label, and just let it take
-  // up part of the space for the input textfield. This prevents the overall
-  // width from changing every time the match count text changes.
-  size.set_width(size.width() - match_count_text_->GetPreferredSize().width());
-  return size;
+  // Chrome 5: always the same size. (156 originally: from its parts, without
+  // the number of matches, so that it doesn't change with it.)
+  return GetClassicPreferredSize();
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -643,9 +639,16 @@ void FindBarView::EndFindSession() {
 }
 
 void FindBarView::UpdateMatchCountAppearance(bool no_match) {
-  bool enable_buttons = !find_text_->GetText().empty() && !no_match;
-  find_previous_button_->SetEnabled(enable_buttons);
-  find_next_button_->SetEnabled(enable_buttons);
+  // Chrome 5: the number turns red, and the buttons always look the same.
+  // (156 originally: with nothing to find the buttons were gray.)
+  classic_no_match_ = no_match;
+  match_count_text_->SetEnabledColor(
+      no_match ? SK_ColorBLACK : classic::Numbers().find_bar_count_color);
+  SchedulePaint();
+}
+
+views::Label* FindBarView::match_count_label() const {
+  return match_count_text_;
 }
 
 BEGIN_METADATA(FindBarView)

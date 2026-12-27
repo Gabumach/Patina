@@ -135,7 +135,7 @@ size_t AutocompleteResult::GetMaxMatches(
     bool is_zero_suggest,
     AutocompleteInput::FeaturedKeywordMode featured_keyword_mode) {
   constexpr size_t kDefaultMaxAutocompleteMatches =
-      is_android_mobile ? 10 : (is_ios ? 10 : 8);
+      is_android_mobile ? 10 : (is_ios ? 10 : 6);  // Chrome 5: 6 (156: 8)
   constexpr size_t kDefaultMaxZeroSuggestMatches =
       is_android_mobile ? 15 : (is_ios ? 20 : 8);
 #if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_IOS)

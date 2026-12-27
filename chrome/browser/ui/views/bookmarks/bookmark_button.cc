@@ -21,6 +21,7 @@
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/views/bookmarks/bookmark_bar_view.h"
 #include "chrome/browser/ui/views/bookmarks/bookmark_button_util.h"
+#include "chrome/browser/ui/views/bookmarks/classic_bookmark_bar_parts.h"
 #include "chrome/browser/ui/views/event_utils.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_ink_drop_util.h"
 #include "chrome/common/pref_names.h"
@@ -61,7 +62,8 @@ const base::FeatureParam<int> kPrefetchStartDelayOnMouseHoverByMilliseconds{
 BookmarkButtonBase::BookmarkButtonBase(PressedCallback callback,
                                        std::u16string_view title)
     : LabelButton(std::move(callback), title) {
-  ConfigureInkDrop(this);
+  // 156 originally: ConfigureInkDrop(this);
+  MakeClassicTextButton(this);
 
   SetImageLabelSpacing(
       GetLayoutConstant(LayoutConstant::kBookmarkBarButtonImageLabelPadding));

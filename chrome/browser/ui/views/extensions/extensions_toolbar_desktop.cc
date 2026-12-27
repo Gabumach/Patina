@@ -13,7 +13,9 @@
 #include "base/functional/bind.h"
 #include "base/functional/callback_helpers.h"
 #include "base/no_destructor.h"
+#include "base/numerics/safe_conversions.h"
 #include "base/scoped_observation.h"
+#include "base/task/sequenced_task_runner.h"
 #include "base/time/time.h"
 #include "build/build_config.h"
 #include "chrome/app/vector_icons/vector_icons.h"
@@ -34,6 +36,7 @@
 #include "chrome/browser/ui/ui_features.h"
 #include "chrome/browser/ui/user_education/browser_user_education_interface.h"
 #include "chrome/browser/ui/views/extensions/browser_action_drag_data.h"
+#include "chrome/browser/ui/views/extensions/classic_extension_buttons.h"
 #include "chrome/browser/ui/views/extensions/extension_action_delegate_desktop.h"
 #include "chrome/browser/ui/views/extensions/extensions_menu_coordinator.h"
 #include "chrome/browser/ui/views/extensions/extensions_menu_view.h"
@@ -62,6 +65,8 @@
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/base/models/image_model.h"
 #include "ui/base/ui_base_features.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "ui/views/layout/animating_layout_manager.h"
 #include "ui/views/layout/flex_layout.h"
 #include "ui/views/layout/flex_layout_types.h"
@@ -112,6 +117,9 @@ std::optional<base::TimeTicks> g_zero_state_promo_next_show_time_opt =
 // State Promo.
 constexpr base::TimeDelta kZeroStatePromoIntervalBetweenLaunchAttempt =
     base::Minutes(2);
+
+// Between two buttons. Chrome 5: kBrowserActionButtonPadding. 156: 4.
+constexpr int kClassicButtonGap = 3;
 
 bool ArePromotionsEnabled() {
   PrefService* local_state = g_browser_process->local_state();
@@ -256,6 +264,25 @@ ExtensionsToolbarDesktop::ExtensionsToolbarDesktop(
   GetTargetLayoutManager()->SetDefault(views::kMarginsKey,
                                        gfx::Insets::VH(0, 2));
 
+  if (display_mode_ == DisplayMode::kNormal) {
+    // 156's puzzle piece stays behind the scenes, other code asks for it.
+    extensions_button_->SetVisible(false);
+    classic_gripper_ =
+        AddChildView(std::make_unique<ClassicExtensionsGripper>(this));
+    classic_chevron_ =
+        AddChildView(std::make_unique<ClassicExtensionsChevron>(this));
+    classic_chevron_->SetVisible(false);
+    classic_divider_ =
+        AddChildView(std::make_unique<ClassicExtensionsDivider>());
+    for (views::View* const view : std::initializer_list<views::View*>{
+             classic_gripper_, classic_chevron_, classic_divider_}) {
+      view->SetProperty(views::kFlexBehaviorKey, views::FlexSpecification());
+    }
+    classic_gripper_->SetProperty(views::kMarginsKey, gfx::Insets());
+    GetTargetLayoutManager()->SetDefault(
+        views::kMarginsKey, gfx::Insets::TLBR(0, 0, 0, kClassicButtonGap));
+  }
+
   UpdateControlsVisibility();
 
   toolbar_view_model_observation_.Observe(toolbar_view_model_.get());
@@ -273,6 +300,9 @@ ExtensionsToolbarDesktop::~ExtensionsToolbarDesktop() {
   action_hover_card_controller_.reset();
 
   close_side_panel_button_ = nullptr;
+  classic_gripper_ = nullptr;
+  classic_chevron_ = nullptr;
+  classic_divider_ = nullptr;
 
   // The child views hold pointers to the |actions_|, and thus need to be
   // destroyed before them.
@@ -609,9 +639,13 @@ void ExtensionsToolbarDesktop::AnchorAndShowWidgetImmediately(
   // Revisit how to handle that, likely the Widget should Close on removal which
   // would remove the AnchoredWidget entry.
   views::View* const anchor_view = GetViewForId(iter->extension_id);
+  views::View* const other_anchor =
+      classic_chevron_ ? (classic_chevron_->GetVisible()
+                              ? static_cast<views::View*>(classic_chevron_)
+                              : this)
+                       : GetExtensionsButton();
   widget->widget_delegate()->AsBubbleDialogDelegate()->SetAnchorView(
-      anchor_view && anchor_view->GetVisible() ? anchor_view
-                                               : GetExtensionsButton());
+      anchor_view && anchor_view->GetVisible() ? anchor_view : other_anchor);
   widget->Show();
 }
 
@@ -668,11 +702,16 @@ void ExtensionsToolbarDesktop::PopOutAction(
 void ExtensionsToolbarDesktop::ReorderAllChildViews() {
   // Reorder pinned action views left-to-right.
   const auto& pinned_action_ids = toolbar_view_model_->GetPinnedActionIds();
+  size_t first_index = 0;
+  if (classic_gripper_) {
+    ReorderChildView(classic_gripper_, first_index++);
+  }
   for (size_t i = 0; i < pinned_action_ids.size(); ++i) {
-    ReorderChildView(GetViewForId(pinned_action_ids[i]), i);
+    ReorderChildView(GetViewForId(pinned_action_ids[i]), first_index + i);
   }
   if (drop_info_.get()) {
-    ReorderChildView(GetViewForId(drop_info_->action_id), drop_info_->index);
+    ReorderChildView(GetViewForId(drop_info_->action_id),
+                     first_index + drop_info_->index);
   }
 
   // Reorder other buttons right-to-left. This guarantees popped out action
@@ -686,6 +725,10 @@ void ExtensionsToolbarDesktop::ReorderAllChildViews() {
     ReorderChildView(close_side_panel_button_, button_index--);
   }
 
+  if (classic_divider_) {
+    ReorderChildView(classic_divider_, button_index--);
+    ReorderChildView(classic_chevron_, button_index--);
+  }
   // The extension button is always second to last if `close_side_panel_button_`
   // exists, or last otherwise.
   ReorderChildView(main_item(), button_index--);
@@ -717,6 +760,9 @@ content::WebContents* ExtensionsToolbarDesktop::GetCurrentWebContents() {
 }
 
 views::LabelButton* ExtensionsToolbarDesktop::GetOverflowReferenceView() const {
+  if (classic_chevron_) {
+    return classic_chevron_;
+  }
   return GetExtensionsButton();
 }
 
@@ -910,6 +956,10 @@ void ExtensionsToolbarDesktop::OnPinnedActionsChanged() {
     UpdateIconVisibility(it.first);
   }
   ReorderAllChildViews();
+  if (classic_chevron_) {
+    UpdateContainerVisibility();
+    UpdateClassicChevron();
+  }
 
   drop_weak_ptr_factory_.InvalidateWeakPtrs();
 }
@@ -1008,6 +1058,12 @@ bool ExtensionsToolbarDesktop::CanShowToolbarActionPopupForAPICall(
 }
 
 void ExtensionsToolbarDesktop::ToggleExtensionsMenu() {
+  if (classic_chevron_) {
+    if (classic_chevron_->GetVisible()) {
+      classic_chevron_->ShowMenu();
+    }
+    return;
+  }
   GetExtensionsButton()->ToggleExtensionsMenu();
 }
 
@@ -1115,6 +1171,13 @@ void ExtensionsToolbarDesktop::OnWidgetDestroying(views::Widget* widget) {
 }
 
 size_t ExtensionsToolbarDesktop::WidthToIconCount(int x_offset) {
+  if (classic_gripper_) {
+    const int from_first_button = x_offset - classic_gripper_->width();
+    return std::clamp<int>(
+        (from_first_button + kClassicButtonGap) /
+            (GetToolbarActionSize().width() + kClassicButtonGap),
+        0, toolbar_view_model_->GetAllActionIds().size());
+  }
   const int element_padding =
       GetLayoutConstant(LayoutConstant::kToolbarElementPadding);
   size_t unclamped_count =
@@ -1151,6 +1214,101 @@ void ExtensionsToolbarDesktop::SetExtensionIconVisibility(
       visible ? GetExtensionIcon(extension_view) : ui::ImageModel());
 }
 
+std::vector<ToolbarActionsModel::ActionId>
+ExtensionsToolbarDesktop::GetHiddenClassicButtons() {
+  std::vector<ToolbarActionsModel::ActionId> hidden;
+  // Those there is no room for, in their order, and then those you hid.
+  for (const auto& action_id : toolbar_view_model_->GetPinnedActionIds()) {
+    const views::View* const button = GetViewForId(action_id);
+    if (button && !button->GetVisible()) {
+      hidden.push_back(action_id);
+    }
+  }
+  for (const auto& [action_id, button] : icons_) {
+    if (model_->HasOwnButton(action_id) && !model_->IsActionPinned(action_id)) {
+      hidden.push_back(action_id);
+    }
+  }
+  return hidden;
+}
+
+void ExtensionsToolbarDesktop::UpdateClassicChevron() {
+  if (!classic_chevron_ || !parent() || !GetVisible()) {
+    return;
+  }
+
+  const bool has_hidden = std::ranges::any_of(icons_, [this](const auto& icon) {
+    return model_->HasOwnButton(icon.first) &&
+           !model_->IsActionPinned(icon.first);
+  });
+
+  // The width of everything but the chevron. If that fits, there is no chevron.
+  // (Asking the layout would count the chevron while it's there, and it would
+  // come and go forever.)
+  int width = classic_gripper_->GetPreferredSize().width() +
+              classic_divider_->GetPreferredSize().width();
+  for (const auto& [action_id, button] : icons_) {
+    if (IsActionVisibleOnToolbar(action_id)) {
+      width += button->GetPreferredSize().width() + kClassicButtonGap;
+    }
+  }
+  const views::SizeBound available = parent()->GetAvailableSize(this).width();
+  const bool fits = !available.is_bounded() || width <= available.value();
+
+  if (classic_chevron_->GetVisible() != (has_hidden || !fits)) {
+    // Not now, the toolbar may be in the middle of its layout.
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+        FROM_HERE,
+        base::BindOnce(
+            [](base::WeakPtr<ExtensionsToolbarDesktop> toolbar, bool visible) {
+              if (toolbar) {
+                toolbar->classic_chevron_->SetVisible(visible);
+              }
+            },
+            weak_ptr_factory_.GetWeakPtr(), has_hidden || !fits));
+  }
+}
+
+void ExtensionsToolbarDesktop::OnResize(int resize_amount, bool done_resizing) {
+  // Which buttons are hidden is the same for all windows, and an incognito
+  // window can't change it.
+  if (browser_->GetProfile()->IsOffTheRecord()) {
+    return;
+  }
+
+  if (classic_resize_ids_.empty()) {
+    classic_resize_ids_ = toolbar_view_model_->GetPinnedActionIds();
+    classic_resize_count_ = classic_resize_ids_.size();
+    for (const auto& [action_id, button] : icons_) {
+      if (model_->HasOwnButton(action_id) &&
+          !model_->IsActionPinned(action_id)) {
+        classic_resize_ids_.push_back(action_id);
+      }
+    }
+  }
+
+  // Chrome 5 moved the grip with the mouse and jumped to the nearest button at
+  // the end. Here the buttons come and go while you drag.
+  const float button_width = GetToolbarActionSize().width() + kClassicButtonGap;
+  const int count =
+      classic_resize_count_ - base::ClampRound(resize_amount / button_width);
+  // A copy, because the list could be emptied by what happens below.
+  const std::vector<ToolbarActionsModel::ActionId> action_ids =
+      classic_resize_ids_;
+  for (int i = 0; i < static_cast<int>(action_ids.size()); ++i) {
+    const auto& action_id = action_ids[i];
+    if (model_->HasAction(action_id) &&
+        !model_->IsActionForcePinned(action_id) &&
+        model_->IsActionPinned(action_id) != (i < count)) {
+      model_->SetActionVisibility(action_id, i < count);
+    }
+  }
+
+  if (done_resizing) {
+    classic_resize_ids_.clear();
+  }
+}
+
 void ExtensionsToolbarDesktop::UpdateContainerVisibility() {
   bool was_visible = GetVisible();
   SetVisible(ShouldContainerBeVisible());
@@ -1171,6 +1329,14 @@ bool ExtensionsToolbarDesktop::ShouldContainerBeVisible() const {
   // no extensions.
   if (!toolbar_view_model_->HasAnyExtensions()) {
     return false;
+  }
+
+  // Chrome 5: gone if there are no buttons.
+  if (display_mode_ == DisplayMode::kNormal) {
+    return std::ranges::any_of(icons_, [this](const auto& icon) {
+      return model_->HasOwnButton(icon.first) ||
+             IsActionVisibleOnToolbar(icon.first);
+    });
   }
 
   // All other display modes are constantly visible.
@@ -1331,6 +1497,12 @@ views::BubbleAnchor ExtensionsToolbarDesktop::GetReferenceButtonForPopup(
 }
 
 views::BubbleAnchor ExtensionsToolbarDesktop::GetExtensionsButtonAnchor() {
+  if (classic_chevron_) {
+    // What isn't about one button points at the ">>", or at all of them.
+    return classic_chevron_->GetVisible()
+               ? views::BubbleAnchor(classic_chevron_.get())
+               : views::BubbleAnchor(this);
+  }
   return views::BubbleAnchor(GetExtensionsButton());
 }
 

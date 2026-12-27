@@ -281,6 +281,10 @@ void Button::SetAnimationDuration(base::TimeDelta duration) {
   hover_animation_.SetSlideDuration(duration);
 }
 
+void Button::StartThrobbing(int cycles_til_stop) {
+  hover_animation_.StartThrobbing(cycles_til_stop);
+}
+
 void Button::SetTriggerableEventFlags(int triggerable_event_flags) {
   if (triggerable_event_flags == triggerable_event_flags_) {
     return;

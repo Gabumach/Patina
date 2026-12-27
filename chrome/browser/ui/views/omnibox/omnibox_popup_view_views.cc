@@ -27,6 +27,7 @@
 #include "chrome/browser/ui/views/location_bar/location_bar_view.h"
 #include "chrome/browser/ui/views/omnibox/omnibox_header_view.h"
 #include "chrome/browser/ui/views/omnibox/omnibox_result_view.h"
+#include "chrome/browser/ui/views/omnibox/classic_popup_frame.h"
 #include "chrome/browser/ui/views/omnibox/omnibox_row_grouped_view.h"
 #include "chrome/browser/ui/views/omnibox/omnibox_row_view.h"
 #include "chrome/browser/ui/views/omnibox/omnibox_view_views.h"
@@ -55,48 +56,6 @@ namespace {
 BASE_FEATURE(kOmniboxRemovePopupWidgetSoftwareCompositing,
              base::FEATURE_ENABLED_BY_DEFAULT);
 #endif
-
-// Returns the bounds for the popup widget's content frame (before shadow
-// insets) when in debug mode. The bounds are calculated such that:
-//  1. The widget takes up half the width of the content area.
-//  2. The widget is positioned on the far right of the content area.
-//  3. The top of the results aligns with the top of the content area.
-// Returns std::nullopt if the bounds could not be determined.
-std::optional<gfx::Rect> GetDebugWidgetBounds(
-    LocationBarView* location_bar_view,
-    int popup_results_height) {
-  BrowserWindowInterface* browser = location_bar_view->browser();
-  if (!browser) {
-    return std::nullopt;
-  }
-  BrowserView* browser_view = BrowserView::GetBrowserViewForBrowser(browser);
-  if (!browser_view || !browser_view->GetContentsView()) {
-    return std::nullopt;
-  }
-
-  gfx::Rect contents_bounds =
-      browser_view->GetContentsView()->GetBoundsInScreen();
-  int frame_width = contents_bounds.width() / 2;
-  int frame_height = popup_results_height;
-
-  gfx::Rect frame_bounds;
-  frame_bounds.set_width(frame_width);
-  frame_bounds.set_height(frame_height);
-
-  // Calculate the frame's X position so the widget's right edge aligns with the
-  // content area's right edge.
-  const gfx::Insets shadow_insets =
-      RoundedOmniboxResultsFrame::GetShadowInsets();
-  frame_bounds.set_x(contents_bounds.right() - shadow_insets.right() -
-                     frame_width);
-
-  // Calculate the frame's Y position so the top of the results area
-  // (frame_y + non_result_height) aligns with the content area's top.
-  frame_bounds.set_y(contents_bounds.y() -
-                     RoundedOmniboxResultsFrame::GetNonResultSectionHeight());
-
-  return frame_bounds;
-}
 
 }  // namespace
 
@@ -133,8 +92,8 @@ class OmniboxPopupViewViews::PopupWidget final : public ThemeCopyingWidget {
   }
 
   void SetPopupContentsView(OmniboxPopupViewViews* contents) {
-    SetContentsView(std::make_unique<RoundedOmniboxResultsFrame>(
-        contents, contents->location_bar_view_, /*forward_mouse_events=*/true));
+    // 156 originally: RoundedOmniboxResultsFrame
+    SetContentsView(std::make_unique<ClassicPopupFrame>(contents));
   }
 
   void SetTargetBounds(const gfx::Rect& bounds) {
@@ -142,27 +101,14 @@ class OmniboxPopupViewViews::PopupWidget final : public ThemeCopyingWidget {
     SetBounds(bounds);
   }
 
-  void ShowAnimated() {
-    // Set the initial opacity to 0 and ease into fully opaque.
-    GetLayer()->SetOpacity(0.0);
-    ShowInactive();
-
-    const auto scoped_settings = GetScopedAnimationSettings();
-    GetLayer()->SetOpacity(1.0);
-  }
+  // Chrome 5's list appears and disappears at once. 156 originally: fades in
+  // and out.
+  void ShowAnimated() { ShowInactive(); }
 
   void CloseAnimated() {
-    // If the opening or shrinking animations still running, abort them, as the
-    // popup is closing. This is an edge case for superhumanly fast users.
-    GetLayer()->GetAnimator()->AbortAllAnimations();
-
-    auto scoped_settings = GetScopedAnimationSettings();
-    GetLayer()->SetOpacity(0.0);
     is_animating_closed_ = true;
-
-    // Destroy the popup when done. The observer deletes itself on completion.
-    scoped_settings->AddObserver(new ui::ClosureAnimationObserver(
-        base::BindOnce(&PopupWidget::Close, AsWeakPtr())));
+    Hide();
+    Close();
   }
 
   void OnWidgetDestroying(views::Widget* widget) override {
@@ -212,20 +158,6 @@ class OmniboxPopupViewViews::PopupWidget final : public ThemeCopyingWidget {
   }
 
  private:
-  std::unique_ptr<ui::ScopedLayerAnimationSettings>
-  GetScopedAnimationSettings() {
-    auto settings = std::make_unique<ui::ScopedLayerAnimationSettings>(
-        GetLayer()->GetAnimator());
-
-    settings->SetTweenType(gfx::Tween::Type::FAST_OUT_SLOW_IN);
-
-    constexpr base::TimeDelta kPopupOpacityAnimationDuration =
-        base::Milliseconds(82);
-    settings->SetTransitionDuration(kPopupOpacityAnimationDuration);
-
-    return settings;
-  }
-
   // True if the popup is in the process of closing via animation.
   bool is_animating_closed_ = false;
 
@@ -470,6 +402,12 @@ void OmniboxPopupViewViews::UpdatePopupAppearance() {
 
   if (!was_open) {
     widget_->ShowAnimated();
+    // Showing a window can make Windows change the focus, and that closes the
+    // list again before we get here. Noting it as open would be wrong then, and
+    // the next check of that (ValidatePopupState()) would stop the browser.
+    if (!widget_) {
+      return;
+    }
 
     // Popup is now expanded and first item will be selected.
     UpdateAccessibleStates();
@@ -733,45 +671,21 @@ gfx::Rect OmniboxPopupViewViews::GetTargetBounds() const {
     popup_height += contextual_group_view_->GetCurrentHeight();
   }
 
-  // Add space at the bottom for aesthetic reasons. It's expected that this
-  // space is dead unclickable/unhighlightable space. This extra padding is not
-  // added if the results section has no height (result set is empty or all
-  // results are hidden). See https://crbug.com/40128770 for additional context.
-  if (popup_height != 0) {
-    // The amount of extra space is dependent on whether the last match is the
-    // toolbelt or not. The toolbelt doesn't have an icon or image on the left
-    // like a regular suggestion nor a big background highlight like an IPH
-    // suggestion so it doesn't require as much space.
-    const size_t last_result_index = result_size - 1;
-    int extra_bottom_padding =
-        GetMatchAtIndex(last_result_index).IsToolbelt() ? 2 : 8;
-    popup_height += extra_bottom_padding;
-  }
+  // Chrome 5: GetPopupBounds(). The list hangs from the star, the address bar
+  // and the go button together, 2 px in from each end, and its first row starts
+  // right where they stop. 156 originally: covered the bar, plus some room at
+  // the bottom.
+  constexpr int kSideInset = 2;
+  gfx::Rect bar = location_bar_view_->GetBoundsInScreen();
+  bar.Inset(gfx::Insets::TLBR(0, -location_bar_view_->classic_star_width(), 0,
+                              -location_bar_view_->classic_go_width()));
+  gfx::Rect bounds(bar.x() + kSideInset, bar.bottom() - kSideInset,
+                   bar.width() - 2 * kSideInset, popup_height);
 
-  // Add enough space on the top and bottom so it looks like there is the same
-  // amount of space between the text and the popup border as there is in the
-  // interior between each row of text.
-  popup_height += RoundedOmniboxResultsFrame::GetNonResultSectionHeight();
-
-  // The rounded popup is always offset the same amount from the omnibox.
-  gfx::Rect content_rect = location_bar_view_->GetBoundsInScreen();
-  content_rect.Inset(
-      -RoundedOmniboxResultsFrame::GetLocationBarAlignmentInsets());
-  content_rect.set_height(popup_height);
-
-  if (omnibox::IsWebUIOmniboxPopupEnabled() &&
-      !location_bar_view_->is_full_webui_omnibox() &&
-      !omnibox::IsAimPopupFeatureEnabled() &&
-      base::FeatureList::IsEnabled(omnibox::kWebUIOmniboxPopupDebug) &&
-      omnibox::kWebUIOmniboxPopupDebugSxSParam.Get()) {
-    if (auto bounds = GetDebugWidgetBounds(location_bar_view_, popup_height)) {
-      content_rect = *bounds;
-    }
-  }
-
-  // Finally, expand the widget to accommodate the custom-drawn shadows.
-  content_rect.Inset(-RoundedOmniboxResultsFrame::GetShadowInsets());
-  return content_rect;
+  // `bounds` is the list. The window also holds the frame around it.
+  bounds.Offset(0, ClassicPopupFrame::GetFrameInsets().top());
+  bounds.Inset(-ClassicPopupFrame::GetFrameInsets());
+  return bounds;
 }
 
 OmniboxHeaderView* OmniboxPopupViewViews::header_view_at(size_t i) {
@@ -877,26 +791,15 @@ std::u16string OmniboxPopupViewViews::UpdateRowView(
   std::u16string current_row_header =
       controller()->autocomplete_controller()->GetSuggestionGroupHeaderText(
           match.suggestion_group_id);
-  // Show the header if it's distinct from the previous match's header.
-  if (!current_row_header.empty() &&
-      current_row_header != previous_row_header) {
-    row_view->ShowHeader(current_row_header);
-  } else {
-    row_view->HideHeader();
-  }
+  // Chrome 5 has no titles between the rows. 156 originally: ShowHeader() if
+  // `current_row_header` differs from `previous_row_header`.
+  row_view->HideHeader();
 
   OmniboxResultView* const result_view = row_view->result_view();
   result_view->SetMatch(match);
   result_view->UpdateAccessibilityProperties();
   result_view->SetVisible(!controller()->IsSuggestionHidden(match));
 
-  const SkBitmap* bitmap =
-      controller()->edit_model()->GetPopupRichSuggestionBitmap(
-          row_view->line());
-  if (bitmap) {
-    result_view->SetRichSuggestionImage(
-        gfx::ImageSkia::CreateFrom1xBitmap(*bitmap));
-  }
   return current_row_header;
 }
 

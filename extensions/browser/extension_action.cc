@@ -75,7 +75,8 @@ extension_misc::ExtensionIcons ExtensionAction::ActionIconSize() {
 #if BUILDFLAG(IS_ANDROID)
   return extension_misc::EXTENSION_ICON_MINI;
 #else
-  return extension_misc::EXTENSION_ICON_BITTY;
+  // 156 originally: EXTENSION_ICON_BITTY
+  return extension_misc::EXTENSION_ICON_ACTION;
 #endif
 }
 // LINT.ThenChange(/extensions/browser/icon_util.cc:ActionIconSize)

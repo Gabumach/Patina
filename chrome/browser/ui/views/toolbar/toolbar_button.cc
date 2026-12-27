@@ -18,6 +18,7 @@
 #include "chrome/browser/themes/theme_properties.h"
 #include "chrome/browser/themes/theme_service.h"
 #include "chrome/browser/themes/theme_service_factory.h"
+#include "chrome/browser/ui/classic_era/theme_pictures.h"
 #include "chrome/browser/ui/color/chrome_color_id.h"
 #include "chrome/browser/ui/color/chrome_color_provider_utils.h"
 #include "chrome/browser/ui/layout_constants.h"
@@ -26,6 +27,7 @@
 #include "chrome/browser/ui/views/chrome_layout_provider.h"
 #include "chrome/browser/ui/views/chrome_typography.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_ink_drop_util.h"
+#include "chrome/grit/theme_resources.h"
 #include "components/user_education/common/user_education_class_properties.h"
 #include "third_party/skia/include/core/SkPath.h"
 #include "third_party/skia/include/core/SkRRect.h"
@@ -37,6 +39,7 @@
 #include "ui/base/models/image_model.h"
 #include "ui/base/models/menu_model.h"
 #include "ui/base/mojom/menu_source_type.mojom-forward.h"
+#include "ui/base/resource/resource_bundle.h"
 #include "ui/base/ui_base_features.h"
 #include "ui/color/color_provider.h"
 #include "ui/compositor/paint_recorder.h"
@@ -114,8 +117,8 @@ ToolbarButton::ToolbarButton(PressedCallback callback,
       tab_strip_model_(tab_strip_model),
       trigger_menu_on_long_press_(trigger_menu_on_long_press),
       highlight_color_animation_(this) {
-  ConfigureInkDrop(
-      this, std::make_unique<ToolbarButtonHighlightPathGenerator>(this));
+  ConfigureInkDrop(this,
+                   std::make_unique<ToolbarButtonHighlightPathGenerator>(this));
 
   set_context_menu_controller(this);
 
@@ -179,6 +182,17 @@ void ToolbarButton::SetDefaultBackgroundColorId(ChromeColorIds color_id) {
 }
 
 void ToolbarButton::UpdateColorsAndInsets() {
+  if (classic_image_ids_) {
+    // Chrome 5: the picture is the whole button. Except in a maximized window:
+    // there the back button and the wrench also reach over the gap to the edge
+    // of the screen, so they still work if you throw the mouse into the corner.
+    // SetLeadingMargin() and SetTrailingMargin() put the size of that gap in
+    // this property, and the border keeps the picture where it was.
+    const gfx::Insets* const margin = GetProperty(views::kInternalPaddingKey);
+    SetBackground(nullptr);
+    SetBorder(views::CreateEmptyBorder(margin ? *margin : gfx::Insets()));
+    return;
+  }
   // First, calculate new border insets assuming CalculatePreferredSize()
   // accurately reflects the desired content size.
   const gfx::Insets target_insets = GetTargetInsets();
@@ -318,6 +332,9 @@ void ToolbarButton::SetVectorIcons(const gfx::VectorIcon& icon,
 }
 
 void ToolbarButton::UpdateIcon() {
+  if (ApplyClassicImages()) {
+    return;
+  }
   // TODO(pbos): See if the default can turn into a DCHECK, if we don't provide
   // vector icons we need to override this to properly update icons. This is a
   // foot shooter.
@@ -420,12 +437,40 @@ void ToolbarButton::StateChanged(ButtonState old_state) {
 
   if (GetState() == STATE_DISABLED) {
     ink_drop->SetMode(views::InkDropHost::InkDropMode::OFF);
-  } else if (old_state == STATE_DISABLED) {
+  } else if (old_state == STATE_DISABLED && !classic_image_ids_) {
     ink_drop->SetMode(views::InkDropHost::InkDropMode::ON);
     if (auto* impl = ink_drop->GetInkDrop()) {
       impl->SetHovered(IsMouseHovered());
     }
   }
+}
+
+void ToolbarButton::SetClassicImages(int normal_id,
+                                     int hovered_id,
+                                     int pressed_id,
+                                     int disabled_id,
+                                     int mask_id) {
+  classic_image_ids_ =
+      ClassicImageIds{normal_id, hovered_id, pressed_id,
+                      disabled_id ? disabled_id : normal_id, mask_id};
+  views::InkDrop::Get(this)->SetMode(views::InkDropHost::InkDropMode::OFF);
+  ApplyClassicImages();
+  UpdateColorsAndInsets();
+}
+
+bool ToolbarButton::ApplyClassicImages() {
+  if (!classic_image_ids_) {
+    return false;
+  }
+  auto picture = [this](int id) {
+    return ui::ImageModel::FromImageSkia(
+        classic::GetToolbarButtonPicture(*this, id, classic_image_ids_->mask));
+  };
+  SetImageModel(STATE_NORMAL, picture(classic_image_ids_->normal));
+  SetImageModel(STATE_HOVERED, picture(classic_image_ids_->hovered));
+  SetImageModel(STATE_PRESSED, picture(classic_image_ids_->pressed));
+  SetImageModel(STATE_DISABLED, picture(classic_image_ids_->disabled));
+  return true;
 }
 
 void ToolbarButton::OnBoundsChanged(const gfx::Rect& previous_bounds) {

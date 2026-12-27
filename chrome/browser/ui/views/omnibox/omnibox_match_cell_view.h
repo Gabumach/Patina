@@ -34,11 +34,11 @@ class OmniboxMatchCellView : public views::View {
 
   // The height of the standard 1-line match row. Multiline & IPH matches have
   // larger heights.
-  static constexpr int kRowHeight = 40;
+  static constexpr int kRowHeight = 25;
 
   // The width of icon, answer, and entity image bounds. These images are
   // smaller than this bounds; they'll be centered within the bounds.
-  static constexpr int kImageBoundsWidth = 40;
+  static constexpr int kImageBoundsWidth = 16;
 
   // For IPH matches, `OmniboxMatchCellView` is inset from the left & right by
   // `kIphOffset`.

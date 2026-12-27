@@ -191,6 +191,10 @@ class VIEWS_EXPORT Button : public View, public AnimationDelegateViews {
   // Set how long the hover animation will last for.
   void SetAnimationDuration(base::TimeDelta duration);
 
+  // Chrome 5: makes the hover highlight come and go by itself, to point the
+  // button out. Each coming and each going is one cycle.
+  void StartThrobbing(int cycles_til_stop);
+
   void SetTriggerableEventFlags(int triggerable_event_flags);
   int GetTriggerableEventFlags() const;
 

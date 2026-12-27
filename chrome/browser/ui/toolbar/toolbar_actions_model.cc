@@ -43,6 +43,7 @@
 #include "extensions/browser/pref_names.h"
 #include "extensions/browser/uninstall_reason.h"
 #include "extensions/browser/unloaded_extension_reason.h"
+#include "extensions/common/api/extension_action/action_info.h"
 #include "extensions/common/extension_set.h"
 #include "extensions/common/manifest.h"
 #include "extensions/common/manifest_constants.h"
@@ -61,6 +62,10 @@ enum class DefaultPinnedExtensionState {
   kUnpinned = 1,
   kMaxValue = kUnpinned,
 };
+
+// Set on an extension once its button was put in the toolbar, so that it stays
+// away after you hide it.
+constexpr char kClassicHadButton[] = "classic_had_button";
 
 }  // namespace
 
@@ -158,7 +163,9 @@ void ToolbarActionsModel::OnExtensionInstalled(
 
   // We can only pin extensions that have a toolbar action.
   if (should_add_extension) {
-    if (is_pinned_by_policy || is_pinned_by_feature) {
+    // PinNewButtons() has already pinned those with a button of their own.
+    if ((is_pinned_by_policy || is_pinned_by_feature) &&
+        !IsActionPinned(extension->id())) {
       SetActionVisibility(extension->id(), true);
     }
   }
@@ -364,7 +371,43 @@ void ToolbarActionsModel::AddAction(const ActionId& action_id) {
     observer.OnToolbarActionAdded(action_id);
   }
 
+  PinNewButtons();
   UpdateAndNotifyPinnedActionIdsChanged();
+}
+
+bool ToolbarActionsModel::HasOwnButton(const ActionId& action_id) const {
+  const extensions::Extension* const extension =
+      extension_registry_->enabled_extensions().GetByID(action_id);
+  const extensions::ActionInfo* const info =
+      extension ? extensions::ActionInfo::GetExtensionActionInfo(extension)
+                : nullptr;
+  return info && !info->synthesized;
+}
+
+void ToolbarActionsModel::PinNewButtons() {
+  if (profile_->IsOffTheRecord()) {
+    return;
+  }
+  extensions::ExtensionIdList pinned = extension_prefs_->GetPinnedExtensions();
+  const size_t old_size = pinned.size();
+  for (const ActionId& action_id : action_ids_) {
+    bool had_button = false;
+    if (!HasOwnButton(action_id) ||
+        (extension_prefs_->ReadPrefAsBoolean(action_id, kClassicHadButton,
+                                             &had_button) &&
+         had_button)) {
+      continue;
+    }
+    extension_prefs_->UpdateExtensionPref(action_id, kClassicHadButton,
+                                          base::Value(true));
+    if (!std::ranges::contains(pinned, action_id) &&
+        !IsActionForcePinned(action_id)) {
+      pinned.push_back(action_id);
+    }
+  }
+  if (pinned.size() != old_size) {
+    extension_prefs_->SetPinnedExtensions(pinned);
+  }
 }
 
 void ToolbarActionsModel::RemoveAction(const ActionId& action_id) {
@@ -612,6 +655,8 @@ void ToolbarActionsModel::InitializeActionList() {
   } else {
     Populate();
   }
+
+  PinNewButtons();
 
   // Set |pinned_action_ids_| directly to avoid notifying observers that they
   // have changed even though they haven't.

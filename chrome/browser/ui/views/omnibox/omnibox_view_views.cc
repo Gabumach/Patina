@@ -20,6 +20,7 @@
 #include "base/memory/safety_checks.h"
 #include "base/metrics/histogram_functions.h"
 #include "base/metrics/histogram_macros.h"
+#include "base/numerics/safe_conversions.h"
 #include "base/strings/escape.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_util.h"
@@ -32,6 +33,7 @@
 #include "base/trace_event/trace_event.h"
 #include "base/trace_event/trace_id_helper.h"
 #include "build/build_config.h"
+#include "cc/paint/paint_flags.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/autocomplete/aim_eligibility_service_factory.h"
 #include "chrome/browser/command_updater.h"
@@ -103,6 +105,8 @@
 #include "third_party/metrics_proto/omnibox_event.pb.h"
 #include "third_party/perfetto/include/perfetto/tracing/track.h"
 #include "third_party/skia/include/core/SkColor.h"
+#include "third_party/skia/include/core/SkFont.h"
+#include "third_party/skia/include/core/SkFontMetrics.h"
 #include "ui/accessibility/ax_action_data.h"
 #include "ui/accessibility/ax_node_data.h"
 #include "ui/base/clipboard/clipboard.h"
@@ -122,13 +126,19 @@
 #include "ui/base/models/image_model.h"
 #include "ui/base/ui_base_features.h"
 #include "ui/base/window_open_disposition.h"
+#include "ui/classic/classic_era.h"
 #include "ui/compositor/layer.h"
 #include "ui/display/screen.h"
 #include "ui/events/event.h"
 #include "ui/gfx/canvas.h"
+#include "ui/gfx/color_utils.h"
 #include "ui/gfx/font_list.h"
 #include "ui/gfx/geometry/insets.h"
+#include "ui/gfx/geometry/point_f.h"
 #include "ui/gfx/image/image.h"
+#include "ui/gfx/platform_font.h"
+#include "ui/gfx/render_text.h"
+#include "ui/gfx/scoped_canvas.h"
 #include "ui/gfx/selection_model.h"
 #include "ui/gfx/text_utils.h"
 #include "ui/menus/simple_menu_model.h"
@@ -300,7 +310,8 @@ void OmniboxViewViews::Init() {
 
   // Override the default FocusableBorder from Textfield, since the
   // LocationBarView will indicate the focus state.
-  constexpr gfx::Insets kTextfieldInsets(0);
+  // Chrome 5: 1 px before the text, which its edit box (from Windows) added.
+  constexpr auto kTextfieldInsets = gfx::Insets::TLBR(0, 1, 0, 0);
   SetBorder(views::CreateEmptyBorder(kTextfieldInsets));
 
 #if BUILDFLAG(IS_CHROMEOS)
@@ -435,9 +446,11 @@ void OmniboxViewViews::SetUserTextForTab(content::WebContents* web_contents,
 void OmniboxViewViews::InstallPlaceholderText() {
   std::u16string placeholder_text;
   std::optional<std::u16string> maybe_a11y_placeholder_text;
+  // Chrome 5 has no "Search Google or type a URL" here. The text is still made,
+  // for screen readers.
   omnibox::ComputePlaceholderText(location_bar_view_, placeholder_text,
                                   maybe_a11y_placeholder_text);
-  SetPlaceholderText(placeholder_text);
+  SetPlaceholderText(std::u16string());
   const std::u16string a11y_text =
       maybe_a11y_placeholder_text.value_or(placeholder_text);
   const bool is_focused =
@@ -471,6 +484,7 @@ void OmniboxViewViews::EmphasizeURLComponents() {
   GetRenderText()->SetDirectionalityMode(
       text_is_url ? gfx::DIRECTIONALITY_AS_URL : gfx::DIRECTIONALITY_FROM_TEXT);
   SetStyle(gfx::TEXT_STYLE_STRIKE, false);
+  classic_insecure_scheme_ = gfx::Range();
 
   const std::u16string text = GetText();
   UpdateTextStyle(text, text_is_url,
@@ -758,6 +772,7 @@ void OmniboxViewViews::OnPaint(gfx::Canvas* canvas) {
       GetRenderText()->set_focused(HasFocus() || is_mouse_pressed_);
     }
     Textfield::OnPaint(canvas);
+    PaintClassicSlash(canvas);
   }
 
   // Record an impression of the AIM hint text if it is being shown.
@@ -885,13 +900,71 @@ void OmniboxViewViews::UpdateSchemeStyle(const gfx::Range& range) {
     return;
   }
 
-  if (net::IsCertStatusError(controller()->client()->GetCertStatus())) {
-    if (location_bar_view_) {
-      ApplyColor(location_bar_view_->GetSecurityChipColor(
-                     controller()->client()->GetSecurityLevel()),
-                 range);
+  // Chrome 5: a green "https" on secure pages, a red crossed out one if the
+  // certificate is bad. 156 originally: only the second.
+  if (location_bar_view_ && location_bar_view_->IsClassicSecure()) {
+    ApplyColor(classic::Numbers().secure_scheme_color, range);
+  } else if (net::IsCertStatusError(controller()->client()->GetCertStatus())) {
+    // Chrome 5: crossed out with a slash, see PaintClassicSlash().
+    ApplyColor(classic::Numbers().insecure_scheme_color, range);
+    classic_insecure_scheme_ = range;
+    // 156 originally, a straight line:
+    // ApplyColor(
+    //     GetColorProvider()->GetColor(kColorOmniboxSecurityChipDangerous),
+    //     range);
+    // ApplyStyle(gfx::TEXT_STYLE_STRIKE, true, range);
+  }
+}
+
+void OmniboxViewViews::PaintClassicSlash(gfx::Canvas* canvas) {
+  // Chrome 5's DrawSlashForInsecureScheme().
+  gfx::RenderText* const text = GetRenderText();
+  if (classic_insecure_scheme_.is_empty() ||
+      classic_insecure_scheme_.GetMax() > text->text().length()) {
+    return;
+  }
+  gfx::Rect scheme;
+  for (const gfx::Rect& part :
+       text->GetSubstringBounds(classic_insecure_scheme_)) {
+    scheme.Union(part);
+  }
+  if (scheme.IsEmpty()) {
+    return;
+  }
+
+  // As high as an "x", plus 3 px above and below.
+  constexpr float kStrokeWidth = 2;
+  constexpr int kSpaceOutsideFont = 3;
+  const gfx::Font& font = GetFontList().GetPrimaryFont();
+  SkFontMetrics metrics;
+  SkFont(font.platform_font()->GetNativeSkTypeface(), font.GetFontSize())
+      .getMetrics(&metrics);
+  const int x_height = base::ClampRound(metrics.fXHeight);
+  const int baseline = text->display_rect().y() + text->GetBaseline();
+  const float radius = kStrokeWidth / 2;
+  const gfx::PointF start(scheme.x() + radius,
+                          baseline + kSpaceOutsideFont - radius);
+  const gfx::PointF end(scheme.right() - radius,
+                        baseline - x_height - kSpaceOutsideFont + radius);
+
+  cc::PaintFlags flags;
+  flags.setAntiAlias(true);
+  flags.setStrokeWidth(kStrokeWidth);
+  flags.setStrokeCap(cc::PaintFlags::kRound_Cap);
+
+  gfx::ScopedCanvas scoped_canvas(canvas);
+  canvas->ClipRect(text->display_rect());
+  flags.setColor(classic::Numbers().insecure_slash_color);
+  canvas->DrawLine(start, end, flags);
+
+  // Where it's over selected text it has that text's color.
+  if (HasFocus() && HasSelection()) {
+    for (const gfx::Rect& part : text->GetSubstringBounds(GetSelectedRange())) {
+      gfx::ScopedCanvas selected(canvas);
+      canvas->ClipRect(part);
+      flags.setColor(GetSelectionTextColor());
+      canvas->DrawLine(start, end, flags);
     }
-    ApplyStyle(gfx::TEXT_STYLE_STRIKE, true, range);
   }
 }
 
@@ -1376,8 +1449,16 @@ int OmniboxViewViews::GetOmniboxTextLength() const {
 }
 
 void OmniboxViewViews::SetEmphasis(bool emphasize, const gfx::Range& range) {
-  const SkColor color = GetColorProvider()->GetColor(
+  SkColor color = GetColorProvider()->GetColor(
       emphasize ? kColorOmniboxText : kColorOmniboxTextDimmed);
+  if (!emphasize && location_bar_view_ &&
+      location_bar_view_->IsClassicSecure()) {
+    // Chrome 5: gray text is half text color, half background color, and on
+    // secure pages the background is yellow.
+    color = color_utils::AlphaBlend(
+        GetColorProvider()->GetColor(kColorOmniboxText),
+        classic::Numbers().secure_background_color, SkAlpha{128});
+  }
   if (range.IsValid()) {
     ApplyColor(color, range);
   } else {

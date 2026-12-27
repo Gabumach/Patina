@@ -1162,15 +1162,12 @@ void AutocompleteMatch::GetMatchComponents(
 url_formatter::FormatUrlTypes AutocompleteMatch::GetFormatTypes(
     bool preserve_scheme,
     bool preserve_subdomain) {
-  auto format_types = url_formatter::kFormatUrlOmitDefaults;
-  if (preserve_scheme) {
-    format_types &= ~url_formatter::kFormatUrlOmitHTTP;
-  } else {
-    format_types |= url_formatter::kFormatUrlOmitHTTPS;
-  }
-
-  if (!preserve_subdomain) {
-    format_types |= url_formatter::kFormatUrlOmitTrivialSubdomains;
+  // Chrome 5: the suggestions leave out "http://", unless you typed it, and
+  // nothing else. 156 originally: also "https://", "www." and the slash at the
+  // end of a bare host name.
+  auto format_types = url_formatter::kFormatUrlOmitUsernamePassword;
+  if (!preserve_scheme) {
+    format_types |= url_formatter::kFormatUrlOmitHTTP;
   }
 
   return format_types;

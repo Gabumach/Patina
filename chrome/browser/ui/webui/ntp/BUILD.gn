@@ -40,6 +40,7 @@ if (!is_android) {
       "//content/public/browser",
       "//services/network/public/mojom",
       "//ui/base",
+      "//ui/classic",
       "//ui/color",
       "//ui/gfx",
       "//ui/native_theme",

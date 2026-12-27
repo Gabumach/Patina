@@ -75,6 +75,7 @@
 #include "chrome/browser/ui/search_engines/search_engine_tab_helper.h"
 #include "chrome/browser/ui/tab_contents/core_tab_helper.h"
 #include "chrome/browser/ui/tab_dialogs.h"
+#include "chrome/browser/ui/webui/classic_ntp/classic_thumbnails.h"  // Chrome 5
 #include "chrome/browser/vr/vr_tab_helper.h"
 #include "chrome/common/buildflags.h"
 #include "chrome/common/chrome_features.h"
@@ -375,6 +376,8 @@ void TabHelpers::AttachTabHelpers(WebContents* web_contents,
         HistoryTabHelper::GetOrCreateForWebContents(web_contents);
     HistoryClustersTabHelper::CreateForWebContents(web_contents,
                                                    history_tab_helper);
+    // Chrome 5: takes the pictures for the new tab page.
+    ClassicThumbnailTabHelper::CreateForWebContents(web_contents);
   }
   HttpsOnlyModeTabHelper::CreateForWebContents(web_contents);
   webapps::InstallableManager::CreateForWebContents(web_contents);

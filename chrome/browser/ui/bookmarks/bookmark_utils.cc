@@ -385,12 +385,14 @@ bool CanAllBeEditedByUser(
 
 ui::ImageModel GetBookmarkFolderIcon(BookmarkFolderIconType icon_type,
                                      ui::ColorVariant color) {
-  const gfx::VectorIcon* icon_id;
   if (icon_type == BookmarkFolderIconType::kNormal) {
-    icon_id = &(features::IsRoundedIconsEnabled()
-                    ? vector_icons::kFolderFlippableIcon
-                    : vector_icons::kFolderChromeRefreshOldIcon);
-  } else {
+    // Chrome 5: the yellow folder. (156 originally: an outline in `color`.)
+    return ui::ImageModel::FromImageSkia(
+        *ui::ResourceBundle::GetSharedInstance().GetImageSkiaNamed(
+            IDR_CLASSIC_BOOKMARK_BAR_FOLDER));
+  }
+  const gfx::VectorIcon* icon_id;
+  {
     icon_id = &(features::IsRoundedIconsEnabled()
                     ? vector_icons::kFolderManagedFlippableIcon
                     : vector_icons::kFolderManagedRefreshOldIcon);

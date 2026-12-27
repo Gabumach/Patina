@@ -14,6 +14,8 @@
 #include "base/functional/bind.h"
 #include "base/functional/callback_helpers.h"
 #include "base/metrics/field_trial_params.h"
+#include "base/strings/strcat.h"
+#include "base/strings/utf_string_conversions.h"
 #include "base/trace_event/trace_event.h"
 #include "build/build_config.h"
 #include "chrome/app/vector_icons/vector_icons.h"
@@ -60,6 +62,7 @@
 #include "chrome/browser/ui/views/chrome_layout_provider.h"
 #include "chrome/browser/ui/views/chrome_typography.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
+#include "chrome/browser/ui/views/location_bar/classic_location_bar_parts.h"
 #include "chrome/browser/ui/views/location_bar/content_setting_image_view.h"
 #include "chrome/browser/ui/views/location_bar/location_bar_actions.h"
 #include "chrome/browser/ui/views/location_bar/location_bar_layout.h"
@@ -81,6 +84,7 @@
 #include "chrome/browser/ui/views/omnibox/omnibox_view_views.h"
 #include "chrome/browser/ui/views/page_action/page_action_container_view.h"
 #include "chrome/browser/ui/views/page_action/page_action_view_params.h"
+#include "chrome/browser/ui/views/page_info/classic_page_info.h"
 #include "chrome/browser/ui/views/page_info/page_info_bubble_specification.h"
 #include "chrome/browser/ui/views/page_info/page_info_bubble_view.h"
 #include "chrome/browser/ui/views/permissions/chip/permission_chip_view.h"
@@ -118,8 +122,11 @@
 #include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/navigation_entry.h"
 #include "content/public/browser/render_widget_host_view.h"
+#include "content/public/browser/ssl_status.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_contents_observer.h"
+#include "net/cert/cert_status_flags.h"
+#include "net/cert/x509_certificate.h"
 #include "services/device/public/cpp/device_features.h"
 #include "third_party/metrics_proto/omnibox_event.pb.h"
 #include "third_party/skia/include/core/SkColor.h"
@@ -133,6 +140,7 @@
 #include "ui/base/models/image_model.h"
 #include "ui/base/mojom/menu_source_type.mojom-forward.h"
 #include "ui/base/ui_base_features.h"
+#include "ui/classic/classic_era.h"
 #include "ui/color/color_id.h"
 #include "ui/color/color_provider.h"
 #include "ui/compositor/layer.h"
@@ -177,17 +185,6 @@ int IncrementalMinimumWidth(const views::View* view) {
   return (view && view->GetVisible()) ? view->GetMinimumSize().width() : 0;
 }
 
-// The padding between the content setting icons and other trailing decorations.
-constexpr int kContentSettingIntraItemPadding = 8;
-
-// Capsule dimensions and padding for the elevated page action toolbar.
-constexpr int kPageActionCapsuleEdgePadding = 2;
-constexpr int kPageActionCapsuleVerticalPadding = 2;
-
-// Default margins for standard page actions when capsule is inactive.
-constexpr int kPageActionDefaultChipEdgePadding = 5;
-constexpr int kPageActionDefaultIconEdgePadding = 4;
-
 // Returns whether a location bar hosted by `browser` can show WebUI Omnibox
 // popups.
 bool CanHostWebUIOmnibox(BrowserWindowInterface* browser, bool is_popup_mode) {
@@ -219,9 +216,7 @@ LocationBarView::LocationBarView(BrowserWindowInterface* browser,
       profile_(profile),
       delegate_(delegate),
       is_popup_mode_(is_popup_mode),
-      is_full_webui_omnibox_(
-          CanHostWebUIOmnibox(browser, is_popup_mode) &&
-          omnibox::internal::IsWebUIOmniboxFullPopupEnabled()) {
+      is_full_webui_omnibox_(false) {
   if (browser_) {
     pref_registrar_ = std::make_unique<PrefChangeRegistrar>();
     pref_registrar_->Init(browser_->GetProfile()->GetPrefs());
@@ -236,27 +231,8 @@ LocationBarView::LocationBarView(BrowserWindowInterface* browser,
       });
   set_suppress_default_focus_handling();
   if (!is_popup_mode_) {
-    views::FocusRing::Install(this);
-    views::FocusRing::Get(this)->SetHasFocusPredicate(
-        base::BindRepeating([](const View* view) {
-          const auto* v = views::AsViewClass<LocationBarView>(view);
-          CHECK(v);
-
-          // The predicate might be called before LocationBarView is fully
-          // initialized (e.g. during view hierarchy construction or focus ring
-          // installation). GetOmniboxController() or its edit_model() might be
-          // null at this stage.
-          if (!v->is_initialized_) {
-            return false;
-          }
-
-          // Show focus ring when the Omnibox is visibly focused and the popup
-          // is closed.
-          return v->GetOmniboxController()->edit_model()->is_caret_visible() &&
-                 !v->GetOmniboxController()->IsPopupOpen();
-        }));
-    views::FocusRing::Get(this)->SetOutsetFocusRingDisabled(true);
-    views::InstallPillHighlightPathGenerator(this);
+    // 156 originally: a blue focus ring and a pill shape were installed here.
+    // Chrome 5's bar looks the same with and without focus.
 
 #if BUILDFLAG(OS_LEVEL_GEOLOCATION_PERMISSION_SUPPORTED)
     if (features::IsOsLevelGeolocationPermissionSupportEnabled()) {
@@ -368,27 +344,9 @@ void LocationBarView::Init() {
           /*presenter_delegate=*/*this);
     }
 
-    const bool web_ui_popup_dropdown_only =
-        omnibox::IsWebUIOmniboxPopupEnabled() && !is_full_webui_omnibox_;
-
-    if (web_ui_popup_dropdown_only &&
-        !base::FeatureList::IsEnabled(omnibox::kWebUIOmniboxPopupDebug)) {
-      omnibox_popup_view_ = std::make_unique<OmniboxPopupViewWebUI>(
-          /*omnibox_view=*/omnibox_view_,
-          /*controller=*/omnibox_controller_.get(), /*location_bar=*/this,
-          /*presenter_delegate=*/*this);
-    } else if (omnibox::IsWebUIOmniboxInBrowserViewEnabled()) {
-      omnibox_popup_view_ =
-          std::make_unique<OmniboxPopupViewBrowserView>(this, browser_);
-    } else if (is_full_webui_omnibox_) {
-      omnibox_popup_view_ = std::make_unique<OmniboxPopupViewFullWebUI>(
-          /*omnibox_view=*/omnibox_view_,
-          /*controller=*/omnibox_controller_.get(), /*location_bar=*/this,
-          /*presenter_delegate=*/*this,
-          base::BindOnce(&LocationBarView::OnFullWebUiOmniboxReady,
-                         weak_factory_.GetWeakPtr()));
-    }
-
+    // 156 originally: experiments could replace the list with a web page here
+    // (OmniboxPopupViewWebUI and others). Chrome 5's list is made of views, see
+    // OmniboxPopupViewViews below.
     if (is_full_webui_omnibox_) {
       // NOTE: In classic mode, `OmniboxViewViews` provides the accessible name.
       GetViewAccessibility().SetName(
@@ -461,6 +419,33 @@ void LocationBarView::Init() {
 
   selected_keyword_view_ = AddChildView(std::make_unique<SelectedKeywordView>(
       this, profile_, omnibox_controller_.get(), font_list));
+
+  // The items of Chrome 5's bar. See classic_location_bar_parts.h.
+  classic_keyword_view_ =
+      AddChildView(std::make_unique<ClassicSelectedKeywordView>(font_list));
+  keyword_hint_view_ =
+      AddChildView(std::make_unique<ClassicKeywordHintView>(font_list));
+  auto CreateTextLabel = [&](ui::ColorId color) {
+    auto label = std::make_unique<views::Label>(
+        std::u16string(), views::Label::CustomFont{font_list});
+    label->SetElideBehavior(gfx::NO_ELIDE);
+    label->SetAutoColorReadabilityEnabled(false);
+    label->SetSubpixelRenderingEnabled(false);
+    label->SetEnabledColor(color);
+    label->SetCanProcessEventsWithinSubtree(false);
+    label->SetVisible(false);
+    return label;
+  };
+  type_to_search_view_ =
+      AddChildView(CreateTextLabel(kColorOmniboxTextDimmed));
+  type_to_search_view_->SetText(
+      l10n_util::GetStringUTF16(IDS_OMNIBOX_EMPTY_TEXT));
+  info_label_ = AddChildView(CreateTextLabel(kColorOmniboxSecurityChipSecure));
+  security_image_view_ =
+      AddChildView(std::make_unique<ClassicSecurityImageView>(
+          base::BindRepeating(
+              [](LocationBarView* bar) { bar->ShowPageInfoDialog(); },
+              base::Unretained(this))));
 
   SkColor icon_color = color_provider->GetColor(kColorOmniboxResultsIcon);
 
@@ -777,72 +762,41 @@ void LocationBarView::Layout(PassKey) {
     return;
   }
 
+  // Chrome 5: LocationBarView::Layout(). From left to right:
+  //   [Search YouTube:] text ... [hint] [content settings] [page actions]
+  //   [lock] [company name]
+  // 156 originally had an icon on the left that moved when the suggestions
+  // opened. LocationBarLayout is 156's helper: you add the items from the edge
+  // inwards and it gives the rest to the text.
   selected_keyword_view_->SetVisible(false);
+  location_icon_view_->SetVisible(false);
+  ai_mode_hint_label_->SetVisible(false);
+  classic_keyword_view_->SetVisible(false);
+  keyword_hint_view_->SetVisible(show_keyword_hint_);
+  type_to_search_view_->SetVisible(show_type_to_search_);
 
-  // TODO(manukh): Move constants to layout_constants.cc.
-  // The padding between the left edges of the location bar and the LHS icon,
-  // e.g. the page info icon, the google G icon, the selected suggestion icon.
-  int icon_left = 5;
-  // The padding between the LHS icon and the text.
-  int text_left = 8;
-
-  // Apply indentation to align the omnibox input icon and the text with those
-  // of the suggestions in the popup. However, there are two exceptions where
-  // aligning the omnibox icon and text with the suggestions is not possible:
-  //  - If the location icon view displays text, e.g., SSL certificate error on
-  //    https://expired.badssl.com.
-  //  - If a selected keyword label is visible, e.g., "Search History".
-  // Indent the icon and the text when all of the following conditions are met:
-  //  - The popup is open.
-  //  - The location icon view does *not* display a label.
-  //  - The selected keyword view is *not* visible.
-  const bool should_indent = (omnibox_controller_->IsPopupOpen() ||
-                              omnibox_feature_configs::AdjustOmniboxIndent()
-                                  .Get()
-                                  .indent_input_when_popup_closed) &&
-                             !location_icon_view_->ShouldShowLabel() &&
-                             !ShouldShowKeywordBubble();
-  if (should_indent) {
-    icon_left += 7 /*icon_indent*/;
-    icon_left += omnibox_feature_configs::AdjustOmniboxIndent()
-                     .Get()
-                     .input_icon_indent_offset;
-    text_left += 6 /*text_indent*/;
-    text_left += omnibox_feature_configs::AdjustOmniboxIndent()
-                     .Get()
-                     .input_text_indent_offset;
-  } else if (ShouldShowKeywordBubble()) {
-    // Otherwise, if in keyword mode, adjust indentation to align the icon and
-    // the text with the suggestion icons & texts.
-    icon_left += 9; /*icon_indent_keyword_mode*/
-    icon_left += omnibox_feature_configs::AdjustOmniboxIndent()
-                     .Get()
-                     .input_icon_indent_offset;
-    text_left += -9; /*text_indent_keyword_mode*/
-  }
-
+  // Chrome 25 moved some of these: [icon] [company name] text ... [star]
+  const classic::EraNumbers& era = classic::Numbers();
+  const int edge_padding = era.address_bar_edge_padding;
   LocationBarLayout leading_decorations(LocationBarLayout::Position::kLeftEdge,
-                                        text_left);
+                                        era.address_bar_text_gap);
   LocationBarLayout trailing_decorations(
-      LocationBarLayout::Position::kRightEdge,
-      GetLayoutConstant(
-          LayoutConstant::kLocationBarTrailingDecorationInnerPadding));
+      LocationBarLayout::Position::kRightEdge, era.address_bar_text_gap);
 
-  const std::u16string keyword(GetOmniboxController()->edit_model()->keyword());
   // In some cases (e.g. fullscreen mode) we may have 0 height.  We still want
   // to position our child views in this case, because other things may be
   // positioned relative to them (e.g. the "bookmark added" bubble if the user
   // hits ctrl-d).
-  const int vertical_padding = GetLayoutConstant(
-      LayoutConstant::kLocationBarPageInfoIconVerticalPadding);
-  const int trailing_decorations_edge_padding = GetLayoutConstant(
-      LayoutConstant::kLocationBarTrailingDecorationEdgePadding);
-
+  const int vertical_padding =
+      std::min(is_popup_mode_ ? kClassicPopupVertMargin
+                              : era.address_bar_vertical_margin,
+               height());
   const int location_height = std::max(height() - (vertical_padding * 2), 0);
   // The largest fraction of the omnibox that can be taken by the EV or search
   // label/chip.
   const double kLeadingDecorationMaxFraction = 0.5;
 
+  // 156's permission requests ("Use your camera?") still appear on the left.
   const bool show_overriding_permission_chip =
       base::FeatureList::IsEnabled(
           content_settings::features::kLeftHandSideActivityIndicators)
@@ -853,87 +807,81 @@ void LocationBarView::Layout(PassKey) {
   if (show_overriding_permission_chip) {
     if (base::FeatureList::IsEnabled(
             content_settings::features::kLeftHandSideActivityIndicators)) {
-      leading_decorations.AddDecoration(vertical_padding, location_height,
-                                        false, 0, /*intra_item_padding=*/0,
-                                        icon_left, permission_dashboard_view_);
+      leading_decorations.AddDecoration(
+          vertical_padding, location_height, false, 0, /*intra_item_padding=*/0,
+          edge_padding, permission_dashboard_view_);
     } else {
       CHECK(chip_view_);
       leading_decorations.AddDecoration(vertical_padding, location_height,
                                         false, 0, /*intra_item_padding=*/0,
-                                        icon_left, chip_view_);
+                                        edge_padding, chip_view_);
     }
   }
 
   if (ShouldShowKeywordBubble()) {
-    location_icon_view_->SetVisible(false);
+    // Chrome 5 painted this box right against the star.
     leading_decorations.AddDecoration(
         vertical_padding, location_height, false, kLeadingDecorationMaxFraction,
-        /*intra_item_padding=*/0, icon_left, selected_keyword_view_);
-    selected_keyword_view_->SetKeyword(keyword);
-  } else if (location_icon_view_->GetShowText() &&
-             !ShouldChipOverrideLocationIcon()) {
-    location_icon_view_->SetVisible(true);
-    leading_decorations.AddDecoration(
-        vertical_padding, location_height, false, kLeadingDecorationMaxFraction,
-        /*intra_item_padding=*/0, icon_left, location_icon_view_);
-  } else if (!ShouldChipOverrideLocationIcon()) {
-    location_icon_view_->SetVisible(true);
-    leading_decorations.AddDecoration(vertical_padding, location_height, false,
-                                      0, /*intra_item_padding=*/0, icon_left,
-                                      location_icon_view_);
-  } else {
-    location_icon_view_->SetVisible(false);
+        /*intra_item_padding=*/0,
+        /*edge_item_padding=*/edge_padding - kClassicInnerPadding,
+        classic_keyword_view_);
+  } else if (era.icon_before_address) {
+    for (View* view :
+         std::initializer_list<View*>{security_image_view_, info_label_}) {
+      if (view->GetVisible()) {
+        leading_decorations.AddDecoration(vertical_padding, location_height,
+                                          false, 0, kClassicInnerPadding,
+                                          edge_padding, view);
+      }
+    }
   }
 
-  auto add_trailing_decoration = [&](View* view, int intra_item_padding,
-                                     int edge_padding) {
-    if (view->GetVisible()) {
+  // `margin`: the view's own room around its picture. The old ones had none.
+  int last_margin = 0;
+  auto add_trailing_decoration = [&](View* view, int margin = 0) {
+    // The container of the page actions is there even if it has none.
+    if (view->GetVisible() && !view->GetPreferredSize().IsEmpty()) {
+      const int overlap = margin + last_margin;
       trailing_decorations.AddDecoration(
           vertical_padding, location_height, /*auto_collapse=*/false,
-          /*max_fraction=*/0, intra_item_padding, edge_padding, view);
+          /*max_fraction=*/0,
+          /*intra_item_padding=*/kClassicInnerPadding - overlap,
+          /*edge_item_padding=*/edge_padding - overlap, view);
+      last_margin = margin;
     }
   };
-
-  if (features::IsPageActionsElevatedToolbarEnabled()) {
-    if (page_action_container_ && page_action_container_->GetVisible()) {
-      const bool is_capsule_active = page_action_container_->IsCapsuleActive();
-      const int capsule_height =
-          page_actions::PageActionContainerView::GetCapsuleHeight();
-      const int edge_padding =
-          is_capsule_active ? kPageActionCapsuleEdgePadding
-                            : (page_action_container_->IsFirstVisibleViewChip()
-                                   ? kPageActionDefaultChipEdgePadding
-                                   : kPageActionDefaultIconEdgePadding);
-      trailing_decorations.AddDecoration(
-          is_capsule_active ? kPageActionCapsuleVerticalPadding
-                            : vertical_padding,
-          is_capsule_active ? capsule_height : location_height,
-          /*auto_collapse=*/false, /*max_fraction=*/0,
-          /*intra_item_padding=*/0, edge_padding, page_action_container_);
-    }
-  } else {
-    // When the AIM page action is shown as the right-most page action in the
-    // location bar, it should be positioned flush against the right edge of the
-    // location bar.
-    constexpr int kTrailingEdgePaddingForAim = 5;
-    add_trailing_decoration(page_action_container_,
-                            /*intra_item_padding=*/0,
-                            /*edge_padding=*/
-                            GetPageActionInfo().is_aim_last_visible_page_action
-                                ? kTrailingEdgePaddingForAim
-                                : trailing_decorations_edge_padding);
+  if (classic_star_) {
+    add_trailing_decoration(classic_star_);
   }
-  add_trailing_decoration(ai_mode_hint_label_, /*intra_item_padding=*/0,
-                          /*edge_padding=*/trailing_decorations_edge_padding);
+  if (!era.icon_before_address) {
+    add_trailing_decoration(info_label_);
+    add_trailing_decoration(security_image_view_);
+  }
+  if (page_action_container_) {
+    int margin = 0;
+    for (const View* const icon : page_action_container_->children()) {
+      if (icon->GetVisible()) {
+        margin = icon->GetInsets().right();
+      }
+    }
+    add_trailing_decoration(page_action_container_, margin);
+  }
   for (ContentSettingImageView* view :
        std::views::reverse(content_setting_views_)) {
-    int intra_item_padding = kContentSettingIntraItemPadding;
-    add_trailing_decoration(view, intra_item_padding,
-                            /*edge_padding=*/trailing_decorations_edge_padding);
+    add_trailing_decoration(view, view->GetInsets().right());
   }
+  add_trailing_decoration(clear_all_button_);
 
-  add_trailing_decoration(clear_all_button_, /*intra_item_padding=*/0,
-                          /*edge_padding=*/trailing_decorations_edge_padding);
+  // The hints come last, and disappear when the text needs their room.
+  // Chrome 5: AdjustHints()
+  for (View* hint : std::initializer_list<View*>{keyword_hint_view_,
+                                                 type_to_search_view_}) {
+    if (hint->GetVisible()) {
+      trailing_decorations.AddDecoration(
+          vertical_padding, location_height, /*auto_collapse=*/true,
+          /*max_fraction=*/0, kClassicInnerPadding, edge_padding, hint);
+    }
+  }
 
   // Perform layout.
   int entry_width = width();
@@ -964,10 +912,6 @@ void LocationBarView::Layout(PassKey) {
                             location_height);
   leading_decorations.LayoutPass3(&location_bounds, &available_width);
   trailing_decorations.LayoutPass3(&location_bounds, &available_width);
-
-  // |omnibox_view_| has an opaque background, so ensure it doesn't paint atop
-  // the rounded ends.
-  location_bounds.Intersect(GetLocalBoundsWithoutEndcaps());
 
   if (!ime_inline_autocomplete_view_->GetVisible() &&
       !omnibox_additional_text_view_->GetVisible()) {
@@ -1049,6 +993,7 @@ void LocationBarView::OnThemeChanged() {
 
   RefreshBackground();
   RefreshClearAllButtonIcon();
+  UpdateClassicParts();
 }
 
 void LocationBarView::ChildPreferredSizeChanged(views::View* child) {
@@ -1359,21 +1304,12 @@ int LocationBarView::GetAvailableDecorationTextHeight() {
 }
 
 int LocationBarView::GetMinimumLeadingWidth() const {
-  // If the keyword bubble is showing, the view can collapse completely.
-  if (ShouldShowKeywordBubble()) {
-    return 0;
-  }
-
-  if (location_icon_view_->GetShowText()) {
-    return location_icon_view_->GetMinimumLabelTextWidth();
-  }
-
-  return GetLayoutConstant(LayoutConstant::kLocationBarElementPadding) +
-         location_icon_view_->GetMinimumSize().width();
+  return 0;  // Chrome 5 has nothing on the left that must stay visible.
 }
 
 int LocationBarView::GetMinimumTrailingWidth() const {
-  int trailing_width = IncrementalMinimumWidth(page_action_container_);
+  int trailing_width = IncrementalMinimumWidth(page_action_container_) +
+                       IncrementalMinimumWidth(security_image_view_);
 
   for (ContentSettingImageView* content_setting_view : content_setting_views_) {
     trailing_width += IncrementalMinimumWidth(content_setting_view);
@@ -1382,64 +1318,16 @@ int LocationBarView::GetMinimumTrailingWidth() const {
   return trailing_width;
 }
 
-gfx::Rect LocationBarView::GetLocalBoundsWithoutEndcaps() const {
-  const int border_radius = height() / 2;
-  gfx::Rect bounds_without_endcaps(GetLocalBounds());
-  bounds_without_endcaps.Inset(gfx::Insets::VH(0, border_radius));
-  return bounds_without_endcaps;
-}
-
 void LocationBarView::RefreshBackground() {
-  const double opacity = hover_animation_.GetCurrentValue();
-  const bool is_caret_visible =
-      GetOmniboxController()->edit_model()->is_caret_visible();
-  const bool input_in_progress =
-      GetOmniboxController()->edit_model()->user_input_in_progress();
-  const bool high_contrast = GetNativeTheme()->preferred_contrast() ==
-                             ui::NativeTheme::PreferredContrast::kMore;
-
-  const auto* const color_provider = GetColorProvider();
-  SkColor normal = color_provider->GetColor(kColorLocationBarBackground);
-  SkColor hovered =
-      color_provider->GetColor(kColorLocationBarBackgroundHovered);
-
-  background_color_ = gfx::Tween::ColorValueBetween(opacity, normal, hovered);
-  if (is_caret_visible) {
-    // Match the background color to the popup if the Omnibox is visibly
-    // focused.
-    background_color_ =
-        color_provider->GetColor(kColorOmniboxResultsBackground);
-  } else if (input_in_progress && !high_contrast) {
-    // Under CR23 guidelines, if the Omnibox is unfocused, but still contains
-    // in-progress user input, the background color matches the popup (unless
-    // high-contrast mode is enabled).
-    normal = color_provider->GetColor(kColorOmniboxResultsBackground);
-    hovered = color_provider->GetColor(kColorOmniboxResultsBackgroundHovered);
-    background_color_ = gfx::Tween::ColorValueBetween(opacity, normal, hovered);
-  }
-
-  SkColor border_color = SK_ColorTRANSPARENT;
-  if (high_contrast) {
-    // High contrast schemes get a border stroke even on a rounded omnibox.
-    border_color =
-        is_caret_visible
-            ? color_provider->GetColor(kColorOmniboxResultsBackground)
-            : color_provider->GetColor(kColorLocationBarBorder);
-  } else if (!is_caret_visible && input_in_progress) {
-    // Under CR23 guidelines, if the (regular contrast) Omnibox is unfocused,
-    // but still contains in-progress user input, a unique border color will be
-    // applied.
-    border_color = color_provider->GetColor(kColorLocationBarBorderOnMismatch);
-  }
-
-  if (is_popup_mode_) {
-    SetBackground(views::CreateSolidBackground(background_color_));
-  } else {
-    SetBackground(CreateRoundRectBackground(
-        background_color_, border_color, size(),
-        /*blend_mode=*/SkBlendMode::kSrcOver,
-        /*antialias=*/true, /*should_border_scale=*/true));
-  }
+  // Chrome 5: LocationBarView::Paint(). The same frame always, filled with
+  // yellow for secure pages and white for all others. 156 originally: a pill
+  // whose color depended on the mouse, the focus and the text.
+  background_color_ =
+      IsClassicSecure()
+          ? classic::Numbers().secure_background_color
+          : GetColorProvider()->GetColor(kColorLocationBarBackground);
+  SetBackground(
+      CreateClassicLocationBarBackground(background_color_, is_popup_mode_));
 
   // Keep the views::Textfield in sync. It needs an opaque background to
   // correctly enable subpixel AA.
@@ -1562,6 +1450,104 @@ void LocationBarView::RefreshClearAllButtonIcon() {
        kColorLocationBarClearAllButtonIconDisabled});
   clear_all_button_->SetBorder(views::CreateEmptyBorder(
       GetLayoutInsets(LOCATION_BAR_ICON_INTERIOR_PADDING)));
+}
+
+void LocationBarView::SetClassicStar(std::unique_ptr<views::View> star) {
+  classic_star_ = AddChildView(std::move(star));
+}
+
+std::unique_ptr<views::View> LocationBarView::TakeClassicStar() {
+  return RemoveChildViewT(std::exchange(classic_star_, nullptr));
+}
+
+bool LocationBarView::IsClassicSecure() const {
+  // Chrome 5: ToolbarModel::GetSchemeSecurityLevel() == SECURE
+  if (GetOmniboxController()->edit_model()->user_input_in_progress()) {
+    return false;
+  }
+  return GetLocationBarModel()->GetSecurityLevel() == security_state::SECURE;
+}
+
+void LocationBarView::UpdateClassicParts() {
+  // Chrome 25: drag the icon to drag the page's address.
+  security_image_view_->set_drag_controller(
+      classic::Numbers().icon_before_address ? this : nullptr);
+
+  const OmniboxEditModel* const model = GetOmniboxController()->edit_model();
+  const bool editing = model->user_input_in_progress();
+
+  // The security icon. Chrome 5: ToolbarModel::GetIcon()
+  auto image = ClassicSecurityImageView::Image::kNone;
+  if (!editing) {
+    const security_state::SecurityLevel level =
+        GetLocationBarModel()->GetSecurityLevel();
+    if (IsClassicSecure()) {
+      image = ClassicSecurityImageView::Image::kLock;
+    } else if (level == security_state::DANGEROUS ||
+               (level == security_state::WARNING &&
+                GetLocationBarModel()->GetURL().SchemeIs(url::kHttpsScheme))) {
+      // A bad certificate, or a secure page with insecure pictures in it. 156
+      // also warns about every http page. Chrome 5 didn't.
+      image = ClassicSecurityImageView::Image::kWarning;
+    }
+  }
+  if (classic::Numbers().icon_before_address) {
+    // Chrome 25 always shows one. While you type it tells what Enter will do:
+    // open a page or search. Chrome 25: OmniboxView::GetIcon()
+    // On a new tab, with nothing in the address bar, that's search.
+    if (editing || omnibox_view_->GetText().empty()) {
+      image = !omnibox_view_->GetText().empty() && model->CurrentTextIsURL()
+                  ? ClassicSecurityImageView::Image::kPage
+                  : ClassicSecurityImageView::Image::kSearch;
+    } else if (GetLocationBarModel()->GetSecurityLevel() ==
+               security_state::DANGEROUS) {
+      image = ClassicSecurityImageView::Image::kInvalid;
+    } else if (image == ClassicSecurityImageView::Image::kNone) {
+      image = ClassicSecurityImageView::Image::kPage;
+    }
+  }
+  security_image_view_->SetImageShown(image);
+
+  // The company name some certificates have. Chrome 5: GetInfoText()
+  std::u16string company;
+  WebContents* const contents = GetWebContents();
+  if (image == ClassicSecurityImageView::Image::kLock && contents) {
+    auto* const entry = contents->GetController().GetVisibleEntry();
+    if (entry && entry->GetSSL().certificate &&
+        (entry->GetSSL().cert_status & net::CERT_STATUS_IS_EV)) {
+      const net::CertPrincipal& subject =
+          entry->GetSSL().certificate->subject();
+      if (!subject.organization_names.empty()) {
+        company = base::UTF8ToUTF16(base::StrCat(
+            {subject.organization_names[0], " [", subject.country_name, "]"}));
+      }
+    }
+  }
+  info_label_->SetText(company);
+  info_label_->SetVisible(!company.empty());
+
+  // The keyword box and the hints. Chrome 5: AdjustHints()
+  const std::u16string& keyword = model->keyword();
+  if (!keyword.empty()) {
+    const std::u16string name =
+        SelectedKeywordView::GetKeywordLabelNames(
+            keyword, TemplateURLServiceFactory::GetForProfile(profile_))
+            .short_name;
+    classic_keyword_view_->SetTexts(
+        l10n_util::GetStringFUTF16(IDS_OMNIBOX_KEYWORD_TEXT, name), name);
+    keyword_hint_view_->SetEngineName(name);
+  }
+  show_keyword_hint_ = !keyword.empty() && model->is_keyword_hint();
+
+  // Chrome 5: show_search_hint(). The bar is empty or what you typed is a
+  // search.
+  show_type_to_search_ = classic::Numbers().has_type_to_search_hint &&
+                         model->has_focus() && keyword.empty() &&
+                         !is_popup_mode_ &&
+                         (omnibox_view_->GetText().empty() ||
+                          (editing && !model->CurrentTextIsURL()));
+
+  InvalidateLayout();
 }
 
 bool LocationBarView::ShouldShowKeywordBubble() const {
@@ -1710,18 +1696,7 @@ void LocationBarView::OnFocus() {
 }
 
 void LocationBarView::OnPaintBorder(gfx::Canvas* canvas) {
-  if (!is_popup_mode_) {
-    return;  // The border is painted by our Background.
-  }
-
-  gfx::Rect bounds(GetContentsBounds());
-  const SkColor border_color =
-      GetColorProvider()->GetColor(kColorLocationBarBorderOpaque);
-  canvas->DrawLine(gfx::PointF(bounds.x(), bounds.y()),
-                   gfx::PointF(bounds.right(), bounds.y()), border_color);
-  canvas->DrawLine(gfx::PointF(bounds.x(), bounds.bottom() - 1),
-                   gfx::PointF(bounds.right(), bounds.bottom() - 1),
-                   border_color);
+  // Nothing: the frame is in the background picture.
 }
 
 bool LocationBarView::OnMousePressed(const ui::MouseEvent& event) {
@@ -1768,7 +1743,7 @@ void LocationBarView::WriteDragDataForView(views::View* sender,
 
 int LocationBarView::GetDragOperationsForView(views::View* sender,
                                               const gfx::Point& p) {
-  DCHECK_EQ(location_icon_view_, sender);
+  // `sender` is the star (Chrome 5), or 156's location icon.
   WebContents* web_contents = delegate_->GetWebContents();
   return (web_contents && web_contents->GetVisibleURL().is_valid() &&
           (!GetOmniboxView()->IsEditingOrEmpty()))
@@ -2031,6 +2006,7 @@ void LocationBarView::OnChanged() {
   TRACE_EVENT("omnibox", "LocationBarView::OnChanged");
   // Ensure that background colors get updated on tab-switch.
   RefreshBackground();
+  UpdateClassicParts();
 
   location_icon_view_->Update(
       /*suppress_animations=*/false, GetOmniboxController()->IsPopupOpen());
@@ -2066,6 +2042,7 @@ void LocationBarView::OnOmniboxFocused() {
   // the omnibox is intentional, snapping is better than transitioning here.
   hover_animation_.Reset();
   RefreshBackground();
+  UpdateClassicParts();
 
   // The AI mode page action should only be visible when the omnibox
   // is focused, so if there is a change in focus, refresh the icon.
@@ -2085,6 +2062,7 @@ void LocationBarView::OnOmniboxBlurred() {
     views::FocusRing::Get(this)->Refresh();
   }
   RefreshBackground();
+  UpdateClassicParts();
 
   // The AI mode page action should only be visible when the omnibox
   // is focused, so if there is a change in focus, refresh the icon.
@@ -2099,14 +2077,7 @@ bool LocationBarView::IsFullWebUiOmniboxReady() const {
 }
 
 void LocationBarView::OnOmniboxHovered(bool is_hovering) {
-  if (is_hovering) {
-    // Only show the hover animation when omnibox is in unfocused steady state.
-    if (!omnibox_view_->HasFocus()) {
-      hover_animation_.Show();
-    }
-  } else {
-    hover_animation_.Hide();
-  }
+  // 156 originally: made the bar a bit darker. Chrome 5's bar doesn't change.
 }
 
 void LocationBarView::OnTouchUiChanged() {
@@ -2279,6 +2250,10 @@ SkColor LocationBarView::GetSecurityChipColor(
   return GetColorProvider()->GetColor(id);
 }
 
+views::View* LocationBarView::GetClassicLocationIcon() {
+  return security_image_view_;
+}
+
 bool LocationBarView::ShowPageInfoDialog() {
   WebContents* contents = GetWebContents();
   if (!contents) {
@@ -2292,8 +2267,13 @@ bool LocationBarView::ShowPageInfoDialog() {
 
   DCHECK(GetWidget());
 
+  // Open it under the lock, if there is one.
+  views::View* const anchor =
+      security_image_view_->GetVisible()
+          ? static_cast<views::View*>(security_image_view_)
+          : this;
   std::unique_ptr<PageInfoBubbleSpecification> specification =
-      PageInfoBubbleSpecification::Builder(views::BubbleAnchor(this),
+      PageInfoBubbleSpecification::Builder(views::BubbleAnchor(anchor),
                                            GetWidget()->GetNativeWindow(),
                                            contents, entry->GetVirtualURL())
           .AddInitializedCallback(
@@ -2304,9 +2284,14 @@ bool LocationBarView::ShowPageInfoDialog() {
               base::BindOnce(&LocationBarView::OnPageInfoBubbleClosed,
                              weak_factory_.GetWeakPtr()))
           .Build();
+  if (classic_page_info::ShowWindow(*specification)) {
+    return true;
+  }
   views::BubbleDialogDelegateView* const bubble =
       PageInfoBubbleView::CreatePageInfoBubble(std::move(specification));
-  bubble->SetHighlightedElement(kLocationIconElementId);
+  if (anchor != this) {
+    bubble->SetArrow(views::BubbleBorder::TOP_RIGHT);
+  }
   bubble->GetWidget()->Show();
   return true;
 }
@@ -2442,6 +2427,5 @@ ADD_PROPERTY_METADATA(std::u16string, ImeInlineAutocompletion)
 ADD_PROPERTY_METADATA(std::u16string, OmniboxAdditionalText)
 ADD_READONLY_PROPERTY_METADATA(int, MinimumLeadingWidth)
 ADD_READONLY_PROPERTY_METADATA(int, MinimumTrailingWidth)
-ADD_READONLY_PROPERTY_METADATA(gfx::Rect, LocalBoundsWithoutEndcaps)
 ADD_READONLY_PROPERTY_METADATA(bool, PopupMode)
 END_METADATA

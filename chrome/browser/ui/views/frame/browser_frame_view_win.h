@@ -81,6 +81,16 @@ class BrowserFrameViewWin : public BrowserFrameView, public TabIconViewModel {
   // window was restored, regardless of its current state.
   int TopAreaHeight(bool restored) const;
 
+  // Chrome 5: Windows' frame border thickness in DIPs.
+  int ClassicFrameBorderThickness() const;
+
+  // Chrome 5's glass border: true for a normal, restored window with the
+  // glass frame. The page is then inset by kClassicClientEdgeThickness on the
+  // sides and bottom, and the edge is painted by PaintClassicGlassClientEdge.
+  bool UseClassicGlassBorder() const;
+  static constexpr int kClassicClientEdgeThickness = 3;
+  void PaintClassicGlassClientEdge(gfx::Canvas* canvas) const;
+
   const BrowserCaptionButtonContainer* caption_button_container_for_testing()
       const {
     return caption_button_container_;

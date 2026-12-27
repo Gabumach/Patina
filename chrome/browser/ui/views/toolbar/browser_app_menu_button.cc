@@ -17,16 +17,23 @@
 #include "chrome/browser/ui/views/app_menu/action_app_menu.h"
 #include "chrome/browser/ui/views/chrome_layout_provider.h"
 #include "chrome/browser/ui/views/toolbar/app_menu.h"
+#include "chrome/browser/ui/views/toolbar/classic_native_menu.h"
+#include "chrome/browser/ui/views/toolbar/classic_toolbar_menus.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_button.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_ink_drop_util.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_view.h"
 #include "chrome/grit/browser_resources.h"
+#include "chrome/grit/generated_resources.h"
+#include "chrome/grit/theme_resources.h"
 #include "components/feature_engagement/public/feature_constants.h"
 #include "third_party/skia/include/core/SkColor.h"
 #include "ui/accessibility/ax_action_data.h"
+#include "ui/base/l10n/l10n_util.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/base/resource/resource_bundle.h"
 #include "ui/base/ui_base_features.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/look.h"
 #include "ui/compositor/layer.h"
 #include "ui/gfx/animation/throb_animation.h"
 #include "ui/gfx/animation/tween.h"
@@ -94,6 +101,33 @@ void BrowserAppMenuButton::ShowMenuWithFlags(int run_types) {
   }
 #endif  // BUILDFLAG(IS_CHROMEOS)
 
+  if (!classic::HasOldMenuItems()) {
+    ShowModernMenu(run_types);
+    return;
+  }
+
+  // Chrome 5's menu, a real Windows menu. The function returns when it's closed.
+  {
+    // The window can be closed while the menu is open (Alt+F4 in the taskbar's
+    // preview, or a script), and this button with it.
+    const base::WeakPtr<BrowserAppMenuButton> weak_this =
+        weak_factory_.GetWeakPtr();
+    ClassicToolbarMenuModel model(toolbar_view_);
+    if (classic::Numbers().has_page_menu) {
+      model.BuildWrenchMenu();
+    } else {
+      model.BuildSingleMenu();
+    }
+    RunClassicNativeMenu(menu_button_controller(), &model,
+                         GetClassicMenuPosition(this));
+    if (weak_this) {
+      OnMenuClosed();
+    }
+  }
+}
+
+// 156's own menu, if chrome://flags/#classic-menus is off.
+void BrowserAppMenuButton::ShowModernMenu(int run_types) {
   BrowserWindowInterface* browser = toolbar_view_->browser();
 
   if (base::FeatureList::IsEnabled(features::kAppMenuGlowUp)) {
@@ -151,6 +185,12 @@ void BrowserAppMenuButton::UpdateThemeBasedState() {
 }
 
 void BrowserAppMenuButton::UpdateIcon() {
+  // Chrome 5's wrench, with its menu button frame on hover and press.
+  SetClassicImages(IDR_MENU_CHROME_BUTTON, IDR_MENU_CHROME_BUTTON_H,
+                   IDR_MENU_CHROME_BUTTON_P);
+  if (ApplyClassicImages()) {
+    return;
+  }
   const gfx::VectorIcon& icon =
       ui::TouchUiController::Get()->touch_ui()
           ? features::IsRoundedIconsEnabled() ? kMoreVertIcon
@@ -212,8 +252,8 @@ SkColor BrowserAppMenuButton::GetForegroundColor(ButtonState state) const {
 void BrowserAppMenuButton::UpdateTextAndHighlightColor() {
   const std::u16string text = AppMenuIconController::GetIconLabel(
       type_and_severity_.type, type_and_severity_.severity);
-  SetTooltipText(AppMenuIconController::GetIconTooltip(
-      type_and_severity_.type, type_and_severity_.severity));
+  // 156 originally: AppMenuIconController::GetIconTooltip().
+  SetTooltipText(l10n_util::GetStringUTF16(IDS_CLASSIC_APPMENU_TOOLTIP));
   SetHighlight(text, GetHighlightColor());
 }
 

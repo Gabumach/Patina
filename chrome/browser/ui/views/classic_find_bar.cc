@@ -1,0 +1,237 @@
+// Copyright 2026 The Chromium Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+// The look of Chrome 5's find bar (its find_bar_view.cc). What the find bar does
+// is still in 156's find_bar_view.cc.
+
+#include <memory>
+
+#include "cc/paint/paint_flags.h"
+#include "chrome/browser/ui/color/chrome_color_id.h"
+#include "chrome/browser/ui/views/find_bar_host.h"
+#include "chrome/browser/ui/views/find_bar_owner.h"
+#include "chrome/browser/ui/views/find_bar_view.h"
+#include "chrome/browser/ui/views/frame/browser_view.h"
+#include "chrome/browser/ui/views/frame/themed_background.h"
+#include "chrome/browser/ui/views/toolbar/toolbar_view.h"
+#include "chrome/grit/theme_resources.h"
+#include "third_party/skia/include/core/SkBlendMode.h"
+#include "third_party/skia/include/core/SkColor.h"
+#include "ui/base/models/image_model.h"
+#include "ui/base/resource/resource_bundle.h"
+#include "ui/base/theme_provider.h"
+#include "ui/classic/classic_era.h"
+#include "ui/color/color_provider.h"
+#include "ui/gfx/canvas.h"
+#include "ui/gfx/geometry/insets.h"
+#include "ui/gfx/geometry/rect.h"
+#include "ui/gfx/image/image_skia.h"
+#include "ui/gfx/image/image_skia_operations.h"
+#include "ui/views/animation/ink_drop.h"
+#include "ui/views/animation/ink_drop_host.h"
+#include "ui/views/border.h"
+#include "ui/views/controls/button/image_button.h"
+#include "ui/views/controls/focus_ring.h"
+#include "ui/views/controls/label.h"
+#include "ui/views/controls/separator.h"
+#include "ui/views/controls/textfield/textfield.h"
+#include "ui/views/layout/box_layout.h"
+#include "ui/views/layout/box_layout_view.h"
+#include "ui/views/view_class_properties.h"
+#include "ui/views/view_utils.h"
+#include "ui/views/widget/widget.h"
+
+namespace {
+
+// From Chrome 5's find_bar_view.cc, with its names.
+constexpr int kWhiteSpaceAfterMatchCountLabel = 1;
+constexpr int kMarginLeftOfCloseButton = 3;
+constexpr int kMarginRightOfCloseButton = 7;
+constexpr int kMarginLeftOfFindTextfield = 12;
+// "About 300px" for the text box and the number in it, as 43 letters. In the
+// font of Chrome 5's time that was this.
+constexpr int kTextBoxWidth = 258;
+constexpr SkColor kBackgroundColorNoMatch = SkColorSetRGB(255, 102, 102);
+// The space left and right of the text in the text box.
+constexpr int kTextMargin = 3;
+// While the bar slides out, its top rows are drawn at the toolbar's edge.
+constexpr int kAnimatingEdgeHeight = 5;
+
+const gfx::ImageSkia& Picture(int id) {
+  return *ui::ResourceBundle::GetSharedInstance().GetImageSkiaNamed(id);
+}
+
+void SetPictures(views::ImageButton* button,
+                 const gfx::ImageSkia& normal,
+                 int hovered,
+                 int pressed) {
+  button->SetImageModel(views::Button::STATE_NORMAL,
+                        ui::ImageModel::FromImageSkia(normal));
+  button->SetImageModel(views::Button::STATE_HOVERED,
+                        ui::ImageModel::FromImageSkia(Picture(hovered)));
+  button->SetImageModel(views::Button::STATE_PRESSED,
+                        ui::ImageModel::FromImageSkia(Picture(pressed)));
+  button->SetBorder(nullptr);
+  // No round shadow under the mouse.
+  views::InkDrop::Get(button)->SetMode(views::InkDropHost::InkDropMode::OFF);
+}
+
+}  // namespace
+
+void FindBarView::ApplyClassicStyle() {
+  SetBorder(nullptr);
+  SetBackground(nullptr);
+  separator_->SetVisible(false);
+
+  auto* const row = views::AsViewClass<views::BoxLayoutView>(find_text_->parent());
+  row->SetInsideBorderInsets(gfx::Insets());
+  row->SetCrossAxisAlignment(views::BoxLayout::CrossAxisAlignment::kCenter);
+
+  // From left to right.
+  const auto set_margins = [](views::View* view, int left, int right) {
+    view->SetProperty(views::kMarginsKey,
+                      gfx::Insets::TLBR(0, left, 0, right));
+  };
+  set_margins(find_text_, kMarginLeftOfFindTextfield, 0);
+  set_margins(match_count_label(), 0, kWhiteSpaceAfterMatchCountLabel);
+  set_margins(find_previous_button_, 0, 0);
+  set_margins(find_next_button_, 0, 0);
+  set_margins(close_button_, kMarginLeftOfCloseButton,
+              kMarginRightOfCloseButton);
+
+  // The text box is a picture behind the text, see OnPaint().
+  // Everything is in the middle, so 2 px at the top move the text 1 px down.
+  find_text_->SetBorder(views::CreateEmptyBorder(
+      gfx::Insets::TLBR(2, kTextMargin, 0, kTextMargin)));
+  find_text_->SetBackgroundColor(SK_ColorTRANSPARENT);
+  find_text_->SetFontList(ui::ResourceBundle::GetSharedInstance().GetFontList(
+      ui::ResourceBundle::BaseFont));
+  find_text_->RemoveHoverEffect();
+  views::FocusRing::Remove(find_text_);
+
+  match_count_label()->SetFontList(find_text_->GetFontList());
+  match_count_label()->SetBackgroundColor(SK_ColorTRANSPARENT);
+  match_count_label()->SetAutoColorReadabilityEnabled(false);
+  UpdateClassicPictures();
+}
+
+// Here because an era's files can change while the browser runs.
+void FindBarView::UpdateClassicPictures() {
+  match_count_label()->SetBorder(views::CreateEmptyBorder(gfx::Insets::TLBR(
+      2 * classic::Numbers().find_bar_count_offset, 0, 0, 0)));
+  UpdateMatchCountAppearance(classic_no_match_);
+
+  SetPictures(find_previous_button_, Picture(IDR_FINDINPAGE_PREV),
+              IDR_FINDINPAGE_PREV_H, IDR_FINDINPAGE_PREV_P);
+  SetPictures(find_next_button_, Picture(IDR_FINDINPAGE_NEXT),
+              IDR_FINDINPAGE_NEXT_H, IDR_FINDINPAGE_NEXT_P);
+  // The same trick as the tabs' close button: a black x, and the picture on it.
+  SetPictures(close_button_,
+              gfx::ImageSkiaOperations::CreateSuperimposedImage(
+                  gfx::ImageSkiaOperations::CreateButtonBackground(
+                      SK_ColorBLACK, Picture(IDR_FINDINPAGE_CLOSE),
+                      Picture(IDR_FINDINPAGE_CLOSE_MASK)),
+                  Picture(IDR_FINDINPAGE_CLOSE)),
+              IDR_FINDINPAGE_CLOSE_H, IDR_FINDINPAGE_CLOSE_P);
+}
+
+void FindBarView::OnThemeChanged() {
+  views::BoxLayoutView::OnThemeChanged();
+  // The text box has just set its text to 156's color.
+  find_text_->SetColor(SK_ColorBLACK);
+  UpdateClassicPictures();
+}
+
+gfx::Size FindBarView::GetClassicPreferredSize() const {
+  return gfx::Size(
+      kMarginLeftOfFindTextfield + kTextBoxWidth +
+          Picture(IDR_FINDINPAGE_PREV).width() +
+          Picture(IDR_FINDINPAGE_NEXT).width() + kMarginLeftOfCloseButton +
+          Picture(IDR_FINDINPAGE_CLOSE).width() + kMarginRightOfCloseButton,
+      Picture(IDR_FIND_DIALOG_MIDDLE).height());
+}
+
+gfx::Rect FindBarView::GetClassicMatchCountBounds() const {
+  // Inside the text box's border, at the same height as the buttons.
+  gfx::Rect bounds = ConvertRectToTarget(match_count_label()->parent(), this,
+                                         match_count_label()->bounds());
+  const int box_height = find_previous_button_->height() - 6;
+  bounds.set_y((height() - box_height) / 2);
+  bounds.set_height(box_height);
+  return bounds;
+}
+
+void FindBarView::OnPaint(gfx::Canvas* canvas) {
+  const gfx::ImageSkia& left = Picture(IDR_FIND_DIALOG_LEFT);
+  const gfx::ImageSkia& middle = Picture(IDR_FIND_DIALOG_MIDDLE);
+  const gfx::ImageSkia& right = Picture(IDR_FIND_DIALOG_RIGHT);
+
+  const auto paint_bar = [&]() {
+    // The toolbar's picture goes on in the find bar. Everything in this layer
+    // is cut to the bar's shape at the end.
+    canvas->SaveLayerAlpha(0xFF);
+    canvas->DrawColor(GetColorProvider()->GetColor(kColorToolbar));
+    BrowserView* const browser_view =
+        find_bar_host_ ? BrowserView::GetBrowserViewForNativeWindow(
+                             find_bar_host_->find_bar_owner()
+                                 ->GetOwnerWidget()
+                                 ->GetNativeWindow())
+                       : nullptr;
+    if (browser_view && browser_view->toolbar()) {
+      const views::View* const toolbar = browser_view->toolbar();
+      const gfx::Point origin =
+          ThemedBackground::GetClassicToolbarImageOrigin(toolbar, browser_view);
+      const gfx::Vector2d from_toolbar =
+          GetBoundsInScreen().origin() - toolbar->GetBoundsInScreen().origin();
+      canvas->TileImageInt(
+          *browser_view->GetThemeProvider()->GetImageSkiaNamed(
+              IDR_THEME_TOOLBAR),
+          origin.x() + from_toolbar.x(), origin.y() + from_toolbar.y() - y(), 0,
+          0, width(), height());
+    }
+    cc::PaintFlags cut;
+    cut.setBlendMode(SkBlendMode::kDstIn);
+    const gfx::ImageSkia& left_shape = Picture(IDR_FIND_DLG_LEFT_BACKGROUND);
+    const gfx::ImageSkia& right_shape = Picture(IDR_FIND_DLG_RIGHT_BACKGROUND);
+    canvas->DrawImageInt(left_shape, 0, 0, left_shape.width(),
+                         left_shape.height(), 0, 0, left_shape.width(),
+                         height(), false, cut);
+    canvas->DrawImageInt(right_shape, 0, 0, right_shape.width(),
+                         right_shape.height(), width() - right_shape.width(), 0,
+                         right_shape.width(), height(), false, cut);
+    canvas->Restore();
+
+    // The border.
+    canvas->DrawImageInt(left, 0, 0);
+    canvas->TileImageInt(middle, left.width(), 0,
+                         width() - left.width() - right.width(),
+                         middle.height());
+    canvas->DrawImageInt(right, width() - right.width(), 0);
+  };
+  paint_bar();
+
+  // The text box, which goes up to the first button.
+  const gfx::Rect text = ConvertRectToTarget(find_text_->parent(), this,
+                                             find_text_->bounds());
+  const gfx::Rect button = ConvertRectToTarget(
+      find_previous_button_->parent(), this, find_previous_button_->bounds());
+  const gfx::ImageSkia& box_left = Picture(IDR_FIND_BOX_BACKGROUND_LEFT);
+  const gfx::ImageSkia& box = Picture(IDR_FIND_BOX_BACKGROUND);
+  canvas->DrawImageInt(box_left, text.x() - box_left.width(), button.y());
+  canvas->TileImageInt(box, text.x(), button.y(), button.x() - text.x(),
+                       box.height());
+  if (classic_no_match_) {
+    canvas->FillRect(GetClassicMatchCountBounds(), kBackgroundColorNoMatch);
+  }
+
+  // While it slides out from under the toolbar, y() is negative. Its curved top
+  // corners stay at the toolbar's edge.
+  if (y() < 0) {
+    canvas->Save();
+    canvas->Translate(gfx::Vector2d(0, -y()));
+    canvas->ClipRect(gfx::Rect(0, 0, width(), kAnimatingEdgeHeight));
+    paint_bar();
+    canvas->Restore();
+  }
+}

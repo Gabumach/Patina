@@ -26,6 +26,8 @@
 #include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/navigation_entry.h"
 #include "content/public/browser/web_contents.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 
 DEFINE_USER_DATA(LensOverlayHomeworkPageActionController);
 
@@ -105,6 +107,11 @@ void LensOverlayHomeworkPageActionController::HandlePageActionEvent(
 }
 
 bool LensOverlayHomeworkPageActionController::ShouldShow() {
+  // The "Ask" button.
+  if (!classic::Numbers().has_ask_button) {
+    return false;
+  }
+
   if (!lens::ShouldShowLensOverlayEduActionChip(base::to_address(profile_))) {
     return false;
   }

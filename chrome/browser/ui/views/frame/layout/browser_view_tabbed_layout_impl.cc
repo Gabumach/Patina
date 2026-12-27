@@ -244,6 +244,13 @@ BrowserViewTabbedLayoutImpl::CalculateSeparatorInfo() const {
       const bool suppress_separator = info.shadow_box && is_force_to_top;
       info.multi_contents_separator = !suppress_separator && !has_infobar;
       info.top_container_separator = !suppress_separator && has_infobar;
+      // Chrome 5's bookmark bar draws its own line: at the bottom when it's
+      // pinned, at the top on the new tab page.
+      if (delegate().IsBookmarkBarVisible()) {
+        info.multi_contents_separator = false;
+        info.top_container_separator =
+            info.top_container_separator && views().bookmark_bar->IsDetached();
+      }
       info.side_panel_top_padding = !is_force_to_top;
       info.adjust_for_missing_separator =
           suppress_separator && would_have_separator;
@@ -803,6 +810,9 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
       const int leading_margin = GetHorizontalTabStripLeadingMargin(params);
       tabstrip_bounds = GetBoundsWithExclusion(
           params, views().horizontal_tab_strip_region_view, leading_margin);
+      // Chrome 25: kTabStripIndent. The first tab's foot goes past the toolbar.
+      tabstrip_bounds.Inset(
+          gfx::Insets::TLBR(0, delegate().GetClassicTabStripIndent(), 0, 0));
       params.SetTop(tabstrip_bounds.bottom() -
                     GetLayoutConstant(LayoutConstant::kTabstripToolbarOverlap));
       needs_exclusion = false;
@@ -1106,6 +1116,9 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
     params.SetTop(top_container_layout.bounds.bottom());
   }
 
+  // Chrome 5: a pinned bookmark bar goes above the infobar.
+  LayoutClassicBookmarkBar(params, layout, /*detached=*/false);
+
   // Lay out infobar container.
   const bool infobar_visible = delegate().IsInfobarVisible();
   if (IsParentedTo(views().infobar_container, views().browser_view)) {
@@ -1132,6 +1145,10 @@ BrowserViewTabbedLayoutImpl::CalculateProposedLayout(
     }
     layout.AddChild(views().infobar_container, infobar_bounds, infobar_visible);
   }
+
+  // Chrome 5: on the new tab page the bookmark bar is part of the page, below
+  // the infobar.
+  LayoutClassicBookmarkBar(params, layout, /*detached=*/true);
 
   // Top separator is unnecessary when already in the shadow box; this is
   // especially obvious in split view, where turning the separator off provides
@@ -1377,6 +1394,9 @@ gfx::Rect BrowserViewTabbedLayoutImpl::CalculateTopContainerLayout(
       const int leading_margin = GetHorizontalTabStripLeadingMargin(params);
       tabstrip_bounds = GetBoundsWithExclusion(
           params, views().horizontal_tab_strip_region_view, leading_margin);
+      // Chrome 25: kTabStripIndent. The first tab's foot goes past the toolbar.
+      tabstrip_bounds.Inset(
+          gfx::Insets::TLBR(0, delegate().GetClassicTabStripIndent(), 0, 0));
       params.SetTop(tabstrip_bounds.bottom() -
                     GetLayoutConstant(LayoutConstant::kTabstripToolbarOverlap));
       needs_exclusion = false;
@@ -1404,17 +1424,8 @@ gfx::Rect BrowserViewTabbedLayoutImpl::CalculateTopContainerLayout(
     layout.AddChild(views().toolbar, toolbar_bounds, toolbar_visible);
   }
 
-  // Lay out the bookmarks bar if one is present.
-  const bool bookmarks_visible = delegate().IsBookmarkBarVisible();
-  if (IsParentedTo(views().bookmark_bar, views().top_container)) {
-    const gfx::Rect bookmarks_bounds(
-        params.visual_client_area.x(), params.visual_client_area.y(),
-        params.visual_client_area.width(),
-        bookmarks_visible ? views().bookmark_bar->GetPreferredSize().height()
-                          : 0);
-    layout.AddChild(views().bookmark_bar, bookmarks_bounds, bookmarks_visible);
-    params.SetTop(bookmarks_bounds.bottom());
-  }
+  // 156 originally: the bookmark bar came here. Now it isn't in the top
+  // container anymore, see LayoutClassicBookmarkBar().
 
   // Maybe show the separator in the top container.
   if (IsParentedTo(views().top_container_separator, views().top_container)) {
@@ -1433,6 +1444,29 @@ gfx::Rect BrowserViewTabbedLayoutImpl::CalculateTopContainerLayout(
   return gfx::Rect(params.visual_client_area.x(), original_top,
                    params.visual_client_area.width(),
                    params.visual_client_area.y() - original_top);
+}
+
+// Chrome 5: BrowserViewLayout::LayoutBookmarkAndInfoBars() and
+// LayoutBookmarkBar().
+void BrowserViewTabbedLayoutImpl::LayoutClassicBookmarkBar(
+    BrowserLayoutParams& params,
+    ProposedLayout& layout,
+    bool detached) const {
+  BookmarkBarView* const bar = views().bookmark_bar;
+  if (!IsParentedTo(bar, views().browser_view) ||
+      bar->IsDetached() != detached) {
+    return;
+  }
+  gfx::Rect bounds;
+  const bool visible = delegate().IsBookmarkBarVisible();
+  if (visible) {
+    bounds = gfx::Rect(params.visual_client_area.x(),
+                       params.visual_client_area.y() - bar->GetToolbarOverlap(),
+                       params.visual_client_area.width(),
+                       bar->GetPreferredSize().height());
+    params.SetTop(bounds.bottom());
+  }
+  layout.AddChild(bar, bounds, visible);
 }
 
 void BrowserViewTabbedLayoutImpl::ConfigureTopContainerBackground(
@@ -1721,24 +1755,8 @@ void BrowserViewTabbedLayoutImpl::DoPostLayoutVisualAdjustments(
   CustomCornersBackground::Corners toolbar_corners;
   switch (layout_data_->tab_strip_type) {
     case TabStripType::kHorizontal: {
-      const gfx::Rect toolbar_bounds = views().toolbar->GetBoundsInScreen();
-      const gfx::Rect tabstrip_bounds =
-          views().horizontal_tab_strip_region_view->GetBoundsInScreen();
-      if (toolbar_bounds.y() <= tabstrip_bounds.bottom()) {
-        // Trailing curve is always shown for normal horizontal tabstrip when
-        // the two are vertically adjacent.
-        toolbar_corners[CornerOrientation::kTopTrailing].type =
-            CustomCornersBackground::CornerType::kRoundedWithBackground;
-
-        // If there is anything on the leading side or the first tab is not
-        // selected, then the corner radius is shown, otherwise we hide the
-        // corner radius. (Don't show if the left edges don't line up.)
-        if (!delegate().IsActiveTabAtLeadingWindowEdge() &&
-            toolbar_bounds.x() <= tabstrip_bounds.x()) {
-          toolbar_corners[CornerOrientation::kTopLeading].type =
-              CustomCornersBackground::CornerType::kRoundedWithBackground;
-        }
-      }
+      // Chrome 5: the toolbar is a plain rectangle under horizontal tabs, so
+      // its top corners stay square (156 rounded them here).
       break;
     }
     case TabStripType::kVertical: {

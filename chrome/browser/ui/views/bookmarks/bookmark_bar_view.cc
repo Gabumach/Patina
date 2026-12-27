@@ -50,6 +50,7 @@
 #include "chrome/browser/ui/bookmarks/controllers/bookmark_bar_ui_controller.h"
 #include "chrome/browser/ui/browser_element_identifiers.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/chrome_pages.h"
 #include "chrome/browser/ui/color/chrome_color_id.h"
 #include "chrome/browser/ui/layout_constants.h"
 #include "chrome/browser/ui/tabs/saved_tab_groups/saved_tab_group_utils.h"
@@ -62,6 +63,7 @@
 #include "chrome/browser/ui/views/bookmarks/bookmark_context_menu.h"
 #include "chrome/browser/ui/views/bookmarks/bookmark_menu_button_base.h"
 #include "chrome/browser/ui/views/bookmarks/bookmark_menu_controller_views.h"
+#include "chrome/browser/ui/views/bookmarks/classic_bookmark_bar_parts.h"
 #include "chrome/browser/ui/views/bookmarks/saved_tab_groups/saved_tab_group_bar.h"
 #include "chrome/browser/ui/views/chrome_layout_provider.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
@@ -81,6 +83,7 @@
 #include "components/feature_engagement/public/feature_constants.h"
 #include "components/prefs/pref_service.h"
 #include "components/saved_tab_groups/public/features.h"
+#include "components/strings/grit/components_strings.h"
 #include "components/url_formatter/elide_url.h"
 #include "components/url_formatter/url_formatter.h"
 #include "ui/accessibility/ax_action_data.h"
@@ -101,6 +104,7 @@
 #include "ui/base/ui_base_features.h"
 #include "ui/base/window_open_disposition.h"
 #include "ui/base/window_open_disposition_utils.h"
+#include "ui/classic/classic_era.h"
 #include "ui/color/color_id.h"
 #include "ui/color/color_provider.h"
 #include "ui/compositor/paint_recorder.h"
@@ -395,7 +399,8 @@ BookmarkBarView::BookmarkBarView(
 
   // May be null for tests.
   if (browser_view) {
-    SetBackground(std::make_unique<ThemedBackground>(browser_view));
+    // 156 originally: ThemedBackground, the toolbar's.
+    SetBackground(std::make_unique<ClassicBookmarkBarBackground>(browser_view));
   }
 
   views::SetCascadingColorProviderColor(this, views::kCascadingBackgroundColor,
@@ -458,7 +463,16 @@ bool BookmarkBarView::GetInfoBarVisible() const {
 void BookmarkBarView::SetBookmarkBarState(
     BookmarkBar::State state,
     BookmarkBar::AnimateChangeType animate_type) {
-  if (animate_type == BookmarkBar::ANIMATE_STATE_CHANGE && animations_enabled) {
+  // Pinning or unpinning the bar on the new tab page animates between the two
+  // looks. Anywhere else it appears and disappears.
+  const bool animate =
+      animate_type == BookmarkBar::ANIMATE_STATE_CHANGE && animations_enabled;
+  on_new_tab_page_ =
+      state == BookmarkBar::DETACHED ||
+      (animate && state == BookmarkBar::SHOW &&
+       (on_new_tab_page_ || bookmark_bar_state_ == BookmarkBar::DETACHED));
+
+  if (animate) {
     if (state == BookmarkBar::SHOW) {
       size_animation_.Show();
     } else {
@@ -484,6 +498,61 @@ void BookmarkBarView::SetBookmarkBarState(
 #endif
 
   bookmark_bar_state_ = state;
+}
+
+bool BookmarkBarView::IsDetached() const {
+  return on_new_tab_page_ && size_animation_.GetCurrentValue() != 1;
+}
+
+double BookmarkBarView::GetDetachedAmount() const {
+  return on_new_tab_page_ ? 1 - size_animation_.GetCurrentValue() : 0;
+}
+
+int BookmarkBarView::GetToolbarOverlap() const {
+  return IsDetached()
+             ? 0
+             : static_cast<int>(classic::Numbers().bookmark_toolbar_overlap *
+                                size_animation_.GetCurrentValue());
+}
+
+void BookmarkBarView::StartThrobbing(const BookmarkNode* node) {
+  StopThrobbing(/*immediate=*/true);
+
+  // A bookmark that was just added gets its button in the next layout.
+  DeprecatedLayoutImmediately();
+
+  // Go up from the bookmark until we're at something that is on the bar.
+  const BookmarkNode* on_bar = node;
+  while (on_bar && on_bar->parent() &&
+         on_bar->parent()->type() != BookmarkNode::BOOKMARK_BAR) {
+    on_bar = on_bar->parent();
+  }
+
+  if (on_bar && on_bar->parent()) {
+    const auto it = std::ranges::find(bookmark_buttons_, on_bar,
+                                      &BookmarkButtonAndNode::second);
+    // It didn't fit on the bar, so it's in the menu of the >> button.
+    const bool is_hidden =
+        it == bookmark_buttons_.end() || !it->first->GetVisible();
+    throbbing_button_ =
+        is_hidden ? static_cast<views::Button*>(overflow_button_)
+                  : static_cast<views::Button*>(it->first);
+  } else {
+    // We went past every folder without finding the bar.
+    throbbing_button_ = all_bookmarks_button_;
+  }
+
+  // Until StopThrobbing().
+  throbbing_button_->StartThrobbing(std::numeric_limits<int>::max());
+}
+
+void BookmarkBarView::StopThrobbing(bool immediate) {
+  if (!throbbing_button_) {
+    return;
+  }
+  // If not immediate, light up two more times.
+  throbbing_button_->StartThrobbing(immediate ? 0 : 4);
+  throbbing_button_ = nullptr;
 }
 
 std::optional<BookmarkParentFolder>
@@ -569,14 +638,11 @@ void BookmarkBarView::GetAnchorPositionForButton(
 }
 
 int BookmarkBarView::GetLeadingMargin() const {
-  static constexpr int kBookmarksBarLeadingMarginWithoutSavedTabGroups = 6;
-  static constexpr int kBookmarksBarLeadingMarginWithSavedTabGroups = 6;
-
-  if (saved_tab_groups_separator_view_ &&
-      saved_tab_groups_separator_view_->GetVisible()) {
-    return kBookmarksBarLeadingMarginWithSavedTabGroups;
-  }
-  return kBookmarksBarLeadingMarginWithoutSavedTabGroups;
+  // Chrome 5: kLeftMargin, and on the new tab page the space beside the box.
+  // (156 originally: 6)
+  constexpr int kLeftMargin = 1;
+  return kLeftMargin +
+         static_cast<int>(kNewTabHorizontalPadding * GetDetachedAmount());
 }
 
 const views::MenuItemView* BookmarkBarView::GetMenu() const {
@@ -631,6 +697,13 @@ gfx::Size BookmarkBarView::CalculatePreferredSize(
     const views::SizeBounds& available_size) const {
   gfx::Size prefsize;
   int preferred_height = GetLayoutConstant(LayoutConstant::kBookmarkBarHeight);
+  if (on_new_tab_page_) {
+    // From the height of a pinned bar to that of the box.
+    prefsize.set_height(preferred_height +
+                        static_cast<int>((kNewTabBarHeight - preferred_height) *
+                                         GetDetachedAmount()));
+    return prefsize;
+  }
   prefsize.set_height(
       static_cast<int>(preferred_height * size_animation_.GetCurrentValue()));
   return prefsize;
@@ -687,36 +760,23 @@ void BookmarkBarView::Layout(PassKey) {
     return;
   }
 
+  // Chrome 5: BookmarkBarView::LayoutItems(). The bar is 1 px of space, the
+  // buttons, 1 px of space and the 1 px line. Around the box on the new tab page
+  // there's more space. (156 originally: centered the buttons between the
+  // address bar and the page.)
+  constexpr int kTopMargin = 1;
+  constexpr int kBottomMargin = 2;
+  constexpr int kRightMargin = 1;
+  const double detached = GetDetachedAmount();
+  const int box_y = static_cast<int>(kNewTabVerticalPadding * detached);
+
   int x = GetLeadingMargin();
-  static constexpr int kBookmarkBarTrailingMargin = 8;
-  int width = View::width() - x - kBookmarkBarTrailingMargin;
+  const int y = kTopMargin + box_y;
+  const int button_height = std::max(
+      0, height() - kTopMargin - kBottomMargin -
+             static_cast<int>(kNewTabVerticalPadding * 2 * detached));
 
-  const int button_height =
-      GetLayoutConstant(LayoutConstant::kBookmarkBarButtonHeight);
-
-  // Bookmark bar buttons should be centered between the bottom of the location
-  // bar and the bottom of the bookmarks bar, which requires factoring in the
-  // bottom margin of the toolbar into the button position.
-  int toolbar_bottom_margin = 0;
-  // Note: |browser_view_| may be null during tests.
-  if (browser_view_ && !browser_view_->IsFullscreen()) {
-    toolbar_bottom_margin = browser_view_->toolbar()->height() -
-                            browser_view_->GetLocationBar()->Bounds().bottom();
-  }
-  // Center the buttons in the total available space.
-  const int total_height = GetContentsBounds().height() + toolbar_bottom_margin;
-  const auto center_y = [total_height, toolbar_bottom_margin](int height) {
-    const int top_margin = (total_height - height) / 2;
-    // Calculate the top inset in the bookmarks bar itself (not counting the
-    // space in the toolbar) but do not allow the buttons to leave the bookmarks
-    // bar.
-    return std::max(0, top_margin - toolbar_bottom_margin);
-  };
-  const int y = center_y(button_height);
-
-  gfx::Size all_bookmarks_pref = all_bookmarks_button_->GetVisible()
-                                     ? all_bookmarks_button_->GetPreferredSize()
-                                     : gfx::Size();
+  gfx::Size all_bookmarks_pref = all_bookmarks_button_->GetPreferredSize();
   gfx::Size overflow_pref = overflow_button_->GetPreferredSize();
   gfx::Size bookmarks_separator_pref =
       bookmarks_separator_view_->GetPreferredSize();
@@ -728,11 +788,12 @@ void BookmarkBarView::Layout(PassKey) {
   const int bookmark_bar_button_padding =
       GetLayoutConstant(LayoutConstant::kBookmarkBarButtonPadding);
 
-  int max_x = GetLeadingMargin() + width - overflow_pref.width() -
+  // Where the bookmarks have to end: before the overflow button (>>), the line
+  // and "Other bookmarks". They get their space even when >> isn't needed.
+  int max_x = View::width() - kRightMargin - 1 -
+              static_cast<int>(kNewTabHorizontalPadding * detached) -
+              all_bookmarks_pref.width() - overflow_pref.width() -
               bookmarks_separator_pref.width();
-  if (all_bookmarks_button_->GetVisible()) {
-    max_x -= all_bookmarks_pref.width() + bookmark_bar_button_padding;
-  }
 
   // Start with the apps page shortcut button.
   if (apps_page_shortcut_->GetVisible()) {
@@ -757,76 +818,19 @@ void BookmarkBarView::Layout(PassKey) {
           ? bookmark_service_->GetChildrenCount(bookmark_bar_folder)
           : 0u;
 
-  int saved_tab_group_bar_width = 0;
-  if (saved_tab_group_bar_ && saved_tab_group_bar_->GetVisible()) {
-    // Manually set the overflow(Everything) button's preferred width to be
-    // the `button_height` which will be used to calculate the preferred width
-    // of `saved_tab_group_bar_` below. Later the overflow button will be laid
-    // out with both width and height the same as `button_height` (i.e. the
-    // height of `saved_tab_group_bar_`).
-    if (saved_tab_group_bar_->everything_menu_button()) {
-      saved_tab_group_bar_->everything_menu_button()->SetPreferredSize(
-          gfx::Size(button_height, button_height));
-    }
-    // Calculate the save tab group width without any restriction.
-    int saved_tab_group_max_width =
-        saved_tab_group_bar_->CalculatePreferredWidthRestrictedBy(INT_MAX);
-    // Estimate the bookmark buttons width with existing buttons because not
-    // all the bookmarks have button created.
-    int estimate_bookmark_buttons_width = std::accumulate(
-        bookmark_buttons_.begin(), bookmark_buttons_.end(), 0,
-        [](size_t total, const auto& bookmark_button_and_node) {
-          return total +
-                 bookmark_button_and_node.first->GetPreferredSize().width();
-        });
+  // 156 originally: the saved tab groups came here. See Init().
 
-    int button_count = bookmark_buttons_.size();
-    if (button_count > 0) {
-      estimate_bookmark_buttons_width *=
-          (1.0 * bookmark_bar_children_count / button_count);
-    }
-    estimate_bookmark_buttons_width +=
-        (bookmark_bar_children_count - 1) * bookmark_bar_button_padding;
-
-    // Calculate the maximum size needed for the tab group buttons. Space must
-    // be allocated for both saved tab group and bookmarks to prevent one
-    // overwhelming the other.
-    int saved_tab_groups_bar_available_width =
-        GetAvailableWidthForSavedTabGroupsBar(
-            saved_tab_group_max_width, estimate_bookmark_buttons_width,
-            max_x - x -
-                saved_tab_groups_separator_view_->GetPreferredSize().width());
-
-    saved_tab_group_bar_width =
-        saved_tab_group_bar_->CalculatePreferredWidthRestrictedBy(
-            saved_tab_groups_bar_available_width);
-    saved_tab_group_bar_->SetBounds(x, y, saved_tab_group_bar_width,
-                                    button_height);
-
-    x += saved_tab_group_bar_width;
-
-    // Add the separator width even if its not shown for correct positioning of
-    // the bookmark buttons.
-    if (saved_tab_group_bar_width > 0) {
-      // Possibly update the paddings of the separator
-      constexpr int kSeparatorPadding = 8;
-      const int left_padding = saved_tab_group_bar_->IsOverflowButtonVisible()
-                                   ? 0
-                                   : kSeparatorPadding;
-      saved_tab_groups_separator_view_->UpdateBorderAndPreferredSize(
-          gfx::Insets::TLBR(0, left_padding, 0, kSeparatorPadding));
-
-      // Update the bounds for the separator.
-      gfx::Size saved_tab_groups_separator_view_pref =
-          saved_tab_groups_separator_view_->GetPreferredSize();
-      saved_tab_groups_separator_view_->SetBounds(
-          x, center_y(saved_tab_groups_separator_view_pref.height()),
-          saved_tab_groups_separator_view_pref.width(),
-          saved_tab_groups_separator_view_pref.height());
-
-      // The right padding of the separator is included in the width.
-      x += saved_tab_groups_separator_view_pref.width();
-    }
+  // Chrome 5: an empty bar explains itself.
+  instructions_->SetVisible(bookmark_service_->loaded() &&
+                            bookmark_bar_children_count == 0);
+  if (instructions_->GetVisible()) {
+    constexpr int kInstructionsPadding = 6;
+    const int instructions_x = x + kInstructionsPadding;
+    instructions_->SetBounds(
+        instructions_x, y,
+        std::clamp(instructions_->GetPreferredSize().width(), 0,
+                   std::max(0, max_x - x)),
+        button_height);
   }
 
   if (bookmark_bar_children_count) {
@@ -868,17 +872,6 @@ void BookmarkBarView::Layout(PassKey) {
        (!bookmark_buttons_.empty() &&
         !bookmark_buttons_.back().first->GetVisible()));
 
-  // Set the visibility of the tab group separator if there are groups and
-  // bookmarks.
-  if (saved_tab_groups_separator_view_) {
-    const bool bookmarks_button_visible =
-        !bookmark_buttons_.empty() &&
-        bookmark_buttons_.front().first->GetVisible();
-    saved_tab_groups_separator_view_->SetVisible(
-        saved_tab_group_bar_width > 0 &&
-        (bookmarks_button_visible || show_bookmarks_overflow));
-  }
-
   // Layout the right side buttons.
   x = max_x + bookmark_bar_button_padding;
 
@@ -887,21 +880,17 @@ void BookmarkBarView::Layout(PassKey) {
   overflow_button_->SetVisible(show_bookmarks_overflow);
   x += overflow_pref.width();
 
-  // Bookmarks Separator.
-  if (bookmarks_separator_view_->GetVisible()) {
-    bookmarks_separator_view_->SetBounds(
-        x, center_y(bookmarks_separator_pref.height()),
-        bookmarks_separator_pref.width(), bookmarks_separator_pref.height());
+  // The line. In a pinned bar it stops 1 px earlier.
+  constexpr int kSeparatorMargin = 1;
+  bookmarks_separator_view_->SetBounds(
+      x, y - kTopMargin, bookmarks_separator_pref.width(),
+      button_height + kTopMargin + kBottomMargin - kSeparatorMargin +
+          static_cast<int>(kSeparatorMargin * detached));
+  x += bookmarks_separator_pref.width();
 
-    x += bookmarks_separator_pref.width();
-  }
-
-  // The "All Bookmarks" button.
-  if (all_bookmarks_button_->GetVisible()) {
-    all_bookmarks_button_->SetBounds(x, y, all_bookmarks_pref.width(),
-                                     button_height);
-    x += all_bookmarks_pref.width();
-  }
+  // "Other bookmarks".
+  all_bookmarks_button_->SetBounds(x, y, all_bookmarks_pref.width(),
+                                   button_height);
 }
 
 void BookmarkBarView::ViewHierarchyChanged(
@@ -963,7 +952,7 @@ void BookmarkBarView::PaintChildren(const views::PaintInfo& paint_info) {
     // TODO(sky/glen): make me pretty!
     recorder.canvas()->FillRect(
         indicator_bounds,
-        GetColorProvider()->GetColor(kColorBookmarkBarForeground));
+        SK_ColorBLACK);  // 156 originally: the text color.
   }
 }
 
@@ -1155,7 +1144,7 @@ void BookmarkBarView::BookmarkMergedSurfaceServiceLoaded() {
   // things. The actual bookmark buttons are added from Layout().
   DCHECK(bookmark_buttons_.empty());
   const std::u16string all_bookmarks_button_text =
-      l10n_util::GetStringUTF16(IDS_BOOKMARKS_ALL_BOOKMARKS);
+      l10n_util::GetStringUTF16(IDS_BOOKMARK_BAR_OTHER_FOLDER_NAME);
   all_bookmarks_button_->GetViewAccessibility().SetName(
       all_bookmarks_button_text);
   all_bookmarks_button_->SetText(all_bookmarks_button_text);
@@ -1363,8 +1352,7 @@ void BookmarkBarView::WriteDragDataForView(View* sender,
 
 int BookmarkBarView::GetDragOperationsForView(View* sender,
                                               const gfx::Point& p) {
-  if (size_animation_.is_animating() ||
-      size_animation_.GetCurrentValue() == 0) {
+  if (size_animation_.is_animating() || height() == 0) {
     // Don't let the user drag while animating open or we're closed. This
     // typically is only hit if the user does something to inadvertently trigger
     // DnD such as pressing the mouse and hitting control-b.
@@ -1514,7 +1502,9 @@ void BookmarkBarView::Init() {
 
   // Child views are traversed in the order they are added. Make sure the order
   // they are added matches the visual order.
+  // Hidden for good, Chrome 5 didn't have it.
   apps_page_shortcut_ = AddChildView(CreateAppsPageShortcutButton());
+  apps_page_shortcut_->SetVisible(false);
 
   managed_bookmarks_button_ = AddChildView(CreateManagedBookmarksButton());
   // Also re-enabled when the model is loaded.
@@ -1525,11 +1515,13 @@ void BookmarkBarView::Init() {
     saved_tab_group_bar_ =
         AddChildView(std::make_unique<tab_groups::SavedTabGroupBar>(
             browser_, animations_enabled));
-    saved_tab_group_bar_->SetVisible(
-        chrome::ShouldShowTabGroupsInBookmarkBar(browser_->GetProfile()));
+    // Chrome 5 didn't have tab groups, so they stay hidden.
+    // 156 originally: SetVisible(chrome::ShouldShowTabGroupsInBookmarkBar(
+    //     browser_->GetProfile())), and the separator below too.
+    saved_tab_group_bar_->SetVisible(false);
     saved_tab_groups_separator_view_ =
         AddChildView(std::make_unique<ButtonSeparatorView>());
-    saved_tab_groups_separator_view_->SetVisible(true);
+    saved_tab_groups_separator_view_->SetVisible(false);
   }
 
   overflow_button_ = AddChildView(CreateOverflowButton());
@@ -1541,11 +1533,12 @@ void BookmarkBarView::Init() {
 
 
   bookmarks_separator_view_ =
-      AddChildView(std::make_unique<ButtonSeparatorView>());
-  bookmarks_separator_view_->UpdateBorderAndPreferredSize(
-      gfx::Insets::VH(0, 8));
+      AddChildView(std::make_unique<ClassicBookmarkBarSeparator>());
 
-  UpdateBookmarksSeparatorVisibility();
+  instructions_ = AddChildView(
+      std::make_unique<ClassicBookmarkBarInstructions>(base::BindRepeating(
+          &chrome::ShowImportDialog, base::Unretained(browser_))));
+  instructions_->SetVisible(false);
 
   set_context_menu_controller(this);
 
@@ -1661,6 +1654,9 @@ std::unique_ptr<views::MenuButton> BookmarkBarView::CreateMenuButtonForFolder(
 void BookmarkBarView::RemoveBookmarkButton(size_t index) {
   CHECK_LT(index, bookmark_buttons_.size());
   views::LabelButton* button = bookmark_buttons_[index].first;
+  if (throbbing_button_ == button) {
+    throbbing_button_ = nullptr;
+  }
   bookmark_buttons_.erase(bookmark_buttons_.cbegin() + index);
   button->SetVisible(false);
   button_visibility_changed_callbacks_.erase(button);
@@ -1730,9 +1726,8 @@ void BookmarkBarView::ConfigureButton(const BookmarkNode* node,
   button->set_context_menu_controller(this);
   button->set_drag_controller(this);
   if (node->is_url()) {
-    // Themify chrome:// favicons and the default one. This is similar to
-    // code in the tabstrip.
-    bool themify_icon = favicon::ShouldThemifyFavicon(node->url());
+    // 156 originally: painted the icons of chrome:// pages and the default one
+    // in a single color, kColorBookmarkFavicon.
     // TODO(crbug.com/40137576): BookmarkModel::GetFavicon should be updated to
     // support ImageModel.
     auto favicon = ui::ImageModel::FromImage(
@@ -1752,16 +1747,6 @@ void BookmarkBarView::ConfigureButton(const BookmarkNode* node,
             gfx::ImageSkiaOperations::CreateMaskedImage(icon, mask));
       } else {
         favicon = favicon::GetDefaultFaviconModel(kColorBookmarkBarBackground);
-      }
-      themify_icon = true;
-    }
-
-    if (themify_icon && cp) {
-      SkColor favicon_color = cp->GetColor(kColorBookmarkFavicon);
-      if (favicon_color != SK_ColorTRANSPARENT) {
-        favicon = ui::ImageModel::FromImageSkia(
-            gfx::ImageSkiaOperations::CreateColorMask(favicon.Rasterize(cp),
-                                                      favicon_color));
       }
     }
 
@@ -2089,13 +2074,9 @@ void BookmarkBarView::UpdateAppearanceForTheme() {
 
   apps_page_shortcut_->SetEnabledTextColors(color);
 
-  const SkColor overflow_color =
-      color_provider->GetColor(kColorBookmarkButtonIcon);
-  const int overflow_size = 16;
-  ui::ImageModel overflow_button_icon = ui::ImageModel::FromVectorIcon(
-      features::IsRoundedIconsEnabled() ? kKeyboardDoubleArrowRightIcon
-                                        : kBookmarkbarOverflowRefreshOldIcon,
-      overflow_color, overflow_size);
+  // Chrome 5: the >> picture. (156 originally: the same arrows, drawn.)
+  ui::ImageModel overflow_button_icon = ui::ImageModel::FromImageSkia(
+      *GetImageSkiaNamed(IDR_CLASSIC_BOOKMARK_BAR_CHEVRONS));
 
   overflow_button_->SetImageModel(views::Button::STATE_NORMAL,
                                   overflow_button_icon);
@@ -2108,13 +2089,7 @@ void BookmarkBarView::UpdateAppearanceForTheme() {
 }
 
 bool BookmarkBarView::UpdateOtherAndManagedButtonsVisibility() {
-  bool has_other_children =
-      bookmark_service_->GetChildrenCount(BookmarkParentFolder::OtherFolder());
-  bool update_other = has_other_children != all_bookmarks_button_->GetVisible();
-  if (update_other) {
-    all_bookmarks_button_->SetVisible(has_other_children);
-    UpdateBookmarksSeparatorVisibility();
-  }
+  // 156 originally: hid "Other bookmarks" while there was nothing in it.
 
   bool show_managed = bookmark_service_->GetChildrenCount(
                           BookmarkParentFolder::ManagedFolder()) &&
@@ -2124,35 +2099,15 @@ bool BookmarkBarView::UpdateOtherAndManagedButtonsVisibility() {
     managed_bookmarks_button_->SetVisible(show_managed);
   }
 
-  return update_other || update_managed;
-}
-
-void BookmarkBarView::UpdateBookmarksSeparatorVisibility() {
-  bookmarks_separator_view_->SetVisible(all_bookmarks_button_->GetVisible());
+  return update_managed;
 }
 
 void BookmarkBarView::SetAppsPageShortcutVisibility(bool visible) {
-  DCHECK(apps_page_shortcut_);
-  // Only perform layout if required.
-  if (apps_page_shortcut_->GetVisible() == visible) {
-    return;
-  }
-  apps_page_shortcut_->SetVisible(visible);
-  UpdateBookmarksSeparatorVisibility();
-  LayoutAndPaint();
+  // 156 originally: showed or hid `apps_page_shortcut_`. See Init().
 }
 
 void BookmarkBarView::SetSavedTabGroupsVisibility(bool visible) {
-  if (!saved_tab_group_bar_) {
-    return;
-  }
-
-  // Only perform layout if required.
-  if (saved_tab_group_bar_->GetVisible() == visible) {
-    return;
-  }
-  saved_tab_group_bar_->SetVisible(visible);
-  LayoutAndPaint();
+  // 156 originally: showed or hid `saved_tab_group_bar_`. See Init().
 }
 
 void BookmarkBarView::SetManagedBookmarksFolderVisibility(bool visible) {

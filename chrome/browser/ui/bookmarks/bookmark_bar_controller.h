@@ -104,8 +104,9 @@ class BookmarkBarController : public TabStripModelObserver,
       content::NavigationHandle* navigation_handle) override;
 
  private:
-  // Checks whether bookmark bar should be shown for the current browser.
-  bool ShouldShowBookmarkBar() const;
+  // Checks whether bookmark bar should be shown for the current browser, and
+  // which way.
+  BookmarkBar::State CalculateBookmarkBarState() const;
 
   // Handles changes to `kBookmarkBarVisibilityState` when the NTP
   // Simplification experiment is active.

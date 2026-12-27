@@ -8,6 +8,7 @@
 #include "chrome/browser/ui/views/page_action/page_action_view_interface.h"
 #include "ui/base/interaction/element_identifier.h"
 #include "ui/views/bubble/bubble_anchor.h"
+#include "ui/views/bubble/bubble_border.h"
 
 class GURL;
 class BrowserWindowInterface;
@@ -16,14 +17,6 @@ class Profile;
 namespace content {
 class WebContents;
 }  // namespace content
-
-namespace gfx {
-class Image;
-}
-
-namespace image_fetcher {
-struct RequestMetadata;
-}
 
 namespace views {
 class BubbleDialogDelegate;
@@ -48,16 +41,10 @@ class BookmarkBubbleView {
       page_actions::PageActionViewInterface* highlighted_button,
       BrowserWindowInterface* browser,
       const GURL& url,
-      bool already_bookmarked);
+      bool already_bookmarked,
+      views::BubbleBorder::Arrow arrow = views::BubbleBorder::TOP_RIGHT);
 
   static void Hide();
-
-  static void HandleImageUrlResponse(const Profile* profile,
-                                     const GURL& image_service_url);
-
-  static void HandleImageBytesResponse(
-      const gfx::Image& image,
-      const image_fetcher::RequestMetadata& metadata);
 
   static views::BubbleDialogDelegate* bookmark_bubble() {
     return bookmark_bubble_;

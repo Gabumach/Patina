@@ -57,6 +57,9 @@ class ExtensionsToolbarDesktop;
 class HomeButton;
 class ExtensionsToolbarCoordinator;
 class MediaToolbarButton;
+class ClassicGoButton;
+class ClassicPageMenuButton;
+class ClassicStarButton;
 class ReloadButton;
 class WebUIToolbarWebView;
 class PinnedToolbarActionsContainer;
@@ -187,6 +190,12 @@ class ToolbarView : public views::AccessiblePaneView,
   ExtensionsToolbarButton* GetExtensionsButton() const;
   ReloadButton* reload_button() const { return reload_; }
   LocationBarView* location_bar_view() const { return location_bar_view_; }
+  // Chrome 5: go(). Null in popup and app windows.
+  ClassicGoButton* go_button() const { return go_; }
+
+  // After the era's files changed: puts the star, the go button and the page
+  // menu where the era wants them.
+  void UpdateClassicEra();
   LocationBar* location_bar() const { return location_bar_; }
   CustomTabBarView* custom_tab_bar() { return custom_tab_bar_; }
   BatterySaverButton* battery_saver_button() const {
@@ -418,7 +427,14 @@ class ToolbarView : public views::AccessiblePaneView,
   raw_ptr<HomeButton> home_ = nullptr;
   raw_ptr<SplitTabsToolbarButton> split_tabs_ = nullptr;
   raw_ptr<CustomTabBarView> custom_tab_bar_ = nullptr;
+  // Chrome 5: star_ and go_, the two ends of the address bar.
+  raw_ptr<ClassicStarButton> star_ = nullptr;
   raw_ptr<LocationBarView> location_bar_view_ = nullptr;
+  raw_ptr<ClassicGoButton> go_ = nullptr;
+  // Chrome 5: page_menu_, next to the wrench.
+  raw_ptr<ClassicPageMenuButton> page_menu_ = nullptr;
+  // The gaps between all of them.
+  void UpdateClassicMargins();
 
   // An alias for `location_bar_view_` or `toolbar_webview_->GetLocationBar()`.
   raw_ptr<LocationBar> location_bar_ = nullptr;

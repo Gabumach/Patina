@@ -66,6 +66,9 @@ class OmniboxViewViews;
 class PermissionChipView;
 class PermissionDashboardView;
 class Profile;
+class ClassicKeywordHintView;
+class ClassicSecurityImageView;
+class ClassicSelectedKeywordView;
 class SelectedKeywordView;
 class PrefChangeRegistrar;
 
@@ -179,6 +182,9 @@ class LocationBarView
 
   LocationIconView* location_icon_view() { return location_icon_view_; }
 
+  // Chrome 25: the icon in front of the address.
+  views::View* GetClassicLocationIcon();
+
   SelectedKeywordView* selected_keyword_view() {
     return selected_keyword_view_;
   }
@@ -289,6 +295,23 @@ class LocationBarView
   // |is_hovering| should be true when mouse is in omnibox; false when exited.
   void OnOmniboxHovered(bool is_hovering);
 
+  // Chrome 5: the page is secure and its address is not being edited, so the
+  // bar is yellow and the "https" green.
+  bool IsClassicSecure() const;
+
+  // The star and go buttons are part of the box you see but not of this view.
+  // The suggestion list needs to know how far they stick out.
+  void SetClassicEndWidths(int star_width, int go_width) {
+    classic_star_width_ = star_width;
+    classic_go_width_ = go_width;
+  }
+  int classic_star_width() const { return classic_star_width_; }
+  int classic_go_width() const { return classic_go_width_; }
+
+  // Chrome 25: the star is in the bar, at the end.
+  void SetClassicStar(std::unique_ptr<views::View> star);
+  std::unique_ptr<views::View> TakeClassicStar();
+
   // LocationBar:
   void SetPermissionPromptShowing(bool showing) override;
   void UpdateFocusBehavior(bool toolbar_visible) override;
@@ -347,13 +370,12 @@ class LocationBarView
   // Returns the amount of space required to the right of the omnibox text.
   int GetMinimumTrailingWidth() const;
 
-  // The LocationBarView bounds, without the ends which have a border radius.
-  // E.g., if the LocationBarView was 50dip long, and the border radius was 2,
-  // this method would return a gfx::Rect with 46dip width.
-  gfx::Rect GetLocalBoundsWithoutEndcaps() const;
-
   // Updates the background on a theme change, or dropdown state change.
   void RefreshBackground();
+
+  // Decides what Chrome 5's lock, company name, keyword box and hints show.
+  // Called when the page, the text or the focus changes.
+  void UpdateClassicParts();
 
   // Updates the visibility state of the content setting icons to reflect what
   // is blocked or actively in use on the current page. Returns true if the
@@ -584,6 +606,25 @@ class LocationBarView
   // Shown if the user has selected a keyword.
   raw_ptr<SelectedKeywordView> selected_keyword_view_ = nullptr;
 
+  // Chrome 5: selected_keyword_view_, keyword_hint_view_, type_to_search_view_,
+  // security_image_view_ and info_label_. The first replaces 156's view above,
+  // which stays hidden. So does location_icon_view_.
+  raw_ptr<ClassicSelectedKeywordView> classic_keyword_view_ = nullptr;
+  raw_ptr<ClassicKeywordHintView> keyword_hint_view_ = nullptr;
+  raw_ptr<views::Label> type_to_search_view_ = nullptr;
+  raw_ptr<ClassicSecurityImageView> security_image_view_ = nullptr;
+  raw_ptr<views::Label> info_label_ = nullptr;
+
+  // What UpdateClassicParts() decided. Layout() still hides the hints when
+  // there is no room.
+  bool show_keyword_hint_ = false;
+  bool show_type_to_search_ = false;
+
+  int classic_star_width_ = 0;
+  // Chrome 25: SetClassicStar().
+  raw_ptr<views::View> classic_star_ = nullptr;
+  int classic_go_width_ = 0;
+
 
   // The content setting views.
   ContentSettingViews content_setting_views_;
@@ -599,7 +640,8 @@ class LocationBarView
   // A label to show the AI Mode hint text.
   raw_ptr<views::Label> ai_mode_hint_label_ = nullptr;
 
-  // Animation to change whole location bar background color on hover.
+  // Animation to change whole location bar background color on hover. Never
+  // runs: Chrome 5's bar doesn't react to the mouse.
   gfx::SlideAnimation hover_animation_{this};
 
   // Whether we're in popup mode (i.e. location bar is situated within a popup

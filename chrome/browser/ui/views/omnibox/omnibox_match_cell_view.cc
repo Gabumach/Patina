@@ -51,9 +51,6 @@ static constexpr int kUniformRowHeightIconSize = 28;
 // since the text will have to be further right to accommodate the icons.
 static constexpr int kIphTextIndent = 14;
 
-// The extra space added to the left-side inset of the toolbelt suggestion.
-static constexpr int kToolbeltTextInsetLeft = 12;
-
 // The right-side inset of the toolbelt suggestion.
 static constexpr int kToolbeltTextInsetRight = 8;
 
@@ -209,17 +206,8 @@ OmniboxMatchCellView::~OmniboxMatchCellView() = default;
 
 // static
 bool OmniboxMatchCellView::ShouldDisplayImage(const AutocompleteMatch& match) {
-  // Extension suggestions in unscoped mode can have an `image_url` specified,
-  // but they should be displayed as icon view instead of an image view (i.e.
-  // following the default icon view size instead the larger image view size).
-  return match.type == omnibox::AutocompleteMatchType::kCalculator ||
-         (!match.image_url.is_empty() &&
-          match.provider->type() !=
-              AutocompleteProvider::Type::kUnscopedExtension) ||
-         (match.HasTakeoverAction(
-              OmniboxActionId::CONTEXTUAL_SEARCH_OPEN_LENS) &&
-          omnibox_feature_configs::ContextualSearch::Get()
-              .open_lens_action_uses_thumbnail);
+  // Chrome 5 shows the 16 px icon in every row, never a bigger picture.
+  return false;
 }
 
 void OmniboxMatchCellView::OnMatchUpdate(const OmniboxResultView* result_view,
@@ -263,27 +251,7 @@ void OmniboxMatchCellView::OnMatchUpdate(const OmniboxResultView* result_view,
                           ? gfx::Size()
                           : icon_view_->GetPreferredSize());
 
-  // Used for non-weather answer images (e.g. calc answers).
-  const auto apply_vector_icon = [=, this](const gfx::VectorIcon& vector_icon) {
-    const auto* color_provider = GetColorProvider();
-    const auto& icon = gfx::CreateVectorIcon(
-        vector_icon,
-        color_provider->GetColor(kColorOmniboxAnswerIconGM3Foreground));
-    answer_image_view_->SetImageSize(
-        gfx::Size(kUniformRowHeightIconSize, kUniformRowHeightIconSize));
-    answer_image_view_->SetImage(ui::ImageModel::FromImageSkia(
-        gfx::ImageSkiaOperations::CreateImageWithRoundRectBackground(
-            gfx::SizeF(kUniformRowHeightIconSize, kUniformRowHeightIconSize),
-            kIconAndImageCornerRadius,
-            color_provider->GetColor(kColorOmniboxAnswerIconGM3Background),
-            icon)));
-  };
-  if (match.type == omnibox::AutocompleteMatchType::kCalculator) {
-    apply_vector_icon(features::IsRoundedIconsEnabled()
-                          ? omnibox::kEqualIcon
-                          : omnibox::kAnswerCalculatorOldIcon);
-    separator_view_->SetSize(gfx::Size());
-  } else if (layout_style_ != LayoutStyle::SEARCH_SUGGESTION_WITH_IMAGE) {
+  if (layout_style_ != LayoutStyle::SEARCH_SUGGESTION_WITH_IMAGE) {
     answer_image_view_->SetImage(ui::ImageModel());
     answer_image_view_->SetSize(gfx::Size());
   } else {
@@ -325,40 +293,7 @@ void OmniboxMatchCellView::OnSecondaryTextVisibilityChanged() {
 
 void OmniboxMatchCellView::SetIcon(const gfx::ImageSkia& image,
                                    const AutocompleteMatch& match) {
-  const bool is_pedal_suggestion_row =
-      match.type == omnibox::AutocompleteMatchType::kPedal;
-  const bool is_journeys_suggestion_row =
-      match.type == omnibox::AutocompleteMatchType::kHistoryCluster;
-  const bool is_instant_keyword_row =
-      AutocompleteMatch::IsFeaturedSearchType(match.type);
-  bool should_draw_icon_background = is_pedal_suggestion_row ||
-                                     is_journeys_suggestion_row ||
-                                     is_instant_keyword_row;
-
-  // Do not apply the distinctive background color to the open lens action when
-  // the UI tweaks are enabled.
-  if (match.HasTakeoverAction(OmniboxActionId::CONTEXTUAL_SEARCH_OPEN_LENS) &&
-      omnibox_feature_configs::ContextualSearch::Get().open_lens_action_ui_tweaks) {
-    should_draw_icon_background = false;
-  }
-
-  if (should_draw_icon_background) {
-    // When a PEDAL suggestion has been split out to its own row, apply a square
-    // background with a distinctive color to the respective icon. Journeys
-    // suggestion rows should also receive the same treatment.
-    const auto background_color = is_pedal_suggestion_row ||
-                                          is_journeys_suggestion_row ||
-                                          is_instant_keyword_row
-                                      ? kColorOmniboxAnswerIconGM3Background
-                                      : kColorOmniboxResultsIconGM3Background;
-    icon_view_->SetImage(ui::ImageModel::FromImageSkia(
-        gfx::ImageSkiaOperations::CreateImageWithRoundRectBackground(
-            gfx::SizeF(kUniformRowHeightIconSize, kUniformRowHeightIconSize),
-            kIconAndImageCornerRadius,
-            GetColorProvider()->GetColor(background_color), image)));
-  } else {
-    icon_view_->SetImage(ui::ImageModel::FromImageSkia(image));
-  }
+  icon_view_->SetImage(ui::ImageModel::FromImageSkia(image));
 }
 
 void OmniboxMatchCellView::ClearIcon() {
@@ -561,7 +496,7 @@ gfx::Size OmniboxMatchCellView::CalculatePreferredSize(
   } else if (layout_style_ == LayoutStyle::IPH_SUGGESTION ||
              layout_style_ == LayoutStyle::TOOLBELT) {
     // IPH and toolbelt suggestions have extra height.
-    height = kRowHeight + 4;
+    height = kRowHeight;
   } else {
     // The height for traditional 1-line matches.
     height = kRowHeight;
@@ -575,79 +510,13 @@ gfx::Size OmniboxMatchCellView::GetMinimumSize() const {
 }
 
 int OmniboxMatchCellView::GetImageIndent() const {
-  // Image indent ignores the `OmniboxMatchCellView::GetInsets()`.
-
-  // This number is independent of other layout numbers; i.e., it's not meant to
-  // align with any other UI; it's just arbitrarily chosen by UX. Hence, it's
-  // not derived from other matches' `indent` below.
-  if (layout_style_ == LayoutStyle::IPH_SUGGESTION ||
-      layout_style_ == LayoutStyle::TOOLBELT) {
-    return 2;
-  }
-
-  // The entity, answer, and icon images are horizontally centered within their
-  // bounds. So their center-line will be at `image_x+kImageBoundsWidth/2`. This
-  // means their left x coordinate will depend on their actual sizes. This code
-  // guarantees:
-  // a) Entities' left x coordinate is 16.
-  // b) Entities, answers, and icons continue to be center-aligned.
-  // c) Regardless of the state of those other features and their widths.
-  // This applies to both touch-UI and non-touch-UI.
-  int indent = 16 + kUniformRowHeightIconSize / 2 - kImageBoundsWidth / 2;
-
-  indent += omnibox_feature_configs::AdjustOmniboxIndent()
-                .Get()
-                .match_icon_indent_offset;
-
-  return indent;
+  return 6;  // Chrome 5: kRowLeftPadding
 }
 
 int OmniboxMatchCellView::GetTextIndent() const {
-  // Text indent is added to the `OmniboxMatchCellView::GetInsets()`. It is not
-  // added to the image position & size.
-
-  // Toolbelt layout is similar to IPH and has a custom indent.
-  if (layout_style_ == LayoutStyle::TOOLBELT) {
-    return kToolbeltTextInsetLeft;
-  }
-
-  // Some IPH matches have no icons. They should be moved further left so the
-  // gap between the IPH background and the start of the IPH text isn't jarring.
-  // Non-IPH matches without icons (e.g. the 'no results found' tab match) don't
-  // want to apply this left shift because their text needs to align with the
-  // other matches' and the omnibox's texts. This number is independent of other
-  // layout numbers; i.e., it's not meant to align with other UI; it's just
-  // arbitrarily chosen by UX. Hence, it's not derived from other matches'
-  // `indent` below.
-  if (layout_style_ == LayoutStyle::IPH_SUGGESTION &&
-      icon_view_->GetPreferredSize() == gfx::Size{}) {
-    return kIphTextIndent;
-  }
-
-  // Answers don't have an icon, and their text needs to line up with the icons
-  // of other suggestions, so they need a smaller indent.
-  if (layout_style_ == LayoutStyle::HISTORY_EMBEDDING_ANSWER) {
-    return 18;
-  }
-
-  // For normal matches, the gap between the left edge of this view and the
-  // left edge of its favicon or answer image.
-  int indent = 52;
-
-  indent += omnibox_feature_configs::AdjustOmniboxIndent()
-                .Get()
-                .match_text_indent_offset;
-
-  if (layout_style_ == LayoutStyle::IPH_SUGGESTION) {
-    // The IPH row left inset is +`kIphOffset` from other suggestions, so the
-    // text indent should be -`kIphOffset` to keep the text aligned. IPH matches
-    // seem to have inner padding, so the gap between the left edge of this
-    // `OmniboxMatchCellView` and the IPH icon/text is actually larger than
-    // `indent`.
-    indent -= kIphOffset;
-  }
-
-  return indent;
+  // Chrome 5: kRowLeftPadding (6) + the icon (16) + kIconTextSpacing (9). The
+  // left inset is added to what we return, so take it off here.
+  return 6 + kImageBoundsWidth + 9 - kMarginLeft;
 }
 
 void OmniboxMatchCellView::SetTailSuggestCommonPrefixWidth(

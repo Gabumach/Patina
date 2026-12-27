@@ -449,8 +449,10 @@ void FindBarController::UpdatePageAction() {
     find_bar_page_action_activity_.reset();
     controller->Hide(kActionFind);
   } else {
-    controller->Show(kActionFind);
-    find_bar_page_action_activity_ = controller->AddActivity(kActionFind);
+    // Chrome 5: no icon in the address bar while the find bar is open.
+    // 156 originally:
+    // controller->Show(kActionFind);
+    // find_bar_page_action_activity_ = controller->AddActivity(kActionFind);
   }
 }
 

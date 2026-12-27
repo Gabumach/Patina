@@ -550,12 +550,8 @@ void OmniboxSuggestionButtonRowView::UpdateFromModel() {
     previous_active_button_ = nullptr;
   }
 
-  const bool is_any_child_visible =
-      embeddings_chip_->GetVisible() || keyword_button_->GetVisible() ||
-      std::ranges::any_of(action_buttons_, [](const auto& action_button) {
-        return action_button->GetVisible();
-      });
-  SetVisible(is_any_child_visible);
+  // Chrome 5's rows have no buttons. 156 originally: visible if any of them is.
+  SetVisible(false);
 }
 
 void OmniboxSuggestionButtonRowView::SelectionStateChanged() {

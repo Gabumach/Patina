@@ -17,12 +17,14 @@
 #include "chrome/browser/ui/layout_constants.h"
 #include "chrome/browser/ui/toolbar/toolbar_action_view_model.h"
 #include "chrome/browser/ui/view_ids.h"
+#include "chrome/browser/ui/views/bookmarks/classic_bookmark_bar_parts.h"
 #include "chrome/browser/ui/views/chrome_layout_provider.h"
 #include "chrome/browser/ui/views/event_utils.h"
 #include "chrome/browser/ui/views/extensions/extension_context_menu_controller.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_button.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_icon_container_view.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_ink_drop_util.h"
+#include "chrome/grit/theme_resources.h"
 #include "components/sessions/content/session_tab_helper.h"
 #include "content/public/browser/browser_context.h"
 #include "content/public/browser/web_contents.h"
@@ -48,6 +50,7 @@
 #include "ui/views/controls/menu/menu_model_adapter.h"
 #include "ui/views/controls/menu/menu_runner.h"
 #include "ui/views/mouse_constants.h"
+#include "ui/views/painter.h"
 
 class ToolbarActionView::ContextMenuObserver
     : public ExtensionContextMenuController::Observer {
@@ -77,6 +80,7 @@ ToolbarActionView::ToolbarActionView(ToolbarActionViewModel* view_model,
       view_model_(view_model),
       delegate_(delegate) {
   ConfigureInkDrop(this);
+  MakeClassicTextButton(this);
   SetHideInkDropWhenShowingContextMenu(false);
   SetShowInkDropWhenHotTracked(true);
   SetID(VIEW_ID_BROWSER_ACTION);
@@ -117,8 +121,18 @@ gfx::Rect ToolbarActionView::GetAnchorBoundsInScreen() const {
 
 std::unique_ptr<LabelButtonBorder> ToolbarActionView::CreateDefaultBorder()
     const {
-  std::unique_ptr<LabelButtonBorder> border =
-      LabelButton::CreateDefaultBorder();
+  // Chrome 5: a frame that fades in under the mouse, and a darker one while
+  // pressed or while its popup is open.
+  auto border = std::make_unique<views::LabelButtonAssetBorder>();
+  auto set = [&border](ButtonState state, int id) {
+    border->SetPainter(
+        /*focused=*/false, state,
+        views::Painter::CreateImagePainter(
+            *ui::ResourceBundle::GetSharedInstance().GetImageSkiaNamed(id),
+            gfx::Insets(5)));
+  };
+  set(STATE_HOVERED, IDR_CLASSIC_EXTENSION_BUTTON_H);
+  set(STATE_PRESSED, IDR_CLASSIC_EXTENSION_BUTTON_P);
   // Toolbar action buttons have no insets because the badges are drawn right at
   // the edge of the view's area. Other padding (such as centering the icon) is
   // handled directly by the Image.

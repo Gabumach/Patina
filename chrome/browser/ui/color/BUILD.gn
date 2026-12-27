@@ -78,11 +78,17 @@ source_set("mixers") {
   }
 
   if (is_win) {
-    sources += [ "win/native_chrome_color_mixer_win.cc" ]
+    sources += [
+      "classic_omnibox_color_mixer.cc",
+      "classic_omnibox_color_mixer.h",
+      "win/native_chrome_color_mixer_win.cc",
+    ]
     deps += [
       "//chrome/browser/win",
       "//chrome/browser/win:mica_titlebar",
+      "//skia",
       "//ui/base",
+      "//ui/classic",
       "//ui/color:accent_color_observer",
       "//ui/native_theme",
       "//ui/views",

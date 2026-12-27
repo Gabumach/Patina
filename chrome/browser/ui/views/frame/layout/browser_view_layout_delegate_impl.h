@@ -32,6 +32,7 @@ class BrowserViewLayoutDelegateImpl : public BrowserViewLayoutDelegate {
   views::LayoutAlignment GetWindowTitleAlignment() const override;
   bool IsToolbarVisible() const override;
   bool IsBookmarkBarVisible() const override;
+  int GetClassicTabStripIndent() const override;
   bool IsInfobarVisible() const override;
   bool IsContentsSeparatorEnabled() const override;
   bool IsActiveTabSplit() const override;
