@@ -12,10 +12,11 @@
 #include "base/functional/bind.h"
 #include "build/build_config.h"
 #include "chrome/browser/ui/ui_features.h"
-#include "chrome/browser/ui/views/chrome_layout_provider.h"
+#include "chrome/browser/ui/views/infobars/classic_infobar.h"
 #include "chrome/browser/ui/views/infobars/confirm_infobar_with_normal_label.h"
 #include "chrome/browser/ui/views/infobars/confirm_infobar_with_styled_label.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
+#include "ui/classic/classic_era.h"
 #include "ui/views/controls/button/md_text_button.h"
 #include "ui/views/controls/label.h"
 #include "ui/views/controls/link.h"
@@ -39,8 +40,7 @@ std::unique_ptr<ConfirmInfoBar> ConfirmInfoBar::Create(
 template <typename T>
 T* ConfirmInfoBar::AssignMessageLabel(std::unique_ptr<T> view) {
   auto* message_label = content_container()->AddChildViewAt(std::move(view), 0);
-  int kHorizontalDistanceLabel = ChromeLayoutProvider::Get()->GetDistanceMetric(
-      views::DISTANCE_UNRELATED_CONTROL_HORIZONTAL);
+  int kHorizontalDistanceLabel = kClassicInfoBarEndOfLabelSpacing;
   if (GetDelegate()->ShouldShowLinkBeforeButton()) {
     kHorizontalDistanceLabel = 4;
   }
@@ -81,29 +81,11 @@ ConfirmInfoBar::ConfirmInfoBar(std::unique_ptr<ConfirmInfoBarDelegate> delegate)
   const int buttons = delegate_ptr->GetButtons();
   const auto create_button = [&](ConfirmInfoBarDelegate::InfoBarButton type,
                                  void (ConfirmInfoBar::*click_function)()) {
-    auto button = std::make_unique<views::MdTextButton>(
+    // 156 originally: an MdTextButton, blue for the more important one.
+    auto button = std::make_unique<ClassicInfoBarButton>(
         base::BindRepeating(click_function, base::Unretained(this)),
         GetDelegate()->GetButtonLabel(type));
     auto* button_ptr = button.get();
-    // Set custom padding on the buttons.
-    button_ptr->SetCustomPadding(
-        gfx::Insets::VH(ChromeLayoutProvider::Get()->GetDistanceMetric(
-                            DISTANCE_INFOBAR_BUTTON_VERTICAL_PADDING),
-                        ChromeLayoutProvider::Get()->GetDistanceMetric(
-                            DISTANCE_INFOBAR_BUTTON_HORIZONTAL_PADDING)));
-
-    button_ptr->SetProperty(
-        views::kMarginsKey,
-        gfx::Insets::VH(ChromeLayoutProvider::Get()->GetDistanceMetric(
-                            DISTANCE_TOAST_CONTROL_VERTICAL),
-                        0));
-
-    const bool is_default_button =
-        type == buttons || type == ConfirmInfoBarDelegate::BUTTON_OK;
-    const auto fallback_style = is_default_button ? ui::ButtonStyle::kProminent
-                                                  : ui::ButtonStyle::kTonal;
-    button_ptr->SetStyle(
-        delegate_ptr->GetButtonStyle(type).value_or(fallback_style));
 
     button_ptr->SetImageModel(views::Button::STATE_NORMAL,
                               delegate_ptr->GetButtonImage(type));
@@ -113,6 +95,20 @@ ConfirmInfoBar::ConfirmInfoBar(std::unique_ptr<ConfirmInfoBarDelegate> delegate)
     AddContentChildView(std::move(button));
     return button_ptr;
   };
+
+  // Chrome 5: icon, text, link, and the buttons at the right. Chrome 25: icon,
+  // text, buttons, and the link at the right, like 156.
+  const bool buttons_at_end = classic::Numbers().info_bar_buttons_at_end;
+  views::View* classic_spacer = nullptr;
+  if (buttons_at_end) {
+    StretchContent();
+    classic_spacer = AddContentChildView(std::make_unique<views::View>());
+    classic_spacer->SetProperty(
+        views::kFlexBehaviorKey,
+        views::FlexSpecification(views::MinimumFlexSizeRule::kScaleToZero,
+                                 views::MaximumFlexSizeRule::kUnbounded)
+            .WithOrder(2));
+  }
 
   if (buttons & ConfirmInfoBarDelegate::BUTTON_OK) {
     ok_button_ = create_button(ConfirmInfoBarDelegate::BUTTON_OK,
@@ -135,11 +131,9 @@ ConfirmInfoBar::ConfirmInfoBar(std::unique_ptr<ConfirmInfoBarDelegate> delegate)
     cancel_button_->SetProperty(views::kFlexBehaviorKey, kRigidFlex);
     // Set the margin for FlexLayout for cancel button.
     cancel_button_->SetProperty(
-        views::kMarginsKey, std::make_unique<gfx::Insets>(gfx::Insets::TLBR(
-                                0,
-                                ChromeLayoutProvider::Get()->GetDistanceMetric(
-                                    views::DISTANCE_RELATED_BUTTON_HORIZONTAL),
-                                0, 0)));
+        views::kMarginsKey,
+        std::make_unique<gfx::Insets>(gfx::Insets::TLBR(
+            0, ok_button_ ? kClassicInfoBarButtonSpacing : 0, 0, 0)));
   }
   auto link_unique_ptr = CreateLink(delegate_ptr->GetLinkText(),
                                     delegate_ptr->GetLinkAccessibleText());
@@ -149,7 +143,11 @@ ConfirmInfoBar::ConfirmInfoBar(std::unique_ptr<ConfirmInfoBarDelegate> delegate)
 
     // Add the link to the infobar view and reorder it to be placed before the
     // close button.
-    if (GetDelegate()->ShouldShowLinkBeforeButton()) {
+    if (buttons_at_end) {
+      content_container()->AddChildViewAt(
+          std::move(link_unique_ptr),
+          *content_container()->GetIndexOf(classic_spacer));
+    } else if (GetDelegate()->ShouldShowLinkBeforeButton()) {
       AddContentChildView(std::move(link_unique_ptr));
     } else {
       AddViewBeforeCloseButton(std::move(link_unique_ptr));

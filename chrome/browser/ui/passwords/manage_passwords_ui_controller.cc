@@ -23,6 +23,7 @@
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/actor/actor_keyed_service.h"
 #include "chrome/browser/feature_engagement/tracker_factory.h"
+#include "chrome/browser/infobars/classic_question_bar.h"
 #include "chrome/browser/lifetime/application_lifetime.h"
 #include "chrome/browser/password_manager/chrome_password_change_service.h"
 #include "chrome/browser/password_manager/chrome_password_manager_client.h"
@@ -66,6 +67,7 @@
 #include "chrome/common/url_constants.h"
 #include "chrome/grit/branded_strings.h"
 #include "chrome/grit/generated_resources.h"
+#include "chrome/grit/theme_resources.h"
 #include "components/autofill/core/browser/logging/log_manager.h"
 #include "components/autofill/core/common/save_password_progress_logger.h"
 #include "components/browsing_data/content/browsing_data_helper.h"
@@ -104,6 +106,7 @@
 #include "content/public/browser/web_contents.h"
 #include "ui/actions/actions.h"
 #include "ui/base/l10n/l10n_util.h"
+#include "ui/classic/classic_era.h"
 
 #if BUILDFLAG(IS_WIN)
 #include "chrome/browser/password_manager/password_manager_util_win.h"
@@ -1305,11 +1308,28 @@ void ManagePasswordsUIController::UpdatePasswordIconAndBubbleState(
     state = password_manager::ui::INACTIVE_STATE;
   }
 
+  // The bar goes when the question does.
+  const bool has_question =
+      state == password_manager::ui::PENDING_PASSWORD_STATE ||
+      state == password_manager::ui::PENDING_PASSWORD_UPDATE_STATE;
+  if (!has_question) {
+    classic_bar_.reset();
+  }
+  // Not when you clicked the icon yourself, that's 156's bubble.
+  const bool shows_bar = has_question && IsAutomaticallyOpeningBubble() &&
+                         !BubbleIsManualFallbackForSaving() && ShowClassicBar();
+  if (classic_bar_) {
+    // No key in the address bar next to it.
+    state = password_manager::ui::INACTIVE_STATE;
+  }
+
   // Update the visibility of the page action based on the current state
   // and the passwords action item.
   controller->UpdateVisibility(state, *this, *passwords_action_item);
 
-  if (show_bubble) {
+  if (shows_bar) {
+    ClearPopUpFlagForBubble();
+  } else if (show_bubble) {
     PasswordBubbleViewBase::CloseCurrentBubble();
     // This will detach any existing bubble so OnBubbleHidden() isn't called.
     weak_ptr_factory_.InvalidateWeakPtrs();
@@ -1317,6 +1337,56 @@ void ManagePasswordsUIController::UpdatePasswordIconAndBubbleState(
     // If the bubble appeared then the status is updated in OnBubbleShown().
     ClearPopUpFlagForBubble();
   }
+}
+
+bool ManagePasswordsUIController::ShowClassicBar() {
+  if (!classic::Numbers().asks_in_info_bars) {
+    return false;
+  }
+  const bool is_update =
+      GetState() == password_manager::ui::PENDING_PASSWORD_UPDATE_STATE;
+  ClassicQuestionBar::Question question;
+  question.icon_id = IDR_INFOBAR_SAVEPASSWORD;
+  question.text =
+      l10n_util::GetStringUTF16(is_update ? IDS_CLASSIC_UPDATE_PASSWORD_QUESTION
+                                          : IDS_CLASSIC_SAVE_PASSWORD_QUESTION);
+  question.yes_text = l10n_util::GetStringUTF16(
+      is_update ? IDS_CLASSIC_UPDATE_PASSWORD : IDS_CLASSIC_SAVE_PASSWORD);
+  question.no_text = l10n_util::GetStringUTF16(
+      is_update ? IDS_CLASSIC_KEEP_PASSWORD : IDS_CLASSIC_NEVER_SAVE_PASSWORD);
+  // `this` has the bar, and the bar has these. Something else may have
+  // answered already, in the bubble that the key opens.
+  const auto answer = [this](void (ManagePasswordsUIController::*what)()) {
+    return base::BindOnce(
+        [](ManagePasswordsUIController* self,
+           void (ManagePasswordsUIController::*what)()) {
+          self->classic_bar_.reset();
+          if (self->GetState() ==
+                  password_manager::ui::PENDING_PASSWORD_STATE ||
+              self->GetState() ==
+                  password_manager::ui::PENDING_PASSWORD_UPDATE_STATE) {
+            (self->*what)();
+          }
+          self->UpdateBubbleAndIconVisibility();
+        },
+        base::Unretained(this), what);
+  };
+  question.yes = answer(&ManagePasswordsUIController::SaveFromClassicBar);
+  question.no =
+      answer(is_update ? &ManagePasswordsUIController::OnNopeUpdateClicked
+                       : &ManagePasswordsUIController::NeverSavePassword);
+  question.closed = answer(&ManagePasswordsUIController::OnNoInteraction);
+  classic_bar_.reset();
+  classic_bar_ = ClassicQuestionBar::Show(web_contents(), std::move(question));
+  classic_bar_shown_ = base::TimeTicks::Now();
+  return !!classic_bar_;
+}
+
+void ManagePasswordsUIController::SaveFromClassicBar() {
+  const auto pending = GetPendingPassword();
+  SavePassword(pending.username_value, pending.password_value);
+  // It waits for a bubble to close, but there's none.
+  bubble_status_ = BubbleStatus::NOT_SHOWN;
 }
 
 std::unique_ptr<AccountChooserPrompt>
@@ -1370,8 +1440,12 @@ void ManagePasswordsUIController::PrimaryPageChanged(content::Page& page) {
 
   // Keep the state if the bubble is currently open or the fallback for saving
   // should be still available.
+  // The bar too for a moment: many sites send you on after signing in.
+  constexpr base::TimeDelta kKeepClassicBar = base::Seconds(5);
   if (IsShowingBubble() || save_fallback_timer_.IsRunning() ||
-      BubbleManagerHasPasswordBubbleInQueue()) {
+      BubbleManagerHasPasswordBubbleInQueue() ||
+      (classic_bar_ &&
+       base::TimeTicks::Now() - classic_bar_shown_ < kKeepClassicBar)) {
     return;
   }
 
@@ -1463,6 +1537,7 @@ void ManagePasswordsUIController::WebContentsDestroyed() {
     account_password_store->RemoveObserver(this);
   }
   auto_signin_toast_delegate_.reset();
+  classic_bar_.reset();
   HideBubble(/*initiated_by_bubble_manager=*/false);
   web_contents()->RemoveUserData(UserDataKey());
   // `this` is now destroyed - do not add code here.

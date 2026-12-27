@@ -20,6 +20,7 @@
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/metrics/histogram_functions.h"
+#include "base/scoped_multi_source_observation.h"
 #include "base/scoped_observation.h"
 #include "base/strings/strcat.h"
 #include "build/build_config.h"
@@ -51,6 +52,7 @@
 #include "ui/views/accessibility/view_accessibility.h"
 #include "ui/views/background.h"
 #include "ui/views/bubble/bubble_frame_view.h"
+#include "ui/views/bubble/classic_bubble_border.h"
 #include "ui/views/bubble_histograms_variant.h"
 #include "ui/views/interaction/element_tracker_views.h"
 #include "ui/views/layout/layout_manager.h"
@@ -211,6 +213,39 @@ Widget* CreateBubbleWidget(BubbleDialogDelegate* bubble,
 }
 
 }  // namespace
+
+// Follows an icon in the anchor view that the bubble's tip points at. The icon
+// may get its place only after the bubble is there.
+class BubbleDialogDelegate::PointedAtObserver : public ViewObserver {
+ public:
+  PointedAtObserver(BubbleDialogDelegate* parent, View* icon, View* anchor)
+      : parent_(parent) {
+    for (View* view = icon; view && view != anchor; view = view->parent()) {
+      observations_.AddObservation(view);
+    }
+  }
+
+  // ViewObserver:
+  void OnViewBoundsChanged(View* view) override { Update(); }
+  void OnViewVisibilityChanged(View* view,
+                               View* starting_view,
+                               bool visible) override {
+    Update();
+  }
+  void OnViewIsDeleting(View* view) override {
+    observations_.RemoveObservation(view);
+  }
+
+ private:
+  void Update() {
+    if (parent_->GetWidget() && parent_->GetBubbleFrameView()) {
+      parent_->OnAnchorBoundsChanged();
+    }
+  }
+
+  const raw_ptr<BubbleDialogDelegate> parent_;
+  base::ScopedMultiSourceObservation<View, ViewObserver> observations_{this};
+};
 
 class BubbleDialogDelegate::AnchorViewObserver : public ViewObserver {
  public:
@@ -629,8 +664,15 @@ std::unique_ptr<FrameView> BubbleDialogDelegate::CreateFrameView(
         available_screen_bounds_callback_);
   }
 
-  std::unique_ptr<BubbleBorder> border =
-      std::make_unique<BubbleBorder>(arrow(), GetShadow());
+  // 156 originally: always a BubbleBorder. What asks for its own corners, like
+  // a toast, isn't an old bubble. What has Windows' frame needs no border.
+  std::unique_ptr<BubbleBorder> border;
+  if (GetShadow() == BubbleBorder::STANDARD_SHADOW && !corner_radius() &&
+      !has_windows_frame()) {
+    border = std::make_unique<ClassicBubbleBorder>(arrow());
+  } else {
+    border = std::make_unique<BubbleBorder>(arrow(), GetShadow());
+  }
   border->set_background_color(background_color());
   if (shadow_config_.elevation.has_value()) {
     border->set_md_shadow_elevation(shadow_config_.elevation.value());
@@ -786,6 +828,7 @@ void BubbleDialogDelegate::SetResolvedHighlightedElement(
     ui::TrackedElement* highlighted_element) {
   bool visible = GetWidget() && GetWidget()->IsVisible();
   highlighted_element_tracker_ = highlighted_element;
+  FollowPointedAt();
 
   if (visible) {
     UpdateHighlightedButton(true);
@@ -826,6 +869,36 @@ void BubbleDialogDelegate::SetArrowWithoutResizing(BubbleBorder::Arrow arrow) {
   if (GetBubbleFrameView()) {
     GetBubbleFrameView()->SetArrow(arrow);
   }
+}
+
+void BubbleDialogDelegate::FollowPointedAt() {
+  pointed_at_observer_.reset();
+  auto* const element = highlighted_element_tracker_.get();
+  View* const anchor = GetAnchorView();
+  if (!element || !anchor || !element->IsA<TrackedElementViews>()) {
+    return;
+  }
+  View* const icon = element->AsA<TrackedElementViews>()->view();
+  if (icon != anchor && anchor->Contains(icon)) {
+    pointed_at_observer_ =
+        std::make_unique<PointedAtObserver>(this, icon, anchor);
+  }
+}
+
+void BubbleDialogDelegate::PointAtIcon(gfx::Rect& anchor_rect) {
+  auto* const element = highlighted_element_tracker_.get();
+  View* const anchor = GetAnchorView();
+  if (!element || !anchor || !element->IsA<TrackedElementViews>()) {
+    return;
+  }
+  View* const icon = element->AsA<TrackedElementViews>()->view();
+  if (icon == anchor || !anchor->Contains(icon) || !icon->IsDrawn() ||
+      icon->bounds().IsEmpty()) {
+    return;
+  }
+  const gfx::Rect bounds = icon->GetBoundsInScreen();
+  anchor_rect.set_x(bounds.x());
+  anchor_rect.set_width(bounds.width());
 }
 
 gfx::Rect BubbleDialogDelegate::GetAnchorRect() const {
@@ -1034,6 +1107,11 @@ gfx::Rect BubbleDialogDelegate::GetBubbleBounds() {
   // at (0, 0), don't try and adjust arrow if off-screen.
   gfx::Rect anchor_rect = GetAnchorRect();
   bool has_anchor = GetAnchorView() || anchor_rect != gfx::Rect();
+
+  if (GetShadow() == BubbleBorder::STANDARD_SHADOW && !corner_radius() &&
+      !has_windows_frame()) {
+    PointAtIcon(anchor_rect);
+  }
 
   bool adjust_to_fix_available_bounds =
       adjust_if_offscreen_ && !anchor_minimized && has_anchor;

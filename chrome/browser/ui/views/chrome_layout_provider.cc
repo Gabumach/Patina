@@ -48,10 +48,11 @@ gfx::Insets ChromeLayoutProvider::GetInsetsMetric(int metric) const {
   switch (metric) {
     case views::INSETS_DIALOG:
     case views::INSETS_DIALOG_SUBSECTION: {
-      return gfx::Insets::VH(20, 20);
+      // Chrome 5: kPanelHorizMargin and kPanelVertMargin. 156 originally: 20.
+      return gfx::Insets::VH(13, 13);
     }
     case views::INSETS_DIALOG_FOOTNOTE: {
-      return gfx::Insets::TLBR(10, 20, 15, 20);
+      return gfx::Insets::TLBR(10, 13, 13, 13);
     }
     case views::INSETS_CHECKBOX_RADIO_BUTTON: {
       gfx::Insets insets = LayoutProvider::GetInsetsMetric(metric);

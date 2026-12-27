@@ -14,6 +14,7 @@
 #include "base/scoped_observation.h"
 #include "build/build_config.h"
 #include "components/constrained_window/constrained_window_views_client.h"
+#include "components/constrained_window/modal_dialog_host_property.h"
 #include "components/guest_view/browser/guest_view_base.h"
 #include "components/web_modal/web_contents_modal_dialog_host.h"
 #include "components/web_modal/web_contents_modal_dialog_manager.h"
@@ -102,6 +103,13 @@ class ModalDialogHostObserverViews : public ModalDialogHostObserver {
       modal_dialog_host_observation_{this};
 };
 
+// If the dialog is a window of Windows, like in Chrome 5.
+bool HasWindowsFrame(views::Widget* widget) {
+  const views::DialogDelegate* const dialog =
+      widget->widget_delegate()->AsDialogDelegate();
+  return dialog && dialog->has_windows_frame();
+}
+
 gfx::Rect GetModalDialogBounds(views::Widget* widget,
                                web_modal::ModalDialogHost* dialog_host,
                                const gfx::Size& size) {
@@ -111,11 +119,34 @@ gfx::Rect GetModalDialogBounds(views::Widget* widget,
     return gfx::Rect();
   }
 
+  // Chrome 5: a dialog stays where it is once it's open, only its size changes.
+  // `size` has Windows' frame in it, see BubbleFrameView.
+  if (HasWindowsFrame(widget) && widget->IsVisible()) {
+    return gfx::Rect(widget->GetWindowBoundsInScreen().origin(), size);
+  }
+
   gfx::Point position = dialog_host->GetDialogPosition(size);
   // Align the first row of pixels inside the border. This is the apparent top
   // of the dialog.
   position.set_y(position.y() -
                  widget->non_client_view()->frame_view()->GetInsets().top());
+
+  if (HasWindowsFrame(widget)) {
+    // Chrome 5: in the middle of the window.
+    const gfx::Size host = host_widget->GetClientAreaBoundsInScreen().size();
+    position.SetPoint(std::max(0, (host.width() - size.width()) / 2),
+                      std::max(0, (host.height() - size.height()) / 2));
+  }
+
+  if (const DialogArea* const get_area = widget->GetProperty(kDialogAreaKey)) {
+    gfx::Rect area = get_area->Run();
+    if (!area.IsEmpty()) {
+      area.Offset(
+          -host_widget->GetClientAreaBoundsInScreen().OffsetFromOrigin());
+      area.ToCenteredSize(size);
+      position = area.origin();
+    }
+  }
 
   gfx::Rect dialog_bounds(position, size);
 

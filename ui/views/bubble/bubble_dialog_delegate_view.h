@@ -659,6 +659,7 @@ class VIEWS_EXPORT BubbleDialogDelegate : public DialogDelegate {
           base::NullCallback());
 
   class AnchorViewObserver;
+  class PointedAtObserver;
   class AnchorWidgetObserver;
   class BubbleWidgetObserver;
 
@@ -677,6 +678,7 @@ class VIEWS_EXPORT BubbleDialogDelegate : public DialogDelegate {
                            MultipleBubbleAnchorHighlightTestOutOfOrder);
 
   friend class AnchorViewObserver;
+  friend class PointedAtObserver;
   friend class AnchorWidgetObserver;
   friend class BubbleWidgetObserver;
   friend class TestBubbleUmaLogger;
@@ -713,6 +715,11 @@ class VIEWS_EXPORT BubbleDialogDelegate : public DialogDelegate {
   // Can be called with nullptr.
   void SetResolvedHighlightedElement(ui::TrackedElement* element);
 
+  // The tip of an old bubble points at the icon it's about, even if it's
+  // anchored to the whole address bar. 156 has bubbles without a tip.
+  void FollowPointedAt();
+  void PointAtIcon(gfx::Rect& anchor_rect);
+
   BubbleBorder::Arrow arrow_ = BubbleBorder::NONE;
   ShadowConfiguration shadow_config_;
   ui::ColorVariant color_ = ui::kColorBubbleBackground;
@@ -728,6 +735,7 @@ class VIEWS_EXPORT BubbleDialogDelegate : public DialogDelegate {
   std::optional<ui::ElementTracker::Subscription>
       highlighted_element_shown_subscription_;
   ui::SafeElementReference highlighted_element_tracker_;
+  std::unique_ptr<PointedAtObserver> pointed_at_observer_;
   ui::ImageModel main_image_;
   std::u16string subtitle_;
   bool subtitle_allow_character_break_ = false;

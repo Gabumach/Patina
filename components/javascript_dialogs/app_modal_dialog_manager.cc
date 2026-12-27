@@ -179,6 +179,10 @@ void AppModalDialogManager::RunBeforeUnloadDialogWithOptions(
     title = l10n_util::GetStringUTF16(
         is_reload ? IDS_BEFORERELOAD_APP_MESSAGEBOX_TITLE
                   : IDS_BEFOREUNLOAD_APP_MESSAGEBOX_TITLE);
+  } else if (util::UseClassicWords()) {
+    title = l10n_util::GetStringUTF16(
+        is_reload ? IDS_CLASSIC_BEFORERELOAD_MESSAGEBOX_TITLE
+                  : IDS_CLASSIC_BEFOREUNLOAD_MESSAGEBOX_TITLE);
   } else {
     title = l10n_util::GetStringUTF16(is_reload
                                           ? IDS_BEFORERELOAD_MESSAGEBOX_TITLE

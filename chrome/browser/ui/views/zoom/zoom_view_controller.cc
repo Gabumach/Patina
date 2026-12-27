@@ -7,7 +7,6 @@
 #include "base/functional/bind.h"
 #include "base/i18n/number_formatting.h"
 #include "base/notreached.h"
-#include "chrome/app/vector_icons/vector_icons.h"
 #include "chrome/browser/ui/actions/chrome_action_id.h"
 #include "chrome/browser/ui/browser_actions.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_features.h"
@@ -21,14 +20,26 @@
 #include "chrome/browser/ui/views/location_bar/zoom_bubble_view.h"
 #include "chrome/browser/ui/views/page_action/page_action_view.h"
 #include "chrome/grit/generated_resources.h"
+#include "chrome/grit/theme_resources.h"
 #include "components/tabs/public/tab_interface.h"
 #include "components/zoom/zoom_controller.h"
 #include "content/public/browser/web_contents.h"
 #include "ui/actions/actions.h"
 #include "ui/base/l10n/l10n_util.h"
-#include "ui/base/ui_base_features.h"
+#include "ui/base/resource/resource_bundle.h"
+#include "ui/classic/look.h"
 
 namespace zoom {
+
+namespace {
+
+// Chrome 25's magnifying glasses.
+ui::ImageModel GetClassicIcon(int id) {
+  return ui::ImageModel::FromImageSkia(
+      *ui::ResourceBundle::GetSharedInstance().GetImageSkiaNamed(id));
+}
+
+}  // namespace
 
 ZoomViewController::ZoomViewController(
     tabs::TabInterface& tab_interface,
@@ -41,6 +52,10 @@ ZoomViewController::~ZoomViewController() = default;
 void ZoomViewController::UpdatePageActionIconAndBubbleVisibility(
     bool prefer_to_show_bubble,
     bool from_user_gesture) {
+  if (classic::GetZoomDisplay() == classic::ZoomDisplay::kNothing) {
+    prefer_to_show_bubble = false;
+  }
+
   // Update the page action's accessible/tooltip/icon properties first.
   //
   // Showing or refreshing the zoom bubble may synchronously query the anchor's
@@ -74,18 +89,12 @@ void ZoomViewController::UpdatePageActionIconProperties() {
   switch (zoom_controller->GetZoomRelativeToDefault()) {
     case ZoomController::ZOOM_BELOW_DEFAULT_ZOOM:
       page_action_controller_->OverrideImage(
-          kActionShowZoomBubble,
-          ui::ImageModel::FromVectorIcon(features::IsRoundedIconsEnabled()
-                                             ? kZoomOutIcon
-                                             : kZoomMinusChromeRefreshOldIcon));
+          kActionShowZoomBubble, GetClassicIcon(IDR_CLASSIC_ZOOM_MINUS));
       break;
     case ZoomController::ZOOM_AT_DEFAULT_ZOOM:
     case ZoomController::ZOOM_ABOVE_DEFAULT_ZOOM:
       page_action_controller_->OverrideImage(
-          kActionShowZoomBubble,
-          ui::ImageModel::FromVectorIcon(features::IsRoundedIconsEnabled()
-                                             ? kZoomInIcon
-                                             : kZoomPlusChromeRefreshOldIcon));
+          kActionShowZoomBubble, GetClassicIcon(IDR_CLASSIC_ZOOM_PLUS));
       break;
     default:
       NOTREACHED();
@@ -99,7 +108,8 @@ void ZoomViewController::UpdatePageActionIconVisibility(
   CHECK(zoom_controller);
 
   const bool is_at_default_zoom = zoom_controller->IsAtDefaultZoom();
-  if (is_at_default_zoom && !is_bubble_visible) {
+  if ((is_at_default_zoom && !is_bubble_visible) ||
+      classic::GetZoomDisplay() != classic::ZoomDisplay::kIconAndBubble) {
     page_action_controller_->Hide(kActionShowZoomBubble);
   } else {
     page_action_controller_->Show(kActionShowZoomBubble);

@@ -22,25 +22,31 @@
 #include "chrome/browser/ui/views/download/download_item_view.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/grit/generated_resources.h"
+#include "chrome/grit/theme_resources.h"
 #include "components/download/public/common/download_item.h"
 #include "components/strings/grit/components_strings.h"
-#include "components/vector_icons/vector_icons.h"
 #include "ui/accessibility/ax_enums.mojom.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
+#include "ui/base/models/image_model.h"
+#include "ui/base/resource/resource_bundle.h"
 #include "ui/gfx/animation/animation.h"
 #include "ui/gfx/animation/tween.h"
 #include "ui/gfx/canvas.h"
 #include "ui/gfx/color_utils.h"
+#include "ui/gfx/geometry/insets.h"
 #include "ui/gfx/geometry/rect.h"
 #include "ui/gfx/geometry/size.h"
+#include "ui/gfx/image/image_skia.h"
+#include "ui/gfx/image/image_skia_operations.h"
 #include "ui/gfx/presentation_feedback.h"
 #include "ui/views/accessibility/view_accessibility.h"
 #include "ui/views/background.h"
+#include "ui/views/border.h"
 #include "ui/views/cascading_property.h"
 #include "ui/views/controls/button/image_button.h"
-#include "ui/views/controls/button/image_button_factory.h"
-#include "ui/views/controls/button/md_text_button.h"
+#include "ui/views/controls/image_view.h"
+#include "ui/views/controls/link.h"
 #include "ui/views/controls/webview/webview.h"
 #include "ui/views/focus/focus_manager.h"
 #include "ui/views/view.h"
@@ -50,17 +56,28 @@ namespace {
 
 // TODO(pkasting): Replace these with LayoutProvider constants
 
-// Padding above the content.
-constexpr int kTopPadding = 1;
+// Chrome 5: the same as in its download_shelf_view.cc.
+// Padding above and below the content.
+constexpr int kTopBottomPadding = 2;
 
 // Padding from left edge and first download view.
-constexpr int kStartPadding = 4;
+constexpr int kStartPadding = 2;
 
-// Padding from right edge and close button/show downloads link.
-constexpr int kEndPadding = 6;
+// Padding from right edge and close button.
+constexpr int kEndPadding = 10;
 
 // Padding between the show all link and close button.
-constexpr int kCloseAndLinkPadding = 6;
+constexpr int kCloseAndLinkPadding = 14;
+
+// Padding between the download views and the arrow in front of the link.
+constexpr int kDownloadPadding = 10;
+
+// Padding between the arrow and the show all link.
+constexpr int kArrowAndLinkPadding = 4;
+
+const gfx::ImageSkia& Picture(int id) {
+  return *ui::ResourceBundle::GetSharedInstance().GetImageSkiaNamed(id);
+}
 
 }  // namespace
 
@@ -73,15 +90,27 @@ DownloadShelfView::DownloadShelfView(BrowserWindowInterface* browser,
   // cases, like when installing a theme. See DownloadShelf::AddDownload().
   SetVisible(false);
 
-  show_all_view_ = AddChildView(std::make_unique<views::MdTextButton>(
-      base::BindRepeating(&chrome::ShowDownloads, browser),
-      l10n_util::GetStringUTF16(IDS_SHOW_ALL_DOWNLOADS)));
-  show_all_view_->SizeToPreferredSize();
+  arrow_image_ = AddChildView(std::make_unique<views::ImageView>());
 
-  close_button_ = AddChildView(views::CreateVectorImageButton(
+  // Chrome 5: "Show all downloads...", 156's text has no dots.
+  show_all_view_ = AddChildView(std::make_unique<views::Link>(
+      l10n_util::GetStringUTF16(IDS_SHOW_ALL_DOWNLOADS) + u"..."));
+  show_all_view_->SetCallback(base::BindRepeating(
+      [](BrowserWindowInterface* browser, const ui::Event&) {
+        chrome::ShowDownloads(browser);
+      },
+      browser));
+  show_all_view_->SetForceUnderline(true);
+  // Chrome 5 left 1 px around a link for its focus rectangle.
+  // At the bottom it's in the font's height, see GetTextHeight() in
+  // classic_download_look.cc.
+  show_all_view_->SetBorder(
+      views::CreateEmptyBorder(gfx::Insets::TLBR(1, 1, 0, 1)));
+  show_all_view_->SetAutoColorReadabilityEnabled(false);
+
+  close_button_ = AddChildView(std::make_unique<views::ImageButton>(
       base::BindRepeating(&DownloadShelf::Close, base::Unretained(this))));
   close_button_->SetTooltipText(l10n_util::GetStringUTF16(IDS_ACCNAME_CLOSE));
-  close_button_->SizeToPreferredSize();
 
   accessible_alert_ = AddChildView(std::make_unique<views::View>());
 
@@ -117,7 +146,9 @@ views::View* DownloadShelfView::GetView() {
 
 gfx::Size DownloadShelfView::CalculatePreferredSize(
     const views::SizeBounds& /*available_size*/) const {
-  gfx::Size prefsize(kEndPadding + kStartPadding + kCloseAndLinkPadding, 0);
+  gfx::Size prefsize(kEndPadding + kStartPadding + kCloseAndLinkPadding +
+                         kArrowAndLinkPadding + kDownloadPadding,
+                     0);
 
   // Enlarge the preferred size enough to hold various other views side-by-side.
   const auto adjust_size = [&prefsize](views::View* view) {
@@ -126,39 +157,56 @@ gfx::Size DownloadShelfView::CalculatePreferredSize(
     prefsize.set_height(std::max(size.height(), prefsize.height()));
   };
   adjust_size(close_button_);
+  adjust_size(arrow_image_);
   adjust_size(show_all_view_);
   // Add one download view to the preferred size.
   if (!download_views_.empty()) {
     adjust_size(download_views_.front());
   }
 
-  prefsize.Enlarge(0, kTopPadding);
+  prefsize.Enlarge(0, 2 * kTopBottomPadding);
   return gfx::Tween::SizeValueBetween(shelf_animation_.GetCurrentValue(),
                                       gfx::Size(prefsize.width(), 0), prefsize);
 }
 
 void DownloadShelfView::Layout(PassKey) {
   int x = kStartPadding;
-  const int download_items_end =
-      std::max(0, width() - kEndPadding - close_button_->width() -
-                      kCloseAndLinkPadding - show_all_view_->width());
+  arrow_image_->SizeToPreferredSize();
+  show_all_view_->SizeToPreferredSize();
+  const gfx::Size close_size = close_button_->GetPreferredSize();
+  const int download_items_end = std::max(
+      0, width() - kEndPadding - close_size.width() - kCloseAndLinkPadding -
+             show_all_view_->width() - kArrowAndLinkPadding -
+             arrow_image_->width() - kDownloadPadding);
   const bool all_downloads_hidden =
       !download_views_.empty() &&
       (download_views_.back()->GetPreferredSize().width() >
        (download_items_end - x));
 
   const auto center_y = [height = height()](int item_height) {
-    return std::max((height - item_height) / 2, kTopPadding);
+    return std::max((height - item_height) / 2, kTopBottomPadding);
   };
 
+  // If none of the download items can be shown, move the link to the left to
+  // make it more obvious that there is something to see.
+  arrow_image_->SetPosition({all_downloads_hidden
+                                 ? kStartPadding
+                                 : download_items_end + kDownloadPadding,
+                             center_y(arrow_image_->height())});
   show_all_view_->SetPosition(
-      {// If none of the download items can be shown, move the link to the left
-       // to make it more obvious that there is something to see.
-       all_downloads_hidden ? x : download_items_end,
+      {arrow_image_->bounds().right() + kArrowAndLinkPadding,
        center_y(show_all_view_->height())});
-  close_button_->SetPosition(
+  // Chrome 25: in a maximized window everything up to the screen's corner
+  // closes the shelf. The picture stays where it is.
+  gfx::Rect close_bounds(
       {show_all_view_->bounds().right() + kCloseAndLinkPadding,
-       center_y(close_button_->height())});
+       center_y(close_size.height())},
+      close_size);
+  if (GetWidget() && GetWidget()->IsMaximized()) {
+    close_bounds.set_size(
+        {width() - close_bounds.x(), height() - close_bounds.y()});
+  }
+  close_button_->SetBoundsRect(close_bounds);
 
   if (all_downloads_hidden) {
     for (DownloadItemView* view : download_views_) {
@@ -266,11 +314,6 @@ void DownloadShelfView::RemoveDownloadView(View* view) {
   InvalidateLayout();
 }
 
-void DownloadShelfView::ConfigureButtonForTheme(views::MdTextButton* button) {
-  button->SetBgColorIdOverride(kColorDownloadShelfButtonBackground);
-  button->SetEnabledTextColors(kColorDownloadShelfButtonText);
-}
-
 void DownloadShelfView::DoShowDownload(
     DownloadUIModel::DownloadUIModelPtr download) {
   mouse_watcher_.Stop();
@@ -339,16 +382,30 @@ void DownloadShelfView::OnPaintBorder(gfx::Canvas* canvas) {
 void DownloadShelfView::OnThemeChanged() {
   views::AccessiblePaneView::OnThemeChanged();
 
-  ConfigureButtonForTheme(show_all_view_);
-
-  SetBackground(views::CreateSolidBackground(
-      GetColorProvider()->GetColor(kColorDownloadShelfBackground)));
-
   const ui::ColorProvider* cp = GetColorProvider();
-  views::SetImageFromVectorIconWithColor(
-      close_button_, vector_icons::kCloseRoundedOldIcon,
-      views::IconColors(cp->GetColor(kColorDownloadShelfButtonIcon),
-                        cp->GetColor(kColorDownloadShelfButtonIconDisabled)));
+  SetBackground(views::CreateSolidBackground(
+      cp->GetColor(kColorDownloadShelfBackground)));
+
+  arrow_image_->SetImage(
+      ui::ImageModel::FromImageSkia(Picture(IDR_DOWNLOADS_FAVICON)));
+  // Has to be the color itself, a Link ignores color ids.
+  show_all_view_->SetEnabledColor(cp->GetColor(kColorDownloadShelfForeground));
+
+  // A black x (or the theme's color), and the picture on it. The same trick as
+  // the tabs' close button.
+  const auto set_picture = [this](views::Button::ButtonState state,
+                                  const gfx::ImageSkia& picture) {
+    close_button_->SetImageModel(state, ui::ImageModel::FromImageSkia(picture));
+  };
+  set_picture(views::Button::STATE_NORMAL,
+              gfx::ImageSkiaOperations::CreateSuperimposedImage(
+                  gfx::ImageSkiaOperations::CreateButtonBackground(
+                      cp->GetColor(kColorTabForegroundActiveFrameActive),
+                      Picture(IDR_CLOSE_BAR), Picture(IDR_CLOSE_BAR_MASK)),
+                  Picture(IDR_CLOSE_BAR)));
+  set_picture(views::Button::STATE_HOVERED, Picture(IDR_CLOSE_BAR_H));
+  set_picture(views::Button::STATE_PRESSED, Picture(IDR_CLOSE_BAR_P));
+  InvalidateLayout();
 }
 
 views::View* DownloadShelfView::GetDefaultFocusableChild() {

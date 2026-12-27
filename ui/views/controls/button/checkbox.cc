@@ -18,6 +18,7 @@
 #include "ui/base/ui_base_features.h"
 #include "ui/color/color_id.h"
 #include "ui/color/color_provider.h"
+#include "ui/compositor/compositor.h"
 #include "ui/gfx/canvas.h"
 #include "ui/gfx/color_palette.h"
 #include "ui/gfx/color_utils.h"
@@ -43,13 +44,20 @@
 #include "ui/views/style/platform_style.h"
 #include "ui/views/style/typography.h"
 #include "ui/views/vector_icons.h"
+#include "ui/views/widget/widget.h"
+
+#if BUILDFLAG(IS_WIN)
+#include "ui/views/win/classic_theme_part.h"
+#endif
 
 namespace views {
 
 namespace {
 constexpr gfx::Size kCheckboxInkDropSize = gfx::Size(24, 24);
+#if !BUILDFLAG(IS_WIN)
 constexpr float kCheckboxIconDipSize = 16;
 constexpr int kCheckboxIconCornerRadius = 2;
+#endif
 }  // namespace
 
 class Checkbox::FocusRingHighlightPathGenerator
@@ -147,6 +155,16 @@ Checkbox::Checkbox(const std::u16string& label,
   InkDrop::Get(image_container_view())
       ->SetBaseColor(ui::kColorCheckboxForegroundUnchecked);
 
+#if BUILDFLAG(IS_WIN)
+  // Chrome 5: a checkbox of Windows.
+  InkDrop::Get(image_container_view())->SetMode(InkDropHost::InkDropMode::OFF);
+  SetAnimateOnStateChange(false);
+  FocusRing::Get(this)->SetHasFocusPredicate(
+      base::BindRepeating([](const View*) { return false; }));
+  constexpr int kClassicLabelSpacing = 4;
+  SetImageLabelSpacing(kClassicLabelSpacing);
+#endif
+
   GetViewAccessibility().SetRole(ax::mojom::Role::kCheckBox);
   SetAndUpdateAccessibleDefaultActionVerb();
   UpdateAccessibleCheckedState();
@@ -193,7 +211,39 @@ void Checkbox::SetCheckedIconImageColor(SkColor color) {
   checked_icon_image_color_ = color;
 }
 
+#if BUILDFLAG(IS_WIN)
+gfx::ImageSkia Checkbox::GetClassicImage(bool is_radio,
+                                         ButtonState for_state) const {
+  const ui::Compositor* const compositor =
+      GetWidget() ? GetWidget()->GetCompositor() : nullptr;
+  return CreateClassicCheckImage(
+      compositor ? compositor->device_scale_factor() : 1.0f, is_radio,
+      GetChecked(), for_state);
+}
+
+void Checkbox::PaintButtonContents(gfx::Canvas* canvas) {
+  if (HasFocus() && !GetText().empty()) {
+    gfx::Rect dots = label()->GetMirroredBounds();
+    dots.Outset(1);
+    PaintClassicFocusRect(canvas, dots);
+  }
+}
+
+void Checkbox::OnFocus() {
+  LabelButton::OnFocus();
+  SchedulePaint();
+}
+
+void Checkbox::OnBlur() {
+  LabelButton::OnBlur();
+  SchedulePaint();
+}
+#endif
+
 gfx::ImageSkia Checkbox::GetImage(ButtonState for_state) const {
+#if BUILDFLAG(IS_WIN)
+  return GetClassicImage(/*is_radio=*/false, for_state);
+#else
   const int icon_state = GetIconState(for_state);
 
   const SkColor container_color = GetIconImageColor(icon_state);
@@ -207,6 +257,7 @@ gfx::ImageSkia Checkbox::GetImage(ButtonState for_state) const {
   }
   return gfx::CreateVectorIcon(GetVectorIcon(), kCheckboxIconDipSize,
                                container_color);
+#endif
 }
 
 std::unique_ptr<LabelButtonBorder> Checkbox::CreateDefaultBorder() const {

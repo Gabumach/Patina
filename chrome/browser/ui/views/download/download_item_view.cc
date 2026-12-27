@@ -43,10 +43,13 @@
 #include "chrome/browser/ui/tab_modal_confirm_dialog.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/views/chrome_typography.h"
+#include "chrome/browser/ui/views/controls/classic_native_controls.h"
+#include "chrome/browser/ui/views/download/classic_download_look.h"
 #include "chrome/browser/ui/views/download/download_shelf_view.h"
 #include "chrome/browser/ui/views/safe_browsing/deep_scanning_modal_dialog.h"
 #include "chrome/browser/ui/views/safe_browsing/prompt_for_scanning_modal_dialog.h"
 #include "chrome/grit/generated_resources.h"
+#include "chrome/grit/theme_resources.h"
 #include "components/download/public/common/download_danger_type.h"
 #include "components/download/public/common/download_item.h"
 #include "components/safe_browsing/buildflags.h"
@@ -91,7 +94,6 @@
 #include "ui/views/border.h"
 #include "ui/views/controls/button/image_button.h"
 #include "ui/views/controls/button/image_button_factory.h"
-#include "ui/views/controls/button/md_text_button.h"
 #include "ui/views/controls/highlight_path_generator.h"
 #include "ui/views/controls/label.h"
 #include "ui/views/controls/progress_ring_utils.h"
@@ -115,32 +117,8 @@ namespace {
 // TODO(pkasting): Replace bespoke constants in file with standard metrics from
 // e.g. LayoutProvider.
 
-constexpr int kTextWidth = 140;
-
-// Padding before the icon and at end of the item.
-constexpr int kStartPadding = 8;
-constexpr int kEndPadding = 6;
-
-// Horizontal padding between progress indicator and filename/status text.
-constexpr int kProgressTextPadding = 8;
-
-// The space between the Save and Discard buttons when prompting for a
-// dangerous download.
-constexpr int kSaveDiscardButtonPadding = 5;
-
-// The space on the right side of the dangerous download label.
-constexpr int kLabelPadding = 8;
-
-// Size of the space used for the progress indicator.
-constexpr int kProgressIndicatorSize = 25;
-
-// The vertical distance between the item's visual upper bound (as delineated
-// by the separator on the right) and the edge of the shelf.
-constexpr int kTopBottomPadding = 6;
-
-// The minimum vertical padding above and below contents of the download item.
-// This is only used when the text size is large.
-constexpr int kMinimumVerticalPadding = 2 + kTopBottomPadding;
+// Chrome 5: the sizes are in classic_download_look.h.
+constexpr int kTextWidth = ClassicDownloadLook::kTextWidth;
 
 // A stub subclass of Button that has no visuals.
 class TransparentButton : public views::Button {
@@ -150,8 +128,8 @@ class TransparentButton : public views::Button {
   explicit TransparentButton(DownloadItemView* parent)
       : Button(Button::PressedCallback()) {
     views::InstallRectHighlightPathGenerator(this);
-    views::InkDrop::Get(this)->SetMode(views::InkDropHost::InkDropMode::ON);
-    SetHasInkDropActionOnClick(true);
+    // Chrome 5: no ripples, the box has pictures for every state.
+    views::InkDrop::Get(this)->SetMode(views::InkDropHost::InkDropMode::OFF);
     set_context_menu_controller(parent);
     // Button subclasses need to provide this because the default color is
     // kPlaceholderColor. In theory we could statically compute it in the
@@ -268,8 +246,7 @@ class DownloadItemView::ContextMenuButton : public views::ImageButton {
     views::ConfigureVectorImageButton(this);
     GetViewAccessibility().SetName(l10n_util::GetStringUTF16(
         IDS_DOWNLOAD_ITEM_DROPDOWN_BUTTON_ACCESSIBLE_TEXT));
-    SetBorder(views::CreateEmptyBorder(10));
-    SetHasInkDropActionOnClick(false);
+    views::InkDrop::Get(this)->SetMode(views::InkDropHost::InkDropMode::OFF);
   }
 
   bool OnMousePressed(const ui::MouseEvent& event) override {
@@ -348,32 +325,41 @@ DownloadItemView::DownloadItemView(DownloadUIModel::DownloadUIModelPtr model,
   deep_scanning_label_->SetAutoColorReadabilityEnabled(false);
   deep_scanning_label_->SetCanProcessEventsWithinSubtree(false);
 
-  open_now_button_ = AddChildView(std::make_unique<views::MdTextButton>(
+  open_now_button_ = AddChildView(std::make_unique<ClassicNativeButton>(
       base::BindRepeating(&DownloadItemView::OpenDownloadDuringAsyncScanning,
                           base::Unretained(this)),
       l10n_util::GetStringUTF16(IDS_OPEN_DOWNLOAD_NOW)));
 
-  save_button_ = AddChildView(std::make_unique<views::MdTextButton>(
+  save_button_ = AddChildView(std::make_unique<ClassicNativeButton>(
       base::BindRepeating(&DownloadItemView::ExecuteCommand,
-                          base::Unretained(this), DownloadCommands::KEEP)));
+                          base::Unretained(this), DownloadCommands::KEEP),
+      std::u16string()));
 
-  discard_button_ = AddChildView(std::make_unique<views::MdTextButton>(
+  discard_button_ = AddChildView(std::make_unique<ClassicNativeButton>(
       base::BindRepeating(&DownloadItemView::ExecuteCommand,
                           base::Unretained(this), DownloadCommands::DISCARD),
       l10n_util::GetStringUTF16(IDS_DISCARD_DOWNLOAD)));
 
-  scan_button_ = AddChildView(std::make_unique<views::MdTextButton>(
+  scan_button_ = AddChildView(std::make_unique<ClassicNativeButton>(
       base::BindRepeating(&DownloadItemView::ExecuteCommand,
                           base::Unretained(this), DownloadCommands::DEEP_SCAN),
       l10n_util::GetStringUTF16(IDS_SCAN_DOWNLOAD)));
 #if BUILDFLAG(ENTERPRISE_CONTENT_ANALYSIS)
-  review_button_ = AddChildView(std::make_unique<views::MdTextButton>(
+  review_button_ = AddChildView(std::make_unique<ClassicNativeButton>(
       base::BindRepeating(&DownloadItemView::ReviewButtonPressed,
                           base::Unretained(this)),
       l10n_util::GetStringUTF16(IDS_REVIEW_DOWNLOAD)));
 #endif  // BUILDFLAG(ENTERPRISE_CONTENT_ANALYSIS)
 
+  for (const raw_ptr<ClassicNativeButton>& button : buttons()) {
+    if (button) {
+      button->SetIgnoreMinimumSize();
+    }
+  }
+
   dropdown_button_ = AddChildView(std::make_unique<ContextMenuButton>(this));
+  classic_look_ = std::make_unique<ClassicDownloadLook>(this, open_button_,
+                                                        dropdown_button_);
 
   complete_animation_.SetSlideDuration(base::Milliseconds(2500));
   complete_animation_.SetTweenType(gfx::Tween::LINEAR);
@@ -407,45 +393,28 @@ void DownloadItemView::Layout(PassKey) {
 
   LayoutSuperclass<View>(this);
 
-  open_button_->SetBoundsRect(GetLocalBounds());
-  dropdown_button_->SetPosition(
-      gfx::Point(width() - kEndPadding - dropdown_button_->width(),
-                 CenterY(dropdown_button_->height())));
-
-  if (mode_ == download::DownloadItemMode::kNormal) {
-    const int text_x =
-        kStartPadding + kProgressIndicatorSize + kProgressTextPadding;
-    const int text_end = dropdown_button_->GetVisible()
-                             ? (dropdown_button_->x() - kEndPadding)
-                             : dropdown_button_->bounds().right();
-    const int text_width = text_end - text_x;
-    const int file_name_height = file_name_label_->GetLineHeight();
-    int text_height = file_name_height;
-    if (!status_label_->GetText().empty()) {
-      text_height += status_label_->GetLineHeight();
-    }
-
-    file_name_label_->SetBounds(text_x, CenterY(text_height), text_width,
-                                file_name_height);
-    status_label_->SetBounds(
-        text_x, file_name_label_->bounds().bottom(), text_width,
-        status_label_->GetPreferredSize(views::SizeBounds(text_width, {}))
-            .height());
-  } else {
+  // Chrome 5: the name and the status are drawn by the look too, their labels
+  // only hold the texts.
+  classic_look_->Layout();
+  if (mode_ != download::DownloadItemMode::kNormal) {
     auto* const label = (mode_ == download::DownloadItemMode::kDeepScanning)
                             ? deep_scanning_label_.get()
                             : warning_label_.get();
-    label->SetPosition(gfx::Point(kStartPadding * 2 + GetIcon().Size().width(),
+    label->SetPosition(gfx::Point(ClassicDownloadLook::GetLeftEdgeWidth() +
+                                      GetIcon().Size().width() +
+                                      ClassicDownloadLook::kLabelPadding,
                                   CenterY(label->height())));
 
     const gfx::Size button_size = GetButtonSize();
-    gfx::Rect button_bounds(gfx::Point(label->bounds().right() + kLabelPadding,
-                                       CenterY(button_size.height())),
-                            button_size);
-    for (const raw_ptr<views::MdTextButton>& button : buttons()) {
+    gfx::Rect button_bounds(
+        gfx::Point(label->bounds().right() + ClassicDownloadLook::kLabelPadding,
+                   CenterY(button_size.height())),
+        button_size);
+    for (const raw_ptr<ClassicNativeButton>& button : buttons()) {
       button->SetBoundsRect(button_bounds);
       if (button->GetVisible()) {
-        button_bounds.set_x(button_bounds.right() + kSaveDiscardButtonPadding);
+        button_bounds.set_x(button_bounds.right() +
+                            ClassicDownloadLook::kButtonPadding);
       }
     }
   }
@@ -576,44 +545,30 @@ void DownloadItemView::AnimationEnded(const gfx::Animation* animation) {
 
 gfx::Size DownloadItemView::CalculatePreferredSize(
     const views::SizeBounds& /*available_size*/) const {
-  int height, width = dropdown_button_->GetVisible()
-                          ? (dropdown_button_->width() + kEndPadding)
-                          : 0;
-
+  const gfx::FontList& font_list = file_name_label_->font_list();
   if (mode_ == download::DownloadItemMode::kNormal) {
-    int label_width =
-        std::max(file_name_label_->GetPreferredSize({}).width(), kTextWidth);
-    if (model_->GetDangerType() ==
-        download::DOWNLOAD_DANGER_TYPE_DEEP_SCANNED_SAFE) {
-      label_width =
-          std::max(label_width, status_label_->GetPreferredSize().width());
-    }
-    width += kStartPadding + kProgressIndicatorSize + kProgressTextPadding +
-             label_width + kEndPadding;
-    height = file_name_label_->GetLineHeight() + status_label_->GetLineHeight();
-  } else {
-    auto* const label = (mode_ == download::DownloadItemMode::kDeepScanning)
-                            ? deep_scanning_label_.get()
-                            : warning_label_.get();
-    height = label->GetLineHeight() * 2;
-    const gfx::Size icon_size = GetIcon().Size();
-    width +=
-        kStartPadding * 2 + icon_size.width() + label->width() + kEndPadding;
-    height = std::max(height, icon_size.height());
-    const int visible_buttons =
-        std::ranges::count(buttons(), true, &views::View::GetVisible);
-    if (visible_buttons > 0) {
-      const gfx::Size button_size = GetButtonSize();
-      width += kLabelPadding + button_size.width() * visible_buttons +
-               kSaveDiscardButtonPadding * (visible_buttons - 1);
-      height = std::max(height, button_size.height());
-    }
+    return ClassicDownloadLook::GetSize(font_list);
   }
 
-  // The normal height of the item which may be exceeded if text is large.
-  constexpr int kDefaultDownloadItemHeight = 48;
-  return gfx::Size(width, std::max(kDefaultDownloadItemHeight,
-                                   2 * kMinimumVerticalPadding + height));
+  constexpr int kLabelPadding = ClassicDownloadLook::kLabelPadding;
+  const auto* const label = (mode_ == download::DownloadItemMode::kDeepScanning)
+                                ? deep_scanning_label_.get()
+                                : warning_label_.get();
+  gfx::Size contents = GetIcon().Size();
+  contents.Enlarge(kLabelPadding + label->width() + kLabelPadding, 0);
+  contents.set_height(std::max(contents.height(), label->height()));
+  const int visible_buttons =
+      std::ranges::count(buttons(), true, &views::View::GetVisible);
+  if (visible_buttons > 0) {
+    const gfx::Size button_size = GetButtonSize();
+    contents.Enlarge(
+        button_size.width() * visible_buttons +
+            ClassicDownloadLook::kButtonPadding * (visible_buttons - 1),
+        0);
+    contents.set_height(std::max(contents.height(), button_size.height()));
+  }
+  return ClassicDownloadLook::GetWarningSize(font_list, contents,
+                                             dropdown_button_->GetVisible());
 }
 
 void DownloadItemView::OnPaintBackground(gfx::Canvas* canvas) {
@@ -631,13 +586,8 @@ void DownloadItemView::OnPaint(gfx::Canvas* canvas) {
           ? file_icon_image->ToImageSkia()
           : nullptr;
 
-  // Paint download progress.
-  // TODO(pkasting): Use a child view to display this.
-  const int progress_x =
-      GetMirroredXWithWidthInView(kStartPadding, kProgressIndicatorSize);
-  const int progress_y = CenterY(kProgressIndicatorSize);
-  const gfx::RectF progress_bounds(
-      progress_x, progress_y, kProgressIndicatorSize, kProgressIndicatorSize);
+  // Chrome 5: `classic_look_` draws it, this says what.
+  ClassicDownloadLook::Contents contents;
   const download::DownloadItem::DownloadState state = model_->GetState();
   if (mode_ == download::DownloadItemMode::kNormal &&
       state == download::DownloadItem::IN_PROGRESS) {
@@ -647,8 +597,9 @@ void DownloadItemView::OnPaint(gfx::Canvas* canvas) {
       indeterminate_progress_time +=
           base::TimeTicks::Now() - indeterminate_progress_start_time_;
     }
-    PaintDownloadProgress(canvas, progress_bounds, indeterminate_progress_time,
-                          model_->PercentComplete());
+    contents.in_progress = true;
+    contents.running_time = indeterminate_progress_time;
+    contents.percent_done = model_->PercentComplete();
   } else if (complete_animation_.is_animating()) {
     DCHECK_EQ(download::DownloadItemMode::kNormal, mode_);
     // Loop back and forth five times.
@@ -658,12 +609,27 @@ void DownloadItemView::OnPaint(gfx::Canvas* canvas) {
     }
     const double value = gfx::Tween::DoubleValueBetween(
         complete_animation_.GetCurrentValue(), start, end);
-    const double opacity = std::sin((value + 0.5) * std::numbers::pi) / 2 + 0.5;
-    canvas->SaveLayerAlpha(
-        static_cast<uint8_t>(gfx::Tween::IntValueBetween(opacity, 0, 255)));
-    PaintDownloadProgress(canvas, progress_bounds, base::TimeDelta(), 100);
-    canvas->Restore();
-  } else if (scanning_animation_.is_animating()) {
+    contents.complete_opacity =
+        std::sin((value + 0.5) * std::numbers::pi) / 2 + 0.5;
+  }
+
+  if (mode_ == download::DownloadItemMode::kNormal) {
+    contents.name = file_name_label_->GetText();
+    contents.name_color = file_name_label_->GetEnabledColor();
+    contents.status = status_label_->GetText();
+    contents.status_color = status_label_->GetEnabledColor();
+    contents.icon = file_icon;
+    contents.enabled = GetEnabled();
+    classic_look_->Paint(canvas, file_name_label_->font_list(), contents,
+                         dropdown_pressed_);
+    OnPaintBorder(canvas);
+    return;
+  }
+
+  classic_look_->PaintWarningBox(canvas, file_name_label_->font_list(),
+                                 dropdown_button_->GetVisible(),
+                                 dropdown_pressed_);
+  if (scanning_animation_.is_animating()) {
     DCHECK_EQ(download::DownloadItemMode::kDeepScanning, mode_);
     const double value = gfx::Tween::DoubleValueBetween(
         scanning_animation_.GetCurrentValue(), 0, 2 * std::numbers::pi);
@@ -674,32 +640,9 @@ void DownloadItemView::OnPaint(gfx::Canvas* canvas) {
     canvas->Restore();
   }
 
-  // Draw the file icon.
-  if (file_icon) {
-    const int offset = (progress_bounds.height() - file_icon->height()) / 2;
-    cc::PaintFlags flags;
-    // Use an alpha to make the image look disabled.
-    if (!GetEnabled()) {
-      flags.setAlphaf(120.0f / 255.0f);
-    }
-    canvas->DrawImageInt(*file_icon, progress_x + offset, progress_y + offset,
-                         flags);
-  }
-
-  // Overlay the warning icon if appropriate.
-  if (mode_ != download::DownloadItemMode::kNormal) {
-    VLOG(2) << "Overlaying warning icon in mode " << static_cast<int>(mode_);
-    const gfx::ImageSkia icon = ui::ThemedVectorIcon(GetIcon().GetVectorIcon())
-                                    .GetImageSkia(GetColorProvider());
-    gfx::RectF bounds = GetIconBounds();
-    canvas->DrawImageInt(icon, bounds.x(), bounds.y());
-  }
-
-  // Draw the separator after the content so it is covered by the focus ring.
-  gfx::Rect rect(width() - 1, 0, 1, height());
-  rect.Inset(gfx::Insets::VH(kTopBottomPadding, 0));
-  canvas->FillRect(GetMirroredRect(rect),
-                   GetColorProvider()->GetColor(kColorToolbarSeparator));
+  const gfx::RectF bounds = GetIconBounds();
+  canvas->DrawImageInt(GetIcon().Rasterize(GetColorProvider()), bounds.x(),
+                       bounds.y());
 
   OnPaintBorder(canvas);
 }
@@ -711,10 +654,8 @@ void DownloadItemView::OnThemeChanged() {
       GetColorProvider()->GetColor(kColorDownloadShelfBackground);
   SetBackground(views::CreateSolidBackground(background_color));
 
-  for (const raw_ptr<views::MdTextButton>& button : buttons()) {
-    shelf_->ConfigureButtonForTheme(button);
-  }
-
+  // An era's pictures can have other sizes.
+  PreferredSizeChanged();
   UpdateDropdownButtonImage();
 }
 
@@ -819,10 +760,11 @@ void DownloadItemView::UpdateLabels() {
   if (GetEnabled()) {
     file_name_label_->SetText(ElidedFilename(*file_name_label_));
   }
-  file_name_label_->SetVisible(mode_ == download::DownloadItemMode::kNormal);
+  // Chrome 5: drawn by `classic_look_`.
+  file_name_label_->SetVisible(false);
 
-  status_label_->SetVisible(mode_ == download::DownloadItemMode::kNormal);
-  if (status_label_->GetVisible()) {
+  status_label_->SetVisible(false);
+  if (mode_ == download::DownloadItemMode::kNormal) {
     const auto text_and_style = GetStatusTextAndStyle();
     status_label_->SetText(text_and_style.first);
     status_label_->SetTextStyle(text_and_style.second);
@@ -1036,12 +978,10 @@ ui::ImageModel DownloadItemView::GetIcon() const {
   // TODO(pkasting): Use a child view (ImageView subclass?) to display the icon
   // instead of recomputing this and drawing manually.
 
-  const int non_error_icon_size = 27;
-  const auto kWarning = ui::ImageModel::FromVectorIcon(
-      vector_icons::kWarningIcon, ui::kColorAlertMediumSeverityIcon,
-      non_error_icon_size);
-  const auto kError = ui::ImageModel::FromVectorIcon(
-      vector_icons::kErrorIcon, ui::kColorAlertHighSeverity, 24);
+  // Chrome 5: IDR_WARNING for everything. 25 had a second one for malware.
+  const int non_error_icon_size = 24;
+  const auto kWarning = ui::ImageModel::FromResourceId(IDR_DOWNLOAD_WARNING);
+  const auto kError = ui::ImageModel::FromResourceId(IDR_DOWNLOAD_MALICIOUS);
 
   const auto danger_type = model_->GetDangerType();
   const auto kInfo = ui::ImageModel::FromVectorIcon(
@@ -1061,7 +1001,6 @@ ui::ImageModel DownloadItemView::GetIcon() const {
     case download::DOWNLOAD_DANGER_TYPE_DANGEROUS_CONTENT:
     case download::DOWNLOAD_DANGER_TYPE_DANGEROUS_HOST:
     case download::DOWNLOAD_DANGER_TYPE_POTENTIALLY_UNWANTED:
-    case download::DOWNLOAD_DANGER_TYPE_DANGEROUS_FILE:
     case download::DOWNLOAD_DANGER_TYPE_BLOCKED_TOO_LARGE:
     case download::DOWNLOAD_DANGER_TYPE_BLOCKED_PASSWORD_PROTECTED:
     case download::DOWNLOAD_DANGER_TYPE_FORCE_SAVE_TO_GDRIVE:
@@ -1071,6 +1010,9 @@ ui::ImageModel DownloadItemView::GetIcon() const {
     case download::DOWNLOAD_DANGER_TYPE_DEEP_SCANNED_OPENED_DANGEROUS:
     case download::DOWNLOAD_DANGER_TYPE_BLOCKED_SCAN_FAILED:
       return kError;
+    // Chrome 25: only a type of file that can do harm, nobody knows about this
+    // one. 156 has it under kError.
+    case download::DOWNLOAD_DANGER_TYPE_DANGEROUS_FILE:
     case download::DOWNLOAD_DANGER_TYPE_SENSITIVE_CONTENT_WARNING:
       return kWarning;
     case download::DOWNLOAD_DANGER_TYPE_ASYNC_SCANNING:
@@ -1107,8 +1049,9 @@ ui::ImageModel DownloadItemView::GetIcon() const {
 
 gfx::RectF DownloadItemView::GetIconBounds() const {
   const gfx::Size size = GetIcon().Size();
-  const int icon_x = GetMirroredXWithWidthInView(kStartPadding, size.width());
-  const int icon_y = CenterY(size.height());
+  const int icon_x = GetMirroredXWithWidthInView(
+      ClassicDownloadLook::kIconOffset, size.width());
+  const int icon_y = ClassicDownloadLook::kIconOffset;
   return gfx::RectF(icon_x, icon_y, size.width(), size.height());
 }
 
@@ -1210,14 +1153,8 @@ bool DownloadItemView::GetDropdownPressed() const {
 }
 
 void DownloadItemView::UpdateDropdownButtonImage() {
-  const ui::ColorProvider* cp = GetColorProvider();
-  views::SetImageFromVectorIconWithColor(
-      dropdown_button_,
-      dropdown_pressed_ ? vector_icons::kCaretDownOldIcon
-                        : vector_icons::kCaretUpOldIcon,
-      views::IconColors(cp->GetColor(kColorToolbarButtonIcon),
-                        cp->GetColor(kColorToolbarButtonIconInactive)));
-  dropdown_button_->SizeToPreferredSize();
+  // Chrome 5: the arrow is a part of the picture.
+  SchedulePaint();
 }
 
 void DownloadItemView::OpenButtonPressed() {
@@ -1354,7 +1291,7 @@ std::u16string DownloadItemView::CalculateAccessibleName() const {
                     model_->GetFileNameToReportUser().LossyDisplayName()});
 }
 
-std::array<raw_ptr<views::MdTextButton>, DownloadItemView::kButtonsCount>
+std::array<raw_ptr<ClassicNativeButton>, DownloadItemView::kButtonsCount>
 DownloadItemView::buttons() const {
 #if BUILDFLAG(ENTERPRISE_CONTENT_ANALYSIS)
   return {open_now_button_, save_button_, discard_button_, scan_button_,

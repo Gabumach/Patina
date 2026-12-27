@@ -26,6 +26,7 @@ namespace viz {
 class FrameTimingDetails;
 }
 
+class ClassicFullscreenMessage;
 class SubtleNotificationView;
 
 // ExclusiveAccessBubbleViews is shows a bubble informing users of fullscreen,
@@ -63,6 +64,9 @@ class ExclusiveAccessBubbleViews : public ExclusiveAccessBubble,
 
   views::View* GetView();
 
+  // The old one comes back when the mouse is at the top of the screen.
+  void ShowAgain();
+
   gfx::SlideAnimation* animation_for_test() { return animation_.get(); }
 
   static void set_skip_presentation_delay_for_testing(bool skip) {
@@ -78,6 +82,10 @@ class ExclusiveAccessBubbleViews : public ExclusiveAccessBubble,
   void UpdateBounds();
 
   void UpdateViewContent(ExclusiveAccessBubbleType bubble_type);
+
+  // For the link in the old message.
+  void OnExitClicked();
+  void Exit();
 
   // Returns the desired rect for the popup window in screen coordinates.
   gfx::Rect GetPopupRect() const;
@@ -110,6 +118,7 @@ class ExclusiveAccessBubbleViews : public ExclusiveAccessBubble,
 
   // The contents of the popup.
   raw_ptr<SubtleNotificationView> view_;
+  raw_ptr<ClassicFullscreenMessage> classic_view_;  // The same.
   std::u16string browser_fullscreen_exit_accelerator_;
 
   // Whether the bubble was updated for a download while showing.

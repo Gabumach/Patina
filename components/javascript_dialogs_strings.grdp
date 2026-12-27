@@ -47,4 +47,28 @@
     Reload
   </message>
 
+  <!-- What Chrome 5 and 25 called these. Only for English, 156 has its own
+       translations for the others. -->
+  <message name="IDS_CLASSIC_JAVASCRIPT_MESSAGEBOX_TITLE" translateable="false" desc="Title of a message box from a page.">
+    The page at <ph name="SITE">$1<ex>http://www.google.com</ex></ph> says:
+  </message>
+  <message name="IDS_CLASSIC_BEFOREUNLOAD_MESSAGEBOX_TITLE" translateable="false" desc="Title of the question before leaving a page.">
+    Confirm Navigation
+  </message>
+  <message name="IDS_CLASSIC_BEFOREUNLOAD_MESSAGEBOX_OK_BUTTON_LABEL" translateable="false" desc="Button that leaves the page.">
+    Leave this Page
+  </message>
+  <message name="IDS_CLASSIC_BEFOREUNLOAD_MESSAGEBOX_CANCEL_BUTTON_LABEL" translateable="false" desc="Button that stays on the page.">
+    Stay on this Page
+  </message>
+  <message name="IDS_CLASSIC_BEFORERELOAD_MESSAGEBOX_TITLE" translateable="false" desc="Title of the question before reloading a page.">
+    Confirm Reload
+  </message>
+  <message name="IDS_CLASSIC_BEFORERELOAD_MESSAGEBOX_OK_BUTTON_LABEL" translateable="false" desc="Button that reloads the page.">
+    Reload this Page
+  </message>
+  <message name="IDS_CLASSIC_BEFORERELOAD_MESSAGEBOX_CANCEL_BUTTON_LABEL" translateable="false" desc="Button that doesn't reload the page.">
+    Don't Reload
+  </message>
+
 </grit-part>

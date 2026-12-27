@@ -8,6 +8,7 @@ assert(toolkit_views)
 
 source_set("controls") {
   public = [
+    "classic_native_controls.h",
     "hover_button.h",
     "hover_button_controller.h",
     "page_switcher_view.h",
@@ -17,6 +18,7 @@ source_set("controls") {
     "subpage_view.h",
   ]
   sources = [
+    "classic_native_controls.cc",
     "hover_button.cc",
     "hover_button_controller.cc",
     "page_switcher_view.cc",
@@ -45,6 +47,7 @@ source_set("controls") {
     "//components/user_education/views",
     "//components/web_modal",
     "//content/public/browser",
+    "//skia",
   ]
 }
 

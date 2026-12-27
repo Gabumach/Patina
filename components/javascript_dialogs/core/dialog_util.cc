@@ -5,9 +5,13 @@
 #include "components/javascript_dialogs/core/dialog_util.h"
 
 #include "base/i18n/rtl.h"
+#include "base/strings/string_util.h"
+#include "base/strings/utf_string_conversions.h"
 #include "components/strings/grit/components_strings.h"
 #include "components/url_formatter/elide_url.h"
 #include "ui/base/l10n/l10n_util.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "url/gurl.h"
 #include "url/origin.h"
 #include "url/scheme_host_port.h"
@@ -56,6 +60,19 @@ std::u16string DialogTitle(const GURL& main_frame_url,
   if (!main_frame_url.SchemeIs(url::kDataScheme) &&
       unwrapped_alerting_frame_origin.GetURL().IsStandard() &&
       !unwrapped_alerting_frame_origin.GetURL().SchemeIsFile()) {
+    if (is_same_origin_as_main_frame && UseClassicWords()) {
+      // Chrome 5 had the whole address of the site, Chrome 25 only its name.
+      std::u16string site =
+          classic::Numbers().dialog_title_has_http
+              ? base::UTF8ToUTF16(
+                    unwrapped_alerting_frame_origin.GetURL().spec())
+              : url_formatter::FormatOriginForSecurityDisplay(
+                    unwrapped_alerting_frame_origin,
+                    url_formatter::SchemeDisplay::OMIT_HTTP_AND_HTTPS);
+      return l10n_util::GetStringFUTF16(
+          IDS_CLASSIC_JAVASCRIPT_MESSAGEBOX_TITLE,
+          base::i18n::GetDisplayStringInLTRDirectionality(site));
+    }
     std::u16string origin_string =
         url_formatter::FormatOriginForSecurityDisplay(
             unwrapped_alerting_frame_origin,
@@ -69,6 +86,10 @@ std::u16string DialogTitle(const GURL& main_frame_url,
       is_same_origin_as_main_frame
           ? IDS_JAVASCRIPT_MESSAGEBOX_TITLE_NONSTANDARD_URL
           : IDS_JAVASCRIPT_MESSAGEBOX_TITLE_NONSTANDARD_URL_IFRAME);
+}
+
+bool UseClassicWords() {
+  return base::StartsWith(base::i18n::GetConfiguredLocale(), "en");
 }
 
 }  // namespace javascript_dialogs::util

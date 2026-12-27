@@ -80,6 +80,9 @@ enum ChromeTextContext {
 
   // Body label in the toast. Usually 13pt.
   CONTEXT_TOAST_BODY_TEXT,
+
+  // Chrome 5: ResourceBundle::MediumFont, 3 px bigger than the normal font.
+  CONTEXT_CLASSIC_INFO_BAR,
 };
 
 enum ChromeTextStyle {

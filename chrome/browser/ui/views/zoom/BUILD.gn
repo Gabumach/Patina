@@ -15,6 +15,7 @@ source_set("impl") {
 
   deps = [
     ":zoom",
+    "//chrome/app/theme:theme_resources",
     "//chrome/browser/ui",
     "//chrome/browser/ui:browser_actions",
     "//chrome/browser/ui:ui_features",
@@ -24,6 +25,7 @@ source_set("impl") {
     "//chrome/browser/ui/views/location_bar",
     "//chrome/browser/ui/views/page_action",
     "//components/zoom",
+    "//ui/classic",
   ]
 }
 

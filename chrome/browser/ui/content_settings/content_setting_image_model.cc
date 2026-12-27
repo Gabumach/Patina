@@ -34,6 +34,7 @@
 #include "chrome/common/chrome_features.h"
 #include "chrome/common/pref_names.h"
 #include "chrome/grit/generated_resources.h"
+#include "chrome/grit/theme_resources.h"
 #include "components/content_settings/browser/page_specific_content_settings.h"
 #include "components/content_settings/core/browser/cookie_settings.h"
 #include "components/content_settings/core/browser/host_content_settings_map.h"
@@ -53,6 +54,7 @@
 #include "services/device/public/cpp/device_features.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/pointer/touch_ui_controller.h"
+#include "ui/base/resource/resource_bundle.h"
 #include "ui/base/ui_base_features.h"
 #include "ui/gfx/color_palette.h"
 #include "ui/gfx/color_utils.h"
@@ -630,6 +632,28 @@ void GetIconChromeRefresh(ContentSettingsType type,
 #endif  // BUILDFLAG(IS_WIN)
     default:
       NOTREACHED();
+  }
+}
+
+// 0 if there's none.
+int GetClassicBlockedIcon(ImageType type) {
+  switch (type) {
+    case ImageType::kCookies:
+      return IDR_CLASSIC_BLOCKED_COOKIES;
+    case ImageType::kImages:
+      return IDR_CLASSIC_BLOCKED_IMAGES;
+    case ImageType::kJavaScript:
+      return IDR_CLASSIC_BLOCKED_SCRIPT;
+    case ImageType::kPopups:
+      return IDR_CLASSIC_BLOCKED_POPUPS;
+    case ImageType::kGeolocation:
+      return IDR_CLASSIC_BLOCKED_LOCATION;
+    case ImageType::kNotifications:
+      return IDR_CLASSIC_BLOCKED_NOTIFICATIONS;
+    case ImageType::kMediaStream:
+      return IDR_CLASSIC_BLOCKED_MEDIA;
+    default:
+      return 0;
   }
 }
 
@@ -1539,6 +1563,12 @@ bool ContentSettingProtectedMediaIdentifierImageModel::UpdateAndGetVisibility(
 // Base class ------------------------------------------------------------------
 
 gfx::Image ContentSettingImageModel::GetIcon(SkColor icon_color) const {
+  // Chrome 5 and 25: pictures. What they didn't block keeps 156's icon.
+  if (is_blocked_) {
+    if (const int id = GetClassicBlockedIcon(image_type_)) {
+      return ui::ResourceBundle::GetSharedInstance().GetNativeImageNamed(id);
+    }
+  }
   int icon_size = icon_size_.value_or(
       GetLayoutConstant(LayoutConstant::kLocationBarTrailingIconSize));
   return gfx::Image(gfx::CreateVectorIconWithBadge(*icon_, icon_size,

@@ -48,6 +48,7 @@
 #include "ui/base/models/image_model.h"
 #include "ui/base/models/table_model_observer.h"
 #include "ui/base/text/bytes_formatting.h"
+#include "ui/classic/classic_era.h"
 #include "ui/color/color_id.h"
 #include "ui/color/color_provider.h"
 
@@ -191,6 +192,10 @@ class TaskManagerValuesStringifier {
   std::u16string GetCpuUsageText(double cpu_usage) {
     if (std::isnan(cpu_usage)) {
       return n_a_string_;
+    }
+    // Chrome 5: whole numbers.
+    if (classic::Numbers().task_manager_is_a_list) {
+      return base::FormatDouble(cpu_usage, 0, 0);
     }
     return base::FormatDouble(cpu_usage, /*min_fractional_digits=*/1,
                               /*max_fractional_digits=*/1);
@@ -1088,8 +1093,12 @@ void TaskManagerTableModel::RetrieveSavedColumnsSettingsAndUpdateTable(
       continue;
     }
 
+    bool default_visibility = kColumns[i].default_visibility;
+    if (col_id == IDS_TASK_MANAGER_PROCESS_ID_COLUMN) {
+      default_visibility = classic::Numbers().task_manager_shows_process_id;
+    }
     bool col_visibility = dictionary.FindBoolByDottedPath(col_id_key)
-                              .value_or(kColumns[i].default_visibility);
+                              .value_or(default_visibility);
 
     // If the above FindBoolByDottedPath() fails, the |col_visibility| remains
     // at the default visibility.

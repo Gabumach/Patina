@@ -110,6 +110,9 @@ struct TableStyle {
 
   // Focus Ring is drawn inside the cell, instead of outside the cell.
   bool inset_focus_ring = false;
+
+  // Chrome 5: looks like the list of Windows, see classic_list.h.
+  bool windows_list = false;
 };
 
 // The cell's in the first column of a table can contain:

@@ -32,6 +32,7 @@ if (!is_android) {
       "//third_party/icu:icui18n",
       "//third_party/icu:icui18n_hidden_visibility",
       "//third_party/icu:icuuc_public",
+      "//ui/classic",
       "//ui/color",
       "//ui/gfx",
     ]
@@ -45,6 +46,7 @@ if (!is_android) {
       "//chrome/browser/ui/color:color_headers",
       "//skia",
       "//testing/gtest",
+      "//ui/classic",
       "//ui/color",
       "//ui/gfx",
     ]

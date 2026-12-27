@@ -27,6 +27,7 @@
 #include "ui/views/background.h"
 #include "ui/views/controls/focus_ring.h"
 #include "ui/views/controls/highlight_path_generator.h"
+#include "ui/views/controls/table/classic_list.h"
 #include "ui/views/controls/table/table_utils.h"
 #include "ui/views/controls/table/table_view.h"
 #include "ui/views/focus/focus_manager.h"
@@ -211,10 +212,18 @@ float TableHeader::GetFocusRingUpperRadius() const {
 
 // Amount of space reserved for the sort indicator and padding.
 int TableHeader::GetSortIndicatorWidth() const {
+  if (table_->table_style().windows_list) {
+    return 0;  // The arrow is above the title.
+  }
   return kSortIndicatorSize + kCellHorizontalPaddingDefault * 2;
 }
 
 void TableHeader::OnPaint(gfx::Canvas* canvas) {
+  if (table_->table_style().windows_list) {
+    classic_list::PaintHeader(canvas, size(), table_->visible_columns(),
+                              font_list_, table_->sort_descriptors());
+    return;
+  }
   ui::ColorProvider* color_provider = GetColorProvider();
   const int vertical_padding = GetCellVerticalPadding();
   const int horizontal_padding = GetCellHorizontalPadding();
@@ -322,6 +331,9 @@ void TableHeader::OnPaint(gfx::Canvas* canvas) {
 
 gfx::Size TableHeader::CalculatePreferredSize(
     const SizeBounds& /*available_size*/) const {
+  if (table_->table_style().windows_list) {
+    return gfx::Size(1, classic_list::kHeaderHeight);
+  }
   return gfx::Size(1, GetCellVerticalPadding() * 2 + font_list_.GetHeight());
 }
 

@@ -11,6 +11,7 @@
 #include "base/check_op.h"
 #include "base/functional/bind.h"
 #include "base/strings/string_util.h"
+#include "chrome/browser/ui/views/infobars/classic_infobar.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/base/window_open_disposition_utils.h"
 #include "ui/events/event.h"
@@ -63,6 +64,8 @@ ConfirmInfoBarWithStyledLabel::ConfirmInfoBarWithStyledLabel(
                 }
               },
               base::Unretained(this), i));
+
+      style_info.override_color = kClassicInfoBarLinkColor;
 
       // Assign custom accessibility name for the link if one is provided.
       if (sub.accessible_name.has_value()) {

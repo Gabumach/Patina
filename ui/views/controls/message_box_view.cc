@@ -40,7 +40,9 @@
 
 namespace {
 
-constexpr int kDefaultMessageWidth = 400;
+// Chrome 5: kDefaultMessageWidth is 320, without the space at the sides.
+// 156 originally: 400.
+constexpr int kDefaultMessageWidth = 320 + 2 * 13;
 
 // Paragraph separators are defined in
 // http://www.unicode.org/Public/6.0.0/ucd/extracted/DerivedBidiClass.txt

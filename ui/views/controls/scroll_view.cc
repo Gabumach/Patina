@@ -39,6 +39,8 @@
 #include "ui/views/view.h"
 #include "ui/views/view_utils.h"
 #include "ui/views/widget/widget.h"
+#include "ui/views/widget/widget_delegate.h"
+#include "ui/views/window/dialog_delegate.h"
 
 namespace views {
 
@@ -1551,6 +1553,17 @@ void ScrollView::UpdateBackground() {
 }
 
 std::optional<ui::ColorVariant> ScrollView::GetBackgroundColor() const {
+#if BUILDFLAG(IS_WIN)
+  // Chrome 5: dialogs with Windows' frame are gray. 156 originally: white.
+  if (background_color_ == ui::ColorVariant(ui::kColorDialogBackground) &&
+      GetWidget() && GetWidget()->widget_delegate()) {
+    const DialogDelegate* const dialog =
+        GetWidget()->widget_delegate()->AsDialogDelegate();
+    if (dialog && dialog->has_windows_frame()) {
+      return ui::kColorNativeBtnFace;
+    }
+  }
+#endif
   return background_color_;
 }
 

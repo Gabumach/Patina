@@ -21,8 +21,14 @@ source_set("infobars") {
   ]
 
   if (!is_android) {
-    public += [ "browser_infobar_manager.h" ]
-    sources += [ "browser_infobar_manager.cc" ]
+    public += [
+      "browser_infobar_manager.h",
+      "classic_question_bar.h",
+    ]
+    sources += [
+      "browser_infobar_manager.cc",
+      "classic_question_bar.cc",
+    ]
   }
 
   public_deps = [

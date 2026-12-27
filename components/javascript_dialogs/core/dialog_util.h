@@ -19,6 +19,10 @@ std::u16string DialogTitle(const GURL& main_frame_url,
                            const url::Origin& main_frame_origin,
                            const url::Origin& alerting_frame_origin);
 
+// If the message boxes have the words of Chrome 5 and 25. They're only there in
+// English.
+bool UseClassicWords();
+
 }  // namespace javascript_dialogs::util
 
 #endif  // COMPONENTS_JAVASCRIPT_DIALOGS_CORE_DIALOG_UTIL_H_

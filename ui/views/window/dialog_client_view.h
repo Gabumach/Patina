@@ -202,7 +202,12 @@ class VIEWS_EXPORT DialogClientView : public ClientView,
 
   std::unique_ptr<InputEventActivationProtector> input_protector_;
 
+#if BUILDFLAG(IS_WIN)
+  // Chrome 5: Windows' gray. 156 originally: kColorDialogBackground, white.
+  ui::ColorId background_color_id_ = ui::kColorNativeBtnFace;
+#else
   ui::ColorId background_color_id_ = ui::kColorDialogBackground;
+#endif
   gfx::RoundedCornersF background_radii_;
 };
 

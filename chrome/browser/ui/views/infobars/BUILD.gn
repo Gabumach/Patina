@@ -16,6 +16,7 @@ source_set("infobars") {
   ]
 
   sources = [
+    "classic_infobar.h",
     "confirm_infobar_with_normal_label.h",
     "confirm_infobar_with_styled_label.h",
   ]
@@ -30,6 +31,7 @@ source_set("infobars") {
 source_set("impl") {
   sources = [
     "alternate_nav_infobar_view.cc",
+    "classic_infobar.cc",
     "confirm_infobar.cc",
     "confirm_infobar_with_normal_label.cc",
     "confirm_infobar_with_styled_label.cc",
@@ -39,16 +41,21 @@ source_set("impl") {
 
   deps = [
     ":infobars",
+    "//cc/paint",
     "//chrome/app:generated_resources_grit",
+    "//chrome/app/theme:theme_resources",
     "//chrome/browser/ui",
     "//chrome/browser/ui:ui_features",
     "//chrome/browser/ui:view_ids",
     "//chrome/browser/ui/omnibox",
     "//chrome/browser/ui/views:layout_provider",
+    "//chrome/browser/ui/views/controls",
     "//chrome/browser/ui/views/frame:browser_view_header",
     "//components/infobars/core",
     "//components/strings:components_strings_grit",
+    "//skia",
     "//ui/accessibility:ax_base",
+    "//ui/classic",
     "//ui/native_theme",
     "//ui/views",
   ]

@@ -41,6 +41,10 @@
 #include "ui/views/style/typography_provider.h"
 #include "ui/views/view_utils.h"
 
+#if BUILDFLAG(IS_WIN)
+#include "ui/views/win/classic_theme_part.h"
+#endif
+
 namespace views {
 
 MdTextButton::MdTextButton(
@@ -77,10 +81,18 @@ MdTextButton::MdTextButton(
   SetRequestFocusOnPress(false);
   SetAnimateOnStateChange(true);
 
+#if BUILDFLAG(IS_WIN)
+  // Chrome 5: views::NativeButton, a button of Windows.
+  InkDrop::Get(this)->SetMode(views::InkDropHost::InkDropMode::OFF);
+  SetAnimateOnStateChange(false);
+  FocusRing::Get(this)->SetHasFocusPredicate(
+      base::BindRepeating([](const View*) { return false; }));
+#else
   // Paint to a layer so that the canvas is snapped to pixel boundaries (useful
   // for fractional DSF).
   SetPaintToLayer();
   layer()->SetFillsBoundsOpaquely(false);
+#endif
 
   // Call this to calculate the border given text.
   UpdatePadding();
@@ -261,6 +273,16 @@ void MdTextButton::UpdatePadding() {
 }
 
 gfx::Insets MdTextButton::CalculateDefaultPadding() const {
+#if BUILDFLAG(IS_WIN)
+  // Windows' smallest button is 26 px high. 156 originally: as high as a text
+  // field.
+  constexpr int kClassicHeight = 26;
+  constexpr int kClassicPadding = 11;
+  const int free_height =
+      std::max(0, kClassicHeight - label()->GetPreferredSize({}).height());
+  return gfx::Insets::TLBR(free_height / 2, kClassicPadding,
+                           (free_height + 1) / 2, kClassicPadding);
+#else
   int target_height = LayoutProvider::GetControlHeightForFont(
       label()->GetTextContext(), style::STYLE_PRIMARY, label()->font_list());
 
@@ -281,6 +303,7 @@ gfx::Insets MdTextButton::CalculateDefaultPadding() const {
   }
   return gfx::Insets::TLBR(top_padding, left_padding, bottom_padding,
                            right_padding);
+#endif
 }
 
 void MdTextButton::UpdateTextColor() {
@@ -289,6 +312,15 @@ void MdTextButton::UpdateTextColor() {
   }
 
   style::TextStyle text_style = style::STYLE_PRIMARY;
+#if BUILDFLAG(IS_WIN)
+  if (!bg_color_id_override_ && !bg_color_override_) {
+    const auto classic_colors = explicitly_set_colors();
+    LabelButton::SetEnabledTextColors(ui::kColorNativeBtnText);
+    LabelButton::SetTextColor(STATE_DISABLED, ui::kColorNativeGrayText);
+    set_explicitly_set_colors(classic_colors);
+    return;
+  }
+#endif
   if (style_ == ui::ButtonStyle::kProminent) {
     text_style = style::STYLE_DIALOG_BUTTON_DEFAULT;
   } else if (style_ == ui::ButtonStyle::kTonal) {
@@ -312,6 +344,14 @@ void MdTextButton::UpdateTextColor() {
 }
 
 void MdTextButton::UpdateBackgroundColor() {
+#if BUILDFLAG(IS_WIN)
+  // The few with a color of their own stay as they are.
+  if (!bg_color_id_override_ && !bg_color_override_) {
+    SetBackground(CreateClassicPushButtonBackground(
+        GetIsDefault() || style_ == ui::ButtonStyle::kProminent));
+    return;
+  }
+#endif
   bool is_disabled = GetVisualState() == STATE_DISABLED;
   const ui::ColorProvider* color_provider = GetColorProvider();
   SkColor bg_color = color_provider->GetColor(ui::kColorButtonBackground);

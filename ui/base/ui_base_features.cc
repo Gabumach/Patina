@@ -415,7 +415,9 @@ bool IsVariableRefreshRateAlwaysOn() {
 
 BASE_FEATURE(kBubbleMetricsApi, base::FEATURE_DISABLED_BY_DEFAULT);
 
-BASE_FEATURE(kDownloadShelf, "DownloadShelf", base::FEATURE_DISABLED_BY_DEFAULT);
+// Chrome 5: downloads are in a bar at the bottom. In Thorium's patch this is
+// off at first. --disable-features=DownloadShelf brings back 156's bubble.
+BASE_FEATURE(kDownloadShelf, "DownloadShelf", base::FEATURE_ENABLED_BY_DEFAULT);
 
 bool UseDownloadShelf() {
   return base::FeatureList::IsEnabled(kDownloadShelf);

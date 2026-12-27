@@ -19,6 +19,7 @@
 #include "chrome/browser/ui/tabs/public/tab_features.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/views/location_bar/location_bar_view.h"
+#include "chrome/browser/ui/views/permissions/classic_permission_bar.h"
 #include "chrome/browser/ui/views/permissions/embedded_permission_prompt.h"
 #include "chrome/browser/ui/views/permissions/embedded_permission_prompt_content_scrim_view.h"
 #include "chrome/browser/ui/views/permissions/exclusive_access_permission_prompt.h"
@@ -37,6 +38,7 @@
 #include "content/public/browser/web_contents.h"
 #include "content/public/common/content_switches.h"
 #include "third_party/blink/public/common/features_generated.h"
+#include "ui/classic/classic_era.h"
 #include "url/origin.h"
 
 #if BUILDFLAG(IS_MAC)
@@ -234,7 +236,15 @@ std::unique_ptr<permissions::PermissionPrompt> CreateNormalPrompt(
                ? std::make_unique<EmbeddedPermissionPrompt>(web_contents,
                                                             delegate)
                : nullptr;
-  } else if (ShouldUseChip(delegate) && IsLocationBarDisplayed(web_contents)) {
+  }
+
+  if (classic::Numbers().asks_in_info_bars &&
+      IsLocationBarDisplayed(web_contents)) {
+    if (auto bar = ClassicPermissionBar::Create(web_contents, delegate)) {
+      return bar;
+    }
+  }
+  if (ShouldUseChip(delegate) && IsLocationBarDisplayed(web_contents)) {
     return std::make_unique<PermissionPromptChip>(web_contents, delegate);
   } else {
     return std::make_unique<PermissionPromptBubble>(web_contents, delegate);

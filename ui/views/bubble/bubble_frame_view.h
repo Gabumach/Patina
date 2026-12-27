@@ -309,6 +309,10 @@ class VIEWS_EXPORT BubbleFrameView : public FrameView {
   // Calculates the size needed to accommodate the given client area.
   gfx::Size GetFrameSizeForClientSize(const gfx::Size& client_size) const;
 
+  // True for a dialog in a window of Windows (DialogDelegate). Everything
+  // around the contents is Windows' then.
+  bool HasWindowsFrame() const;
+
   // True if the frame has a title area. This is the area affected by
   // |title_margins_|, including the icon and title text, but not the close
   // button.

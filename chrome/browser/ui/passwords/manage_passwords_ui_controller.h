@@ -13,6 +13,7 @@
 #include "base/auto_reset.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
+#include "base/time/time.h"
 #include "base/timer/timer.h"
 #include "chrome/browser/ui/autofill/bubble_controller_base.h"
 #include "chrome/browser/ui/passwords/manage_passwords_state.h"
@@ -27,6 +28,8 @@
 #include "components/prefs/pref_service.h"
 #include "content/public/browser/web_contents_observer.h"
 #include "content/public/browser/web_contents_user_data.h"
+
+class ClassicQuestionBar;
 
 namespace base {
 class TimeDelta;
@@ -266,6 +269,11 @@ class ManagePasswordsUIController
   // manage passwords icon and bubble.
   virtual void UpdateBubbleAndIconVisibility();
 
+  // Chrome 5 and 25: the question in a bar above the page. False if it can't be
+  // asked there.
+  bool ShowClassicBar();
+  void SaveFromClassicBar();
+
   // Called when the manage passwords icon needs to be shown and it sets the
   // state of the icon, and shows the associated bubble without user
   // interaction.
@@ -456,6 +464,10 @@ class ManagePasswordsUIController
 #if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN) || BUILDFLAG(IS_CHROMEOS)
   bool was_biometric_authentication_for_filling_promo_shown_ = false;
 #endif
+
+  // "Do you want Chromium to save your password?", and since when.
+  std::unique_ptr<ClassicQuestionBar> classic_bar_;
+  base::TimeTicks classic_bar_shown_;
 
   // The bubbles of different types can pop up unpredictably superseding each
   // other. However, closing the bubble may affect the state of

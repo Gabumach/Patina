@@ -246,7 +246,8 @@ void SubtleNotificationView::UpdateContent(
 // static
 views::Widget* SubtleNotificationView::CreatePopupWidget(
     gfx::NativeView parent_view,
-    std::unique_ptr<SubtleNotificationView> view) {
+    std::unique_ptr<SubtleNotificationView> view,
+    bool accept_events) {
   // Initialize the popup.
   views::Widget* popup = new views::Widget;
   views::Widget::InitParams params(
@@ -266,7 +267,9 @@ views::Widget* SubtleNotificationView::CreatePopupWidget(
 
   params.opacity = views::Widget::InitParams::WindowOpacity::kTranslucent;
   params.z_order = ui::ZOrderLevel::kSecuritySurface;
-  params.accept_events = false;
+  // The old message has a link. Clicking it doesn't make its window active.
+  params.accept_events = accept_events;
+  params.activatable = views::Widget::InitParams::Activatable::kNo;
   popup->Init(std::move(params));
   popup->SetContentsView(std::move(view));
   // We set layout manager to nullptr to prevent the widget from sizing its

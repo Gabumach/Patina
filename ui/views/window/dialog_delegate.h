@@ -264,6 +264,11 @@ class VIEWS_EXPORT DialogDelegate : public WidgetDelegate {
     // the Views-styled one.
     bool custom_frame = true;
 
+    // Chrome 5: a dialog is a window of Windows, with its title and buttons at
+    // the top. Its frame view is still a BubbleFrameView because much code
+    // expects that, but it draws no frame. Set when the widget is created.
+    bool windows_frame = false;
+
     // A bitmask of buttons (from ui::mojom::DialogButton) that are present in
     // this dialog.
     int buttons = static_cast<int>(ui::mojom::DialogButton::kOk) |
@@ -483,6 +488,7 @@ class VIEWS_EXPORT DialogDelegate : public WidgetDelegate {
   bool draggable() const { return params_.draggable; }
   void set_use_custom_frame(bool use) { params_.custom_frame = use; }
   bool use_custom_frame() const { return params_.custom_frame; }
+  bool has_windows_frame() const { return params_.windows_frame; }
 
   // These methods internally call DialogModelChanged() if needed, so it is not
   // necessary to call DialogModelChanged() yourself after calling them.

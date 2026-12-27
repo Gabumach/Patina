@@ -401,6 +401,8 @@ void IconLabelBubbleView::UpdateBackground() {
                                      ? kColorOmniboxIconHover
                                      : kColorOmniboxActionIconHover,
                                  kColorOmniboxIconPressed);
+  // That turned it on: 156's gray circle behind an icon.
+  views::InkDrop::Get(this)->SetMode(views::InkDropHost::InkDropMode::OFF);
   UpdateLabelColors();
 }
 
@@ -669,7 +671,8 @@ int IconLabelBubbleView::GetEndPaddingWithSeparator() const {
 }
 
 void IconLabelBubbleView::SetUpForAnimation(base::TimeDelta duration) {
-  views::InkDrop::Get(this)->SetMode(views::InkDropHost::InkDropMode::ON);
+  // 156 originally: ON, a gray circle behind an icon with an open bubble.
+  views::InkDrop::Get(this)->SetMode(views::InkDropHost::InkDropMode::OFF);
   SetFocusBehavior(views::PlatformStyle::kDefaultFocusBehavior);
   label()->SetElideBehavior(gfx::NO_ELIDE);
   label()->SetVisible(false);

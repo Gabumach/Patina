@@ -297,10 +297,12 @@ bool FullscreenControlHost::IsAnimating() const {
 
 void FullscreenControlHost::ShowForInputEntryMethod(
     InputEntryMethod input_entry_method) {
-  input_entry_method_ = input_entry_method;
+  // The message with the link comes back. 156 originally: a round button.
   if (auto* const bubble = browser_view_->GetExclusiveAccessBubble()) {
-    bubble->HideImmediately();
+    bubble->ShowAgain();
+    return;
   }
+  input_entry_method_ = input_entry_method;
   GetPopup()->Show(browser_view_->GetWidget()->GetClientAreaBoundsInScreen());
 
   // Exit cooldown mode in case the exit UI is triggered by a different method.

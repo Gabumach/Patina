@@ -66,9 +66,7 @@ ui::ResourceBundle::FontDetails ChromeTypographyProvider::GetFontDetailsImpl(
   constexpr int kTitleSize = 15;
   constexpr int kTouchableLabelSize = 14;
   constexpr int kBodyTextLargeSize = 13;
-  constexpr int kCR23ButtonTextSize = 13;
   constexpr int kDefaultSize = 12;
-  constexpr int kStatusSize = 10;
   constexpr int kBadgeSize = 9;
 
   ui::ResourceBundle::FontDetails details;
@@ -87,9 +85,7 @@ ui::ResourceBundle::FontDetails ChromeTypographyProvider::GetFontDetailsImpl(
       details.weight = gfx::Font::Weight::BOLD;
       break;
     case views::style::CONTEXT_BUTTON_MD:
-      details.weight = MediumWeightForUI();
-      details.size_delta =
-          gfx::PlatformFont::GetFontSizeDelta(kCR23ButtonTextSize);
+      // Chrome 5: the normal font. 156 originally: 13 px and medium.
       break;
     case views::style::CONTEXT_DIALOG_TITLE:
       details.size_delta = gfx::PlatformFont::GetFontSizeDelta(kTitleSize);
@@ -98,15 +94,16 @@ ui::ResourceBundle::FontDetails ChromeTypographyProvider::GetFontDetailsImpl(
       details.size_delta =
           gfx::PlatformFont::GetFontSizeDelta(kTouchableLabelSize);
       break;
-    case views::style::CONTEXT_DIALOG_BODY_TEXT:
+    // Chrome 5: dialogs (CONTEXT_DIALOG_BODY_TEXT) have the normal font.
     case CONTEXT_TAB_HOVER_CARD_TITLE:
-    case CONTEXT_DOWNLOAD_SHELF:
       details.size_delta =
           gfx::PlatformFont::GetFontSizeDelta(kBodyTextLargeSize);
       break;
-    case CONTEXT_DOWNLOAD_SHELF_STATUS:
-      details.size_delta = gfx::PlatformFont::GetFontSizeDelta(kStatusSize);
+    case CONTEXT_CLASSIC_INFO_BAR:
+      details.size_delta += 3;
       break;
+    // Chrome 5: the download shelf (CONTEXT_DOWNLOAD_SHELF) has the normal
+    // font, like everything else. Thorium's patch made it bigger.
     default:
       break;
   }
@@ -263,12 +260,20 @@ int ChromeTypographyProvider::GetLineHeightImpl(int context, int style) const {
     case views::style::CONTEXT_TEXTFIELD:
     case CONTEXT_TOOLBAR_BUTTON:
       return control_height;
+    case CONTEXT_DOWNLOAD_SHELF:
+      // Chrome 5: the lines are as close together as the font wants them, see
+      // ClassicDownloadLook::GetTextHeight().
+      return control_height - 1;
+    // Chrome 5: the lines are as close together as the font wants them.
+    case views::style::CONTEXT_DIALOG_BODY_TEXT:
+      // GDI, which drew Chrome 5's text, has 15 px for Segoe UI and not 16.
+      return GetFont(context, kTemplateStyle).GetHeight() - 1;
+    case CONTEXT_CLASSIC_INFO_BAR:
+      return GetFont(context, kTemplateStyle).GetHeight();
     case views::style::CONTEXT_DIALOG_TITLE:
       return title_height;
-    case views::style::CONTEXT_DIALOG_BODY_TEXT:
     case views::style::CONTEXT_TABLE_ROW:
     case CONTEXT_TAB_HOVER_CARD_TITLE:
-    case CONTEXT_DOWNLOAD_SHELF:
       return body_large_height;
     default:
       return default_height;

@@ -11,6 +11,7 @@
 #include "chrome/browser/ui/browser_element_identifiers.h"
 #include "chrome/browser/ui/color/chrome_color_id.h"
 #include "chrome/browser/ui/view_ids.h"
+#include "chrome/browser/ui/views/infobars/classic_infobar.h"
 #include "chrome/browser/ui/views/infobars/infobar_view.h"
 #include "chrome/grit/generated_resources.h"
 #include "ui/accessibility/ax_enums.mojom.h"
@@ -27,56 +28,8 @@
 #include "ui/views/view_class_properties.h"
 #include "ui/views/widget/widget.h"
 
-namespace {
-
-class ContentShadow : public views::View {
-  METADATA_HEADER(ContentShadow, views::View)
-
- public:
-  ContentShadow();
-
- protected:
-  // views::View:
-  gfx::Size CalculatePreferredSize(
-      const views::SizeBounds& available_size) const override;
-  void OnPaint(gfx::Canvas* canvas) override;
-  void OnThemeChanged() override;
-};
-
-ContentShadow::ContentShadow() {
-  SetPaintToLayer();
-  layer()->SetFillsBoundsOpaquely(false);
-}
-
-gfx::Size ContentShadow::CalculatePreferredSize(
-    const views::SizeBounds& available_size) const {
-  return gfx::Size(0, views::BubbleBorder::GetBorderAndShadowInsets().height());
-}
-
-void ContentShadow::OnPaint(gfx::Canvas* canvas) {
-  // Outdent the sides to make the shadow appear uniform in the corners.
-  gfx::RectF container_bounds(parent()->GetLocalBounds());
-  View::ConvertRectToTarget(parent(), this, &container_bounds);
-  container_bounds.Inset(
-      gfx::InsetsF::VH(0, -views::BubbleBorder::kShadowBlur));
-
-  views::BubbleBorder::DrawBorderAndShadow(gfx::RectFToSkRect(container_bounds),
-                                           canvas, GetColorProvider());
-}
-
-void ContentShadow::OnThemeChanged() {
-  views::View::OnThemeChanged();
-  // ContentShadow is a layer, it needs to be manually marked for redraw when
-  // the theme changes.
-  SchedulePaint();
-}
-
-BEGIN_METADATA(ContentShadow)
-END_METADATA
-
-}  // namespace
-
-constexpr int kSeparatorHeightDip = 1;
+// Chrome 5: every bar has its own line at the bottom. 156 originally: 1.
+constexpr int kSeparatorHeightDip = 0;
 
 InfoBarContainerView::InfoBarContainerView(Delegate* delegate)
     : infobars::InfoBarContainerWithPriority(delegate) {
@@ -88,7 +41,8 @@ InfoBarContainerView::InfoBarContainerView(Delegate* delegate)
   SetVisible(false);
   SetID(VIEW_ID_INFO_BAR_CONTAINER);
   SetProperty(views::kElementIdentifierKey, kInfoBarContainerElementId);
-  content_shadow_ = AddChildView(std::make_unique<ContentShadow>());
+  // 156 originally: a shadow below the last bar.
+  classic_arrows_ = AddChildView(std::make_unique<ClassicInfoBarArrows>());
   views::SetCascadingColorProviderColor(this, views::kCascadingBackgroundColor,
                                         kColorToolbar);
   SetBackground(
@@ -118,16 +72,31 @@ void InfoBarContainerView::Layout(PassKey) {
     child->SetBounds(0, top + add_separator_height, width(), height);
     return child->bounds().bottom();
   };
-  DCHECK_EQ(content_shadow_, children().back());
+  DCHECK_EQ(classic_arrows_, children().back());
   const int top = std::accumulate(children().begin(),
                                   std::prev(children().end()), 0, set_bounds);
 
-  // The shadow is positioned flush with the bottom infobar, with the separator
-  // there drawn by the shadow code (so we don't have to extend our bounds out
-  // to be able to draw it; see comments in CalculatePreferredSize() on why the
-  // shadow is drawn outside the container bounds).
-  content_shadow_->SetBounds(0, top, width(),
-                             content_shadow_->GetPreferredSize().height());
+  // From above the first bar, over the toolbar, to the last one.
+  classic_arrows_->SetBounds(0, -ClassicInfoBarArrows::kMaxHeight, width(),
+                             top + ClassicInfoBarArrows::kMaxHeight);
+  RepaintClassicBars();
+}
+
+void InfoBarContainerView::OnBoundsChanged(const gfx::Rect& previous_bounds) {
+  views::AccessiblePaneView::OnBoundsChanged(previous_bounds);
+  // The arrows end at the toolbar: they get longer when the bookmark bar comes
+  // in between.
+  RepaintClassicBars();
+}
+
+void InfoBarContainerView::SetClassicArrowTarget(views::View* target) {
+  classic_arrows_->SetTarget(target);
+}
+
+void InfoBarContainerView::RepaintClassicBars() {
+  for (views::View* child : children()) {
+    child->SchedulePaint();
+  }
 }
 
 gfx::Size InfoBarContainerView::CalculatePreferredSize(
@@ -140,16 +109,7 @@ gfx::Size InfoBarContainerView::CalculatePreferredSize(
         std::max(size.width(), child_size.width()),
         size.height() + child_size.height() + add_separator_height);
   };
-  // Don't reserve space for the bottom shadow here.  Because the shadow paints
-  // to its own layer and this class doesn't, it can paint outside the size
-  // computed here.  Not including the shadow bounds means the browser will
-  // automatically lay out web content beginning below the bottom infobar
-  // (instead of below the shadow), and clicks in the shadow region will go to
-  // the web content instead of the infobars; both of these effects are
-  // desirable.  On the other hand, it also means the browser doesn't know the
-  // shadow is there and could lay out something atop it or size the window too
-  // small for it; but these are unlikely.
-  DCHECK_EQ(content_shadow_, children().back());
+  DCHECK_EQ(classic_arrows_, children().back());
   return std::accumulate(children().cbegin(), std::prev(children().cend()),
                          gfx::Size(), enlarge_size);
 }

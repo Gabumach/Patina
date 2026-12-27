@@ -60,6 +60,11 @@
 #include "ui/views/window/dialog_delegate.h"
 #include "ui/views/window/vector_icons/vector_icons.h"
 
+#if BUILDFLAG(IS_WIN)
+#include "ui/display/win/screen_win.h"
+#include "ui/views/win/hwnd_util.h"
+#endif
+
 #if BUILDFLAG(IS_OZONE)
 #include "ui/ozone/public/ozone_platform.h"
 #endif
@@ -230,6 +235,17 @@ gfx::Rect BubbleFrameView::GetBoundsForClientView() const {
 gfx::Rect BubbleFrameView::GetWindowBoundsForClientBounds(
     const gfx::Rect& client_bounds) const {
   gfx::Size size(GetFrameSizeForClientSize(client_bounds.size()));
+#if BUILDFLAG(IS_WIN)
+  if (HasWindowsFrame()) {
+    // A window is given its size with Windows' frame.
+    display::win::ScreenWin* const screen = display::win::GetScreenWin();
+    const HWND hwnd = HWNDForWidget(GetWidget());
+    gfx::Size size_in_pixels = screen->DIPToScreenSize(hwnd, size);
+    gfx::Size no_maximum;
+    InflateClientSizeConstraintsInPixels(hwnd, size_in_pixels, no_maximum);
+    return gfx::Rect(screen->ScreenToDIPSize(hwnd, size_in_pixels));
+  }
+#endif
   return bubble_border_->GetBounds(gfx::Rect(), size);
 }
 
@@ -259,12 +275,25 @@ bool BubbleFrameView::GetClientMask(const gfx::Size& size, SkPath* path) const {
   return true;
 }
 
+bool BubbleFrameView::HasWindowsFrame() const {
+  if (!GetWidget() || !GetWidget()->widget_delegate()) {
+    return false;
+  }
+  const DialogDelegate* const dialog =
+      GetWidget()->widget_delegate()->AsDialogDelegate();
+  return dialog && dialog->has_windows_frame();
+}
+
 int BubbleFrameView::NonClientHitTest(const gfx::Point& point) {
   if (!bounds().Contains(point)) {
     return HTNOWHERE;
   }
   if (hit_test_transparent_) {
     return HTTRANSPARENT;
+  }
+  if (HasWindowsFrame()) {
+    const int result = GetWidget()->client_view()->NonClientHitTest(point);
+    return result == HTNOWHERE ? HTCLIENT : result;
   }
 #if !BUILDFLAG(IS_WIN)
   // Windows will automatically create a tooltip for the button based on
@@ -309,6 +338,9 @@ int BubbleFrameView::NonClientHitTest(const gfx::Point& point) {
 
 void BubbleFrameView::GetWindowMask(const gfx::Size& size,
                                     SkPath* window_mask) {
+  if (HasWindowsFrame()) {
+    return;
+  }
   if (bubble_border_->shadow() != BubbleBorder::STANDARD_SHADOW &&
       bubble_border_->shadow() != BubbleBorder::NO_SHADOW) {
     return;
@@ -348,7 +380,8 @@ void BubbleFrameView::ResetWindowControls() {
   // If the close button is not visible, marking it as "ignored" will cause it
   // to be removed from the accessibility tree.
   bool close_is_visible =
-      GetWidget()->widget_delegate()->ShouldShowCloseButton();
+      GetWidget()->widget_delegate()->ShouldShowCloseButton() &&
+      !HasWindowsFrame();
   bool close_visible_changed = close_->GetVisible() != close_is_visible;
 
   close_->SetVisible(close_is_visible);
@@ -356,7 +389,8 @@ void BubbleFrameView::ResetWindowControls() {
 
   // If the minimize button is not visible, marking it as "ignored" will cause
   // it to be removed from the accessibility tree.
-  bool minimize_is_visible = GetWidget()->widget_delegate()->CanMinimize();
+  bool minimize_is_visible =
+      GetWidget()->widget_delegate()->CanMinimize() && !HasWindowsFrame();
   bool minimize_visible_changed =
       minimize_->GetVisible() != minimize_is_visible;
 
@@ -371,7 +405,8 @@ void BubbleFrameView::ResetWindowControls() {
 void BubbleFrameView::UpdateWindowIcon() {
   DCHECK(GetWidget());
   ui::ImageModel image;
-  if (GetWidget()->widget_delegate()->ShouldShowWindowIcon()) {
+  if (GetWidget()->widget_delegate()->ShouldShowWindowIcon() &&
+      !HasWindowsFrame()) {
     image = GetWidget()->widget_delegate()->GetWindowIcon();
   }
   title_icon_->SetImage(image);
@@ -386,6 +421,7 @@ void BubbleFrameView::UpdateWindowTitle() {
       return;
     }
     default_title_->SetVisible(delegate->ShouldShowWindowTitle() &&
+                               !HasWindowsFrame() &&
                                !delegate->GetWindowTitle().empty());
     default_title_->SetText(delegate->GetWindowTitle());
     UpdateSubtitle();
@@ -546,6 +582,10 @@ gfx::Size BubbleFrameView::CalculatePreferredSize(
 gfx::Size BubbleFrameView::GetMinimumSize() const {
   // Get the minimum size of the client area.
   gfx::Size client_size = GetWidget()->client_view()->GetMinimumSize();
+  if (HasWindowsFrame()) {
+    // Without Windows' frame, see WidgetSizeIsClientSize().
+    return GetFrameSizeForClientSize(client_size);
+  }
   // Expand it to include the bubble border and space for the arrow.
   return GetWindowBoundsForClientBounds(gfx::Rect(client_size)).size();
 }
@@ -717,6 +757,16 @@ void BubbleFrameView::OnThemeChanged() {
 
 void BubbleFrameView::ViewHierarchyChanged(
     const ViewHierarchyChangedDetails& details) {
+  if (details.is_add && details.child == this && HasWindowsFrame()) {
+    bubble_border_->set_insets(gfx::Insets());
+    bubble_border_->set_rounded_corners(gfx::RoundedCornersF());
+    bubble_border_->set_draw_border_stroke(false);
+    SetBackgroundColor(bubble_border_->color());
+    title_container_->SetVisible(false);
+    if (footnote_container_) {
+      footnote_container_->SetRoundedCorners(0, 0);
+    }
+  }
   if (details.is_add && details.child == this) {
     UpdateClientLayerCornerRadius();
   }
@@ -751,6 +801,9 @@ void BubbleFrameView::OnPaint(gfx::Canvas* canvas) {
 
 void BubbleFrameView::PaintChildren(const PaintInfo& paint_info) {
   FrameView::PaintChildren(paint_info);
+  if (HasWindowsFrame()) {
+    return;
+  }
 
   ui::PaintCache paint_cache;
   ui::PaintRecorder recorder(
@@ -848,6 +901,9 @@ BubbleFrameView::GetPreferredArrowAdjustment() const {
 }
 
 void BubbleFrameView::SetRoundedCorners(const gfx::RoundedCornersF& radii) {
+  if (HasWindowsFrame()) {
+    return;
+  }
   bubble_border_->set_rounded_corners(radii);
   UpdateClientLayerCornerRadius();
   SchedulePaint();
@@ -875,6 +931,14 @@ bool BubbleFrameView::GetDisplayVisibleArrow() const {
 }
 
 void BubbleFrameView::SetBackgroundColor(ui::ColorVariant color) {
+#if BUILDFLAG(IS_WIN)
+  // Chrome 5: Windows' gray. 156 originally: white.
+  if (HasWindowsFrame() &&
+      (color == ui::ColorVariant(ui::kColorDialogBackground) ||
+       color == ui::ColorVariant(ui::kColorBubbleBackground))) {
+    color = ui::kColorNativeBtnFace;
+  }
+#endif
   bubble_border_->set_background_color(color);
   if (!GetWidget()) {
     return;
@@ -1187,6 +1251,11 @@ void BubbleFrameView::OffsetArrowIfOutOfBounds(
 }
 
 int BubbleFrameView::GetFrameWidthForClientWidth(int client_width) const {
+  if (HasWindowsFrame()) {
+    // Without the usual widths of 156. A message box is this wide.
+    constexpr int kMinimumWidth = 320 + 2 * 13;
+    return std::max(client_width, kMinimumWidth);
+  }
   // Note that GetMinimumSize() for multiline Labels is typically 0.
   const int title_bar_width =
       GetTitleLabelInsetsFromFrame().width() +
@@ -1226,6 +1295,9 @@ gfx::Size BubbleFrameView::GetFrameSizeForClientSize(
 }
 
 bool BubbleFrameView::HasTitle() const {
+  if (HasWindowsFrame()) {
+    return false;
+  }
   return (custom_title_ != nullptr &&
           GetWidget()->widget_delegate()->ShouldShowWindowTitle()) ||
          (default_title_ != nullptr &&
@@ -1274,7 +1346,8 @@ gfx::Insets BubbleFrameView::GetClientInsetsForFrameWidth(
   int close_height = 0;
   if (!ExtendClientIntoTitle() &&
       GetButtonsPositioning() == ButtonsPositioning::kOnFrameEdge &&
-      GetWidget()->widget_delegate()->ShouldShowCloseButton()) {
+      GetWidget()->widget_delegate()->ShouldShowCloseButton() &&
+      !HasWindowsFrame()) {
     const int close_margin =
         LayoutProvider::Get()->GetDistanceMetric(DISTANCE_CLOSE_BUTTON_MARGIN);
     // Note: |close_margin| is not applied on the bottom of the icon.
@@ -1352,6 +1425,9 @@ gfx::Point BubbleFrameView::GetButtonAreaTopRight() const {
 }
 
 gfx::Size BubbleFrameView::GetButtonAreaSize() const {
+  if (HasWindowsFrame()) {
+    return gfx::Size();
+  }
   int button_count = 0;
   if (GetWidget()->widget_delegate()->ShouldShowCloseButton()) {
     button_count++;

@@ -8,6 +8,7 @@
 
 #include "base/i18n/case_conversion.h"
 #include "base/location.h"
+#include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/task/single_thread_task_runner.h"
 #include "build/build_config.h"
@@ -20,8 +21,10 @@
 #include "chrome/browser/ui/immersive/immersive_mode_controller.h"
 #include "chrome/browser/ui/ui_features.h"
 #include "chrome/browser/ui/url_identity.h"
+#include "chrome/browser/ui/views/exclusive_access/classic_fullscreen_message.h"
 #include "chrome/browser/ui/views/exclusive_access/exclusive_access_bubble_views_context.h"
 #include "chrome/browser/ui/views/frame/top_container_view.h"
+#include "chrome/grit/generated_resources.h"
 #include "components/fullscreen_control/fullscreen_features.h"
 #include "components/fullscreen_control/subtle_notification_view.h"
 #include "components/viz/common/frame_timing_details.h"
@@ -29,6 +32,7 @@
 #include "ui/accessibility/ax_enums.mojom.h"
 #include "ui/accessibility/ax_node_data.h"
 #include "ui/base/l10n/l10n_util.h"
+#include "ui/classic/classic_era.h"
 #include "ui/compositor/compositor.h"
 #include "ui/display/screen.h"
 #include "ui/events/keycodes/keyboard_codes.h"
@@ -104,7 +108,11 @@ ExclusiveAccessBubbleViews::ExclusiveAccessBubbleViews(
       first_hide_callback_(std::move(first_hide_callback)),
       animation_(new gfx::SlideAnimation(this)) {
   // Create the contents view.
-  auto content_view = std::make_unique<SubtleNotificationView>();
+  // 156 originally: a SubtleNotificationView.
+  auto content_view =
+      std::make_unique<ClassicFullscreenMessage>(base::BindRepeating(
+          &ExclusiveAccessBubbleViews::OnExitClicked, base::Unretained(this)));
+  classic_view_ = content_view.get();
   view_ = content_view.get();
   view_->SetProperty(views::kElementIdentifierKey,
                      kExclusiveAccessBubbleViewElementId);
@@ -135,7 +143,8 @@ ExclusiveAccessBubbleViews::ExclusiveAccessBubbleViews(
 
   // Initialize the popup.
   popup_ = SubtleNotificationView::CreatePopupWidget(
-      bubble_view_context_->GetBubbleParentView(), std::move(content_view));
+      bubble_view_context_->GetBubbleParentView(), std::move(content_view),
+      /*accept_events=*/true);
 
   gfx::Rect popup_rect = GetPopupRect();
   gfx::Size size = popup_rect.size();
@@ -278,11 +287,25 @@ views::View* ExclusiveAccessBubbleViews::GetView() {
   return view_;
 }
 
+void ExclusiveAccessBubbleViews::ShowAgain() {
+  ShowAndStartTimers();
+}
+
+void ExclusiveAccessBubbleViews::OnExitClicked() {
+  // This deletes the link, so not while it's handling the click.
+  base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(
+      FROM_HERE, base::BindOnce(&ExclusiveAccessBubbleViews::Exit,
+                                weak_ptr_factory_.GetWeakPtr()));
+}
+
+void ExclusiveAccessBubbleViews::Exit() {
+  bubble_view_context_->GetExclusiveAccessManager()->ExitExclusiveAccess();
+}
+
 void ExclusiveAccessBubbleViews::UpdateBounds() {
   gfx::Rect popup_rect(GetPopupRect());
   if (!popup_rect.IsEmpty()) {
     popup_->SetBounds(popup_rect);
-    view_->SetY(popup_rect.height() - view_->height());
   }
 }
 
@@ -332,13 +355,42 @@ void ExclusiveAccessBubbleViews::UpdateViewContent(
   // This string *may* contain the name of the key surrounded in pipe characters
   // ('|'), which should be drawn graphically as a key, not displayed literally.
   // `accelerator` is the name of the key to exit fullscreen mode.
-  view_->UpdateContent(exclusive_access_bubble::GetInstructionTextForType(
-      params_.type, accelerator,
+  const auto site =
       OriginDisplayName(bubble_view_context_->GetExclusiveAccessManager()
                             ->context()
                             ->GetProfile(),
-                        params_.origin),
-      params_.has_download, notify_overridden_));
+                        params_.origin);
+  const std::u16string text =
+      exclusive_access_bubble::GetInstructionTextForType(
+          params_.type, accelerator, site, params_.has_download,
+          notify_overridden_);
+
+  std::u16string message;
+  std::u16string link =
+      l10n_util::GetStringFUTF16(IDS_CLASSIC_EXIT_FULL_SCREEN, accelerator);
+  if (!params_.has_download &&
+      bubble_type ==
+          EXCLUSIVE_ACCESS_BUBBLE_TYPE_BROWSER_FULLSCREEN_EXIT_INSTRUCTION) {
+    // Esc has to be held in 156, F11 only pressed.
+    link = l10n_util::GetStringFUTF16(IDS_CLASSIC_EXIT_FULL_SCREEN,
+                                      browser_fullscreen_exit_accelerator_);
+    // Chrome 5: only the link.
+    if (!classic::Numbers().full_screen_message_is_black) {
+      message = l10n_util::GetStringUTF16(IDS_CLASSIC_GONE_FULL_SCREEN);
+    }
+  } else if (!params_.has_download &&
+             bubble_type ==
+                 EXCLUSIVE_ACCESS_BUBBLE_TYPE_FULLSCREEN_EXIT_INSTRUCTION) {
+    // Always says who did it, so that a page can't pretend to be the browser.
+    message =
+        site ? l10n_util::GetStringFUTF16(IDS_CLASSIC_SITE_FULL_SCREEN, *site)
+             : l10n_util::GetStringUTF16(IDS_CLASSIC_PAGE_FULL_SCREEN);
+  } else {
+    // What the old ones didn't have, in 156's words.
+    base::RemoveChars(text, u"|", &message);
+    link.clear();
+  }
+  classic_view_->SetTexts(text, message, link);
 }
 
 bool ExclusiveAccessBubbleViews::IsVisible() const {
@@ -374,7 +426,9 @@ void ExclusiveAccessBubbleViews::AnimationProgressed(
       }
     }
     popup_->Show();
-    popup_->SetOpacity(opacity);
+    // It slides out from the top. 156 originally: it fades.
+    popup_->SetOpacity(ClassicFullscreenMessage::GetOpacity());
+    view_->SetY(static_cast<int>((opacity - 1) * view_->height()));
   }
 }
 
@@ -419,16 +473,22 @@ gfx::Rect ExclusiveAccessBubbleViews::GetPopupRect() const {
         bubble_view_context_->GetTopContainerBoundsInScreen().bottom();
   }
 #endif
-  // Space between top of screen and popup.
-  static constexpr int kPopupTopPx = 45;
-  // |desired_top| is the top of the bubble area including the shadow.
-  const int desired_top = kPopupTopPx - view_->GetInsets().top();
-  const int y = top_container_bottom + desired_top;
+  // 156 originally: 45 px between the top of the screen and the box.
+  const int y =
+      top_container_bottom + ClassicFullscreenMessage::GetDistanceFromTop();
 
   return gfx::Rect(gfx::Point(x, y), size);
 }
 
 void ExclusiveAccessBubbleViews::Hide() {
+  // It stays while the mouse is on it.
+  if (popup_->IsVisible() &&
+      popup_->GetWindowBoundsInScreen().Contains(
+          display::Screen::Get()->GetCursorScreenPoint())) {
+    StartHideTimer();
+    return;
+  }
+
   // This function is guarded by the `ExclusiveAccessBubble::hide_timeout_`
   // timer, so the bubble has been displayed for at least
   // `ExclusiveAccessBubble::kShowTime`.

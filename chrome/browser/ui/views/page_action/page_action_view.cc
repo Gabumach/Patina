@@ -78,7 +78,8 @@ PageActionView::PageActionView(actions::ActionItem* action_item,
   }
 
   image_container_view()->SetFlipCanvasOnPaintForRTLUI(true);
-  views::InkDrop::Get(this)->SetMode(views::InkDropHost::InkDropMode::ON);
+  // 156 originally: ON, a gray circle behind an icon with an open bubble.
+  views::InkDrop::Get(this)->SetMode(views::InkDropHost::InkDropMode::OFF);
 
   SetVisible(false);
   label()->SetVisible(false);
@@ -757,6 +758,8 @@ void PageActionView::UpdateBackground() {
                                        ? kColorOmniboxIconHover
                                        : kColorOmniboxActionIconHover,
                                    kColorOmniboxIconPressed);
+    // That turned it on.
+    views::InkDrop::Get(this)->SetMode(views::InkDropHost::InkDropMode::OFF);
     UpdateLabelColors();
     return;
   }

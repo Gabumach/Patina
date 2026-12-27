@@ -19,7 +19,8 @@ ScrimView::ScrimView(ui::ColorVariant color_variant) {
   SetPaintToLayer();
   layer()->SetFillsBoundsOpaquely(false);
   GetViewAccessibility().SetIsInvisible(true);
-  SetBackground(views::CreateSolidBackground(color_variant));
+  // Chrome 5: nothing gets darker behind a dialog. 156 originally: the color.
+  SetBackground(views::CreateSolidBackground(SK_ColorTRANSPARENT));
   SetVisible(false);
 }
 

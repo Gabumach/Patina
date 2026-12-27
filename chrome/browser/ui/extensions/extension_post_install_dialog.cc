@@ -38,7 +38,11 @@
 #endif
 
 #if !BUILDFLAG(IS_CHROMEOS) && !BUILDFLAG(IS_ANDROID)
+#include "base/task/bind_post_task.h"
+#include "chrome/browser/signin/signin_promo_util.h"
+#include "chrome/browser/ui/extensions/classic_installed_bubble.h"
 #include "chrome/browser/ui/views/extensions/extension_post_install_dialog_view_utils.h"
+#include "extensions/common/api/extension_action/action_info.h"
 #endif
 
 namespace extensions {
@@ -142,12 +146,39 @@ void ShowExtensionPostInstallDialog(
     return;
   }
 
-  auto delegate = std::make_unique<ExtensionPostInstallDialog>(
-      web_contents, std::move(model));
   gfx::NativeWindow native_window = web_contents->GetTopLevelNativeWindow();
   if (!native_window) {
     return;
   }
+
+#if !BUILDFLAG(IS_CHROMEOS) && !BUILDFLAG(IS_ANDROID)
+  // The old bubble. 156's is only for its offer to sign in, and for windows
+  // without a toolbar.
+  const extensions::Extension* installed =
+      extensions::ExtensionRegistry::Get(profile)->enabled_extensions().GetByID(
+          model->extension_id());
+  if (installed &&
+      !signin::ShouldShowExtensionSignInPromo(*profile, *installed)) {
+    base::OnceClosure on_closed = base::DoNothing();
+    if (!show_iph_callback.is_null()) {
+      on_closed = base::BindPostTaskToCurrentDefault(base::BindOnce(
+          std::move(show_iph_callback), web_contents->GetWeakPtr()));
+    }
+    const ActionInfo* action = ActionInfo::GetExtensionActionInfo(installed);
+    if (ShowClassicInstalledBubble(native_window, *model,
+                                   action && !action->synthesized,
+                                   base::BindOnce(&OpenExtensionsShortcutsPage,
+                                                  web_contents->GetWeakPtr()),
+                                   on_closed)) {
+      return;
+    }
+    show_iph_callback = base::IgnoreArgs<base::WeakPtr<content::WebContents>>(
+        std::move(on_closed));
+  }
+#endif
+
+  auto delegate = std::make_unique<ExtensionPostInstallDialog>(
+      web_contents, std::move(model));
 
   auto* weak_delegate = delegate.get();
 

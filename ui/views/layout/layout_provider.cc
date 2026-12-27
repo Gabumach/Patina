@@ -9,6 +9,8 @@
 #include "base/containers/fixed_flat_map.h"
 #include "base/logging.h"
 #include "ui/base/ui_base_features.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "ui/gfx/font_list.h"
 #include "ui/views/controls/focus_ring.h"
 #include "ui/views/style/typography_provider.h"
@@ -55,9 +57,13 @@ gfx::Insets LayoutProvider::GetInsetsMetric(int metric) const {
     case InsetsMetric::INSETS_DIALOG_FOOTNOTE:
       return gfx::Insets(13);
     case InsetsMetric::INSETS_DIALOG_BUTTON_ROW: {
-      const gfx::Insets dialog_insets = GetInsetsMetric(INSETS_DIALOG);
-      return gfx::Insets::TLBR(0, dialog_insets.left(), dialog_insets.bottom(),
-                               dialog_insets.right());
+      // Chrome 5: kDialogButtonContentSpacing, kButtonHEdgeMargin and
+      // kButtonVEdgeMargin.
+      constexpr int kContentSpacing = 5;
+      const int side = classic::Numbers().dialog_button_side_margin;
+      return gfx::Insets::TLBR(kContentSpacing, side,
+                               classic::Numbers().dialog_button_bottom_margin,
+                               side);
     }
     case InsetsMetric::INSETS_DIALOG_TITLE: {
       const gfx::Insets dialog_insets = GetInsetsMetric(INSETS_DIALOG);
@@ -90,30 +96,29 @@ int LayoutProvider::GetDistanceMetric(int metric) const {
     case DISTANCE_BUTTON_HORIZONTAL_PADDING:
       return 16;
     case DISTANCE_BUTTON_MAX_LINKABLE_WIDTH:
-      return 112;
+      // Chrome 5: they only have the same smallest width. 156 originally: 112.
+      return 87;
     case DISTANCE_CLOSE_BUTTON_MARGIN:
       return 20;
     case DISTANCE_CONTROL_LIST_VERTICAL:
-      return 12;
+      return 8;  // 156 originally: 12.
     case DISTANCE_CONTROL_VERTICAL_TEXT_PADDING:
-      return 10;
+      return 4;  // 156 originally: 10.
     case DISTANCE_TABLE_VERTICAL_TEXT_PADDING:
       return 6;
     case DISTANCE_DIALOG_BUTTON_MINIMUM_WIDTH:
-      // Minimum label size plus padding.
-      return 32 + 2 * GetDistanceMetric(DISTANCE_BUTTON_HORIZONTAL_PADDING);
+      // Windows' smallest button. 156 originally: 32 plus the padding.
+      return 87;
     case DISTANCE_DIALOG_CONTENT_MARGIN_BOTTOM_CONTROL:
-      return 24;
+      // Chrome 5: kRelatedControlVerticalSpacing and kPanelVertMargin.
+      // 156 originally: 24.
+      return 21;
     case DISTANCE_DIALOG_CONTENT_MARGIN_BOTTOM_TEXT:
-      // This is reduced so there is about the same amount of visible
-      // whitespace, compensating for the text's internal leading.
-      return GetDistanceMetric(DISTANCE_DIALOG_CONTENT_MARGIN_BOTTOM_CONTROL) -
-             8;
+      return 21;  // 156 originally: 16.
     case DISTANCE_DIALOG_CONTENT_MARGIN_TOP_CONTROL:
-      return 16;
+      return 13;  // Chrome 5: kPanelVertMargin. 156 originally: 16.
     case DISTANCE_DIALOG_CONTENT_MARGIN_TOP_TEXT:
-      // See the comment in DISTANCE_DIALOG_CONTENT_MARGIN_BOTTOM_TEXT above.
-      return GetDistanceMetric(DISTANCE_DIALOG_CONTENT_MARGIN_TOP_CONTROL) - 8;
+      return 13;  // 156 originally: 8.
     case DISTANCE_DROPDOWN_BUTTON_LABEL_ARROW_SPACING:
       return 8;
     case DISTANCE_DROPDOWN_BUTTON_RIGHT_MARGIN:
@@ -125,9 +130,9 @@ int LayoutProvider::GetDistanceMetric(int metric) const {
     case DISTANCE_LARGE_MODAL_DIALOG_PREFERRED_WIDTH:
       return kLargeDialogWidth;
     case DISTANCE_RELATED_BUTTON_HORIZONTAL:
-      return 8;
+      return 6;  // Chrome 5: kRelatedButtonHSpacing. 156 originally: 8.
     case DISTANCE_RELATED_CONTROL_HORIZONTAL:
-      return 16;
+      return 8;  // 156 originally: 16.
     case DISTANCE_RELATED_CONTROL_VERTICAL:
       return 8;
     case DISTANCE_RELATED_LABEL_HORIZONTAL:
@@ -139,7 +144,7 @@ int LayoutProvider::GetDistanceMetric(int metric) const {
     case DISTANCE_TABLE_CELL_HORIZONTAL_MARGIN:
       return 12;
     case DISTANCE_TEXTFIELD_HORIZONTAL_TEXT_PADDING:
-      return 10;
+      return 4;  // 156 originally: 10.
     case DISTANCE_UNRELATED_CONTROL_HORIZONTAL:
       return 16;
     case DISTANCE_UNRELATED_INFOBAR_CONTAINER_HORIZONTAL:

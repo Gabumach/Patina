@@ -61,6 +61,14 @@ class VIEWS_EXPORT Checkbox : public LabelButton {
 
   // LabelButton:
   void OnThemeChanged() override;
+#if BUILDFLAG(IS_WIN)
+  void PaintButtonContents(gfx::Canvas* canvas) override;
+  void OnFocus() override;
+  void OnBlur() override;
+
+  // Windows' box or circle.
+  gfx::ImageSkia GetClassicImage(bool is_radio, ButtonState for_state) const;
+#endif
 
   // Returns the path to draw the focus ring around for this Checkbox.
   virtual SkPath GetFocusRingPath() const;

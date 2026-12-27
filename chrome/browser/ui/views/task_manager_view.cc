@@ -15,10 +15,13 @@
 #include "build/build_config.h"
 #include "chrome/app/vector_icons/vector_icons.h"
 #include "chrome/browser/browser_process.h"
+#include "chrome/browser/profiles/profile_manager.h"
 #include "chrome/browser/task_manager/common/task_manager_features.h"
 #include "chrome/browser/task_manager/task_manager_interface.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/color/chrome_color_id.h"
+#include "chrome/browser/ui/navigator/browser_navigator.h"
+#include "chrome/browser/ui/navigator/browser_navigator_params.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/task_manager/task_manager_columns.h"
 #include "chrome/browser/ui/views/chrome_layout_provider.h"
@@ -34,6 +37,8 @@
 #include "ui/base/mojom/dialog_button.mojom.h"
 #include "ui/base/mojom/menu_source_type.mojom-forward.h"
 #include "ui/base/ui_base_features.h"
+#include "ui/base/window_open_disposition.h"
+#include "ui/classic/classic_era.h"
 #include "ui/compositor/layer.h"
 #include "ui/compositor/layer_type.h"
 #include "ui/gfx/native_ui_types.h"
@@ -41,6 +46,7 @@
 #include "ui/views/background.h"
 #include "ui/views/border.h"
 #include "ui/views/controls/button/md_text_button.h"
+#include "ui/views/controls/link.h"
 #include "ui/views/controls/menu/menu_runner.h"
 #include "ui/views/controls/scroll_view.h"
 #include "ui/views/controls/tabbed_pane/tabbed_pane.h"
@@ -56,6 +62,7 @@
 #include "ui/views/view_class_properties.h"
 #include "ui/views/widget/widget.h"
 #include "ui/views/window/dialog_client_view.h"
+#include "url/gurl.h"
 
 #if BUILDFLAG(IS_CHROMEOS)
 #include "ash/public/cpp/shelf_item.h"
@@ -78,6 +85,14 @@ namespace task_manager {
 namespace {
 
 TaskManagerView* g_task_manager_view = nullptr;
+
+// Chrome 5: kPanelHorizMargin and kPanelVertMargin.
+constexpr int kListMargin = 13;
+
+// Whether it looks like the old ones.
+bool IsList() {
+  return classic::Numbers().task_manager_is_a_list;
+}
 
 base::span<const TaskManagerView::FilterTab> GetTabDefinitions() {
   static const auto kTabDefinitions =
@@ -142,8 +157,10 @@ task_manager::TaskManagerTableModel* TaskManagerView::Show(
   gfx::NativeWindow context =
       browser ? browser->GetWindow()->GetNativeWindow() : gfx::NativeWindow();
   CreateDialogWidget(g_task_manager_view, context, gfx::NativeView());
-  g_task_manager_view->GetDialogClientView()->SetBackgroundColor(
-      kColorTaskManagerBackground);
+  if (!IsList()) {
+    g_task_manager_view->GetDialogClientView()->SetBackgroundColor(
+        kColorTaskManagerBackground);
+  }
   g_task_manager_view->InitAlwaysOnTopState();
 
 #if BUILDFLAG(IS_WIN)
@@ -158,10 +175,13 @@ task_manager::TaskManagerTableModel* TaskManagerView::Show(
   }
 #endif
 
-  g_task_manager_view->SelectTaskOfActiveTab(browser);
+  // Chrome 5: nothing is selected at first.
+  if (!IsList()) {
+    g_task_manager_view->SelectTaskOfActiveTab(browser);
+  }
   g_task_manager_view->GetWidget()->Show();
 
-  if (ui::AXPlatform::GetInstance().IsScreenReaderActive()) {
+  if (!IsList() && ui::AXPlatform::GetInstance().IsScreenReaderActive()) {
     // For a11y: the top-left most item should be focused by default so screen
     // readers read out the layout ltr (or flipped for rtl).
     g_task_manager_view->tabs_->GetSelectedTab()->RequestFocus();
@@ -235,6 +255,9 @@ gfx::Size TaskManagerView::CalculatePreferredSize(
   // when the Widget does not have `initial_restored_bounds_` set. The minimum
   // width below ensures that there is sufficient space for the task manager's
   // columns when the above restored bounds have not been set.
+  if (IsList()) {
+    return gfx::Size(460, classic::Numbers().task_manager_height);
+  }
   return gfx::Size(640, 270);
 }
 
@@ -326,6 +349,11 @@ void TaskManagerView::OnKeyDown(ui::KeyboardCode keycode) {
 }
 
 void TaskManagerView::OnWidgetInitialized() {
+  if (IsList()) {
+    const int gap = classic::Numbers().task_manager_button_gap;
+    GetDialogClientView()->SetButtonRowInsets(
+        gfx::Insets::TLBR(gap, kListMargin, 12 - gap, kListMargin));
+  }
   GetOkButton()->GetViewAccessibility().SetDescription(
       l10n_util::GetStringUTF16(IDS_TASK_MANAGER_KILL_ACCESSIBILITY_NAME));
 }
@@ -337,8 +365,8 @@ void TaskManagerView::ShowContextMenuForViewImpl(
   menu_model_ = std::make_unique<ui::SimpleMenuModel>(this);
 
   for (const auto& table_column : columns_) {
-    menu_model_->AddCheckItem(table_column.id,
-                              l10n_util::GetStringUTF16(table_column.id));
+    // 156 originally: the text of `id`. The titles of ours can be different.
+    menu_model_->AddCheckItem(table_column.id, table_column.title);
   }
 
   menu_runner_ = std::make_unique<views::MenuRunner>(
@@ -376,7 +404,7 @@ TaskManagerView::TaskManagerView(StartAction start_action)
   task_manager::RecordNewOpenEvent(start_action);
   set_use_custom_frame(false);
   SetHasWindowSizeControls(true);
-  SetTitle(IDS_TASK_MANAGER_TITLE);
+  SetTitle(IsList() ? IDS_CLASSIC_TASK_MANAGER_TITLE : IDS_TASK_MANAGER_TITLE);
 
   Init();
 }
@@ -468,7 +496,9 @@ std::unique_ptr<views::View> TaskManagerView::CreateHeaderSeparatorUnderlay(
 }
 
 void TaskManagerView::PerformFilter(DisplayCategory category) {
-  SaveCategoryToLocalState(category);
+  if (!IsList()) {
+    SaveCategoryToLocalState(category);
+  }
 
   // When `select_on_remove_` is enabled, the selection will automatically jump
   // to some next/previous row if available. However, this setting needs to be
@@ -572,6 +602,17 @@ void TaskManagerView::Init() {
     columns_.back().sortable = col_data.sortable;
     columns_.back().initial_sort_is_ascending =
         col_data.initial_sort_is_ascending;
+    if (IsList() && col_data.id == IDS_TASK_MANAGER_TASK_COLUMN &&
+        classic::Numbers().task_manager_says_page) {
+      columns_.back().title =
+          l10n_util::GetStringUTF16(IDS_CLASSIC_TASK_MANAGER_PAGE_COLUMN);
+    } else if (IsList() &&
+               col_data.id == IDS_TASK_MANAGER_MEM_FOOTPRINT_COLUMN) {
+      columns_.back().title =
+          l10n_util::GetStringUTF16(IDS_CLASSIC_TASK_MANAGER_MEMORY_COLUMN);
+      // Room for "1,234,567K".
+      columns_.back().width = 72;
+    }
   }
 
   // Create the table view.
@@ -599,6 +640,12 @@ void TaskManagerView::Init() {
                  l10n_util::GetStringUTF16(IDS_TASK_MANAGER_KILL_V2));
   SetAcceptCallbackWithClose(
       base::BindRepeating(&TaskManagerView::OnAccept, base::Unretained(this)));
+
+  AddAccelerators();
+  if (IsList()) {
+    InitList(std::move(tab_table));
+    return;
+  }
 
   const auto* provider = ChromeLayoutProvider::Get();
   const float corner_radius =
@@ -665,7 +712,52 @@ void TaskManagerView::Init() {
   table_model_->RetrieveSavedColumnsSettingsAndUpdateTable(true);
 
   RestoreSavedCategory();
+}
 
+void TaskManagerView::InitList(std::unique_ptr<views::TableView> tab_table) {
+  SetButtonLabel(ui::mojom::DialogButton::kOk,
+                 l10n_util::GetStringUTF16(IDS_TASK_MANAGER_KILL));
+  auto link = std::make_unique<views::Link>(
+      l10n_util::GetStringUTF16(IDS_CLASSIC_TASK_MANAGER_STATS_LINK));
+  link->SetCallback(base::BindRepeating([] {
+    // Chrome 5: about:memory.
+    NavigateParams params(ProfileManager::GetLastUsedProfile(),
+                          GURL("chrome://system/"), ui::PAGE_TRANSITION_LINK);
+    params.disposition = WindowOpenDisposition::NEW_FOREGROUND_TAB;
+    Navigate(&params);
+  }));
+  SetExtraView(std::move(link));
+
+  tab_table->SetTableStyle({.windows_list = true});
+  tab_table->SetMouseHoveringEnabled(false);
+  // Nothing is selected at first.
+  tab_table->SetSelectOnFocus(false);
+  SetBorder(views::CreateEmptyBorder(
+      gfx::Insets::TLBR(kListMargin, kListMargin, 0, kListMargin)));
+  SetLayoutManager(std::make_unique<views::FlexLayout>())
+      ->SetOrientation(views::LayoutOrientation::kVertical);
+
+  // 156's tabs and search. The rest of the code counts on them.
+  CreateHeader(ChromeLayoutProvider::Get());
+  children().back()->SetVisible(false);
+
+  auto* scroll_view = AddChildView(views::TableView::CreateScrollViewWithTable(
+      std::move(tab_table), /*has_border=*/true));
+  scroll_view->SetProperty(
+      views::kFlexBehaviorKey,
+      views::FlexSpecification(views::MinimumFlexSizeRule::kScaleToZero,
+                               views::MaximumFlexSizeRule::kUnbounded));
+
+  table_model_->RetrieveSavedColumnsSettingsAndUpdateTable(false);
+  // Everything, like Chrome 5.
+  for (size_t i = 0; i < GetTabDefinitions().size(); ++i) {
+    if (GetTabDefinitions()[i].associated_category == DisplayCategory::kAll) {
+      tabs_->SelectTab(tabs_->GetTabAtIndex(i), /*animate=*/false);
+    }
+  }
+}
+
+void TaskManagerView::AddAccelerators() {
   AddAccelerator(ui::Accelerator(ui::VKEY_W, ui::EF_CONTROL_DOWN));
   AddAccelerator(
       ui::Accelerator(ui::VKEY_W, ui::EF_CONTROL_DOWN | ui::EF_SHIFT_DOWN));

@@ -27,6 +27,7 @@
 #include "ui/views/bubble/bubble_border.h"
 #include "ui/views/bubble/bubble_dialog_delegate_view.h"
 #include "ui/views/bubble/bubble_frame_view.h"
+#include "ui/views/bubble/classic_bubble_border.h"
 #include "ui/views/buildflags.h"
 #include "ui/views/controls/button/md_text_button.h"
 #include "ui/views/layout/layout_provider.h"
@@ -152,7 +153,15 @@ Widget::InitParams DialogDelegate::GetDialogWidgetInitParams(
     dialog->params_.custom_frame &= CanSupportCustomFrame(parent);
   }
 
-  if (!dialog || dialog->use_custom_frame()) {
+#if BUILDFLAG(IS_WIN)
+  if (dialog && dialog->use_custom_frame()) {
+    dialog->params_.windows_frame = true;
+    // A window of its own, also when it belongs to a tab.
+    dialog->set_use_desktop_widget_override(true);
+  }
+#endif
+
+  if (!dialog || (dialog->use_custom_frame() && !dialog->has_windows_frame())) {
     params.opacity = Widget::InitParams::WindowOpacity::kTranslucent;
     params.remove_standard_frame = true;
 #if !BUILDFLAG(IS_MAC)
@@ -633,8 +642,8 @@ int DialogDelegate::GetCornerRadius() const {
   if (params_.corner_radius) {
     return *params_.corner_radius;
   }
-  return LayoutProvider::Get()->GetCornerRadiusMetric(
-      views::ShapeContextTokens::kDialogRadius);
+  // 156 originally: GetCornerRadiusMetric(ShapeContextTokens::kDialogRadius).
+  return ClassicBubbleBorder::GetCornerRadius();
 }
 
 std::unique_ptr<View> DialogDelegate::DisownFootnoteView() {

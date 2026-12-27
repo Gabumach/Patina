@@ -49,7 +49,8 @@ class SubtleNotificationView : public views::View {
   // Creates a Widget containing a SubtleNotificationView.
   static views::Widget* CreatePopupWidget(
       gfx::NativeView parent_view,
-      std::unique_ptr<SubtleNotificationView> view);
+      std::unique_ptr<SubtleNotificationView> view,
+      bool accept_events = false);
 
   std::u16string GetInstructionTextForTest() const;
 

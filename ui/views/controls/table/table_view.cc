@@ -50,6 +50,7 @@
 #include "ui/views/controls/focus_ring.h"
 #include "ui/views/controls/highlight_path_generator.h"
 #include "ui/views/controls/scroll_view.h"
+#include "ui/views/controls/table/classic_list.h"
 #include "ui/views/controls/table/table_grouper.h"
 #include "ui/views/controls/table/table_header.h"
 #include "ui/views/controls/table/table_utils.h"
@@ -1438,6 +1439,10 @@ void TableView::OnPaintImpl(gfx::Canvas* canvas) {
       const gfx::Rect cell_bounds = GetCellBounds(i, j);
       gfx::Rect text_bounds = cell_bounds;
       text_bounds.Inset(gfx::Insets::VH(0, cell_margin));
+      if (table_style().windows_list) {
+        text_bounds.set_width(cell_bounds.width() - classic_list::kLeftPadding -
+                              classic_list::kRightPadding);
+      }
 
       // Provide space for the grouping indicator, but draw it separately.
       if (j == 0 && grouper_ && grouper_visible_) {
@@ -1502,6 +1507,17 @@ void TableView::OnPaintImpl(gfx::Canvas* canvas) {
                    i, j);
       }
     }
+    if (table_style().windows_list) {
+      bool line_below = true;
+      if (grouper_) {
+        GroupRange group;
+        grouper_->GetGroupRange(model_index, &group);
+        line_below = model_index + 1 == group.start + group.length;
+      }
+      const VisibleColumn& last = visible_columns_.back();
+      classic_list::PaintRowLines(canvas, GetRowBounds(i), last.x + last.width,
+                                  line_below);
+    }
   }
 
   if (!grouper_ || !grouper_visible_ || region.min_column > 0) {
@@ -1538,11 +1554,17 @@ void TableView::OnPaintImpl(gfx::Canvas* canvas) {
 }
 
 int TableView::GetCellMargin() const {
+  if (table_style_.windows_list) {
+    return classic_list::kLeftPadding;
+  }
   return LayoutProvider::Get()->GetDistanceMetric(
       DISTANCE_TABLE_CELL_HORIZONTAL_MARGIN);
 }
 
 int TableView::GetCellElementSpacing() const {
+  if (table_style_.windows_list) {
+    return classic_list::kIconSpacing;
+  }
   return LayoutProvider::Get()->GetDistanceMetric(
       DISTANCE_RELATED_LABEL_HORIZONTAL);
 }
@@ -2297,6 +2319,12 @@ void TableView::InstallFocusRing() {
 
   FocusRing::Install(this);
   FocusRing* focus_ring = views::FocusRing::Get(this);
+  if (table_style().windows_list) {
+    // The colored row is enough.
+    focus_ring->SetHasFocusPredicate(
+        base::BindRepeating([](const View* view) { return false; }));
+    return;
+  }
   if (table_style().inset_focus_ring) {
     focus_ring->SetOutsetFocusRingDisabled(true);
     focus_ring->SetHaloInset(0);
@@ -2669,6 +2697,9 @@ void TableView::SetHeaderStyle(const TableHeaderStyle& style) {
 
 void TableView::SetTableStyle(const TableStyle& style) {
   table_style_ = style;
+  if (style.windows_list) {
+    row_height_ = classic_list::kRowHeight;
+  }
 
   // Reinstall the Focus Ring since TableStyle has influence on its appearance.
   InstallFocusRing();

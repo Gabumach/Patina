@@ -31,7 +31,9 @@ namespace views {
 
 namespace {
 constexpr int kFocusRingRadius = 16;
+#if !BUILDFLAG(IS_WIN)
 constexpr int kRadioButtonIconDipSizeCr2023 = 20;
+#endif
 }  // namespace
 
 RadioButton::RadioButton(const std::u16string& label, int group_id)
@@ -136,8 +138,12 @@ const gfx::VectorIcon& RadioButton::GetVectorIcon() const {
 }
 
 gfx::ImageSkia RadioButton::GetImage(ButtonState for_state) const {
+#if BUILDFLAG(IS_WIN)
+  return GetClassicImage(/*is_radio=*/true, for_state);
+#else
   return gfx::CreateVectorIcon(GetVectorIcon(), kRadioButtonIconDipSizeCr2023,
                                GetIconImageColor(GetIconState(for_state)));
+#endif
 }
 
 SkPath RadioButton::GetFocusRingPath() const {

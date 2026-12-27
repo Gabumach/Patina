@@ -115,6 +115,10 @@
 #include "ui/views/touchui/touch_selection_controller_impl.h"
 #endif
 
+#if BUILDFLAG(IS_WIN)
+#include "ui/views/win/classic_theme_part.h"
+#endif
+
 namespace views {
 namespace {
 
@@ -238,6 +242,11 @@ Textfield::Textfield()
                                                 GetCornerRadius());
   FocusRing::Install(this);
   FocusRing::Get(this)->SetOutsetFocusRingDisabled(true);
+#if BUILDFLAG(IS_WIN)
+  // Windows' text fields get a blue edge instead.
+  FocusRing::Get(this)->SetHasFocusPredicate(
+      base::BindRepeating([](const View*) { return false; }));
+#endif
   InkDropHost* ink_drop_host =
       InkDrop::Install(this, std::make_unique<views::InkDropHost>(this));
   ink_drop_host->SetMode(InkDropHost::InkDropMode::ON);
@@ -730,6 +739,13 @@ int Textfield::GetBaseline() const {
 gfx::Size Textfield::CalculatePreferredSize(
     const SizeBounds& available_size) const {
   DCHECK_GE(default_width_in_chars_, minimum_width_in_chars_);
+#if BUILDFLAG(IS_WIN)
+  constexpr int kClassicVerticalPadding = 7;
+  if (use_default_border_) {
+    return gfx::Size(CharsToDips(default_width_in_chars_),
+                     GetFontList().GetHeight() + kClassicVerticalPadding);
+  }
+#endif
   return gfx::Size(
       CharsToDips(default_width_in_chars_),
       LayoutProvider::GetControlHeightForFont(style::CONTEXT_TEXTFIELD,
@@ -2836,8 +2852,15 @@ void Textfield::UpdateBackgroundColor() {
   }
 
   const SkColor color = GetBackgroundColor();
+#if BUILDFLAG(IS_WIN)
+  SetBackground(use_default_border_ ? CreateSolidBackground(color)
+                                    : CreateBackgroundFromPainter(
+                                          Painter::CreateSolidRoundRectPainter(
+                                              color, GetCornerRadius())));
+#else
   SetBackground(CreateBackgroundFromPainter(
       Painter::CreateSolidRoundRectPainter(color, GetCornerRadius())));
+#endif
   // Disable subpixel rendering when the background color is not opaque because
   // it draws incorrect colors around the glyphs in that case.
   // See crbug.com/115198
@@ -2855,6 +2878,10 @@ void Textfield::UpdateDefaultBorder() {
     return;
   }
 
+#if BUILDFLAG(IS_WIN)
+  // Chrome 5: views::Textfield, a text field of Windows.
+  View::SetBorder(CreateClassicTextfieldBorder(extra_insets_, invalid_));
+#else
   auto border_color_id = ui::kColorTextfieldOutline;
   if (invalid_) {
     border_color_id = ui::kColorTextfieldOutlineInvalid;
@@ -2876,6 +2903,7 @@ void Textfield::UpdateDefaultBorder() {
 
   border->SetCornerRadius(GetCornerRadius());
   View::SetBorder(std::move(border));
+#endif
 }
 
 void Textfield::UpdateSelectionTextColor() {

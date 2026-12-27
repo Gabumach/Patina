@@ -13,6 +13,8 @@
 #include "ui/views/accessible_pane_view.h"
 #include "ui/views/view_targeter_delegate.h"
 
+class ClassicInfoBarArrows;
+
 // The views-specific implementation of InfoBarContainer.
 class InfoBarContainerView : public views::AccessiblePaneView,
                              public infobars::InfoBarContainerWithPriority {
@@ -31,6 +33,10 @@ class InfoBarContainerView : public views::AccessiblePaneView,
   void Layout(PassKey) override;
   gfx::Size CalculatePreferredSize(
       const views::SizeBounds& available_size) const override;
+  void OnBoundsChanged(const gfx::Rect& previous_bounds) override;
+
+  // Chrome 25: the icon that the arrow of a bar points at.
+  void SetClassicArrowTarget(views::View* target);
 
   // InfobarContainer:
   void PlatformSpecificAddInfoBar(infobars::InfoBar* infobar,
@@ -40,10 +46,11 @@ class InfoBarContainerView : public views::AccessiblePaneView,
   void PlatformSpecificInfoBarShown(infobars::InfoBar* infobar) override;
 
  private:
-  // This view draws the shadow over the web contents below the
-  // lowest infobar. A separate view with a layer is used so it can
-  // draw outside the bounds of |this|.
-  raw_ptr<views::View> content_shadow_ = nullptr;
+  void RepaintClassicBars();
+
+  // Draws the arrows on top of the bars. A separate view with a layer is used
+  // so it can draw outside the bounds of |this|.
+  raw_ptr<ClassicInfoBarArrows> classic_arrows_ = nullptr;
 
   // True when the focused view was inside this container at the moment an
   // infobar removal started. Used to restore focus back to the infobar region

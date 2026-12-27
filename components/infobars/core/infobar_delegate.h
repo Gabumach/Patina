@@ -213,6 +213,10 @@ class InfoBarDelegate {
     FORMS_AI_PRIVATE_INFERENCE_INFOBAR_DELEGATE_IOS = 138,
     PASSWORD_SAVED_INFOBAR_DELEGATE_IOS = 139,
     CONTEXTUAL_CUE_INFOBAR_DELEGATE_IOS = 140,
+
+    // Ours, see classic_question_bar.h. Far from the others, which grow.
+    CLASSIC_LOCATION_INFOBAR_DELEGATE = 10000,
+    CLASSIC_QUESTION_INFOBAR_DELEGATE = 10001,
   };
   // LINT.ThenChange(//tools/metrics/histograms/metadata/browser/enums.xml:InfoBarIdentifier)
 

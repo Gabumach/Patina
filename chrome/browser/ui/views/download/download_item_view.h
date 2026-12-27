@@ -39,6 +39,8 @@
 #include "ui/views/controls/button/button.h"
 #include "ui/views/view.h"
 
+class ClassicDownloadLook;
+class ClassicNativeButton;
 class DownloadShelfView;
 
 namespace content {
@@ -55,7 +57,6 @@ namespace views {
 class Button;
 class ImageButton;
 class Label;
-class MdTextButton;
 class StyledLabel;
 }  // namespace views
 
@@ -237,7 +238,7 @@ class DownloadItemView : public views::View,
 #else
   static constexpr int kButtonsCount = 4;
 #endif  // BUILDFLAG(ENTERPRISE_CONTENT_ANALYSIS)
-  std::array<raw_ptr<views::MdTextButton>, kButtonsCount> buttons() const;
+  std::array<raw_ptr<ClassicNativeButton>, kButtonsCount> buttons() const;
 
   // The model controlling this object's state.
   const DownloadUIModel::DownloadUIModelPtr model_;
@@ -279,12 +280,15 @@ class DownloadItemView : public views::View,
   raw_ptr<views::StyledLabel> warning_label_;
   raw_ptr<views::StyledLabel> deep_scanning_label_;
 
-  raw_ptr<views::MdTextButton> open_now_button_;
-  raw_ptr<views::MdTextButton> save_button_;
-  raw_ptr<views::MdTextButton> discard_button_;
-  raw_ptr<views::MdTextButton> scan_button_;
-  raw_ptr<views::MdTextButton> review_button_;
+  raw_ptr<ClassicNativeButton> open_now_button_;
+  raw_ptr<ClassicNativeButton> save_button_;
+  raw_ptr<ClassicNativeButton> discard_button_;
+  raw_ptr<ClassicNativeButton> scan_button_;
+  raw_ptr<ClassicNativeButton> review_button_;
   raw_ptr<views::ImageButton> dropdown_button_;
+
+  // Chrome 5: draws all of the above except the warnings' texts and buttons.
+  std::unique_ptr<ClassicDownloadLook> classic_look_;
 
   // Whether the dropdown is currently pressed.
   bool dropdown_pressed_ = false;

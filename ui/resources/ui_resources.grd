@@ -68,6 +68,33 @@
         <structure type="chrome_scaled_image" name="IDR_TOUCH_DRAG_TIP_LINK" file="common/drag_tip_link.png" />
         <structure type="chrome_scaled_image" name="IDR_TOUCH_DRAG_TIP_NODROP" file="common/drag_tip_nodrop.png" />
       </if>
+      <if expr="toolkit_views">
+        <!-- The border of old bubbles, classic_bubble_border.cc. -->
+        <structure type="chrome_scaled_image" name="IDR_CLASSIC_BUBBLE_ARROW_BOTTOM" file="classic/5/bubble_arrow_bottom.png" />
+        <structure type="chrome_scaled_image" name="IDR_CLASSIC_BUBBLE_ARROW_LEFT" file="classic/5/bubble_arrow_left.png" />
+        <structure type="chrome_scaled_image" name="IDR_CLASSIC_BUBBLE_ARROW_RIGHT" file="classic/5/bubble_arrow_right.png" />
+        <structure type="chrome_scaled_image" name="IDR_CLASSIC_BUBBLE_ARROW_TOP" file="classic/5/bubble_arrow_top.png" />
+        <structure type="chrome_scaled_image" name="IDR_CLASSIC_BUBBLE_BOTTOM" file="classic/5/bubble_bottom.png" />
+        <structure type="chrome_scaled_image" name="IDR_CLASSIC_BUBBLE_BOTTOM_LEFT" file="classic/5/bubble_bottom_left.png" />
+        <structure type="chrome_scaled_image" name="IDR_CLASSIC_BUBBLE_BOTTOM_RIGHT" file="classic/5/bubble_bottom_right.png" />
+        <structure type="chrome_scaled_image" name="IDR_CLASSIC_BUBBLE_LEFT" file="classic/5/bubble_left.png" />
+        <structure type="chrome_scaled_image" name="IDR_CLASSIC_BUBBLE_RIGHT" file="classic/5/bubble_right.png" />
+        <structure type="chrome_scaled_image" name="IDR_CLASSIC_BUBBLE_TOP" file="classic/5/bubble_top.png" />
+        <structure type="chrome_scaled_image" name="IDR_CLASSIC_BUBBLE_TOP_LEFT" file="classic/5/bubble_top_left.png" />
+        <structure type="chrome_scaled_image" name="IDR_CLASSIC_BUBBLE_TOP_RIGHT" file="classic/5/bubble_top_right.png" />
+        <structure type="chrome_scaled_image" name="IDR_ERA25_BUBBLE_ARROW_BOTTOM" file="classic/25/bubble_arrow_bottom.png" />
+        <structure type="chrome_scaled_image" name="IDR_ERA25_BUBBLE_ARROW_LEFT" file="classic/25/bubble_arrow_left.png" />
+        <structure type="chrome_scaled_image" name="IDR_ERA25_BUBBLE_ARROW_RIGHT" file="classic/25/bubble_arrow_right.png" />
+        <structure type="chrome_scaled_image" name="IDR_ERA25_BUBBLE_ARROW_TOP" file="classic/25/bubble_arrow_top.png" />
+        <structure type="chrome_scaled_image" name="IDR_ERA25_BUBBLE_BOTTOM" file="classic/25/bubble_bottom.png" />
+        <structure type="chrome_scaled_image" name="IDR_ERA25_BUBBLE_BOTTOM_LEFT" file="classic/25/bubble_bottom_left.png" />
+        <structure type="chrome_scaled_image" name="IDR_ERA25_BUBBLE_BOTTOM_RIGHT" file="classic/25/bubble_bottom_right.png" />
+        <structure type="chrome_scaled_image" name="IDR_ERA25_BUBBLE_LEFT" file="classic/25/bubble_left.png" />
+        <structure type="chrome_scaled_image" name="IDR_ERA25_BUBBLE_RIGHT" file="classic/25/bubble_right.png" />
+        <structure type="chrome_scaled_image" name="IDR_ERA25_BUBBLE_TOP" file="classic/25/bubble_top.png" />
+        <structure type="chrome_scaled_image" name="IDR_ERA25_BUBBLE_TOP_LEFT" file="classic/25/bubble_top_left.png" />
+        <structure type="chrome_scaled_image" name="IDR_ERA25_BUBBLE_TOP_RIGHT" file="classic/25/bubble_top_right.png" />
+      </if>
     </structures>
   </release>
 </grit>

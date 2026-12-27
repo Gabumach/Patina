@@ -16,6 +16,7 @@
 #include "chrome/browser/ui/ui_features.h"
 #include "chrome/browser/ui/views/chrome_layout_provider.h"
 #include "chrome/browser/ui/views/chrome_typography.h"
+#include "chrome/browser/ui/views/infobars/classic_infobar.h"
 #include "chrome/browser/ui/views/screen_sharing_util.h"
 #include "components/infobars/content/content_infobar_manager.h"
 #include "extensions/common/constants.h"
@@ -34,9 +35,6 @@
 
 namespace {
 using InteractionWithControls = GetDisplayMediaUserInteractionWithControls;
-constexpr auto kCapturedSurfaceControlIndicatorButtonInsets =
-    gfx::Insets::VH(4, 8);
-constexpr auto kRefreshButtonInsets = gfx::Insets::VH(6, 12);
 url::Origin GetOriginFromId(content::GlobalRenderFrameHostId rfh_id) {
   content::RenderFrameHost* rfh = content::RenderFrameHost::FromID(rfh_id);
   if (!rfh) {
@@ -71,26 +69,16 @@ TabSharingInfoBar::TabSharingInfoBar(
           .WithWeight(1));
 
   const int buttons = delegate_ptr->GetButtons();
+  // 156 originally: MdTextButtons, the first one blue.
   const auto create_button =
       [&](TabSharingInfoBarDelegate::TabSharingInfoBarButton type,
-          void (TabSharingInfoBar::*click_function)(),
-          int button_context = views::style::CONTEXT_BUTTON_MD) {
-        const bool use_text_color_for_icon =
-            type != TabSharingInfoBarDelegate::kCapturedSurfaceControlIndicator;
+          void (TabSharingInfoBar::*click_function)()) {
         auto* button =
-            AddContentChildView(std::make_unique<views::MdTextButton>(
+            AddContentChildView(std::make_unique<ClassicInfoBarButton>(
                 base::BindRepeating(click_function, base::Unretained(this)),
-                delegate_ptr->GetButtonLabel(type), button_context,
-                use_text_color_for_icon));
-
-        button->SetCustomPadding(kRefreshButtonInsets);
-
+                delegate_ptr->GetButtonLabel(type)));
         button->SetProperty(views::kCrossAxisAlignmentKey,
                             views::LayoutAlignment::kCenter);
-        const bool is_default_button =
-            type == buttons || type == TabSharingInfoBarDelegate::kStop;
-        button->SetStyle(is_default_button ? ui::ButtonStyle::kProminent
-                                           : ui::ButtonStyle::kTonal);
         button->SetImageModel(views::Button::STATE_NORMAL,
                               delegate_ptr->GetButtonImage(type));
         button->SetEnabled(delegate_ptr->IsButtonEnabled(type));
@@ -101,8 +89,9 @@ TabSharingInfoBar::TabSharingInfoBar(
   if (buttons & TabSharingInfoBarDelegate::kStop) {
     stop_button_ = create_button(TabSharingInfoBarDelegate::kStop,
                                  &TabSharingInfoBar::StopButtonPressed);
-    stop_button_->SetProperty(views::kMarginsKey,
-                              gfx::Insets::TLBR(0, 12, 0, 0));
+    stop_button_->SetProperty(
+        views::kMarginsKey,
+        gfx::Insets::TLBR(0, kClassicInfoBarEndOfLabelSpacing, 0, 0));
   }
 
   if (buttons & TabSharingInfoBarDelegate::kShareThisTabInstead) {
@@ -111,7 +100,7 @@ TabSharingInfoBar::TabSharingInfoBar(
                       &TabSharingInfoBar::ShareThisTabInsteadButtonPressed);
 
     bool has_stop_button = (buttons & TabSharingInfoBarDelegate::kStop);
-    int left_margin = has_stop_button ? 8 : 0;
+    int left_margin = has_stop_button ? kClassicInfoBarButtonSpacing : 0;
     share_this_tab_instead_button_->SetProperty(
         views::kMarginsKey, gfx::Insets::TLBR(0, left_margin, 0, 0));
   }
@@ -119,18 +108,11 @@ TabSharingInfoBar::TabSharingInfoBar(
   if (buttons & TabSharingInfoBarDelegate::kCapturedSurfaceControlIndicator) {
     csc_indicator_button_ = create_button(
         TabSharingInfoBarDelegate::kCapturedSurfaceControlIndicator,
-        &TabSharingInfoBar::OnCapturedSurfaceControlActivityIndicatorPressed,
-        CONTEXT_OMNIBOX_PRIMARY);
-    csc_indicator_button_->SetStyle(ui::ButtonStyle::kDefault);
-    csc_indicator_button_->SetCornerRadius(
-        GetLayoutConstant(LayoutConstant::kToolbarCornerRadius));
-    csc_indicator_button_->SetCustomPadding(
-        kCapturedSurfaceControlIndicatorButtonInsets);
-    csc_indicator_button_->SetTextColor(
-        views::Button::ButtonState::STATE_NORMAL, ui::kColorSysOnSurface);
+        &TabSharingInfoBar::OnCapturedSurfaceControlActivityIndicatorPressed);
 
-    csc_indicator_button_->SetProperty(views::kMarginsKey,
-                                       gfx::Insets::TLBR(0, 12, 0, 0));
+    csc_indicator_button_->SetProperty(
+        views::kMarginsKey,
+        gfx::Insets::TLBR(0, kClassicInfoBarEndOfLabelSpacing, 0, 0));
     csc_indicator_button_->SetProperty(views::kCrossAxisAlignmentKey,
                                        views::LayoutAlignment::kCenter);
   }

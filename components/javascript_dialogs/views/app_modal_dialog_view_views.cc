@@ -7,6 +7,7 @@
 #include "base/strings/utf_string_conversions.h"
 #include "build/build_config.h"
 #include "components/javascript_dialogs/app_modal_dialog_controller.h"
+#include "components/javascript_dialogs/core/dialog_util.h"
 #include "components/strings/grit/components_strings.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/mojom/dialog_button.mojom.h"
@@ -68,6 +69,20 @@ AppModalDialogViewViews::AppModalDialogViewViews(
             controller_->is_reload()
                 ? IDS_BEFORERELOAD_MESSAGEBOX_OK_BUTTON_LABEL
                 : IDS_BEFOREUNLOAD_MESSAGEBOX_OK_BUTTON_LABEL));
+    if (util::UseClassicWords()) {
+      DialogDelegate::SetButtonLabel(
+          ui::mojom::DialogButton::kOk,
+          l10n_util::GetStringUTF16(
+              controller_->is_reload()
+                  ? IDS_CLASSIC_BEFORERELOAD_MESSAGEBOX_OK_BUTTON_LABEL
+                  : IDS_CLASSIC_BEFOREUNLOAD_MESSAGEBOX_OK_BUTTON_LABEL));
+      DialogDelegate::SetButtonLabel(
+          ui::mojom::DialogButton::kCancel,
+          l10n_util::GetStringUTF16(
+              controller_->is_reload()
+                  ? IDS_CLASSIC_BEFORERELOAD_MESSAGEBOX_CANCEL_BUTTON_LABEL
+                  : IDS_CLASSIC_BEFOREUNLOAD_MESSAGEBOX_CANCEL_BUTTON_LABEL));
+    }
   }
 }
 

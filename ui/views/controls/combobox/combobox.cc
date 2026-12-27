@@ -54,6 +54,10 @@
 #include "ui/views/view_utils.h"
 #include "ui/views/widget/widget.h"
 
+#if BUILDFLAG(IS_WIN)
+#include "ui/views/win/classic_theme_part.h"
+#endif
+
 namespace views {
 
 namespace {
@@ -147,6 +151,12 @@ Combobox::Combobox(ui::ComboboxModel* model) {
 
   FocusRing::Install(this);
   views::FocusRing::Get(this)->SetOutsetFocusRingDisabled(true);
+#if BUILDFLAG(IS_WIN)
+  views::FocusRing::Get(this)->SetHasFocusPredicate(
+      base::BindRepeating([](const View*) { return false; }));
+  // The button on top gets the mouse.
+  SetNotifyEnterExitOnChild(true);
+#endif
 
   arrow_button_ =
       AddChildView(std::make_unique<TransparentButton>(base::BindRepeating(
@@ -154,7 +164,11 @@ Combobox::Combobox(ui::ComboboxModel* model) {
 
   // TODO(crbug.com/40250124): This setter should be removed and the behavior
   // made default when ChromeRefresh2023 is finalized.
+#if BUILDFLAG(IS_WIN)
+  InkDrop::Get(arrow_button_)->SetMode(InkDropHost::InkDropMode::OFF);
+#else
   SetEventHighlighting(true);
+#endif
   enabled_changed_subscription_ =
       AddEnabledInViewsSubtreeChangedCallback(base::BindRepeating(
           [](Combobox* combobox) {
@@ -310,9 +324,13 @@ void Combobox::SetForegroundTextStyle(style::TextStyle text_style) {
 }
 
 void Combobox::SetEventHighlighting(bool should_highlight) {
+#if BUILDFLAG(IS_WIN)
+  return;
+#else
   should_highlight_ = should_highlight;
   AsViewClass<TransparentButton>(arrow_button_)
       ->UpdateInkDrop(should_highlight);
+#endif
 }
 
 void Combobox::SetSizeToLargestLabel(bool size_to_largest_label) {
@@ -492,6 +510,15 @@ bool Combobox::OnKeyPressed(const ui::KeyEvent& e) {
 }
 
 void Combobox::OnPaint(gfx::Canvas* canvas) {
+#if BUILDFLAG(IS_WIN)
+  // Chrome 5: views::Combobox, a list of Windows. Without the arrow it isn't
+  // one.
+  if (should_show_arrow_) {
+    PaintClassicCombobox(canvas, *this, IsMenuRunning());
+    PaintIconAndText(canvas);
+    return;
+  }
+#endif
   OnPaintBackground(canvas);
   PaintIconAndText(canvas);
   OnPaintBorder(canvas);
@@ -656,7 +683,9 @@ void Combobox::PaintIconAndText(gfx::Canvas* canvas) {
     arrow_bounds.ClampToCenteredSize(ComboboxArrowSize());
     AdjustBoundsForRTLUI(&arrow_bounds);
 
+#if !BUILDFLAG(IS_WIN)
     PaintComboboxArrow(text_color, arrow_bounds, canvas);
+#endif
   }
 }
 

@@ -12,16 +12,19 @@
 
 #include "chrome/browser/ui/color/chrome_color_id.h"
 #include "chrome/browser/ui/views/chrome_layout_provider.h"
+#include "chrome/browser/ui/views/chrome_typography.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
+#include "chrome/browser/ui/views/infobars/classic_infobar.h"
 #include "chrome/grit/generated_resources.h"
+#include "chrome/grit/theme_resources.h"
 #include "components/infobars/core/infobar_delegate.h"
 #include "components/strings/grit/components_strings.h"
-#include "components/vector_icons/vector_icons.h"
 #include "ui/accessibility/ax_enums.mojom.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
-#include "ui/base/ui_base_features.h"
+#include "ui/base/resource/resource_bundle.h"
 #include "ui/base/window_open_disposition_utils.h"
+#include "ui/classic/classic_era.h"
 #include "ui/compositor/layer.h"
 #include "ui/gfx/canvas.h"
 #include "ui/gfx/color_utils.h"
@@ -32,7 +35,6 @@
 #include "ui/views/background.h"
 #include "ui/views/border.h"
 #include "ui/views/controls/button/image_button.h"
-#include "ui/views/controls/button/image_button_factory.h"
 #include "ui/views/controls/highlight_path_generator.h"
 #include "ui/views/controls/image_view.h"
 #include "ui/views/controls/label.h"
@@ -61,7 +63,6 @@ template void InfoBarView::AssignLabelDetails(views::Link*) const;
 // Helpers --------------------------------------------------------------------
 
 namespace {
-const int kInfobarIconSize = 24;
 int GetElementSpacing() {
   return ChromeLayoutProvider::Get()->GetDistanceMetric(
       views::DISTANCE_UNRELATED_INFOBAR_CONTAINER_HORIZONTAL);
@@ -102,10 +103,8 @@ InfoBarView::InfoBarView(std::unique_ptr<infobars::InfoBarDelegate> delegate)
   SetPaintToLayer();
   layer()->SetMasksToBounds(true);
 
-  SetBackground(views::CreateSolidBackground(kColorInfoBarBackground));
-
-  const int kRefreshMargin = ChromeLayoutProvider::Get()->GetDistanceMetric(
-      views::DISTANCE_UNRELATED_CONTROL_HORIZONTAL);
+  // 156 originally: one color, kColorInfoBarBackground.
+  SetBackground(CreateClassicInfoBarBackground(GetIdentifier()));
 
   const views::FlexSpecification kSpacerFlex =
       views::FlexSpecification(views::MinimumFlexSizeRule::kScaleToZero,
@@ -120,7 +119,7 @@ InfoBarView::InfoBarView(std::unique_ptr<infobars::InfoBarDelegate> delegate)
   auto* layout = SetLayoutManager(std::make_unique<views::FlexLayout>());
   layout->SetOrientation(views::LayoutOrientation::kHorizontal)
       .SetCrossAxisAlignment(views::LayoutAlignment::kCenter)
-      .SetInteriorMargin(gfx::Insets::VH(0, kRefreshMargin));
+      .SetInteriorMargin(gfx::Insets::VH(0, kClassicInfoBarEdgePadding));
 
   // Add a balancer for elements for centered layout.
   left_balancer_ = AddChildView(std::make_unique<views::View>());
@@ -132,16 +131,18 @@ InfoBarView::InfoBarView(std::unique_ptr<infobars::InfoBarDelegate> delegate)
                                views::MaximumFlexSizeRule::kPreferred)
           .WithWeight(1));
   left_balancer_->SetPreferredSize(gfx::Size(0, 1));
+  // Chrome 5: everything starts at the left. 156 centers it with these two.
+  left_balancer_->SetVisible(false);
 
   // Add a spacer for centered layout.
   auto* primary_space = AddChildView(std::make_unique<views::View>());
   primary_space->SetProperty(views::kFlexBehaviorKey, kSpacerFlex);
+  primary_space->SetVisible(false);
 
-  const ui::ImageModel& image = this->delegate()->GetIcon();
+  const ui::ImageModel image = GetClassicInfoBarIcon(*this->delegate());
   if (!image.IsEmpty()) {
     icon_ = new views::ImageView;
     icon_->SetImage(image);
-    icon_->SetImageSize(gfx::Size(kInfobarIconSize, kInfobarIconSize));
     icon_->SizeToPreferredSize();
     icon_->SetProperty(
         views::kMarginsKey,
@@ -152,12 +153,9 @@ InfoBarView::InfoBarView(std::unique_ptr<infobars::InfoBarDelegate> delegate)
 
     // Set the flex property for icon.
     // Add margin between icon and content for flex layout.
-    icon_->SetProperty(
-        views::kMarginsKey,
-        std::make_unique<gfx::Insets>(gfx::Insets::TLBR(
-            0, 0, 0,
-            ChromeLayoutProvider::Get()->GetDistanceMetric(
-                DISTANCE_INFOBAR_HORIZONTAL_ICON_LABEL_PADDING))));
+    icon_->SetProperty(views::kMarginsKey,
+                       std::make_unique<gfx::Insets>(gfx::Insets::TLBR(
+                           0, 0, 0, kClassicInfoBarIconLabelSpacing)));
   }
 
   // Create the content container for flex layout.
@@ -168,6 +166,11 @@ InfoBarView::InfoBarView(std::unique_ptr<infobars::InfoBarDelegate> delegate)
       views::FlexSpecification(views::MinimumFlexSizeRule::kScaleToZero,
                                views::MaximumFlexSizeRule::kPreferred)
           .WithWeight(0));
+  if (!icon_) {
+    content_container_->SetProperty(
+        views::kMarginsKey,
+        gfx::Insets::TLBR(0, classic::Numbers().info_bar_no_icon_indent, 0, 0));
+  }
 
   // Add the second spacer and the right-side container.
   right_spacer_ = AddChildView(std::make_unique<views::View>());
@@ -180,19 +183,15 @@ InfoBarView::InfoBarView(std::unique_ptr<infobars::InfoBarDelegate> delegate)
   auto* right_layout = right_side_container_->SetLayoutManager(
       std::make_unique<views::FlexLayout>());
   right_layout->SetOrientation(views::LayoutOrientation::kHorizontal)
-      .SetCrossAxisAlignment(views::LayoutAlignment::kEnd);
+      .SetCrossAxisAlignment(views::LayoutAlignment::kCenter);
   right_side_container_->SetProperty(views::kFlexBehaviorKey, kRigidFlex);
 
   if (this->delegate()->IsCloseable()) {
-    auto close_button = views::CreateVectorImageButton(base::BindRepeating(
-        &InfoBarView::CloseButtonPressed, base::Unretained(this)));
-    views::SetImageFromVectorIconWithColor(
-        close_button.get(),
-        features::IsRoundedIconsEnabled()
-            ? vector_icons::kCloseIcon
-            : vector_icons::kCloseChromeRefreshOldIcon,
-        {kColorInfoBarButtonIcon, kColorInfoBarForeground,
-         kColorInfoBarButtonIconHovered});
+    // 156 originally: CreateVectorImageButton(). OnThemeChanged() sets the
+    // pictures.
+    auto close_button =
+        std::make_unique<views::ImageButton>(base::BindRepeating(
+            &InfoBarView::CloseButtonPressed, base::Unretained(this)));
     close_button->SetTooltipText(l10n_util::GetStringUTF16(IDS_ACCNAME_CLOSE));
     close_button->SetProperty(views::kElementIdentifierKey,
                               kDismissButtonElementId);
@@ -203,13 +202,12 @@ InfoBarView::InfoBarView(std::unique_ptr<infobars::InfoBarDelegate> delegate)
           right_side_container_->AddChildView(std::move(close_button));
       close_button_->SetProperty(views::kFlexBehaviorKey, kRigidFlex);
       close_button_->SetProperty(
-          views::kMarginsKey, std::make_unique<gfx::Insets>(
-                                  gfx::Insets::TLBR(0, kRefreshMargin, 0, 0)));
+          views::kMarginsKey, std::make_unique<gfx::Insets>(gfx::Insets::TLBR(
+                                  0, kClassicInfoBarCloseButtonSpacing, 0, 0)));
     }
     InstallCircleHighlightPathGenerator(close_button_);
   }
-  SetTargetHeight(
-      ChromeLayoutProvider::Get()->GetDistanceMetric(DISTANCE_INFOBAR_HEIGHT));
+  SetTargetHeight(classic::Numbers().info_bar_height);
 
   GetViewAccessibility().SetRole(ax::mojom::Role::kAlertDialog);
   GetViewAccessibility().SetName(l10n_util::GetStringUTF8(IDS_ACCNAME_INFOBAR));
@@ -284,7 +282,19 @@ void InfoBarView::OnThemeChanged() {
   delegate()->set_dark_mode(color_utils::IsDark(
       GetColorProvider()->GetColor(kColorInfoBarBackground)));
   if (icon_) {
-    icon_->SetImage(delegate()->GetIcon());
+    icon_->SetImage(GetClassicInfoBarIcon(*delegate()));
+  }
+  if (close_button_) {
+    const auto picture = [](int id) {
+      return ui::ImageModel::FromImageSkia(
+          *ui::ResourceBundle::GetSharedInstance().GetImageSkiaNamed(id));
+    };
+    close_button_->SetImageModel(views::Button::STATE_NORMAL,
+                                 picture(IDR_CLOSE_BAR));
+    close_button_->SetImageModel(views::Button::STATE_HOVERED,
+                                 picture(IDR_CLOSE_BAR_H));
+    close_button_->SetImageModel(views::Button::STATE_PRESSED,
+                                 picture(IDR_CLOSE_BAR_P));
   }
 }
 
@@ -301,8 +311,7 @@ void InfoBarView::OnWillChangeFocus(View* focused_before, View* focused_now) {
 
 std::unique_ptr<views::Label> InfoBarView::CreateLabel(
     const std::u16string& text) const {
-  auto label = std::make_unique<views::Label>(
-      text, views::style::CONTEXT_DIALOG_BODY_TEXT);
+  auto label = std::make_unique<views::Label>(text, CONTEXT_CLASSIC_INFO_BAR);
   label->SetBackgroundColor(kColorInfoBarBackground);
   label->SetEnabledColor(kColorInfoBarForeground);
   label->SetAutoColorReadabilityEnabled(false);
@@ -313,8 +322,10 @@ std::unique_ptr<views::Label> InfoBarView::CreateLabel(
 std::unique_ptr<views::StyledLabel> InfoBarView::CreateStyledLabel(
     const std::u16string& text) const {
   auto label = std::make_unique<views::StyledLabel>();
+  // 156 originally: the dark gray of its other texts.
+  label->SetDefaultEnabledColorId(kColorInfoBarForeground);
   label->SetText(text);
-  label->SetTextContext(views::style::CONTEXT_DIALOG_BODY_TEXT);
+  label->SetTextContext(CONTEXT_CLASSIC_INFO_BAR);
   label->SetDisplayedOnBackgroundColor(kColorInfoBarBackground);
   AssignLabelDetails(label.get());
   return label;
@@ -323,9 +334,10 @@ std::unique_ptr<views::StyledLabel> InfoBarView::CreateStyledLabel(
 std::unique_ptr<views::Link> InfoBarView::CreateLink(
     const std::u16string& text,
     const std::optional<std::u16string>& accessible_text) {
-  auto link = std::make_unique<views::Link>(
-      text, views::style::CONTEXT_DIALOG_BODY_TEXT);
+  auto link = std::make_unique<views::Link>(text, CONTEXT_CLASSIC_INFO_BAR);
   link->SetBackgroundColor(kColorInfoBarBackground);
+  link->SetEnabledColor(kClassicInfoBarLinkColor);
+  link->SetForceUnderline(true);
   AssignLabelDetails(link.get());
   link->SetCallback(
       base::BindRepeating(&InfoBarView::LinkClicked, base::Unretained(this)));
@@ -335,6 +347,15 @@ std::unique_ptr<views::Link> InfoBarView::CreateLink(
   }
 
   return link;
+}
+
+void InfoBarView::StretchContent() {
+  content_container_->SetProperty(
+      views::kFlexBehaviorKey,
+      views::FlexSpecification(views::MinimumFlexSizeRule::kScaleToZero,
+                               views::MaximumFlexSizeRule::kUnbounded)
+          .WithWeight(1));
+  right_spacer_->SetVisible(false);
 }
 
 void InfoBarView::AddViewBeforeCloseButton(std::unique_ptr<views::View> view) {

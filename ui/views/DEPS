@@ -16,6 +16,7 @@ include_rules = [
   "+ui/aura",
   "+ui/menus",
   "+ui/base",
+  "+ui/classic",
   "+ui/color",
   "+ui/compositor",
   "+ui/decoration",

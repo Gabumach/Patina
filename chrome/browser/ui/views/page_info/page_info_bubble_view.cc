@@ -16,6 +16,7 @@
 #include "chrome/browser/ui/views/bubble_anchor_util_views.h"
 #include "chrome/browser/ui/views/chrome_layout_provider.h"
 #include "chrome/browser/ui/views/controls/page_switcher_view.h"
+#include "chrome/browser/ui/views/page_info/classic_page_info.h"
 #include "chrome/browser/ui/views/page_info/page_info_bubble_specification.h"
 #include "chrome/browser/ui/views/page_info/page_info_main_view.h"
 #include "chrome/browser/ui/views/page_info/page_info_merchant_trust_content_view.h"
@@ -153,6 +154,11 @@ InternalPageInfoBubbleView::InternalPageInfoBubbleView(
 
   SetTitle(text);
 
+  // Chrome 25: the logo in front of it.
+  SetShowIcon(true);
+  SetIcon(
+      ui::ImageModel::FromImageSkia(classic_page_info::GetInternalPageLogo()));
+
   views::BubbleDialogDelegateView::CreateBubble(this);
 
   SetLayoutManager(std::make_unique<views::BoxLayout>(
@@ -250,6 +256,11 @@ views::BubbleDialogDelegateView* PageInfoBubbleView::CreatePageInfoBubble(
   gfx::NativeView parent_view =
       platform_util::GetViewForWindow(specification->parent_window());
   const GURL& url = specification->url();
+
+  // Chrome 25: a bubble with two tabs.
+  if (auto* bubble = classic_page_info::CreateBubble(*specification)) {
+    return bubble;
+  }
 
   if (ShouldRouteToInternalBubble(url, web_contents)) {
     return new InternalPageInfoBubbleView(anchor, anchor_rect, parent_view,
@@ -415,9 +426,14 @@ void ShowPageInfoDialogImpl(BrowserWindowInterface* browser,
     page_info_bubble_builder.ShowPermissionPage(type.value());
   }
 
+  std::unique_ptr<PageInfoBubbleSpecification> specification =
+      page_info_bubble_builder.Build();
+  // Chrome 5: a window.
+  if (classic_page_info::ShowWindow(*specification)) {
+    return;
+  }
   views::BubbleDialogDelegateView* const bubble =
-      PageInfoBubbleView::CreatePageInfoBubble(
-          page_info_bubble_builder.Build());
+      PageInfoBubbleView::CreatePageInfoBubble(std::move(specification));
   if (configuration.highlighted_element) {
     bubble->SetHighlightedElement(*configuration.highlighted_element);
   }

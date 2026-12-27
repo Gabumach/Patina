@@ -26,6 +26,7 @@
 #include "components/user_education/common/feature_promo/feature_promo_controller.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
+#include "ui/classic/classic_era.h"
 #include "ui/events/event_utils.h"
 #include "ui/gfx/color_utils.h"
 #include "ui/views/accessibility/view_accessibility.h"
@@ -90,6 +91,8 @@ ContentSettingImageView::ContentSettingImageView(
   DCHECK(delegate_);
   SetUpForInOutAnimation();
   image_container_view()->SetFlipCanvasOnPaintForRTLUI(true);
+  // 156 originally: a gray circle behind it when its bubble is open.
+  views::InkDrop::Get(this)->SetMode(views::InkDropHost::InkDropMode::OFF);
 
   UpdateElementIdentifier();
 
@@ -173,7 +176,10 @@ void ContentSettingImageView::Update() {
   // We just ignore this blockage if we're already showing some other string to
   // the user.  If this becomes a problem, we could design some sort of queueing
   // mechanism to show one after the other, but it doesn't seem important now.
-  int string_id = content_setting_image_model_->explanatory_string_id();
+  // Chrome 5 only had the icon.
+  int string_id = classic::Numbers().shows_blocked_text
+                      ? content_setting_image_model_->explanatory_string_id()
+                      : 0;
   if (string_id) {
     // Reset the slide animation so that the label's show/hide animation runs.
     ResetSlideAnimation(false);

@@ -26,7 +26,8 @@ class DownloadItemView;
 
 namespace views {
 class ImageButton;
-class MdTextButton;
+class ImageView;
+class Link;
 }  // namespace views
 
 // DownloadShelfView is a view that contains individual views for each download,
@@ -72,9 +73,6 @@ class DownloadShelfView : public DownloadShelf,
   // it's removed.
   void RemoveDownloadView(views::View* view);
 
-  // Updates |button| according to the active theme.
-  void ConfigureButtonForTheme(views::MdTextButton* button);
-
   DownloadItemView* GetViewOfLastDownloadItemForTesting();
 
  protected:
@@ -106,7 +104,9 @@ class DownloadShelfView : public DownloadShelf,
   std::vector<raw_ptr<DownloadItemView, VectorExperimental>> download_views_;
 
   // Button for showing all downloads (chrome://downloads).
-  raw_ptr<views::MdTextButton> show_all_view_;
+  // Chrome 5: a link, with an arrow in front of it.
+  raw_ptr<views::ImageView> arrow_image_;
+  raw_ptr<views::Link> show_all_view_;
 
   // Button for closing the downloads. This is contained as a child, and
   // deleted by View.

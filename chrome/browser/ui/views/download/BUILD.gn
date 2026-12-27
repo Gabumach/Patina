@@ -67,6 +67,8 @@ source_set("download") {
       "bubble/download_dialog_view.h",
       "bubble/download_toolbar_ui_controller.cc",
       "bubble/download_toolbar_ui_controller.h",
+      "classic_download_look.cc",
+      "classic_download_look.h",
       "download_item_view.cc",
       "download_item_view.h",
       "download_shelf_started_animation_views.cc",
@@ -79,8 +81,10 @@ source_set("download") {
       "download_ui_context_menu_view.cc",
       "download_ui_context_menu_view.h",
     ]
+    public_deps += [ "//chrome/browser:icon_loader" ]
     deps += [
       "//chrome/app:command_ids",
+      "//chrome/app/theme:theme_resources",
       "//chrome/browser:browser_process",
       "//chrome/browser:icon_manager",
       "//chrome/browser:primitives",
@@ -94,6 +98,7 @@ source_set("download") {
       "//chrome/browser/ui:browser_actions",
       "//chrome/browser/ui:browser_element_identifiers",
       "//chrome/browser/ui:chrome_pages",
+      "//chrome/browser/ui:tab_modal_confirm_dialog",
       "//chrome/browser/ui:ui_features",
       "//chrome/browser/ui/actions:actions_headers",
       "//chrome/browser/ui/browser_window",
@@ -103,6 +108,7 @@ source_set("download") {
       "//chrome/browser/ui/immersive:immersive_mode_controller",
       "//chrome/browser/ui/tabs:tab_strip",
       "//chrome/browser/ui/views/controls",
+      "//chrome/browser/ui/views/safe_browsing:safe_browsing",
       "//chrome/browser/ui/views/toolbar",
       "//components/autofill/content/browser",
       "//components/constrained_window",

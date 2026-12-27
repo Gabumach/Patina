@@ -121,6 +121,9 @@ class InfoBarView : public infobars::InfoBar,
   // Allow subclasses to configure the content container.
   views::View* content_container() { return content_container_.get(); }
 
+  // Gives the content all the space up to the close button.
+  void StretchContent();
+
   // Adds a view to the infobar's root, placing it just before the
   // close button.
   void AddViewBeforeCloseButton(std::unique_ptr<views::View> view);

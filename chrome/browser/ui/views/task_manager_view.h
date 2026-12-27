@@ -145,6 +145,9 @@ class TaskManagerView : public TableViewDelegate,
 
   // Creates the child controls (header, table, etc).
   void Init();
+  // The rest of Init() for the old look.
+  void InitList(std::unique_ptr<views::TableView> tab_table);
+  void AddAccelerators();
 
   // Called when the user presses the "End Task" button.
   bool OnAccept();
