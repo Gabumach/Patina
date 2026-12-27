@@ -45,6 +45,25 @@ void MenuConfig::InitPlatform() {
     always_reserve_check_region = true;
   }
 
+  if (classic::HasFlatMenus()) {
+    // Chrome 66's: square, with rows of 23 px that go from edge to edge.
+    corner_radius = 0;
+    auxiliary_corner_radius = 0;
+    nonrounded_menu_vertical_border_size = 4;
+    menu_horizontal_border_size = 0;
+    submenu_horizontal_overlap = 3;
+    item_vertical_margin = 4;
+    separator_height = 11;
+    separator_upper_height = 6;
+    separator_lower_height = 6;
+    item_horizontal_padding = 12;
+    item_horizontal_border_padding = 0;
+    use_outer_border = true;
+    arrow_size = 9;
+    arrow_to_edge_padding = 5;
+    always_reserve_check_region = true;
+  }
+
   use_bubble_border = corner_radius > 0;
 }
 

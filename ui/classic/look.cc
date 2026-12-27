@@ -37,6 +37,7 @@ struct State {
     flags.avatar = command_line.GetSwitchValueASCII(kAvatarFlagSwitch);
     flags.menus = command_line.GetSwitchValueASCII(kMenusFlagSwitch);
     flags.zoom = command_line.GetSwitchValueASCII(kZoomFlagSwitch);
+    flags.devtools = command_line.GetSwitchValueASCII(kDevToolsFlagSwitch);
 
     look = flags;
     if (command_line.HasSwitch(kEraSwitch)) {
@@ -53,6 +54,9 @@ struct State {
     }
     if (command_line.HasSwitch(kZoomSwitch)) {
       look.zoom = command_line.GetSwitchValueASCII(kZoomSwitch);
+    }
+    if (command_line.HasSwitch(kDevToolsSwitch)) {
+      look.devtools = command_line.GetSwitchValueASCII(kDevToolsSwitch);
     }
     if (command_line.HasSwitch(kWindowsFrameSwitch) ||
         command_line.HasSwitch(kMicaSwitch)) {
@@ -75,6 +79,7 @@ struct State {
   bool avatar_changed GUARDED_BY(lock) = false;
   bool menus_changed GUARDED_BY(lock) = false;
   bool zoom_changed GUARDED_BY(lock) = false;
+  bool devtools_changed GUARDED_BY(lock) = false;
   // Only on the UI thread.
   base::RepeatingClosure callback;
 };
@@ -114,6 +119,8 @@ void SetLookFlags(const Look& flags) {
     update(flags.menus, state.flags.menus, state.look.menus,
            state.menus_changed);
     update(flags.zoom, state.flags.zoom, state.look.zoom, state.zoom_changed);
+    update(flags.devtools, state.flags.devtools, state.look.devtools,
+           state.devtools_changed);
   }
   if (changed && state.callback) {
     state.callback.Run();
@@ -141,6 +148,9 @@ void RemoveOldLookSwitches(base::CommandLine::SwitchMap& switches) {
   }
   if (state.zoom_changed) {
     switches.erase(kZoomSwitch);
+  }
+  if (state.devtools_changed) {
+    switches.erase(kDevToolsSwitch);
   }
   if (state.frame_changed) {
     switches.erase(kWindowsFrameSwitch);

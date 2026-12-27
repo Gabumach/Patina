@@ -15,6 +15,7 @@
 #include "skia/ext/skia_utils_win.h"
 #include "third_party/skia/include/core/SkColor.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
+#include "ui/classic/classic_era.h"
 #include "ui/gfx/canvas.h"
 #include "ui/gfx/geometry/insets.h"
 #include "ui/gfx/geometry/rect.h"
@@ -39,6 +40,14 @@ class ClassicTextfieldBorder : public views::Border {
                       : view.HasFocus()       ? EPSN_FOCUSED
                       : view.IsMouseHovered() ? EPSN_HOT
                                               : EPSN_NORMAL;
+    if (classic::Numbers().dialogs_are_flat) {
+      canvas->DrawSolidFocusRect(gfx::RectF(view.GetLocalBounds()),
+                                 view.HasFocus()
+                                     ? SkColorSetRGB(0x42, 0x85, 0xF4)
+                                     : SkColorSetRGB(0xC8, 0xC8, 0xC8),
+                                 /*thickness=*/1);
+      return;
+    }
     // Only the 1 px edge: the text is already there.
     gfx::Canvas* const c = canvas;
     c->Save();
@@ -88,6 +97,9 @@ ClassicNativeButton::ClassicNativeButton(PressedCallback callback,
   SetEnabledTextColors(skia::COLORREFToSkColor(::GetSysColor(COLOR_BTNTEXT)));
   SetTextColor(STATE_DISABLED,
                skia::COLORREFToSkColor(::GetSysColor(COLOR_GRAYTEXT)));
+  if (classic::Numbers().dialogs_are_flat && is_default) {
+    SetEnabledTextColors(SK_ColorWHITE);
+  }
   SetBorder(views::CreateEmptyBorder(gfx::Insets::VH(3, 10)));
 }
 
@@ -112,6 +124,10 @@ void ClassicNativeButton::SetIgnoreMinimumSize() {
 }
 
 void ClassicNativeButton::PaintButtonContents(gfx::Canvas* canvas) {
+  if (classic::Numbers().dialogs_are_flat) {
+    views::PaintFlatPushButton(canvas, *this, GetState(), is_default_button_);
+    return;
+  }
   PaintClassicNativeButton(canvas, GetLocalBounds(), GetState(),
                            HasFocus() || is_default_button_);
 }
@@ -154,12 +170,19 @@ void ClassicNativeCombobox::OnPaint(gfx::Canvas* canvas) {
                     : IsMenuRunning()  ? CBRO_PRESSED
                     : IsMouseHovered() ? CBRO_HOT
                                        : CBRO_NORMAL;
-  views::PaintClassicThemePart(canvas, button, L"Combobox", CP_READONLY, state);
-
   constexpr int kArrowWidth = 17;
   gfx::Rect arrow = GetLocalBounds();
   arrow.set_x(arrow.right() - kArrowWidth);
   arrow.set_width(kArrowWidth);
+  if (classic::Numbers().dialogs_are_flat) {
+    views::PaintFlatPushButton(canvas, *this,
+                               GetEnabled() ? views::Button::STATE_NORMAL
+                                            : views::Button::STATE_DISABLED,
+                               /*is_blue=*/false);
+  } else {
+    views::PaintClassicThemePart(canvas, button, L"Combobox", CP_READONLY,
+                                 state);
+  }
   views::PaintClassicThemePart(canvas, GetMirroredRect(arrow), L"Combobox",
                                CP_DROPDOWNBUTTONRIGHT, CBXSR_NORMAL);
 

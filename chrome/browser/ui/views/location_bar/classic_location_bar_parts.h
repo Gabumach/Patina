@@ -11,8 +11,10 @@
 #include "base/functional/callback.h"
 #include "base/memory/raw_ptr.h"
 #include "third_party/skia/include/core/SkColor.h"
+#include "ui/color/color_variant.h"
 #include "ui/gfx/font_list.h"
 #include "ui/views/controls/button/image_button.h"
+#include "ui/views/controls/label.h"
 #include "ui/views/view.h"
 
 namespace views {
@@ -42,7 +44,15 @@ class ClassicSecurityImageView : public views::ImageButton {
   METADATA_HEADER(ClassicSecurityImageView, views::ImageButton)
 
  public:
-  enum class Image { kNone, kPage, kSearch, kLock, kWarning, kInvalid };
+  enum class Image {
+    kNone,
+    kPage,
+    kSearch,
+    kLock,
+    kWarning,
+    kInvalid,
+    kProduct
+  };
 
   explicit ClassicSecurityImageView(base::RepeatingClosure show_page_info);
   ~ClassicSecurityImageView() override;
@@ -60,6 +70,24 @@ class ClassicSecurityImageView : public views::ImageButton {
   Image image_ = Image::kNone;
   bool ignore_click_ = false;  // The mouse went down with the bubble open.
   base::RepeatingClosure show_page_info_;
+};
+
+// The company name next to the lock. In Chrome 66 also "Secure", and there's a
+// line between it and the address.
+class ClassicSecurityLabel : public views::Label {
+  METADATA_HEADER(ClassicSecurityLabel, views::Label)
+
+ public:
+  explicit ClassicSecurityLabel(const gfx::FontList& font_list);
+  ~ClassicSecurityLabel() override;
+
+  void SetSecurityText(const std::u16string& text, ui::ColorVariant color);
+
+  // views::Label:
+  void OnPaint(gfx::Canvas* canvas) override;
+
+ private:
+  bool has_line_ = false;
 };
 
 // Chrome 5: SelectedKeywordView, the blue "Search YouTube:" box on the left.

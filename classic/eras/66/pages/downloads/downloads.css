@@ -1,0 +1,30 @@
+/* Copyright 2026 The Chromium Authors
+ * Use of this source code is governed by a BSD-style license that can be
+ * found in the LICENSE file. */
+
+#list { margin: 0 auto; width: 680px; }
+#list h2 { color: #616161; font-size: 13px; font-weight: 500;
+  margin: 24px 0 10px; }
+.item { background: white; border-radius: 2px; box-shadow: var(--shadow);
+  display: flex; margin: 6px 0; min-height: 103px; position: relative; }
+.item.gone { background: rgba(255, 255, 255, .6);
+  box-shadow: 0 2px 2px 0 rgba(0, 0, 0, .03), 0 1px 4px 0 rgba(0, 0, 0, .048),
+      0 3px 1px -2px rgba(0, 0, 0, .12); }
+.item > img, .item > .icon { align-self: center; flex: none; height: 32px;
+  margin: 0 24px; width: 32px; }
+.item > .icon { color: #c53929; }
+.gone > img { filter: grayscale(1); opacity: .5; }
+.details { border-left: 1px solid #d8d8d8; flex: 1; min-width: 0;
+  padding: 16px 40px 12px 24px; }
+.name { color: var(--dark-blue); cursor: pointer; font-weight: 500;
+  word-break: break-all; }
+.gone .name { color: rgba(27, 27, 27, .6); cursor: default;
+  text-decoration: line-through; }
+.tag { color: #5a5a5a; font-weight: 500; margin-left: 12px; }
+.url { color: var(--gray-text); display: block; margin-top: 6px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.about { color: #616161; margin-top: 16px; }
+.dangerous .about { color: #c53929; }
+.progress { margin-top: 16px; }
+.controls { margin: 8px 0 0 -8px; }
+.item > .icon-button { position: absolute; right: 4px; top: 4px; }

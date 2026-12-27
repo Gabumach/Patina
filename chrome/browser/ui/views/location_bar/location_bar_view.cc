@@ -97,6 +97,7 @@
 #include "chrome/browser/ui/webui/omnibox_popup/omnibox_popup_ui.h"
 #include "chrome/browser/web_applications/link_capturing_features.h"
 #include "chrome/common/chrome_features.h"
+#include "chrome/grit/branded_strings.h"
 #include "chrome/grit/generated_resources.h"
 #include "chrome/grit/omnibox_popup_resources.h"
 #include "components/commerce/core/commerce_feature_list.h"
@@ -440,7 +441,7 @@ void LocationBarView::Init() {
       AddChildView(CreateTextLabel(kColorOmniboxTextDimmed));
   type_to_search_view_->SetText(
       l10n_util::GetStringUTF16(IDS_OMNIBOX_EMPTY_TEXT));
-  info_label_ = AddChildView(CreateTextLabel(kColorOmniboxSecurityChipSecure));
+  info_label_ = AddChildView(std::make_unique<ClassicSecurityLabel>(font_list));
   security_image_view_ =
       AddChildView(std::make_unique<ClassicSecurityImageView>(
           base::BindRepeating(
@@ -1503,7 +1504,11 @@ void LocationBarView::UpdateClassicParts() {
                security_state::DANGEROUS) {
       image = ClassicSecurityImageView::Image::kInvalid;
     } else if (image == ClassicSecurityImageView::Image::kNone) {
-      image = ClassicSecurityImageView::Image::kPage;
+      image = classic::Numbers().has_security_text &&
+                      GetLocationBarModel()->GetURL().SchemeIs(
+                          content::kChromeUIScheme)
+                  ? ClassicSecurityImageView::Image::kProduct
+                  : ClassicSecurityImageView::Image::kPage;
     }
   }
   security_image_view_->SetImageShown(image);
@@ -1523,8 +1528,22 @@ void LocationBarView::UpdateClassicParts() {
       }
     }
   }
-  info_label_->SetText(company);
-  info_label_->SetVisible(!company.empty());
+  ui::ColorVariant company_color = kColorOmniboxSecurityChipSecure;
+  if (classic::Numbers().has_security_text && !editing && contents) {
+    const GURL url = GetLocationBarModel()->GetURL();
+    if (company.empty() && IsClassicSecure()) {
+      company = l10n_util::GetStringUTF16(IDS_SECURE_VERBOSE_STATE);
+    } else if (GetLocationBarModel()->GetSecurityLevel() ==
+               security_state::DANGEROUS) {
+      company = l10n_util::GetStringUTF16(IDS_NOT_SECURE_VERBOSE_STATE);
+      company_color = kColorOmniboxSecurityChipDangerous;
+    } else if (url.SchemeIs(content::kChromeUIScheme) &&
+               !omnibox_view_->GetText().empty()) {
+      company = l10n_util::GetStringUTF16(IDS_SHORT_PRODUCT_NAME);
+      company_color = SkColorSetRGB(0x5A, 0x5A, 0x5A);
+    }
+  }
+  info_label_->SetSecurityText(company, company_color);
 
   // The keyword box and the hints. Chrome 5: AdjustHints()
   const std::u16string& keyword = model->keyword();

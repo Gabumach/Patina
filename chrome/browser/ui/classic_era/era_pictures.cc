@@ -19,6 +19,7 @@
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "build/build_config.h"
+#include "chrome/browser/ui/classic_era/era_pictures_66.h"
 #include "chrome/grit/branded_strings.h"
 #include "chrome/grit/browser_resources.h"
 #include "chrome/grit/chrome_unscaled_resources.h"
@@ -128,6 +129,14 @@ void AddLogos(EraData& era) {
         USE_LOGOS(CHROMIUM25, 256);
       }
       break;
+    case Era::kChrome66:
+      // Google's logo of that time isn't in Chromium's source.
+      if (chrome) {
+        USE_LOGOS(CHROME25, 256);
+      } else {
+        USE_LOGOS(CHROMIUM25, 256);
+      }
+      break;
   }
 #undef USE_LOGOS
 
@@ -140,6 +149,9 @@ void AddLogos(EraData& era) {
     ReplacePicture(IDR_WEBSTORE_ICON, IDR_BRAND_CHROMIUM25_WEBSTORE_ICON);
     ReplacePicture(IDR_WEBSTORE_ICON_16, IDR_BRAND_CHROMIUM25_WEBSTORE_ICON_16);
     ReplacePicture(IDR_WEBSTORE_ICON_32, IDR_BRAND_CHROMIUM25_WEBSTORE_ICON_32);
+    if (era.built_in == Era::kChrome66) {
+      AddChromiumLogos66(era);
+    }
   }
 }
 
@@ -165,6 +177,8 @@ void AddBuiltInPictures(EraData& era) {
     case Era::kChrome5:
       // The names in the code are already Chrome 5's.
       break;
+    case Era::kChrome66:
+      // What isn't in this list is Chrome 25's.
     case Era::kChrome25:
       // One line per picture that Chrome 25 had its own version of. The files
       // are in chrome/app/theme/default_100_percent/classic/25/ and their names
@@ -414,6 +428,9 @@ void AddBuiltInPictures(EraData& era) {
       // And the player for sound and video in pages.
       ReplacePicture(IDR_CLASSIC_PLAYER_CSS, IDR_ERA25_PLAYER_CSS);
       ReplacePicture(IDR_CLASSIC_CONTROLS_CSS, IDR_ERA25_CONTROLS_CSS);
+      if (era.built_in == Era::kChrome66) {
+        AddPictures66(era);
+      }
       break;
   }
 }

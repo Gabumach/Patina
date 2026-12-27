@@ -35,10 +35,12 @@ struct Look {
   std::string avatar;  // "always", "never"
   std::string menus;   // "old", "native", "modern"
   std::string zoom;    // "icon", "bubble", "none"
+  std::string devtools;  // "old", "modern"
 };
 
 // What chrome://flags sets for the next start: #classic-era, #classic-brand,
-// #window-frame, #classic-avatar, #classic-menus and #classic-zoom. The
+// #window-frame, #classic-avatar, #classic-menus, #classic-zoom and
+// #classic-devtools. The
 // switches without
 // "-flag" win:
 // --classic-era=25
@@ -48,6 +50,7 @@ struct Look {
 // --classic-avatar=always
 // --classic-menus=old, native or modern
 // --classic-zoom=icon, bubble or none
+// --classic-devtools=old or modern
 inline constexpr char kEraFlagSwitch[] = "classic-era-flag";
 inline constexpr char kBrandFlagSwitch[] = "classic-brand-flag";
 inline constexpr char kFrameFlagSwitch[] = "classic-frame-flag";
@@ -57,6 +60,8 @@ inline constexpr char kMenusFlagSwitch[] = "classic-menus-flag";
 inline constexpr char kMenusSwitch[] = "classic-menus";
 inline constexpr char kZoomFlagSwitch[] = "classic-zoom-flag";
 inline constexpr char kZoomSwitch[] = "classic-zoom";
+inline constexpr char kDevToolsFlagSwitch[] = "classic-devtools-flag";
+inline constexpr char kDevToolsSwitch[] = "classic-devtools";
 
 // The look for the next LoadEra(). On any thread.
 COMPONENT_EXPORT(UI_CLASSIC) Look GetLook();
@@ -86,6 +91,8 @@ AvatarChoice ParseAvatarChoice(const std::string& avatar);
 // "native": today's items, but looking like the old ones, as Windows draws
 // them. "modern": Chromium's own. Both can change while running.
 COMPONENT_EXPORT(UI_CLASSIC) bool HasOldMenus();      // The look.
+// Or old, but flat and white: Material Design 1.
+COMPONENT_EXPORT(UI_CLASSIC) bool HasFlatMenus();
 COMPONENT_EXPORT(UI_CLASSIC) bool HasOldMenuItems();  // What's in them.
 
 // What appears when you zoom a page. It can change while running.

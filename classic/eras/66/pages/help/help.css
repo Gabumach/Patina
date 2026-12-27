@@ -1,0 +1,22 @@
+/* Copyright 2026 The Chromium Authors
+ * Use of this source code is governed by a BSD-style license that can be
+ * found in the LICENSE file. */
+
+#page { margin: 0 auto; width: 680px; }
+#page > h2 { font-size: 13px; font-weight: 500; margin: 0;
+  padding: 20px 0 12px; }
+.card { margin-bottom: 16px; }
+.row { align-items: center; border-top: var(--line); display: flex;
+  min-height: 48px; padding: 0 20px; }
+.row:first-child { border-top: 0; }
+.row.name { font-size: 16px; min-height: 64px; }
+.row img { height: 32px; margin-right: 16px; width: 32px; }
+button.row { background: none; border-width: 1px 0 0; color: inherit;
+  cursor: pointer; font: inherit; text-align: left; width: 100%; }
+button.row:hover, button.row:focus-visible { background: rgba(0, 0, 0, .04);
+  outline: 0; }
+button.row span { flex: 1; }
+button.row .icon { color: #5a5a5a; }
+.legal { color: var(--gray-text); display: block; padding: 14px 20px; }
+.legal p { margin: 0 0 12px; }
+.legal p:last-child { margin: 0; }

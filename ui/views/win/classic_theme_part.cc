@@ -15,6 +15,8 @@
 #include "base/win/scoped_select_object.h"
 #include "third_party/skia/include/core/SkBitmap.h"
 #include "third_party/skia/include/core/SkPixmap.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "ui/gfx/canvas.h"
 #include "ui/gfx/geometry/insets.h"
 #include "ui/gfx/geometry/rect.h"
@@ -40,6 +42,11 @@ class ClassicPushButtonBackground : public Background {
   void Paint(gfx::Canvas* canvas, View* view) const override {
     const gfx::Rect rect = view->GetLocalBounds();
     const bool focused = view->HasFocus();
+    if (classic::Numbers().dialogs_are_flat) {
+      PaintFlatPushButton(canvas, *view, static_cast<Button*>(view)->GetState(),
+                          is_default_);
+      return;
+    }
     PaintClassicPushButton(canvas, rect, static_cast<Button*>(view)->GetState(),
                            is_default_ || focused);
     if (focused) {
@@ -65,6 +72,14 @@ class ClassicTextfieldBorder : public Border {
                                  /*thickness=*/1);
       return;
     }
+    if (classic::Numbers().dialogs_are_flat) {
+      canvas->DrawSolidFocusRect(gfx::RectF(view.GetLocalBounds()),
+                                 view.HasFocus()
+                                     ? SkColorSetRGB(0x42, 0x85, 0xF4)
+                                     : SkColorSetRGB(0xC8, 0xC8, 0xC8),
+                                 /*thickness=*/1);
+      return;
+    }
     const int state = !view.GetEnabled()      ? EPSN_DISABLED
                       : view.HasFocus()       ? EPSN_FOCUSED
                       : view.IsMouseHovered() ? EPSN_HOT
@@ -86,6 +101,38 @@ class ClassicTextfieldBorder : public Border {
 };
 
 }  // namespace
+
+void PaintFlatPushButton(gfx::Canvas* canvas,
+                         const View& view,
+                         Button::ButtonState state,
+                         bool is_blue) {
+  const bool disabled = state == Button::STATE_DISABLED;
+  gfx::RectF rect(view.GetLocalBounds());
+  cc::PaintFlags flags;
+  flags.setAntiAlias(true);
+  auto paint = [&](SkColor color) {
+    constexpr float kRadius = 3;
+    flags.setColor(color);
+    canvas->DrawRoundRect(rect, kRadius, flags);
+  };
+  if (view.HasFocus()) {
+    paint(SkColorSetARGB(0x66, 0x42, 0x85, 0xF4));
+    rect.Inset(1);
+  }
+  const SkColor fill = !is_blue   ? SK_ColorWHITE
+                       : disabled ? SkColorSetRGB(0xE0, 0xE0, 0xE0)
+                                  : SkColorSetRGB(0x42, 0x85, 0xF4);
+  if (!is_blue) {
+    paint(SkColorSetRGB(0xD0, 0xD0, 0xD0));
+    rect.Inset(1);
+  }
+  paint(fill);
+  if (state == Button::STATE_HOVERED) {
+    paint(SkColorSetA(SK_ColorBLACK, 0x0D));
+  } else if (state == Button::STATE_PRESSED) {
+    paint(SkColorSetA(SK_ColorBLACK, 0x1F));
+  }
+}
 
 gfx::ImageSkia CreateClassicThemePartImage(const gfx::Size& dip_size,
                                            float scale,

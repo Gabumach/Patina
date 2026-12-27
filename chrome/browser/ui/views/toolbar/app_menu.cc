@@ -88,6 +88,7 @@
 #include "ui/base/ui_base_features.h"
 #include "ui/base/window_open_disposition.h"
 #include "ui/base/window_open_disposition_utils.h"
+#include "ui/classic/look.h"
 #include "ui/color/color_id.h"
 #include "ui/color/color_provider.h"
 #include "ui/compositor/layer_tree_owner.h"
@@ -290,6 +291,14 @@ class InMenuButtonBackground : public views::Background {
                       const gfx::Rect& bounds,
                       views::Button::ButtonState state) const {
     if (state == views::Button::STATE_DISABLED) {
+      return;
+    }
+    if (classic::HasFlatMenus()) {
+      // Chrome 66: nothing, or the whole field.
+      if (state != views::Button::STATE_NORMAL) {
+        canvas->FillRect(bounds, view->GetColorProvider()->GetColor(
+                                     ui::kColorMenuItemBackgroundSelected));
+      }
       return;
     }
 
@@ -524,10 +533,19 @@ class AppMenuView : public views::View {
     DCHECK(menu_);
 
     std::unique_ptr<views::Button> menu_button;
-    auto button = std::make_unique<InMenuImageButton>(std::move(callback));
-    button->Init(type, InMenuButtonBackground::ButtonShape::kCircular,
-                 vector_icon);
-    menu_button = std::move(button);
+    if (classic::HasFlatMenus()) {
+      // Chrome 66 had words here: Cut, Copy, Paste.
+      auto button = std::make_unique<InMenuButton>(
+          std::move(callback),
+          gfx::RemoveAccelerator(l10n_util::GetStringUTF16(string_id)));
+      button->Init(type);
+      menu_button = std::move(button);
+    } else {
+      auto button = std::make_unique<InMenuImageButton>(std::move(callback));
+      button->Init(type, InMenuButtonBackground::ButtonShape::kCircular,
+                   vector_icon);
+      menu_button = std::move(button);
+    }
     menu_button->GetViewAccessibility().SetName(GetAccessibleNameForAppMenuItem(
         menu_model_, index, accessible_name_id, add_accelerator_text));
     menu_button->set_tag(index);
@@ -1575,6 +1593,12 @@ void AppMenu::PopulateMenu(MenuItemView* parent, MenuModel* model) {
 
     if (model->GetTypeAt(i) == MenuModel::TYPE_SUBMENU) {
       PopulateMenu(item, model->GetSubmenuModelAt(i));
+    }
+
+    if (classic::HasFlatMenus() &&
+        (model->GetCommandIdAt(i) == AppMenuModel::kEditMenuPlaceholder ||
+         model->GetCommandIdAt(i) == AppMenuModel::kZoomMenuPlaceholder)) {
+      item->set_vertical_margin(8);
     }
 
     // Helper method that adds a background to a menu item.

@@ -20,6 +20,8 @@
 #include "ui/base/mojom/dialog_button.mojom.h"
 #include "ui/base/mojom/ui_base_types.mojom-shared.h"
 #include "ui/base/ui_base_types.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "ui/gfx/color_palette.h"
 #include "ui/gfx/geometry/insets.h"
 #include "ui/gfx/geometry/rounded_corners_f.h"
@@ -154,7 +156,8 @@ Widget::InitParams DialogDelegate::GetDialogWidgetInitParams(
   }
 
 #if BUILDFLAG(IS_WIN)
-  if (dialog && dialog->use_custom_frame()) {
+  if (dialog && dialog->use_custom_frame() &&
+      !classic::Numbers().dialogs_are_flat) {
     dialog->params_.windows_frame = true;
     // A window of its own, also when it belongs to a tab.
     dialog->set_use_desktop_widget_override(true);

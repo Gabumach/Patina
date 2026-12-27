@@ -101,7 +101,7 @@ void BrowserAppMenuButton::ShowMenuWithFlags(int run_types) {
   }
 #endif  // BUILDFLAG(IS_CHROMEOS)
 
-  if (!classic::HasOldMenuItems()) {
+  if (!classic::HasOldMenuItems() || classic::HasFlatMenus()) {
     ShowModernMenu(run_types);
     return;
   }
@@ -130,7 +130,8 @@ void BrowserAppMenuButton::ShowMenuWithFlags(int run_types) {
 void BrowserAppMenuButton::ShowModernMenu(int run_types) {
   BrowserWindowInterface* browser = toolbar_view_->browser();
 
-  if (base::FeatureList::IsEnabled(features::kAppMenuGlowUp)) {
+  if (base::FeatureList::IsEnabled(features::kAppMenuGlowUp) &&
+      !classic::HasFlatMenus()) {
     RunActionMenu(browser, run_types);
     return;
   }

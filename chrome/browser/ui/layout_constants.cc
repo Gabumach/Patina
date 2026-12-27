@@ -112,7 +112,7 @@ int GetLayoutConstant(LayoutConstant constant) {
     case LayoutConstant::kTabSeparatorHeight:
       return touch_ui ? 24 : 20;
     case LayoutConstant::kTabPreTitlePadding:
-      return 4;
+      return classic::Numbers().tab_title_gap;
     case LayoutConstant::kTabVerticalPadding:
       return 6;
     case LayoutConstant::kTabHorizontalPadding:

@@ -48,6 +48,7 @@ source_set("controls") {
     "//components/web_modal",
     "//content/public/browser",
     "//skia",
+    "//ui/classic",
   ]
 }
 

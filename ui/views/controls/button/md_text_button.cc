@@ -17,6 +17,8 @@
 #include "ui/base/metadata/base_type_conversion.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/base/ui_base_features.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "ui/color/color_id.h"
 #include "ui/color/color_provider.h"
 #include "ui/color/color_variant.h"
@@ -276,12 +278,13 @@ gfx::Insets MdTextButton::CalculateDefaultPadding() const {
 #if BUILDFLAG(IS_WIN)
   // Windows' smallest button is 26 px high. 156 originally: as high as a text
   // field.
-  constexpr int kClassicHeight = 26;
-  constexpr int kClassicPadding = 11;
+  const bool flat = classic::Numbers().dialogs_are_flat;
+  const int classic_height = flat ? 28 : 26;
+  const int classic_padding = flat ? 16 : 11;
   const int free_height =
-      std::max(0, kClassicHeight - label()->GetPreferredSize({}).height());
-  return gfx::Insets::TLBR(free_height / 2, kClassicPadding,
-                           (free_height + 1) / 2, kClassicPadding);
+      std::max(0, classic_height - label()->GetPreferredSize({}).height());
+  return gfx::Insets::TLBR(free_height / 2, classic_padding,
+                           (free_height + 1) / 2, classic_padding);
 #else
   int target_height = LayoutProvider::GetControlHeightForFont(
       label()->GetTextContext(), style::STYLE_PRIMARY, label()->font_list());
@@ -315,8 +318,16 @@ void MdTextButton::UpdateTextColor() {
 #if BUILDFLAG(IS_WIN)
   if (!bg_color_id_override_ && !bg_color_override_) {
     const auto classic_colors = explicitly_set_colors();
-    LabelButton::SetEnabledTextColors(ui::kColorNativeBtnText);
-    LabelButton::SetTextColor(STATE_DISABLED, ui::kColorNativeGrayText);
+    if (classic::Numbers().dialogs_are_flat) {
+      const bool blue = GetIsDefault() || style_ == ui::ButtonStyle::kProminent;
+      LabelButton::SetEnabledTextColors(blue ? SK_ColorWHITE
+                                             : SkColorSetRGB(0x5A, 0x5A, 0x5A));
+      LabelButton::SetTextColor(STATE_DISABLED,
+                                SkColorSetRGB(0xA0, 0xA0, 0xA0));
+    } else {
+      LabelButton::SetEnabledTextColors(ui::kColorNativeBtnText);
+      LabelButton::SetTextColor(STATE_DISABLED, ui::kColorNativeGrayText);
+    }
     set_explicitly_set_colors(classic_colors);
     return;
   }

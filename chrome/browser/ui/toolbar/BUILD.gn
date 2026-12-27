@@ -111,6 +111,7 @@ source_set("impl") {
       "app_menu_model.cc",
       "back_forward_menu_model.cc",
       "bookmark_sub_menu_model.cc",
+      "classic_app_menu.cc",
       "reading_list_sub_menu_model.cc",
     ]
 
@@ -231,6 +232,7 @@ source_set("impl") {
       "//ui/base",
       "//ui/base:features",
       "//ui/base:types",
+      "//ui/classic",
       "//ui/color:color_headers",
       "//ui/display",
       "//ui/gfx",

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<!-- The new tab page of Chrome 66. There it came from google.com, this one is
+     made from the same parts: the logo, a search box and eight sites. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New Tab</title>
+<link id="theme" rel="stylesheet" href="chrome://theme/css/classic_theme.css">
+<link rel="stylesheet" href="ntp.css">
+</head>
+<body>
+<div id="center">
+  <img id="logo" src="logo.svg" alt="Google">
+  <form id="box">
+    <input id="query" type="text" placeholder="Search Google or type URL"
+        aria-label="Search Google or type URL" autocomplete="off"
+        spellcheck="false">
+  </form>
+  <div id="sites"></div>
+</div>
+<div id="notice" hidden>
+  <span>Thumbnail removed.</span>
+  <button id="undo">Undo</button>
+  <button id="restore">Restore all</button>
+  <button id="close" title="Close" aria-label="Close"></button>
+</div>
+<script src="ntp.js"></script>
+</body>
+</html>

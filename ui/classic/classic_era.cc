@@ -55,6 +55,7 @@ std::optional<Era> BuiltInEra(std::string_view name) {
     switch (static_cast<Era>(version)) {
       case Era::kChrome5:
       case Era::kChrome25:
+      case Era::kChrome66:
         return static_cast<Era>(version);
     }
   }
@@ -67,6 +68,8 @@ const EraNumbers& BuiltInNumbers(Era era) {
       return kChrome5Numbers;
     case Era::kChrome25:
       return kChrome25Numbers;
+    case Era::kChrome66:
+      return kChrome66Numbers;
   }
 }
 
@@ -175,6 +178,7 @@ std::vector<std::string> AllEras(const base::FilePath& folder) {
   };
   add("5");
   add("25");
+  add("66");
   base::FileEnumerator folders(folder, /*recursive=*/false,
                                base::FileEnumerator::DIRECTORIES);
   for (base::FilePath era = folders.Next(); !era.empty();
@@ -283,6 +287,22 @@ std::unique_ptr<EraData> LoadEra() {
   // The pages below already need it.
   SetBrand(era.brand);
 
+  // The developer tools. Without a folder for this version: Chrome 66's.
+  const int devtools_version = era.numbers.devtools_version;
+  if (look.devtools == "old" ||
+      (look.devtools != "modern" && devtools_version)) {
+    for (const int version : {devtools_version, 66}) {
+      const base::FilePath folder =
+          FilesFolder()
+              .AppendASCII("devtools")
+              .AppendASCII(base::NumberToString(version));
+      if (base::PathExists(folder.AppendASCII("devtools_app.html"))) {
+        era.devtools = folder;
+        break;
+      }
+    }
+  }
+
   // Pages. What an era doesn't have comes from the one below, and in the end
   // from Chrome 5. A folder without an index.html means: Chromium's own page.
   std::vector<base::FilePath> page_folders = era.folders;
@@ -372,7 +392,12 @@ AvatarChoice GetAvatarChoice() {
 }
 
 bool HasOldMenus() {
-  return CurrentEra().menus == "native" || HasOldMenuItems();
+  return CurrentEra().menus == "native" ||
+         (HasOldMenuItems() && !Numbers().menus_are_flat);
+}
+
+bool HasFlatMenus() {
+  return HasOldMenuItems() && Numbers().menus_are_flat;
 }
 
 bool HasOldMenuItems() {

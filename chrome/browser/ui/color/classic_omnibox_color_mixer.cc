@@ -136,6 +136,22 @@ void AddClassicOmniboxColorMixer(ui::ColorProvider* provider,
         GetSysSkColor(COLOR_GRAYTEXT)};
   }
 
+  // Chrome 66: menu_config.cc and common_theme.cc.
+  if (classic::HasFlatMenus()) {
+    mixer[ui::kColorMenuBackground] = {SK_ColorWHITE};
+    mixer[ui::kColorMenuBorder] = {SkColorSetRGB(0xBA, 0xBA, 0xBA)};
+    mixer[ui::kColorMenuSeparator] = {SkColorSetRGB(0xE9, 0xE9, 0xE9)};
+    mixer[ui::kColorMenuItemBackgroundSelected] = {
+        SkColorSetRGB(0xEB, 0xEB, 0xEB)};
+    mixer[ui::kColorMenuIcon] = {SkColorSetRGB(0x5A, 0x5A, 0x5A)};
+    mixer[ui::kColorMenuItemForeground] = {SK_ColorBLACK};
+    mixer[ui::kColorMenuItemForegroundSelected] = {SK_ColorBLACK};
+    mixer[ui::kColorMenuItemForegroundSecondary] = {
+        SkColorSetRGB(0x96, 0x96, 0x96)};
+    mixer[ui::kColorMenuItemForegroundDisabled] = {
+        SkColorSetRGB(0xA1, 0xA1, 0x92)};
+  }
+
   // Text on the bookmark bar, if the theme has no color for it. Chrome 5:
   // kDefaultColorBookmarkText.
   SkColor theme_color;
@@ -179,4 +195,26 @@ void AddClassicOmniboxColorMixer(ui::ColorProvider* provider,
   const SkColor url = SkColorSetRGB(0, 128, 0);
   mixer[kColorOmniboxResultsUrl] = {GetReadableColor(url, window)};
   mixer[kColorOmniboxResultsUrlSelected] = {GetReadableColor(url, highlight)};
+  // Chrome 66: GetOmniboxColor() and native_theme_win.cc.
+  if (classic::Numbers().suggestions_are_gray) {
+    const SkColor blue = SkColorSetRGB(0x33, 0x67, 0xD6);
+    mixer[kColorOmniboxResultsBackgroundSelected] = {
+        SkColorSetRGB(0xE6, 0xE6, 0xE6)};
+    mixer[kColorOmniboxResultsBackgroundHovered] = {
+        SkColorSetRGB(0xF2, 0xF2, 0xF2)};
+    mixer[kColorOmniboxResultsTextSelected] = {text};
+    mixer[kColorOmniboxResultsTextDimmedSelected] = {
+        Blend(text, window, SkAlpha{128})};
+    mixer[kColorOmniboxResultsUrl] = {blue};
+    mixer[kColorOmniboxResultsUrlSelected] = {blue};
+  }
+  if (classic::Numbers().dialogs_are_flat) {
+    const SkColor link = SkColorSetRGB(0x33, 0x67, 0xD6);
+    for (const ui::ColorId id :
+         {ui::kColorLinkForeground, ui::kColorLinkForegroundDefault,
+          ui::kColorLinkForegroundPressed,
+          ui::kColorLinkForegroundPressedDefault}) {
+      mixer[id] = {link};
+    }
+  }
 }

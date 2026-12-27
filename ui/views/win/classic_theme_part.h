@@ -41,6 +41,12 @@ VIEWS_EXPORT gfx::ImageSkia CreateClassicThemePartImage(
     int part,
     int state);
 
+// Material Design 1: Chrome 66's MdTextButton. White with a gray line, or blue.
+VIEWS_EXPORT void PaintFlatPushButton(gfx::Canvas* canvas,
+                                      const View& view,
+                                      Button::ButtonState state,
+                                      bool is_blue);
+
 // A push button of Windows without its text.
 VIEWS_EXPORT void PaintClassicPushButton(gfx::Canvas* canvas,
                                          const gfx::Rect& rect,

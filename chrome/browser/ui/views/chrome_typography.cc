@@ -9,6 +9,8 @@
 #include "ui/base/default_style.h"
 #include "ui/base/pointer/touch_ui_controller.h"
 #include "ui/base/resource/resource_bundle.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "ui/gfx/font.h"
 #include "ui/gfx/platform_font.h"
 
@@ -61,8 +63,9 @@ void ApplyCommonFontStyles(int context,
       // Chrome 5: the address bar's font is 3 bigger than the 12 px of the rest
       // of the window, and the suggestions' font 1 smaller than that. (156: 14
       // for both.)
-      int desired_font_size =
-          is_touch_ui || context == CONTEXT_OMNIBOX_PRIMARY ? 15 : 14;
+      int desired_font_size = is_touch_ui || context == CONTEXT_OMNIBOX_PRIMARY
+                                  ? classic::Numbers().address_bar_font_size
+                                  : 14;
       const int omnibox_primary_delta =
           GetFontSizeDeltaBoundedByAvailableHeight(
               LocationBarView::GetAvailableTextHeight(), desired_font_size);

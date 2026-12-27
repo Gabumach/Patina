@@ -179,7 +179,9 @@ ClassicInfoBarButton::ClassicInfoBarButton(PressedCallback callback,
   }
   views::InkDrop::Get(this)->SetMode(views::InkDropHost::InkDropMode::OFF);
   SetAnimateOnStateChange(false);
-  SetEnabledTextColors(SK_ColorBLACK);
+  SetEnabledTextColors(classic::Numbers().info_bar_windows_buttons
+                           ? SK_ColorBLACK
+                           : classic::Numbers().info_bar_button_text_color);
   const auto& typography = views::TypographyProvider::Get();
   if (classic::Numbers().info_bar_windows_buttons) {
     label()->SetFontList(typography.GetFont(views::style::CONTEXT_LABEL,

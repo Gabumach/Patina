@@ -27,6 +27,7 @@
 #include "ui/gfx/image/image_skia.h"
 #include "ui/views/accessibility/view_accessibility.h"
 #include "ui/views/background.h"
+#include "ui/views/border.h"
 #include "ui/views/controls/label.h"
 #include "ui/views/painter.h"
 
@@ -161,6 +162,9 @@ void ClassicSecurityImageView::UpdatePicture() {
     case Image::kInvalid:
       id = IDR_ERA25_OMNIBOX_HTTPS_INVALID;
       break;
+    case Image::kProduct:
+      id = IDR_PRODUCT_LOGO_16;
+      break;
   }
   SetImageModel(STATE_NORMAL, ui::ImageModel::FromImageSkia(Picture(id)));
 }
@@ -178,6 +182,48 @@ void ClassicSecurityImageView::ButtonPressed() {
 }
 
 BEGIN_METADATA(ClassicSecurityImageView)
+END_METADATA
+
+// ClassicSecurityLabel --------------------------------------------------------
+
+ClassicSecurityLabel::ClassicSecurityLabel(const gfx::FontList& font_list)
+    : views::Label(std::u16string(), views::Label::CustomFont{font_list}) {
+  SetElideBehavior(gfx::NO_ELIDE);
+  SetAutoColorReadabilityEnabled(false);
+  SetSubpixelRenderingEnabled(false);
+  SetCanProcessEventsWithinSubtree(false);
+  SetVisible(false);
+}
+
+ClassicSecurityLabel::~ClassicSecurityLabel() = default;
+
+void ClassicSecurityLabel::SetSecurityText(const std::u16string& text,
+                                           ui::ColorVariant color) {
+  SetText(text);
+  SetEnabledColor(color);
+  SetVisible(!text.empty());
+  const bool has_line = classic::Numbers().has_security_text;
+  if (has_line != has_line_) {
+    has_line_ = has_line;
+    constexpr int kSpaceForLine = 8;
+    SetBorder(has_line ? views::CreateEmptyBorder(
+                             gfx::Insets::TLBR(0, 0, 0, kSpaceForLine))
+                       : nullptr);
+  }
+}
+
+void ClassicSecurityLabel::OnPaint(gfx::Canvas* canvas) {
+  views::Label::OnPaint(canvas);
+  if (has_line_) {
+    constexpr int kLineHeight = 16;
+    canvas->FillRect(
+        GetMirroredRect(gfx::Rect(width() - 1, (height() - kLineHeight) / 2, 1,
+                                  kLineHeight)),
+        SkColorSetARGB(0x40, 0x5A, 0x5A, 0x5A));
+  }
+}
+
+BEGIN_METADATA(ClassicSecurityLabel)
 END_METADATA
 
 // ClassicSelectedKeywordView --------------------------------------------------

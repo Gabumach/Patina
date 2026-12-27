@@ -68,6 +68,7 @@ class PermissionDashboardView;
 class Profile;
 class ClassicKeywordHintView;
 class ClassicSecurityImageView;
+class ClassicSecurityLabel;
 class ClassicSelectedKeywordView;
 class SelectedKeywordView;
 class PrefChangeRegistrar;
@@ -613,7 +614,7 @@ class LocationBarView
   raw_ptr<ClassicKeywordHintView> keyword_hint_view_ = nullptr;
   raw_ptr<views::Label> type_to_search_view_ = nullptr;
   raw_ptr<ClassicSecurityImageView> security_image_view_ = nullptr;
-  raw_ptr<views::Label> info_label_ = nullptr;
+  raw_ptr<ClassicSecurityLabel> info_label_ = nullptr;
 
   // What UpdateClassicParts() decided. Layout() still hides the hints when
   // there is no room.

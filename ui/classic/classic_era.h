@@ -16,6 +16,7 @@ namespace classic {
 enum class Era {
   kChrome5 = 5,
   kChrome25 = 25,
+  kChrome66 = 66,  // Material Design 1, Chrome 53 to 68.
 };
 
 // --classic-era=25. Without it, or with a number we don't have: Chrome 5.
@@ -53,6 +54,7 @@ COMPONENT_EXPORT(UI_CLASSIC) const std::string* ControlsFile();
 // Each in its own file.
 extern const EraNumbers kChrome5Numbers;
 extern const EraNumbers kChrome25Numbers;
+extern const EraNumbers kChrome66Numbers;
 
 }  // namespace classic
 

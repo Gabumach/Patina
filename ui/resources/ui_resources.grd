@@ -94,6 +94,18 @@
         <structure type="chrome_scaled_image" name="IDR_ERA25_BUBBLE_TOP" file="classic/25/bubble_top.png" />
         <structure type="chrome_scaled_image" name="IDR_ERA25_BUBBLE_TOP_LEFT" file="classic/25/bubble_top_left.png" />
         <structure type="chrome_scaled_image" name="IDR_ERA25_BUBBLE_TOP_RIGHT" file="classic/25/bubble_top_right.png" />
+        <structure type="chrome_scaled_image" name="IDR_ERA66_BUBBLE_ARROW_BOTTOM" file="classic/66/bubble_arrow_bottom.png" />
+        <structure type="chrome_scaled_image" name="IDR_ERA66_BUBBLE_ARROW_LEFT" file="classic/66/bubble_arrow_left.png" />
+        <structure type="chrome_scaled_image" name="IDR_ERA66_BUBBLE_ARROW_RIGHT" file="classic/66/bubble_arrow_right.png" />
+        <structure type="chrome_scaled_image" name="IDR_ERA66_BUBBLE_ARROW_TOP" file="classic/66/bubble_arrow_top.png" />
+        <structure type="chrome_scaled_image" name="IDR_ERA66_BUBBLE_BOTTOM" file="classic/66/bubble_bottom.png" />
+        <structure type="chrome_scaled_image" name="IDR_ERA66_BUBBLE_BOTTOM_LEFT" file="classic/66/bubble_bottom_left.png" />
+        <structure type="chrome_scaled_image" name="IDR_ERA66_BUBBLE_BOTTOM_RIGHT" file="classic/66/bubble_bottom_right.png" />
+        <structure type="chrome_scaled_image" name="IDR_ERA66_BUBBLE_LEFT" file="classic/66/bubble_left.png" />
+        <structure type="chrome_scaled_image" name="IDR_ERA66_BUBBLE_RIGHT" file="classic/66/bubble_right.png" />
+        <structure type="chrome_scaled_image" name="IDR_ERA66_BUBBLE_TOP" file="classic/66/bubble_top.png" />
+        <structure type="chrome_scaled_image" name="IDR_ERA66_BUBBLE_TOP_LEFT" file="classic/66/bubble_top_left.png" />
+        <structure type="chrome_scaled_image" name="IDR_ERA66_BUBBLE_TOP_RIGHT" file="classic/66/bubble_top_right.png" />
       </if>
     </structures>
   </release>

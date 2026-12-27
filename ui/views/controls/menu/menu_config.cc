@@ -107,6 +107,12 @@ const MenuConfig& MenuConfig::instance() {
     return *old_instance;
   }
 #endif
+#if BUILDFLAG(IS_WIN)
+  if (classic::HasFlatMenus()) {
+    static base::NoDestructor<MenuConfig> flat_instance;
+    return *flat_instance;
+  }
+#endif
   static base::NoDestructor<MenuConfig> instance;
   return *instance;
 }

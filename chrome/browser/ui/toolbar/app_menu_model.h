@@ -327,6 +327,8 @@ class AppMenuModel : public ui::SimpleMenuModel,
 
   // Builds the menu model, adding appropriate menu items.
   virtual void Build();
+  // The menu of Chrome 66, in classic_app_menu.cc.
+  void BuildClassic();
 
   // Appends a clipboard menu (without separators).
   void CreateCutCopyPasteMenu();

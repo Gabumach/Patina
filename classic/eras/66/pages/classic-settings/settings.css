@@ -1,0 +1,35 @@
+/* Copyright 2026 The Chromium Authors
+ * Use of this source code is governed by a BSD-style license that can be
+ * found in the LICENSE file. */
+
+#page { margin: 0 auto; width: 680px; }
+#page h2 { font-size: 13px; font-weight: 500; margin: 0;
+  padding: 20px 0 12px; }
+.card { margin-bottom: 1px; }
+.row { align-items: center; border-top: var(--line); display: flex;
+  min-height: 48px; padding: 9px 20px; }
+.row:first-child { border-top: 0; }
+.row > .text { flex: 1; min-width: 0; padding-right: 20px; }
+.row small { color: var(--gray-text); display: block; font-size: 13px;
+  overflow-wrap: anywhere; }
+.row > .icon { color: #5a5a5a; }
+.row .field { max-width: 50%; }
+.row input.field { width: 260px; }
+.row.inner { border: 0; min-height: 40px; padding: 4px 20px 4px 56px; }
+.row.radio-row { border: 0; min-height: 40px; }
+.row.radio-row .radio { margin-right: 20px; }
+.row.radio-row label { flex: 1; }
+.row.locked { color: var(--gray-text); }
+.row.person { min-height: 64px; }
+.row.person > .icon { background: #dadada; border-radius: 50%; color: #8c8c8c;
+  height: 40px; margin-right: 16px; padding: 4px; width: 40px; }
+button.row { background: none; border-width: 1px 0 0; color: inherit;
+  cursor: pointer; font: inherit; text-align: left; width: 100%; }
+button.row:hover, button.row:focus-visible { background: rgba(0, 0, 0, .04);
+  outline: 0; }
+.link { margin-left: 56px; }
+#advanced { align-items: center; display: flex; margin: 16px auto 0;
+  text-transform: none; }
+#advanced .icon { margin-left: 4px; }
+#advanced.open .icon { transform: rotate(180deg); }
+mark { background: #fbe08a; color: inherit; }
