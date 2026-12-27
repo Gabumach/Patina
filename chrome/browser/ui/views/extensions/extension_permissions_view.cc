@@ -6,7 +6,9 @@
 
 #include "chrome/browser/ui/views/chrome_layout_provider.h"
 #include "chrome/browser/ui/views/extensions/expandable_container_view.h"
+#include "chrome/grit/generated_resources.h"
 #include "extensions/browser/install_prompt_permissions.h"
+#include "ui/base/l10n/l10n_util.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/views/controls/label.h"
 #include "ui/views/layout/box_layout.h"
@@ -29,9 +31,11 @@ void ExtensionPermissionsView::AddItem(
     const std::u16string& permission_details) {
   auto permission_label =
       views::Builder<views::Label>()
-          .SetText(permission_text)
+          // Chrome 25: a list with dots, in black. 156 originally: gray text.
+          .SetText(l10n_util::GetStringFUTF16(
+              IDS_CLASSIC_EXTENSION_PERMISSION_LINE, permission_text))
           .SetTextContext(views::style::CONTEXT_DIALOG_BODY_TEXT)
-          .SetTextStyle(views::style::STYLE_SECONDARY)
+          .SetTextStyle(views::style::STYLE_PRIMARY)
           .SetMultiLine(true)
           .SetHorizontalAlignment(gfx::ALIGN_LEFT)
           .Build();

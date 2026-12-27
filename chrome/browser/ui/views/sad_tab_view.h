@@ -57,7 +57,6 @@ class SadTabView : public views::View {
   void SetBackgroundRadii(const gfx::RoundedCornersF& radii);
 
   // Overridden from views::View:
-  void OnBoundsChanged(const gfx::Rect& previous_bounds) override;
   void AddedToWidget() override;
 
  protected:
@@ -67,15 +66,12 @@ class SadTabView : public views::View {
  private:
   friend class test::SadTabViewTestApi;
 
-  // Enable help link if needed.
-  void EnableHelpLink(views::FlexLayoutView* actions_container,
-                      int help_link_title_id);
-
   const raw_ptr<SadTabController> controller_;
   const SadTabKind kind_;
   bool painted_ = false;
   raw_ptr<views::Label> message_;
   std::vector<raw_ptr<views::Label, VectorExperimental>> bullet_labels_;
+  // Null in Chrome 5.
   raw_ptr<views::MdTextButton> action_button_;
   raw_ptr<views::Label> title_;
 };

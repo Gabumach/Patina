@@ -48,9 +48,9 @@ namespace {
 // Returns bitmap for the default icon with size equal to the default icon's
 // pixel size under maximal supported scale factor.
 SkBitmap GetDefaultIconBitmapForMaxScaleFactor(bool is_app) {
-  const gfx::ImageSkia& image = is_app ?
-      extensions::util::GetDefaultAppIcon() :
-      extensions::util::GetDefaultExtensionIcon();
+  const gfx::ImageSkia& image =
+      is_app ? extensions::util::GetDefaultAppIcon()
+             : extensions::util::GetDefaultExtensionIcon();
   return image
       .GetRepresentation(ui::GetScaleForMaxSupportedResourceScaleFactor())
       .GetBitmap();
@@ -123,15 +123,18 @@ void ExtensionInstallPrompt::ShowDialog(
 
   extension_ = extension;
   done_callback_ = std::move(done_callback);
-  if (icon && !icon->empty())
+  if (icon && !icon->empty()) {
     SetIcon(icon);
+  }
   custom_permissions_ = std::move(custom_permissions);
   show_dialog_callback_ = show_dialog_callback;
 
   // We special-case themes to not show any confirm UI. Instead they are
   // immediately installed, and then we show an infobar (see OnInstallSuccess)
   // to allow the user to revert if they don't like it.
-  if (extension->is_theme() && extension->from_webstore() &&
+  // 156 originally: only themes from the Web Store. Old themes aren't there any
+  // more, and Chrome 5 and 25 didn't ask for any theme.
+  if (extension->is_theme() &&
       prompt_->type() != InstallPromptData::EXTENSION_REQUEST_PROMPT &&
       prompt_->type() != InstallPromptData::EXTENSION_PENDING_REQUEST_PROMPT) {
     std::move(done_callback_).Run(DoneCallbackPayload(Result::ACCEPTED));
@@ -216,10 +219,11 @@ ExtensionInstallPrompt::GetPromptForTesting() {
 }
 
 void ExtensionInstallPrompt::SetIcon(const SkBitmap* image) {
-  if (image)
+  if (image) {
     icon_ = *image;
-  else
+  } else {
     icon_ = SkBitmap();
+  }
   if (icon_.empty()) {
     // Let's set default icon bitmap whose size is equal to the default icon's
     // pixel size under maximal supported scale factor. If the bitmap is larger
@@ -288,11 +292,13 @@ void ExtensionInstallPrompt::ShowConfirmation() {
   prompt_->OnDialogOpened();
 
   // If true, auto confirm is enabled and already handled the result.
-  if (AutoConfirmPromptIfEnabled())
+  if (AutoConfirmPromptIfEnabled()) {
     return;
+  }
 
-  if (show_dialog_callback_.is_null())
+  if (show_dialog_callback_.is_null()) {
     show_dialog_callback_ = GetDefaultShowDialogCallback();
+  }
   // TODO(crbug.com/40625151): Use OnceCallback and eliminate the need for
   // a callback on the stack.
   auto cb = std::move(done_callback_);

@@ -93,13 +93,9 @@ class ExtensionInstallDialogView : public views::BubbleDialogDelegateView,
   void OnDialogCanceled();
   void OnDialogAccepted();
 
-  // Creates the contents area that contains permissions and other extension
-  // info.
+  // Creates the contents area with the icon, the question, permissions and
+  // other extension info.
   void CreateContents();
-
-  // Returns the title container, which contains the title and (maybe) webstore
-  // data.
-  [[nodiscard]] std::unique_ptr<views::TableLayoutView> CreateTitleContainer();
 
   // Returns the webstore data builder, which contains information about the
   // extension on the webstore.

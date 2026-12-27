@@ -5,72 +5,24 @@
 #include "chrome/browser/ui/views/sad_tab_view.h"
 
 #include <algorithm>
+#include <iterator>
+#include <memory>
 #include <string>
 
 #include "base/strings/utf_string_conversions.h"
-#include "build/build_config.h"
-#include "chrome/app/vector_icons/vector_icons.h"
 #include "chrome/browser/ui/sad_tab_controller.h"
-#include "chrome/browser/ui/views/chrome_layout_provider.h"
-#include "chrome/browser/ui/views/chrome_typography.h"
+#include "chrome/browser/ui/views/classic_sad_tab.h"
+#include "components/strings/grit/components_strings.h"
 #include "content/public/common/result_codes.h"
 #include "ui/accessibility/ax_enums.mojom.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
-#include "ui/base/resource/resource_bundle.h"
-#include "ui/base/ui_base_features.h"
-#include "ui/color/color_id.h"
 #include "ui/compositor/layer.h"
-#include "ui/gfx/color_palette.h"
-#include "ui/gfx/paint_vector_icon.h"
 #include "ui/views/accessibility/view_accessibility.h"
-#include "ui/views/background.h"
-#include "ui/views/controls/bulleted_label_list/bulleted_label_list_view.h"
 #include "ui/views/controls/button/md_text_button.h"
-#include "ui/views/controls/image_view.h"
 #include "ui/views/controls/label.h"
-#include "ui/views/controls/link.h"
 #include "ui/views/controls/webview/webview.h"
-#include "ui/views/layout/box_layout.h"
-#include "ui/views/layout/flex_layout_view.h"
-#include "ui/views/style/typography.h"
-#include "ui/views/view_class_properties.h"
 #include "ui/views/widget/widget.h"
-
-#if BUILDFLAG(IS_CHROMEOS)
-#include "chromeos/components/kiosk/kiosk_utils.h"
-#endif  // BUILDFLAG(IS_CHROMEOS)
-
-namespace {
-
-std::unique_ptr<views::Label> CreateFormattedLabel(
-    const std::u16string& message) {
-  auto label = std::make_unique<views::Label>(
-      message, views::style::CONTEXT_LABEL, views::style::STYLE_SECONDARY);
-
-  label->SetMultiLine(true);
-  label->SetHorizontalAlignment(gfx::ALIGN_LEFT);
-  label->SetLineHeight(ChromeLayoutProvider::Get()->GetDistanceMetric(
-      views::DISTANCE_UNRELATED_CONTROL_VERTICAL));
-  return label;
-}
-
-// Show the error code in a selectable label to allow users to copy it.
-std::unique_ptr<views::Label> CreateErrorCodeLabel(int format_string,
-                                                   int error_code) {
-  auto label = std::make_unique<views::Label>(
-      l10n_util::GetStringFUTF16(
-          format_string,
-          base::UTF8ToUTF16(content::CrashExitCodeToString(error_code))),
-      views::style::CONTEXT_LABEL, views::style::STYLE_SECONDARY);
-  label->SetHorizontalAlignment(gfx::ALIGN_LEFT);
-  label->SetSelectable(true);
-  label->SetFontList(
-      gfx::FontList().Derive(-3, gfx::Font::NORMAL, gfx::Font::Weight::NORMAL));
-  return label;
-}
-
-}  // namespace
 
 SadTabView::SadTabView(SadTabController* controller,
                        SadTabKind kind,
@@ -82,106 +34,33 @@ SadTabView::SadTabView(SadTabController* controller,
                        int button_title_id,
                        int help_link_title_id)
     : controller_(controller), kind_(kind) {
-  SetBackground(views::CreateSolidBackground(ui::kColorDialogBackground));
-  ChromeLayoutProvider* provider = ChromeLayoutProvider::Get();
-  auto* layout = SetLayoutManager(std::make_unique<views::BoxLayout>(
-      views::BoxLayout::Orientation::kVertical,
-      provider->GetInsetsMetric(views::INSETS_DIALOG)));
-  auto* top_spacer = AddChildView(std::make_unique<views::View>());
-  auto* container = AddChildView(std::make_unique<views::FlexLayoutView>());
-  container->SetOrientation(views::LayoutOrientation::kVertical);
-  auto* bottom_spacer = AddChildView(std::make_unique<views::View>());
-
-  // Center content horizontally; divide vertical padding into 1/3 above, 2/3
-  // below.
-  layout->set_cross_axis_alignment(
-      views::BoxLayout::CrossAxisAlignment::kCenter);
-  layout->SetFlexForView(top_spacer, 1);
-  layout->SetFlexForView(bottom_spacer, 2);
-
-  // Crashed tab image.
-  auto* image = container->AddChildView(std::make_unique<views::ImageView>());
-  image->SetImage(ui::ImageModel::FromVectorIcon(
-      features::IsRoundedIconsEnabled() ? kSadTabIcon : kCrashedTabOldIcon,
-      ui::kColorIcon, 48));
-  const int unrelated_vertical_spacing =
-      provider->GetDistanceMetric(views::DISTANCE_UNRELATED_CONTROL_VERTICAL);
-  image->SetProperty(views::kMarginsKey,
-                     gfx::Insets::TLBR(0, 0, unrelated_vertical_spacing, 0));
-  image->SetProperty(views::kCrossAxisAlignmentKey,
-                     views::LayoutAlignment::kStart);
-
-  // Title.
-  title_ = container->AddChildView(
-      std::make_unique<views::Label>(l10n_util::GetStringUTF16(title_id)));
-  title_->SetFontList(ui::ResourceBundle::GetSharedInstance().GetFontList(
-      ui::ResourceBundle::LargeFont));
-  title_->SetMultiLine(true);
-  title_->SetHorizontalAlignment(gfx::ALIGN_LEFT);
-  constexpr int kTitleBottomSpacing = 13;
-  title_->SetProperty(views::kMarginsKey,
-                      gfx::Insets::TLBR(0, 0, kTitleBottomSpacing, 0));
-
-  // Message and optional bulleted list.
-  message_ = container->AddChildView(
-      CreateFormattedLabel(l10n_util::GetStringUTF16(message_id)));
-  // Make the message label flexibly sizable. This allows it to shrink and
-  // grow as the SadTabView is resized.
-  message_->SetProperty(
-      views::kFlexBehaviorKey,
-      views::FlexSpecification(views::MinimumFlexSizeRule::kScaleToZero,
-                               views::MaximumFlexSizeRule::kPreferred, true)
-          .WithWeight(1));
-
-  if (!sub_message_ids.empty()) {
-    std::vector<std::u16string> texts;
-    std::ranges::transform(sub_message_ids, std::back_inserter(texts),
-                           l10n_util::GetStringUTF16);
-    auto* list_view =
-        container->AddChildView(std::make_unique<views::BulletedLabelListView>(
-            std::move(texts), views::style::TextStyle::STYLE_PRIMARY));
-    list_view->SetProperty(views::kTableColAndRowSpanKey, gfx::Size(2, 1));
+  // Chrome 5: white text on dark blue. 156 originally: an icon, the texts and a
+  // button from the left on the dialog's background.
+  ClassicSadTab::Contents contents;
+  contents.was_killed = kind != SAD_TAB_KIND_CRASHED;
+  if (message_id != IDS_SAD_TAB_MESSAGE) {
+    contents.repeated_message = l10n_util::GetStringUTF16(message_id);
   }
+  std::ranges::transform(sub_message_ids,
+                         std::back_inserter(contents.repeated_advice),
+                         l10n_util::GetStringUTF16);
+  contents.error_code = l10n_util::GetStringFUTF16(
+      error_code_format_id,
+      base::UTF8ToUTF16(content::CrashExitCodeToString(error_code)));
+  contents.button_title = l10n_util::GetStringUTF16(button_title_id);
 
-  // Error code.
-  container
-      ->AddChildView(CreateErrorCodeLabel(error_code_format_id, error_code))
-      ->SetProperty(views::kMarginsKey,
-                    gfx::Insets::TLBR(kTitleBottomSpacing, 0,
-                                      unrelated_vertical_spacing, 0));
-
-  // Bottom row: help link, action button.
-  auto* actions_container =
-      container->AddChildView(std::make_unique<views::FlexLayoutView>());
-  actions_container->SetCrossAxisAlignment(views::LayoutAlignment::kCenter);
-
-  // TODO(crbug.com/363826230): See View::SetLayoutManagerUseConstrainedSpace.
-  //
-  // `actions_container` is a horizontal FlexLayout, and its child element
-  // `action_button` has an unbounded horizontal size. This causes it to consume
-  // the size of the entire constraint space when we calculate the preferred
-  // size under the current constraint space. This causes the actual width
-  // occupied by action_button to be too wide.
-  //
-  // There is currently no good way to handle kEnd alignment for a single
-  // element.
-  actions_container->SetLayoutManagerUseConstrainedSpace(false);
-
-  EnableHelpLink(actions_container, help_link_title_id);
-
-  action_button_ =
-      actions_container->AddChildView(std::make_unique<views::MdTextButton>(
-          base::BindRepeating(&SadTabController::PerformAction,
-                              base::Unretained(controller_),
-                              SadTab::Action::kButton),
-          l10n_util::GetStringUTF16(button_title_id)));
-  action_button_->SetStyle(ui::ButtonStyle::kProminent);
-  action_button_->SetProperty(
-      views::kFlexBehaviorKey,
-      views::FlexSpecification(views::LayoutOrientation::kHorizontal,
-                               views::MinimumFlexSizeRule::kPreferred,
-                               views::MaximumFlexSizeRule::kUnbounded)
-          .WithAlignment(views::LayoutAlignment::kEnd));
+  SetUseDefaultFillLayout(true);
+  auto* classic_sad_tab = AddChildView(std::make_unique<ClassicSadTab>(
+      contents,
+      base::BindRepeating(&SadTabController::PerformAction,
+                          base::Unretained(controller_),
+                          SadTab::Action::kButton),
+      base::BindRepeating(&SadTabController::PerformAction,
+                          base::Unretained(controller_),
+                          SadTab::Action::kHelpLink)));
+  title_ = classic_sad_tab->title();
+  message_ = classic_sad_tab->message();
+  action_button_ = classic_sad_tab->button();
 
   // Needed to ensure this View is drawn even if a sibling (such as dev tools)
   // has a z-order.
@@ -196,7 +75,8 @@ SadTabView::SadTabView(SadTabController* controller,
 SadTabView::~SadTabView() = default;
 
 void SadTabView::AddedToWidget() {
-  if (action_button_->GetWidget() && action_button_->GetWidget()->IsActive()) {
+  if (action_button_ && action_button_->GetWidget() &&
+      action_button_->GetWidget()->IsActive()) {
     action_button_->RequestFocus();
   }
 }
@@ -221,47 +101,6 @@ void SadTabView::OnPaint(gfx::Canvas* canvas) {
     painted_ = true;
   }
   View::OnPaint(canvas);
-}
-
-void SadTabView::EnableHelpLink(views::FlexLayoutView* actions_container,
-                                int help_link_title_id) {
-#if BUILDFLAG(IS_CHROMEOS)
-  // Do not show the help link in the kiosk session to prevent escape from a
-  // kiosk app.
-  if (chromeos::IsKioskSession()) {
-    return;
-  }
-#endif
-  auto* help_link =
-      actions_container->AddChildView(std::make_unique<views::Link>(
-          l10n_util::GetStringUTF16(help_link_title_id)));
-  help_link->SetCallback(base::BindRepeating(&SadTabController::PerformAction,
-                                             base::Unretained(controller_),
-                                             SadTab::Action::kHelpLink));
-  // Set the elide behavior to tail to ensure the text is truncated with an
-  // ellipsis if it overflows.
-  help_link->SetElideBehavior(gfx::ELIDE_TAIL);
-  help_link->SetProperty(views::kTableVertAlignKey,
-                         views::LayoutAlignment::kCenter);
-  help_link->SetProperty(
-      views::kFlexBehaviorKey,
-      views::FlexSpecification(views::MinimumFlexSizeRule::kScaleToZero,
-                               views::MaximumFlexSizeRule::kPreferred));
-}
-
-void SadTabView::OnBoundsChanged(const gfx::Rect& previous_bounds) {
-  // Constrain title width manually since it doesn't have FlexSpecification.
-  // Note: message_ label uses FlexSpecification with adjust_height_for_width,
-  // so FlexLayout automatically handles its responsive wrapping without manual
-  // intervention.
-  constexpr int kMaxContentWidth = 600;
-  const int max_width =
-      std::min(width() - ChromeLayoutProvider::Get()->GetDistanceMetric(
-                             views::DISTANCE_UNRELATED_CONTROL_HORIZONTAL) *
-                             2,
-               kMaxContentWidth);
-
-  title_->SizeToFit(max_width);
 }
 
 BEGIN_METADATA(SadTabView)

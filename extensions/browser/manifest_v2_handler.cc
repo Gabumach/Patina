@@ -5,6 +5,7 @@
 #include "extensions/browser/manifest_v2_handler.h"
 
 #include "base/auto_reset.h"
+#include "base/feature_list.h"
 #include "base/metrics/histogram_functions.h"
 #include "base/one_shot_event.h"
 #include "base/strings/stringprintf.h"
@@ -30,6 +31,12 @@ static_assert(BUILDFLAG(ENABLE_EXTENSIONS_CORE));
 namespace extensions {
 
 namespace {
+
+// Old extensions (Manifest V2) work again. 156 still has everything they need:
+// background pages, webRequest that can block, browser_action and the rest. It
+// only refuses to turn them on, and this file is where it decides that. To get
+// 156's behavior back: --disable-features=ManifestV2Extensions
+BASE_FEATURE(kManifestV2Extensions, base::FEATURE_ENABLED_BY_DEFAULT);
 
 // Whether to override the MV2 deprecation for testing purposes.
 bool g_allow_mv2_for_testing = false;
@@ -114,7 +121,7 @@ bool ShouldDisableLegacyExtensions() {
     return false;
   }
 
-  return true;
+  return !base::FeatureList::IsEnabled(kManifestV2Extensions);
 }
 
 }  // namespace

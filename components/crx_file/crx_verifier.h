@@ -6,6 +6,7 @@
 #define COMPONENTS_CRX_FILE_CRX_VERIFIER_H_
 
 #include <stdint.h>
+
 #include <string>
 #include <vector>
 
@@ -52,6 +53,13 @@ VerifierResult Verify(
     std::string* public_key,
     std::string* crx_id,
     std::vector<uint8_t>* compressed_verified_contents);
+
+// The file format of Chrome 1 to 63: a public key, an RSA signature with SHA-1
+// and the zip file that is signed. SHA-1 isn't safe any more, so this is only
+// for files that can't do anything, see SandboxedUnpacker::ValidateSignature().
+VerifierResult VerifyCrx2(const base::FilePath& crx_path,
+                          std::string* public_key,
+                          std::string* crx_id);
 
 }  // namespace crx_file
 

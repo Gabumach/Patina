@@ -1694,7 +1694,8 @@ bool WindowsUpdateFunction::UpdateWindowState(
 
   if (show_state != ui::mojom::WindowShowState::kFullscreen &&
       show_state != ui::mojom::WindowShowState::kDefault) {
-    window_controller->SetFullscreenMode(false, extension()->url());
+    window_controller->SetFullscreenMode(
+        false, extension() ? extension()->url() : source_url());
     if (!weak_browser || !weak_window_controller) {
       return false;
     }
@@ -1714,7 +1715,8 @@ bool WindowsUpdateFunction::UpdateWindowState(
           return false;
         }
       }
-      window_controller->SetFullscreenMode(true, extension()->url());
+      window_controller->SetFullscreenMode(
+          true, extension() ? extension()->url() : source_url());
       break;
     case ui::mojom::WindowShowState::kNormal:
       browser_window->Restore();
@@ -2740,7 +2742,9 @@ ExtensionFunction::ResponseAction TabsUpdateFunction::Run() {
 
   if (params->update_properties.muted &&
       !SetTabAudioMuted(contents, *params->update_properties.muted,
-                        TabMutedReason::kExtension, extension()->id())) {
+                        extension() ? TabMutedReason::kExtension
+                                    : TabMutedReason::kAudioIndicator,
+                        extension() ? extension()->id() : std::string())) {
     return RespondNow(Error(ErrorUtils::FormatErrorMessage(
         kCannotUpdateMuteCaptured, base::NumberToString(tab_id))));
   }
@@ -2998,7 +3002,10 @@ bool TabsUpdateFunction::UpdateURL(content::WebContents* web_contents,
   }
 #endif
 
-  if (IsDSERedirect(extension()->id(), *browser_context(), render_frame_host(),
+  // `extension()` is missing when one of our own pages asks, from the classic
+  // folder. Here and below.
+  if (extension() &&
+      IsDSERedirect(extension()->id(), *browser_context(), render_frame_host(),
                     *web_contents, *url, user_gesture())) {
     ukm::builders::Extensions_Tabs_UpdateDSE(
         ukm::UkmRecorder::GetSourceIdForExtensionUrl(
@@ -3019,7 +3026,9 @@ bool TabsUpdateFunction::UpdateURL(content::WebContents* web_contents,
   // since URLs can be opened on behalf of untrusted content.
   load_params.is_renderer_initiated = true;
   // All renderer-initiated navigations need to have an initiator origin.
-  load_params.initiator_origin = extension()->origin();
+  load_params.initiator_origin =
+      extension() ? extension()->origin()
+                  : render_frame_host()->GetLastCommittedOrigin();
   // |source_site_instance| needs to be set so that a renderer process
   // compatible with |initiator_origin| is picked by Site Isolation.
   load_params.source_site_instance = content::SiteInstance::CreateForURL(
@@ -3348,7 +3357,8 @@ bool TabsRemoveFunction::RemoveTab(int tab_id, std::string* error) {
     return false;
   }
 
-  if (IsDSERemoval(extension()->id(), *browser_context(), render_frame_host(),
+  if (extension() &&
+      IsDSERemoval(extension()->id(), *browser_context(), render_frame_host(),
                    *contents, user_gesture())) {
     ukm::builders::Extensions_Tabs_RemoveDSE(
         ukm::UkmRecorder::GetSourceIdForExtensionUrl(
@@ -3902,6 +3912,10 @@ content::WebContents* TabsCaptureVisibleTabFunction::GetWebContentsForID(
   }
   content::WebContents* contents = tab->GetContents();
 
+  if (!extension()) {
+    *error = "Only for extensions.";
+    return nullptr;
+  }
   if (!extension()->permissions_data()->CanCaptureVisiblePage(
           contents->GetLastCommittedURL(),
           sessions::SessionTabHelper::IdForTab(contents).id(), error,
@@ -4082,6 +4096,10 @@ ExecuteCodeFunction::InitResult ExecuteCodeInTabFunction::Init() {
     }
   }
 
+  if (!extension()) {
+    return set_init_result_error("Only for extensions.");
+  }
+
   execute_tab_id_ = tab_id;
   details_ = std::move(details);
   set_host_id(
@@ -4209,7 +4227,8 @@ ExtensionFunction::ResponseAction TabsSetZoomFunction::Run() {
   }
 
   const GURL& url = web_contents->GetLastCommittedURL();
-  if (extension()->permissions_data()->IsRestrictedUrl(url, &error)) {
+  if (extension() &&
+      extension()->permissions_data()->IsRestrictedUrl(url, &error)) {
     return RespondNow(Error(std::move(error)));
   }
 
@@ -4271,7 +4290,8 @@ ExtensionFunction::ResponseAction TabsSetZoomSettingsFunction::Run() {
   }
 
   const GURL& url = web_contents->GetLastCommittedURL();
-  if (extension()->permissions_data()->IsRestrictedUrl(url, &error)) {
+  if (extension() &&
+      extension()->permissions_data()->IsRestrictedUrl(url, &error)) {
     return RespondNow(Error(std::move(error)));
   }
 

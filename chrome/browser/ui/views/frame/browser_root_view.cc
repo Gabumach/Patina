@@ -23,6 +23,7 @@
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/color/chrome_color_id.h"
+#include "chrome/browser/ui/extensions/theme_file_navigation_throttle.h"
 #include "chrome/browser/ui/layout_constants.h"
 #include "chrome/browser/ui/navigator/browser_navigator.h"
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
@@ -127,6 +128,8 @@ void FilterURLsForDropability(
     // Check whether the mime types, if given, are known to be supported or
     // whether there is a plugin that supports the mime type (e.g. PDF).
     bool supported = mime_type.empty() || blink::IsSupportedMimeType(mime_type);
+    // Old themes can be dropped on the tabs too.
+    supported = supported || ThemeFileNavigationThrottle::IsCrxFile(url);
 #if BUILDFLAG(ENABLE_PLUGINS)
     supported = supported || content::PluginService::GetInstance()->HasPlugin(
                                  browser_context, url, mime_type);

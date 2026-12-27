@@ -329,4 +329,69 @@ VerifierResult Verify(
   return diff ? VerifierResult::OK_DELTA : VerifierResult::OK_FULL;
 }
 
+VerifierResult VerifyCrx2(const base::FilePath& crx_path,
+                          std::string* public_key,
+                          std::string* crx_id) {
+  // The limits of Chrome 25.
+  constexpr uint32_t kMaxKeySize = 1 << 16;
+  constexpr uint32_t kMaxSignatureSize = 1 << 16;
+
+  base::File file(crx_path, base::File::FLAG_OPEN | base::File::FLAG_READ);
+  if (!file.IsValid()) {
+    return VerifierResult::ERROR_FILE_NOT_READABLE;
+  }
+
+  std::array<uint8_t, std::size(kCrxFileHeaderMagic)> magic = {};
+  std::array<uint8_t, 4> version = {};
+  std::array<uint8_t, 4> key_size_bytes = {};
+  std::array<uint8_t, 4> signature_size_bytes = {};
+  if (!file.ReadAtCurrentPosAndCheck(magic) ||
+      !std::ranges::equal(magic, kCrxFileHeaderMagic) ||
+      !file.ReadAtCurrentPosAndCheck(version) ||
+      base::U32FromLittleEndian(version) != 2 ||
+      !file.ReadAtCurrentPosAndCheck(key_size_bytes) ||
+      !file.ReadAtCurrentPosAndCheck(signature_size_bytes)) {
+    return VerifierResult::ERROR_HEADER_INVALID;
+  }
+  const uint32_t key_size = base::U32FromLittleEndian(key_size_bytes);
+  const uint32_t signature_size =
+      base::U32FromLittleEndian(signature_size_bytes);
+  if (key_size == 0 || key_size > kMaxKeySize || signature_size == 0 ||
+      signature_size > kMaxSignatureSize) {
+    return VerifierResult::ERROR_HEADER_INVALID;
+  }
+  std::vector<uint8_t> key(key_size);
+  std::vector<uint8_t> signature(signature_size);
+  if (!file.ReadAtCurrentPosAndCheck(key) ||
+      !file.ReadAtCurrentPosAndCheck(signature)) {
+    return VerifierResult::ERROR_HEADER_INVALID;
+  }
+
+  std::optional<crypto::keypair::PublicKey> rsa_key =
+      crypto::keypair::PublicKey::FromSubjectPublicKeyInfo(key);
+  if (!rsa_key || !rsa_key->IsRsa()) {
+    return VerifierResult::ERROR_SIGNATURE_INITIALIZATION_FAILED;
+  }
+  crypto::sign::Verifier verifier(crypto::sign::SignatureKind::RSA_PKCS1_SHA1,
+                                  std::move(*rsa_key), signature);
+  std::vector<uint8_t> buffer(1 << 12);
+  while (true) {
+    const std::optional<size_t> size = file.ReadAtCurrentPos(buffer);
+    if (!size) {
+      return VerifierResult::ERROR_FILE_NOT_READABLE;
+    }
+    if (*size == 0) {
+      break;
+    }
+    verifier.Update(base::span(buffer).first(*size));
+  }
+  if (!verifier.Finish()) {
+    return VerifierResult::ERROR_SIGNATURE_VERIFICATION_FAILED;
+  }
+
+  *public_key = base::Base64Encode(key);
+  *crx_id = id_util::GenerateId(base::span<const uint8_t>(key));
+  return VerifierResult::OK_FULL;
+}
+
 }  // namespace crx_file

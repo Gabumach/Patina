@@ -295,6 +295,10 @@ class SandboxedUnpacker : public ImageSanitizer::Client {
   // Location to use for the unpacked extension.
   mojom::ManifestLocation location_;
 
+  // The file is only good enough for a theme: from an old Chrome, or not from
+  // the Web Store. If it isn't a theme, unpacking fails with this reason.
+  std::optional<SandboxedUnpackerFailureReason> failure_unless_theme_;
+
   // Creation flags to use for the extension. These flags will be used
   // when calling Extension::Create() by the CRX installer.
   int creation_flags_;

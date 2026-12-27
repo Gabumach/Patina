@@ -6,23 +6,20 @@
 
 #include "base/i18n/rtl.h"
 #include "base/time/time.h"
-#include "chrome/app/vector_icons/vector_icons.h"
-#include "chrome/browser/ui/color/chrome_color_id.h"
 #include "chrome/browser/ui/views/download/download_started_animation_views.h"
+#include "chrome/grit/theme_resources.h"
 #include "ui/base/metadata/metadata_header_macros.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/gfx/geometry/rect.h"
-#include "ui/gfx/paint_vector_icon.h"
 
 DownloadShelfStartedAnimationViews::DownloadShelfStartedAnimationViews(
     content::WebContents* web_contents)
     : DownloadStartedAnimationViews(
           web_contents,
           base::Milliseconds(600),
-          ui::ImageModel::FromVectorIcon(
-              kDownloadIcon,
-              kColorDownloadStartedAnimationForeground,
-              72)) {}
+          // Chrome 5 to 25: a blue tile with an arrow. 156 originally: a flat
+          // arrow, kDownloadIcon.
+          ui::ImageModel::FromResourceId(IDR_DOWNLOAD_ANIMATION_BEGIN)) {}
 
 int DownloadShelfStartedAnimationViews::GetX() const {
   // Align the image with the bottom left of the web contents (so that it

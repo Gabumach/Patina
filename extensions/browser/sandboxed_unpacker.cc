@@ -15,7 +15,9 @@
 #include <utility>
 #include <vector>
 
+#include "base/base64.h"
 #include "base/command_line.h"
+#include "base/containers/span.h"
 #include "base/containers/to_vector.h"
 #include "base/files/file_enumerator.h"
 #include "base/files/file_util.h"
@@ -33,8 +35,10 @@
 #include "build/build_config.h"
 #include "build/chromeos_buildflags.h"
 #include "components/crx_file/crx_verifier.h"
+#include "components/crx_file/id_util.h"
 #include "content/public/browser/browser_task_traits.h"
 #include "content/public/browser/browser_thread.h"
+#include "crypto/hash.h"
 #include "extensions/browser/api/declarative_net_request/file_backed_ruleset_source.h"
 #include "extensions/browser/api/declarative_net_request/install_index_helper.h"
 #include "extensions/browser/api/declarative_net_request/ruleset_source.h"
@@ -518,6 +522,11 @@ void SandboxedUnpacker::ReadManifestDone(
     return;
   }
 
+  if (failure_unless_theme_ && !extension->is_theme()) {
+    FailWithPackageError(*failure_unless_theme_);
+    return;
+  }
+
   std::vector<InstallWarning> warnings;
   if (!file_util::ValidateExtension(extension.get(), &error, &warnings)) {
     ReportUnpackExtensionFailed(error);
@@ -913,9 +922,52 @@ bool SandboxedUnpacker::ValidateSignature(
     }
   }
 
-  const crx_file::VerifierResult result = crx_file::Verify(
+  crx_file::VerifierResult result = crx_file::Verify(
       crx_path, required_format, std::vector<std::vector<uint8_t>>(), hash,
       &public_key_, &extension_id_, &compressed_verified_contents_);
+
+  // Themes have no code, so theirs may be files that extensions can't have, as
+  // long as it's the user who installs them. ReadManifestDone() refuses what
+  // isn't a theme.
+  if (hash.empty() && location_ == mojom::ManifestLocation::kInternal) {
+    if (result == crx_file::VerifierResult::ERROR_HEADER_INVALID) {
+      // The format of Chrome 1 to 63.
+      const crx_file::VerifierResult crx2_result =
+          crx_file::VerifyCrx2(crx_path, &public_key_, &extension_id_);
+      if (crx2_result != crx_file::VerifierResult::ERROR_HEADER_INVALID) {
+        result = crx2_result;
+        failure_unless_theme_ =
+            SandboxedUnpackerFailureReason::CRX_HEADER_INVALID;
+      }
+    } else if (result ==
+               crx_file::VerifierResult::ERROR_REQUIRED_PROOF_MISSING) {
+      // Not signed by the Web Store.
+      result = crx_file::Verify(crx_path, crx_file::VerifierFormat::CRX3,
+                                std::vector<std::vector<uint8_t>>(), hash,
+                                &public_key_, &extension_id_,
+                                &compressed_verified_contents_);
+      failure_unless_theme_ =
+          SandboxedUnpackerFailureReason::CRX_REQUIRED_PROOF_MISSING;
+    }
+
+    if (result ==
+        crx_file::VerifierResult::ERROR_SIGNATURE_VERIFICATION_FAILED) {
+      // Somebody packed the theme again without signing it. The key in the file
+      // proves nothing then, and using it would let the file replace another
+      // extension. So the ID comes from the file itself.
+      if (const std::optional<std::vector<uint8_t>> contents =
+              base::ReadFileToBytes(crx_path)) {
+        const auto file_hash = crypto::hash::Sha256(*contents);
+        public_key_ = base::Base64Encode(file_hash);
+        extension_id_ =
+            crx_file::id_util::GenerateId(base::span<const uint8_t>(file_hash));
+        compressed_verified_contents_.clear();
+        failure_unless_theme_ =
+            SandboxedUnpackerFailureReason::CRX_SIGNATURE_VERIFICATION_FAILED;
+        result = crx_file::VerifierResult::OK_FULL;
+      }
+    }
+  }
 
   switch (result) {
     case crx_file::VerifierResult::OK_FULL: {

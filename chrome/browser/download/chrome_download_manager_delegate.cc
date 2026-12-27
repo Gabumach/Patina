@@ -136,6 +136,7 @@
 #include "chrome/browser/download/download_item_web_app_data.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
+#include "chrome/browser/ui/extensions/theme_file_navigation_throttle.h"
 #include "chrome/browser/ui/web_applications/app_browser_controller.h"
 #include "chrome/browser/ui/window_feature_controller/window_feature_controller.h"
 #include "chrome/common/actor.mojom-shared.h"
@@ -1082,7 +1083,8 @@ bool ChromeDownloadManagerDelegate::IsDownloadReadyForCompletion(
              item->GetDangerType() !=
                  download::DOWNLOAD_DANGER_TYPE_USER_VALIDATED &&
              !item->IsUserConfirmed() &&
-             download_prefs_->download_restriction() != policy::DownloadRestriction::MALICIOUS_FILES) {
+             download_prefs_->download_restriction() !=
+                 policy::DownloadRestriction::MALICIOUS_FILES) {
     // Don't complete the download of a non-dangerous file until the user
     // consents.
     if (DownloadController::GetInstance()->ShowDangerousDownloadDialog(item)) {
@@ -1161,10 +1163,12 @@ bool ChromeDownloadManagerDelegate::ShouldOpenDownload(
     scoped_refptr<CrxInstaller> installer(
         download_crx_util::CreateCrxInstaller(profile_, *item));
 
-    if (download_crx_util::OffStoreInstallAllowedByPrefs(profile_, *item)) {
-      installer->set_off_store_install_allow_reason(
-          CrxInstaller::OffStoreInstallAllowedBecausePref);
-    }
+    // 156 originally: only if a policy allows the site. Chrome 5 to 20 took
+    // extensions from every site. The user is asked twice: on the download shelf
+    // (IsTrustedExtensionDownload() is still strict), and by the install window
+    // with the permissions.
+    installer->set_off_store_install_allow_reason(
+        CrxInstaller::OffStoreInstallAllowedBecausePref);
 
     auto token = base::UnguessableToken::Create();
     running_crx_installs_[token] = installer;
@@ -1419,7 +1423,14 @@ void ChromeDownloadManagerDelegate::OpenDownload(DownloadItem* download) {
   DownloadUtils::OpenDownload(download, DownloadOpenSource::kUnknown);
 #else
 
-  if (!DownloadItemModel(download).ShouldPreferOpeningInBrowser()) {
+  // An old theme that a site didn't serve as an extension, so it isn't
+  // installed yet: Windows may not know what to do with it, the browser does.
+  const bool is_crx_file =
+      !profile_->IsOffTheRecord() &&
+      ThemeFileNavigationThrottle::IsCrxFile(
+          net::FilePathToFileURL(download->GetTargetFilePath()));
+  if (!is_crx_file &&
+      !DownloadItemModel(download).ShouldPreferOpeningInBrowser()) {
     RecordDownloadOpen(DOWNLOAD_OPEN_METHOD_DEFAULT_PLATFORM,
                        download->GetMimeType());
     OpenDownloadUsingPlatformHandler(download);

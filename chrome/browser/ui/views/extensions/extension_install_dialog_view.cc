@@ -30,6 +30,7 @@
 #include "content/public/browser/browser_thread.h"
 #include "content/public/browser/page_navigator.h"
 #include "content/public/browser/web_contents.h"
+#include "extensions/browser/ui_util.h"
 #include "extensions/common/constants.h"
 #include "extensions/common/extension.h"
 #include "extensions/common/extension_urls.h"
@@ -41,6 +42,9 @@
 #include "ui/base/page_transition_types.h"
 #include "ui/base/resource/resource_bundle.h"
 #include "ui/base/window_open_disposition.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
+#include "ui/gfx/font_list.h"
 #include "ui/gfx/geometry/insets.h"
 #include "ui/gfx/image/image_skia.h"
 #include "ui/views/bubble/bubble_frame_view.h"
@@ -80,6 +84,58 @@ std::u16string GetRatingAccessibleName(double rating, int rating_count) {
   return base::i18n::MessageFormatter::FormatWithNumberedArgs(
       l10n_util::GetStringUTF16(IDS_EXTENSION_PROMPT_RATING_ACCESSIBLE_TEXT),
       rating, rating_count);
+}
+
+// Chrome 5: extension_install_prompt.cc, its icon was on the left. Chrome 25:
+// extension_install_dialog_view.cc, its icon was on the right.
+constexpr int kIconSize5 = 85;
+constexpr int kTextWidth5 = 270;
+constexpr int kIconSize25 = 69;
+constexpr int kTextWidth25 = 250;
+constexpr int kTextWidthNoPermissions25 = 200;
+
+int GetIconSize() {
+  return classic::Numbers().install_icon_on_the_right ? kIconSize25
+                                                      : kIconSize5;
+}
+
+// What is at the top of the window. The question is inside, in bold.
+int GetWindowTitleId(const InstallPromptData& prompt) {
+  switch (prompt.type()) {
+    case InstallPromptData::RE_ENABLE_PROMPT:
+      return IDS_CLASSIC_EXTENSION_RE_ENABLE_TITLE;
+    case InstallPromptData::PERMISSIONS_PROMPT:
+      return IDS_CLASSIC_EXTENSION_PERMISSIONS_TITLE;
+    default:
+      if (!classic::Numbers().install_icon_on_the_right) {
+        return IDS_CLASSIC_EXTENSION_INSTALL_TITLE;
+      }
+      return prompt.extension()->is_app()
+                 ? IDS_CLASSIC_EXTENSION_INSTALL_TITLE_25_APP
+                 : IDS_CLASSIC_EXTENSION_INSTALL_TITLE_25;
+  }
+}
+
+std::u16string GetQuestion(const InstallPromptData& prompt) {
+  if (prompt.type() == InstallPromptData::INSTALL_PROMPT &&
+      !classic::Numbers().install_icon_on_the_right) {
+    return l10n_util::GetStringFUTF16(
+        IDS_CLASSIC_EXTENSION_INSTALL_HEADING,
+        extensions::ui_util::GetFixupExtensionNameForUIDisplay(
+            prompt.extension()->name()));
+  }
+  return prompt.GetDialogTitle();
+}
+
+std::u16string GetAcceptLabel(const InstallPromptData& prompt) {
+  if (prompt.type() == InstallPromptData::INSTALL_PROMPT &&
+      !prompt.requires_parent_permission()) {
+    return l10n_util::GetStringUTF16(
+        classic::Numbers().install_icon_on_the_right
+            ? IDS_CLASSIC_EXTENSION_INSTALL_BUTTON_25
+            : IDS_CLASSIC_EXTENSION_INSTALL_BUTTON);
+  }
+  return prompt.GetAcceptButtonLabel();
 }
 
 void ShowExtensionInstallDialogImpl(
@@ -208,38 +264,6 @@ DEFINE_VIEW_BUILDER(/* No Export */, ExtensionJustificationView)
 BEGIN_METADATA(, ExtensionJustificationView)
 END_METADATA
 
-// TODO(crbug.com/355018927): Remove this when we implement in views::Label.
-class TitleLabelWrapper : public views::View {
-  METADATA_HEADER(TitleLabelWrapper, views::View)
-
- public:
-  explicit TitleLabelWrapper(std::unique_ptr<views::View> title) {
-    SetUseDefaultFillLayout(true);
-    title_ = AddChildView(std::move(title));
-  }
-
- private:
-  // View:
-  gfx::Size CalculatePreferredSize(
-      const views::SizeBounds& available_size) const override {
-    gfx::Size preferred_size = title_->GetPreferredSize(available_size);
-    if (!available_size.width().is_bounded()) {
-      preferred_size.set_width(title_->GetMinimumSize().width());
-    }
-    return preferred_size;
-  }
-
-  raw_ptr<views::View> title_ = nullptr;
-};
-
-BEGIN_VIEW_BUILDER(/* No Export */, TitleLabelWrapper, views::View)
-END_VIEW_BUILDER
-
-DEFINE_VIEW_BUILDER(/* No Export */, TitleLabelWrapper)
-
-BEGIN_METADATA(TitleLabelWrapper)
-END_METADATA
-
 ExtensionInstallDialogView::ExtensionInstallDialogView(
     std::unique_ptr<ExtensionInstallPromptShowParams> show_params,
     ExtensionInstallPrompt::DoneCallback done_callback,
@@ -275,8 +299,7 @@ ExtensionInstallDialogView::ExtensionInstallDialogView(
   }
 
   SetModalType(ui::mojom::ModalType::kWindow);
-  set_fixed_width(views::LayoutProvider::Get()->GetDistanceMetric(
-      views::DISTANCE_MODAL_DIALOG_PREFERRED_WIDTH));
+  SetTitle(l10n_util::GetStringUTF16(GetWindowTitleId(*prompt_)));
 
   SetDefaultButton(default_button);
   SetButtons(buttons);
@@ -297,7 +320,7 @@ ExtensionInstallDialogView::ExtensionInstallDialogView(
             IDS_EXTENSION_PROMPT_GRANT_PERMISSIONS_CHECKBOX)));
   }
 
-  SetButtonLabel(ui::mojom::DialogButton::kOk, prompt_->GetAcceptButtonLabel());
+  SetButtonLabel(ui::mojom::DialogButton::kOk, GetAcceptLabel(*prompt_));
   SetButtonLabel(ui::mojom::DialogButton::kCancel,
                  prompt_->GetAbortButtonLabel());
   set_close_on_deactivate(false);
@@ -372,9 +395,6 @@ void ExtensionInstallDialogView::VisibilityChanged(views::View* starting_from,
 }
 
 void ExtensionInstallDialogView::AddedToWidget() {
-  auto title_container = CreateTitleContainer();
-  GetBubbleFrameView()->SetTitleView(std::move(title_container));
-
   picture_in_picture_input_protector_ =
       std::make_unique<PictureInPictureInputProtector>(
           GetWidget()->widget_delegate()->AsDialogDelegate());
@@ -501,32 +521,80 @@ void ExtensionInstallDialogView::LinkClicked() {
 }
 
 void ExtensionInstallDialogView::CreateContents() {
+  // Chrome 5: a big icon next to the question in bold and what the extension
+  // can do. 156 originally: a small icon and the question in the title.
   SetLayoutManager(std::make_unique<views::FillLayout>());
 
-  bool has_permissions = prompt_->GetPermissionCount() > 0;
-  bool requires_justification =
-      prompt_->type() == InstallPromptData::EXTENSION_REQUEST_PROMPT;
+  const ChromeLayoutProvider* provider = ChromeLayoutProvider::Get();
+  set_margins(provider->GetDialogInsetsForContentType(
+      views::DialogContentType::kControl, views::DialogContentType::kControl));
 
-  if (!has_permissions && !requires_justification) {
-    // Use a smaller margin between the title area and buttons, since there
-    // isn't any content.
-    set_margins(
-        gfx::Insets::TLBR(ChromeLayoutProvider::Get()->GetDistanceMetric(
-                              views::DISTANCE_UNRELATED_CONTROL_VERTICAL),
-                          0, 0, 0));
-    return;
+  const bool has_permissions = prompt_->GetPermissionCount() > 0;
+  const bool requires_justification =
+      prompt_->type() == InstallPromptData::EXTENSION_REQUEST_PROMPT;
+  const bool icon_on_the_right = classic::Numbers().install_icon_on_the_right;
+  int text_width = kTextWidth5;
+  if (icon_on_the_right) {
+    text_width = has_permissions || requires_justification
+                     ? kTextWidth25
+                     : kTextWidthNoPermissions25;
   }
 
-  const ChromeLayoutProvider* provider = ChromeLayoutProvider::Get();
-  const gfx::Insets content_insets = provider->GetDialogInsetsForContentType(
-      views::DialogContentType::kControl, views::DialogContentType::kControl);
-  set_margins(
-      gfx::Insets::TLBR(content_insets.top(), 0, content_insets.bottom(), 0));
+  auto text = std::make_unique<views::BoxLayoutView>();
+  text->SetOrientation(views::BoxLayout::Orientation::kVertical);
+  text->SetBetweenChildSpacing(
+      icon_on_the_right
+          ? provider->GetDistanceMetric(
+                views::DISTANCE_RELATED_CONTROL_VERTICAL)
+          : provider->GetInsetsMetric(views::INSETS_DIALOG).top());
 
-  std::unique_ptr<views::ScrollView> scroll_view =
-      CreateExtensionInfoContainer(has_permissions, requires_justification);
-  scroll_view_ = scroll_view.get();
-  AddChildView(std::move(scroll_view));
+  auto* question =
+      text->AddChildView(std::make_unique<views::Label>(GetQuestion(*prompt_)));
+  question->SetFontList(
+      gfx::FontList().Derive(1, gfx::Font::NORMAL, gfx::Font::Weight::BOLD));
+  question->SetMultiLine(true);
+  question->SetAllowCharacterBreak(true);
+  question->SetHorizontalAlignment(gfx::ALIGN_LEFT);
+
+  if (prompt_->has_webstore_data()) {
+    text->AddChildView(CreateWebstoreDataBuilder().Build());
+  }
+  if (has_permissions || requires_justification) {
+    scroll_view_ = text->AddChildView(
+        CreateExtensionInfoContainer(has_permissions, requires_justification));
+  }
+
+  // Scale down to icon size, but allow smaller icons (don't scale up).
+  const int icon_size = GetIconSize();
+  const gfx::ImageSkia* image = prompt_->icon().ToImageSkia();
+  gfx::Size size(image->width(), image->height());
+  size.SetToMin(gfx::Size(icon_size, icon_size));
+  auto icon = std::make_unique<views::ImageView>();
+  icon->SetImage(ui::ImageModel::FromImageSkia(*image));
+  icon->SetImageSize(size);
+
+  auto* row = AddChildView(std::make_unique<views::TableLayoutView>());
+  const auto AddColumn = [row](views::LayoutAlignment alignment, int width) {
+    row->AddColumn(alignment, views::LayoutAlignment::kStart,
+                   views::TableLayout::kFixedSize,
+                   views::TableLayout::ColumnSize::kFixed, width, 0);
+  };
+  const int gap = provider->GetInsetsMetric(views::INSETS_DIALOG).left();
+  if (icon_on_the_right) {
+    AddColumn(views::LayoutAlignment::kStretch, text_width);
+    row->AddPaddingColumn(views::TableLayout::kFixedSize, gap);
+    AddColumn(views::LayoutAlignment::kCenter, icon_size);
+    row->AddRows(1, views::TableLayout::kFixedSize, 0);
+    row->AddChildView(std::move(text));
+    row->AddChildView(std::move(icon));
+  } else {
+    AddColumn(views::LayoutAlignment::kCenter, icon_size);
+    row->AddPaddingColumn(views::TableLayout::kFixedSize, gap);
+    AddColumn(views::LayoutAlignment::kStretch, text_width);
+    row->AddRows(1, views::TableLayout::kFixedSize, 0);
+    row->AddChildView(std::move(icon));
+    row->AddChildView(std::move(text));
+  }
 }
 
 std::unique_ptr<views::ScrollView>
@@ -535,14 +603,10 @@ ExtensionInstallDialogView::CreateExtensionInfoContainer(
     bool requires_justification) {
   CHECK(has_permissions || requires_justification);
   const ChromeLayoutProvider* provider = ChromeLayoutProvider::Get();
-  const gfx::Insets content_insets = provider->GetDialogInsetsForContentType(
-      views::DialogContentType::kControl, views::DialogContentType::kControl);
 
   auto extension_info_container =
       views::Builder<views::BoxLayoutView>()
           .SetOrientation(views::BoxLayout::Orientation::kVertical)
-          .SetInsideBorderInsets(gfx::Insets::TLBR(0, content_insets.left(), 0,
-                                                   content_insets.right()))
           .SetBetweenChildSpacing(provider->GetDistanceMetric(
               views::DISTANCE_UNRELATED_CONTROL_VERTICAL));
 
@@ -582,57 +646,9 @@ ExtensionInstallDialogView::CreateExtensionInfoContainer(
       .Build();
 }
 
-std::unique_ptr<views::TableLayoutView>
-ExtensionInstallDialogView::CreateTitleContainer() {
-  ChromeLayoutProvider* provider = ChromeLayoutProvider::Get();
-  constexpr int icon_size = extension_misc::EXTENSION_ICON_SMALL;
-
-  auto title_container =
-      views::Builder<views::TableLayoutView>()
-          .AddColumn(views::LayoutAlignment::kCenter,
-                     views::LayoutAlignment::kStart,
-                     views::TableLayout::kFixedSize,
-                     views::TableLayout::ColumnSize::kFixed, icon_size, 0)
-          // Equalize padding on the left and the right of the icon.
-          .AddPaddingColumn(
-              views::TableLayout::kFixedSize,
-              provider->GetInsetsMetric(views::INSETS_DIALOG).left())
-          // Set a resize weight so that the message label will be expanded to
-          // the available width.
-          .AddColumn(views::LayoutAlignment::kStretch,
-                     views::LayoutAlignment::kStart, 1.0,
-                     views::TableLayout::ColumnSize::kUsePreferred, 0, 0)
-          .AddRows(1, views::TableLayout::kFixedSize, 0);
-
-  // Scale down to icon size, but allow smaller icons (don't scale up).
-  const gfx::ImageSkia* image = prompt_->icon().ToImageSkia();
-  gfx::Size size(image->width(), image->height());
-  size.SetToMin(gfx::Size(icon_size, icon_size));
-  title_container.AddChild(views::Builder<views::ImageView>()
-                               .SetImage(ui::ImageModel::FromImageSkia(*image))
-                               .SetImageSize(size));
-
-  if (prompt_->has_webstore_data()) {
-    title_container.AddChild(CreateWebstoreDataBuilder());
-  } else {
-    title_container.AddChild(
-        views::Builder<TitleLabelWrapper>(std::make_unique<TitleLabelWrapper>(
-            views::BubbleFrameView::CreateDefaultTitleLabel(
-                prompt_->GetDialogTitle()))));
-  }
-
-  return std::move(title_container).Build();
-}
-
 views::Builder<views::BoxLayoutView>
 ExtensionInstallDialogView::CreateWebstoreDataBuilder() {
   ChromeLayoutProvider* provider = ChromeLayoutProvider::Get();
-
-  // Title
-  auto title_label_builder =
-      views::Builder<TitleLabelWrapper>(std::make_unique<TitleLabelWrapper>(
-          views::BubbleFrameView::CreateDefaultTitleLabel(
-              prompt_->GetDialogTitle())));
 
   // Rating
   auto rating_builder =
@@ -699,8 +715,7 @@ ExtensionInstallDialogView::CreateWebstoreDataBuilder() {
       .SetInsideBorderInsets(gfx::Insets())
       .SetBetweenChildSpacing(
           provider->GetDistanceMetric(DISTANCE_RELATED_CONTROL_VERTICAL_SMALL))
-      .AddChildren(title_label_builder, rating_container_builder,
-                   user_count_builder);
+      .AddChildren(rating_container_builder, user_count_builder);
 }
 
 void ExtensionInstallDialogView::ContentsChanged(
