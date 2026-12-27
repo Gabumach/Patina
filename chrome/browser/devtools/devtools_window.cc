@@ -106,6 +106,7 @@
 #include "third_party/blink/public/public_buildflags.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/page_transition_types.h"
+#include "ui/classic/era_files.h"
 #include "ui/events/keycodes/dom/keycode_converter.h"
 #include "ui/events/keycodes/keyboard_code_conversion.h"
 #include "ui/events/keycodes/keyboard_codes.h"
@@ -301,6 +302,18 @@ GURL DecorateFrontendURL(const GURL& base_url) {
   }
 
   return GURL(frontend_url);
+}
+
+// Today's developer tools look at a tab, with the page as something in it. The
+// old ones only know the page. If they're open already, it's the one they have.
+scoped_refptr<DevToolsAgentHost> GetAgent(WebContents* web_contents) {
+  auto tab = DevToolsAgentHost::GetOrCreateForTab(web_contents);
+  auto page = DevToolsAgentHost::GetOrCreateFor(web_contents);
+  const bool wants_page = !classic::CurrentEra().devtools.empty();
+  return DevToolsWindow::FindDevToolsWindow((wants_page ? tab : page).get()) ==
+                 nullptr
+             ? (wants_page ? page : tab)
+             : (wants_page ? tab : page);
 }
 
 }  // namespace
@@ -874,8 +887,7 @@ void DevToolsWindow::ToggleDevToolsWindow(
     const std::string& settings,
     DevToolsOpenedByAction toggled_by,
     const content::DevToolsManagerDelegate::DevToolsOptions& devtools_options) {
-  scoped_refptr<DevToolsAgentHost> agent(
-      DevToolsAgentHost::GetOrCreateForTab(inspected_web_contents));
+  scoped_refptr<DevToolsAgentHost> agent = GetAgent(inspected_web_contents);
   DevToolsWindow* window = FindDevToolsWindow(agent.get());
   bool do_open = force_open;
   if (!window) {
@@ -956,8 +968,7 @@ void DevToolsWindow::InspectElement(
     int y) {
   WebContents* web_contents =
       WebContents::FromRenderFrameHost(inspected_frame_host);
-  scoped_refptr<DevToolsAgentHost> agent(
-      DevToolsAgentHost::GetOrCreateForTab(web_contents));
+  scoped_refptr<DevToolsAgentHost> agent = GetAgent(web_contents);
   agent->InspectElement(inspected_frame_host, x, y);
   bool should_measure_time = !FindDevToolsWindow(agent.get());
   base::TimeTicks start_time = base::TimeTicks::Now();
@@ -1228,6 +1239,7 @@ DevToolsWindow::DevToolsWindow(
       bindings_(bindings),
       browser_(nullptr),
       is_docked_(true),
+      is_classic_(!classic::CurrentEra().devtools.empty()),
       owned_main_web_contents_(
           std::make_unique<OwnedMainWebContents>(std::move(main_web_contents))),
       can_dock_(can_dock),
@@ -1753,7 +1765,9 @@ void DevToolsWindow::Inspect(scoped_refptr<content::DevToolsAgentHost> host) {
 
 void DevToolsWindow::SetInspectedPageBounds(const gfx::Rect& rect) {
   devtools::DockSide dock_side = devtools::DockSide::kNone;
-  if (is_docked_) {
+  // Without a side, the bounds count as they are. With the wrong one, there
+  // would be an empty strip where today's developer tools are.
+  if (is_docked_ && !is_classic_) {
     dock_side = DevToolsSettings::GetDockSide(profile_);
   }
 

@@ -32,6 +32,7 @@
 #include "net/traffic_annotation/network_traffic_annotation.h"
 #include "services/network/public/cpp/resource_request.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
+#include "ui/classic/era_files.h"
 #include "url/url_constants.h"
 
 namespace {
@@ -146,6 +147,41 @@ bool DevToolsDataSource::MaybeHandleCustomRequest(const std::string& path,
   return true;
 }
 
+// The old developer tools, see classic/README.md. A file they don't
+// have is today's: devtools_compatibility.js, which talks to the browser.
+bool DevToolsDataSource::MaybeHandleClassicRequest(const std::string& path,
+                                                   GotDataCallback* callback) {
+  const base::FilePath folder = classic::CurrentEra().devtools;
+  const base::FilePath file = folder.AppendASCII(path);
+  if (folder.empty() || file.ReferencesParent()) {
+    return false;
+  }
+  base::ThreadPool::PostTaskAndReplyWithResult(
+      FROM_HERE,
+      {base::MayBlock(), base::TaskShutdownBehavior::SKIP_ON_SHUTDOWN,
+       base::TaskPriority::USER_VISIBLE},
+      base::BindOnce(
+          [](const base::FilePath& file) {
+            std::string content;
+            return base::ReadFileToString(file, &content)
+                       ? std::optional<std::string>(std::move(content))
+                       : std::nullopt;
+          },
+          file),
+      base::BindOnce(
+          [](const std::string& path, GotDataCallback callback,
+             std::optional<std::string> content) {
+            std::move(callback).Run(
+                content
+                    ? base::MakeRefCounted<base::RefCountedString>(
+                          std::move(*content))
+                    : content::DevToolsFrontendHost::GetFrontendResourceBytes(
+                          path));
+          },
+          path, std::move(*callback)));
+  return true;
+}
+
 void DevToolsDataSource::StartDataRequest(
     const GURL& url,
     const content::WebContents::Getter& wc_getter,
@@ -164,7 +200,8 @@ void DevToolsDataSource::StartDataRequest(
                             base::CompareCase::INSENSITIVE_ASCII));
     std::string path_under_bundled =
         path_without_params.substr(bundled_path_prefix.length());
-    if (!MaybeHandleCustomRequest(path_under_bundled, &callback)) {
+    if (!MaybeHandleCustomRequest(path_under_bundled, &callback) &&
+        !MaybeHandleClassicRequest(path_under_bundled, &callback)) {
       // Fetch from packaged resources.
       StartBundledDataRequest(path_under_bundled, std::move(callback));
     }

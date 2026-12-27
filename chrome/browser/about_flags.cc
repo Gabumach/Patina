@@ -477,8 +477,15 @@ const FeatureEntry::Choice kClassicZoomChoices[] = {
     {flag_descriptions::kClassicZoomBubble, classic::kZoomFlagSwitch, "bubble"},
     {flag_descriptions::kClassicZoomNone, classic::kZoomFlagSwitch, "none"}};
 
+const FeatureEntry::Choice kClassicDevToolsChoices[] = {
+    {flags_ui::kGenericExperimentChoiceDefault, "", ""},
+    {flag_descriptions::kClassicDevToolsOld, classic::kDevToolsFlagSwitch,
+     "old"},
+    {flag_descriptions::kClassicDevToolsModern, classic::kDevToolsFlagSwitch,
+     "modern"}};
+
 #if BUILDFLAG(IS_WIN)
-// These six don't need a restart: see ui/webui/flags/look_flags.cc, which
+// These seven don't need a restart: see ui/webui/flags/look_flags.cc, which
 // knows their choices too.
 const FeatureEntry::Choice kWindowFrameChoices[] = {
     {flags_ui::kGenericExperimentChoiceDefault, "", ""},
@@ -8556,6 +8563,9 @@ const FeatureEntry kFeatureEntries[] = {
     {"classic-zoom", flag_descriptions::kClassicZoomName,
      flag_descriptions::kClassicZoomDescription, kOsDesktop,
      MULTI_VALUE_TYPE(kClassicZoomChoices)},
+    {"classic-devtools", flag_descriptions::kClassicDevToolsName,
+     flag_descriptions::kClassicDevToolsDescription, kOsDesktop,
+     MULTI_VALUE_TYPE(kClassicDevToolsChoices)},
 
 #if BUILDFLAG(IS_WIN)
     {"force-gdi", flag_descriptions::kForceGdiName,

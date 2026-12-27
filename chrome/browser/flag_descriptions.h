@@ -4894,6 +4894,14 @@ inline constexpr char kClassicZoomIcon[] = "Icon and bubble";
 inline constexpr char kClassicZoomBubble[] = "Only the bubble";
 inline constexpr char kClassicZoomNone[] = "Nothing";
 
+inline constexpr char kClassicDevToolsName[] = "Developer tools";
+inline constexpr char kClassicDevToolsDescription[] =
+    "The old ones are Chrome 66's, made to work with this browser. They don't "
+    "know what has been added to the web since. Default is what the look says. "
+    "Close and open them again to see the change.";
+inline constexpr char kClassicDevToolsOld[] = "Old";
+inline constexpr char kClassicDevToolsModern[] = "Today's";
+
 inline constexpr char kWindowFrameName[] = "Window frame";
 inline constexpr char kWindowFrameDescription[] =
     "What the old looks have around their tabs. Default is the flat title bar "

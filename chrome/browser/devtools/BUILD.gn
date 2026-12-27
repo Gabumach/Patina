@@ -336,6 +336,7 @@ static_library("devtools") {
       "//third_party/leveldatabase",
       "//ui/base/cursor",
       "//ui/base/cursor/mojom:cursor_type",
+      "//ui/classic",
       "//ui/views",
       "//ui/views/controls/webview",
     ]

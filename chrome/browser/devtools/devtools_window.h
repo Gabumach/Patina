@@ -575,6 +575,8 @@ class DevToolsWindow : public DevToolsUIBindings::Delegate,
   // When DevToolsWindow is docked, it owns main_web_contents_. When it isn't
   // docked, the tab strip model owns the main_web_contents_.
   bool is_docked_;
+  // Old developer tools keep their dock side to themselves.
+  const bool is_classic_;
   class OwnedMainWebContents;
   std::unique_ptr<OwnedMainWebContents> owned_main_web_contents_;
 

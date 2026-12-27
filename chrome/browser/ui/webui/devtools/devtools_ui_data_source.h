@@ -77,6 +77,8 @@ class DevToolsDataSource : public content::URLDataSource {
 
   bool MaybeHandleCustomRequest(const std::string& path,
                                 GotDataCallback* callback);
+  bool MaybeHandleClassicRequest(const std::string& path,
+                                 GotDataCallback* callback);
 
   virtual void StartNetworkRequest(
       const GURL& url,

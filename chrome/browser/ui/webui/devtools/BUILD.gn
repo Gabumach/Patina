@@ -25,6 +25,7 @@ if (enable_devtools_frontend) {
       "//net",
       "//services/network/public/cpp",
       "//third_party/blink/public:buildflags",
+      "//ui/classic",
     ]
 
     # devtools_window.cc (in //chrome/browser/devtools) includes devtools_ui.h.
