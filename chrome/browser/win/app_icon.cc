@@ -4,10 +4,18 @@
 
 #include "chrome/browser/win/app_icon.h"
 
+#include <memory>
+
+#include "base/memory/ref_counted_memory.h"
 #include "chrome/common/chrome_constants.h"
+#include "chrome/grit/chrome_unscaled_resources.h"
+#include "chrome/grit/theme_resources.h"
 #include "chrome/install_static/install_details.h"
 #include "third_party/skia/include/core/SkBitmap.h"
+#include "ui/base/resource/resource_bundle.h"
+#include "ui/gfx/codec/png_codec.h"
 #include "ui/gfx/geometry/size.h"
+#include "ui/gfx/image/image.h"
 #include "ui/gfx/image/image_family.h"
 #include "ui/gfx/win/icon_util.h"
 
@@ -18,9 +26,42 @@ int GetAppIconResourceId() {
   return install_static::InstallDetails::Get().app_icon_resource_id();
 }
 
+// The logo of the brand and the era, see ui/classic/brand.h. Null if there are
+// no resources, like in some tests.
+// 156 originally: the icon in chrome.dll, like further down.
+std::unique_ptr<gfx::ImageFamily> GetBrandIcons() {
+  if (!ui::ResourceBundle::HasSharedInstance()) {
+    return nullptr;
+  }
+  auto family = std::make_unique<gfx::ImageFamily>();
+  // Not GetImageNamed(), because some ask on other threads.
+  for (int id : {IDR_PRODUCT_LOGO_16, IDR_PRODUCT_LOGO_32,
+                 IDR_BRAND_CHROMIUM5_PRODUCT_LOGO_48, IDR_PRODUCT_LOGO_256}) {
+    const scoped_refptr<base::RefCountedMemory> png =
+        ui::ResourceBundle::GetSharedInstance().LoadDataResourceBytes(id);
+    const SkBitmap bitmap = png ? gfx::PNGCodec::Decode(*png) : SkBitmap();
+    if (bitmap.isNull()) {
+      return nullptr;
+    }
+    family->Add(gfx::Image::CreateFrom1xBitmap(bitmap));
+  }
+  return family;
+}
+
+HICON GetBrandIcon(const gfx::Size& size) {
+  const std::unique_ptr<gfx::ImageFamily> family = GetBrandIcons();
+  return family ? IconUtil::CreateHICONFromSkBitmap(
+                      family->CreateExact(size).AsBitmap())
+                      .release()
+                : nullptr;
+}
+
 }  // namespace
 
 HICON GetAppIcon() {
+  if (HICON icon = GetBrandIcon(GetAppIconSize())) {
+    return icon;
+  }
   // TODO(mgiuca): Use GetAppIconImageFamily/CreateExact instead of LoadIcon, to
   // get correct scaling. (See http://crbug.com/40443246)
   const int icon_id = GetAppIconResourceId();
@@ -30,6 +71,9 @@ HICON GetAppIcon() {
 }
 
 HICON GetSmallAppIcon() {
+  if (HICON icon = GetBrandIcon(GetSmallAppIconSize())) {
+    return icon;
+  }
   // TODO(mgiuca): Use GetAppIconImageFamily/CreateExact instead of LoadIcon, to
   // get correct scaling. (See http://crbug.com/40443246)
   const int icon_id = GetAppIconResourceId();
@@ -50,6 +94,9 @@ gfx::Size GetSmallAppIconSize() {
 }
 
 std::unique_ptr<gfx::ImageFamily> GetAppIconImageFamily() {
+  if (auto family = GetBrandIcons()) {
+    return family;
+  }
   const int icon_id = GetAppIconResourceId();
   // Get the icon from chrome.dll (not chrome.exe, which has different resource
   // IDs). If chrome.dll is not loaded, we are probably in a unit test, so fall

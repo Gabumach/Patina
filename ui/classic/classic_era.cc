@@ -1,0 +1,448 @@
+// Copyright 2026 The Chromium Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+#include "ui/classic/classic_era.h"
+
+#include <atomic>
+#include <limits>
+#include <map>
+#include <memory>
+#include <optional>
+#include <set>
+#include <string>
+#include <string_view>
+#include <utility>
+#include <vector>
+
+#include "base/command_line.h"
+#include "base/files/file_enumerator.h"
+#include "base/files/file_path.h"
+#include "base/files/file_util.h"
+#include "base/json/json_reader.h"
+#include "base/logging.h"
+#include "base/no_destructor.h"
+#include "base/path_service.h"
+#include "base/strings/string_number_conversions.h"
+#include "base/values.h"
+#include "ui/classic/era_files.h"
+#include "ui/classic/look.h"
+#include "ui/classic/one_file_page.h"
+
+namespace classic {
+
+namespace {
+
+// A folder to use instead of the usual "classic" one, for tests.
+constexpr char kFilesSwitch[] = "classic-files";
+
+// The "classic" folder in the source code. Only for our own builds: change a file
+// there, and no build is needed. A chrome.exe that's somewhere else doesn't find
+// it and has just the built-in eras.
+base::FilePath FilesFolder() {
+  const auto* command_line = base::CommandLine::ForCurrentProcess();
+  if (command_line->HasSwitch(kFilesSwitch)) {
+    return command_line->GetSwitchValuePath(kFilesSwitch);
+  }
+  base::FilePath exe;
+  base::PathService::Get(base::DIR_EXE, &exe);
+  return exe.DirName().DirName().AppendASCII("classic");  // From out/Default.
+}
+
+std::optional<Era> BuiltInEra(std::string_view name) {
+  int version = 0;
+  if (base::StringToInt(name, &version)) {
+    switch (static_cast<Era>(version)) {
+      case Era::kChrome5:
+      case Era::kChrome25:
+        return static_cast<Era>(version);
+    }
+  }
+  return std::nullopt;
+}
+
+const EraNumbers& BuiltInNumbers(Era era) {
+  switch (era) {
+    case Era::kChrome5:
+      return kChrome5Numbers;
+    case Era::kChrome25:
+      return kChrome25Numbers;
+  }
+}
+
+// "#RRGGBB", or "#AARRGGBB" for a color you can see through.
+std::optional<uint32_t> ParseColor(const base::Value& value) {
+  if (!value.is_string()) {
+    return std::nullopt;
+  }
+  std::string_view text = value.GetString();
+  uint32_t color = 0;
+  if (!text.starts_with('#') || (text.size() != 7 && text.size() != 9) ||
+      !base::HexStringToUInt(text.substr(1), &color)) {
+    return std::nullopt;
+  }
+  return text.size() == 7 ? 0xFF000000 | color : color;
+}
+
+// Sets the number called `name`. Returns what's wrong, or nothing.
+std::string SetNumber(EraNumbers& numbers,
+                      std::string_view name,
+                      const base::Value& value) {
+#define CLASSIC_NUMBER(member)           \
+  if (name == #member) {                 \
+    if (!value.is_int()) {               \
+      return "has to be a whole number"; \
+    }                                    \
+    numbers.member = value.GetInt();     \
+    return std::string();                \
+  }
+#define CLASSIC_YES_NO(member)          \
+  if (name == #member) {                \
+    if (!value.is_bool()) {             \
+      return "has to be true or false"; \
+    }                                   \
+    numbers.member = value.GetBool();   \
+    return std::string();               \
+  }
+#define CLASSIC_COLOR(member)                                \
+  if (name == #member) {                                     \
+    const std::optional<uint32_t> color = ParseColor(value); \
+    if (!color) {                                            \
+      return "has to be a color like \"#3366CC\"";           \
+    }                                                        \
+    numbers.member = *color;                                 \
+    return std::string();                                    \
+  }
+// Made from era_numbers.h by era_numbers_table.py.
+#include "ui/classic/era_numbers_table.inc"
+#undef CLASSIC_NUMBER
+#undef CLASSIC_YES_NO
+#undef CLASSIC_COLOR
+  return "isn't in ui/classic/era_numbers.h";
+}
+
+// The era.json in `folder`, or nothing if it has none.
+std::optional<base::DictValue> ReadEraJson(const base::FilePath& folder,
+                                           EraData& era) {
+  const base::FilePath path = folder.AppendASCII("era.json");
+  std::string text;
+  if (!base::ReadFileToString(path, &text)) {
+    return std::nullopt;
+  }
+  auto json = base::JSONReader::ReadAndReturnValueWithError(
+      text,
+      base::JSON_PARSE_CHROMIUM_EXTENSIONS | base::JSON_ALLOW_TRAILING_COMMAS);
+  if (!json.has_value() || !json->is_dict()) {
+    era.problems.push_back(
+        path.AsUTF8Unsafe() + ": " +
+        (json.has_value() ? "has to start with {" : json.error().ToString()));
+    return base::DictValue();
+  }
+  return std::move(*json).TakeDict();
+}
+
+// Something that's different after a change to any of the files in `folder`.
+std::string FolderVersion(const base::FilePath& folder) {
+  std::string version;
+  base::FileEnumerator files(folder, /*recursive=*/true,
+                             base::FileEnumerator::FILES);
+  for (base::FilePath file = files.Next(); !file.empty(); file = files.Next()) {
+    const base::FileEnumerator::FileInfo info = files.GetInfo();
+    version += file.AsUTF8Unsafe() + "|" +
+               base::NumberToString(info.GetSize()) + "|" +
+               base::NumberToString(info.GetLastModifiedTime()
+                                        .ToDeltaSinceWindowsEpoch()
+                                        .InMicroseconds()) +
+               "\n";
+  }
+  return version;
+}
+
+// The era in use. Reading it is safe on every thread: it's never changed, only
+// replaced by a new one.
+std::atomic<const EraData*> g_era = nullptr;
+
+// The built-in ones and every folder with an era.json. By number, then the ones
+// with a name.
+std::vector<std::string> AllEras(const base::FilePath& folder) {
+  std::set<std::pair<int, std::string>> eras;
+  const auto add = [&eras](const std::string& name) {
+    int version = 0;
+    eras.emplace(base::StringToInt(name, &version)
+                     ? version
+                     : std::numeric_limits<int>::max(),
+                 name);
+  };
+  add("5");
+  add("25");
+  base::FileEnumerator folders(folder, /*recursive=*/false,
+                               base::FileEnumerator::DIRECTORIES);
+  for (base::FilePath era = folders.Next(); !era.empty();
+       era = folders.Next()) {
+    if (base::PathExists(era.AppendASCII("era.json"))) {
+      add(era.BaseName().AsUTF8Unsafe());
+    }
+  }
+  std::vector<std::string> names;
+  for (const auto& [version, name] : eras) {
+    names.push_back(name);
+  }
+  return names;
+}
+
+}  // namespace
+
+EraData::EraData() : built_in(Era::kChrome5), numbers(kChrome5Numbers) {}
+EraData::~EraData() = default;
+
+std::unique_ptr<EraData> LoadEra() {
+  auto loaded = std::make_unique<EraData>();
+  EraData& era = *loaded;
+  const base::FilePath eras = ErasFolder();
+
+  // From this era down to one that's built in: 58, based on 47, based on 25.
+  std::vector<std::pair<base::FilePath, base::DictValue>> files;
+  const Look look = GetLook();
+  era.frame = ParseWindowFrame(look.frame);
+  era.avatar = ParseAvatarChoice(look.avatar);
+  era.menus = look.menus;
+  era.zoom = look.zoom;
+  std::string name = look.era;
+  if (name.empty()) {
+    name = "5";
+  }
+  era.name = name;
+  while (true) {
+    const base::FilePath folder = eras.AppendASCII(name);
+    std::optional<base::DictValue> json;
+    if (name.find_first_of("/\\.:") == std::string::npos) {
+      json = ReadEraJson(folder, era);
+    }
+    const std::optional<Era> built_in = BuiltInEra(name);
+    if (!json && !built_in) {
+      era.problems.push_back("There's no era \"" + name + "\" (" +
+                             folder.AppendASCII("era.json").AsUTF8Unsafe() +
+                             "). Using Chrome 5.");
+      era.name = "5";
+      break;
+    }
+    era.folders.push_back(folder);
+    std::string based_on;
+    if (json) {
+      if (const base::Value* value = json->Find("based_on")) {
+        based_on = value->is_int()      ? base::NumberToString(value->GetInt())
+                   : value->is_string() ? value->GetString()
+                                        : std::string();
+      }
+      files.emplace_back(folder, std::move(*json));
+    }
+    if (built_in) {
+      era.built_in = *built_in;
+      break;
+    }
+    name = based_on.empty() ? "5" : based_on;
+    if (files.size() > 20) {
+      era.problems.push_back(
+          "The eras are based on each other in a circle, at \"" + name +
+          "\". Using Chrome 5.");
+      break;
+    }
+  }
+
+  era.all_eras = AllEras(eras);
+
+  // Now the other way: each one changes what the one below it says.
+  era.numbers = BuiltInNumbers(era.built_in);
+  for (auto file = files.rbegin(); file != files.rend(); ++file) {
+    for (const auto [key, value] : file->second) {
+      if (key == "based_on") {
+        continue;
+      }
+      if (key == "brand") {
+        if (!value.is_string() || !ParseBrand(value.GetString(), era.brand)) {
+          era.problems.push_back(
+              file->first.AppendASCII("era.json").AsUTF8Unsafe() +
+              ": brand has to be \"chrome\" or \"chromium\"");
+        }
+        continue;
+      }
+      const std::string wrong = SetNumber(era.numbers, key, value);
+      if (!wrong.empty()) {
+        era.problems.push_back(
+            file->first.AppendASCII("era.json").AsUTF8Unsafe() + ": " + key +
+            " " + wrong);
+      }
+    }
+  }
+
+  const std::string& brand = look.brand;
+  if (!brand.empty() && !ParseBrand(brand, era.brand)) {
+    era.problems.push_back("There's no brand \"" + brand +
+                           "\", only chrome and chromium.");
+  }
+  // The pages below already need it.
+  SetBrand(era.brand);
+
+  // Pages. What an era doesn't have comes from the one below, and in the end
+  // from Chrome 5. A folder without an index.html means: Chromium's own page.
+  std::vector<base::FilePath> page_folders = era.folders;
+  page_folders.push_back(eras.AppendASCII("5"));
+  for (const base::FilePath& folder : page_folders) {
+    base::FileEnumerator pages(folder.AppendASCII("pages"), /*recursive=*/false,
+                               base::FileEnumerator::DIRECTORIES);
+    for (base::FilePath page = pages.Next(); !page.empty();
+         page = pages.Next()) {
+      era.pages.emplace(page.BaseName().AsUTF8Unsafe(), page);
+    }
+  }
+  for (const char* error_page : kErrorPages) {
+    const auto page = era.pages.find(error_page);
+    if (page != era.pages.end()) {
+      era.error_pages[error_page] = OneFilePage(page->second);
+      era.page_versions[error_page] = FolderVersion(page->second);
+      era.pages.erase(page);
+    }
+  }
+  if (const auto player = era.pages.find(kPlayerPage);
+      player != era.pages.end()) {
+    era.player = OneFileStyle(player->second, "player.css");
+    era.page_versions[kPlayerPage] = FolderVersion(player->second);
+    era.pages.erase(player);
+  }
+  if (const auto controls = era.pages.find(kControlsPage);
+      controls != era.pages.end()) {
+    era.controls = OneFileStyle(controls->second, "controls.css");
+    era.page_versions[kControlsPage] = FolderVersion(controls->second);
+    era.pages.erase(controls);
+  }
+  std::erase_if(era.pages, [](const auto& page) {
+    return !base::PathExists(page.second.AppendASCII("index.html"));
+  });
+  for (const auto& [host, folder] : era.pages) {
+    // Its own files, and the ones it can use from shared/ next to pages/.
+    era.page_versions[host] =
+        FolderVersion(folder) +
+        FolderVersion(folder.DirName().DirName().AppendASCII("shared"));
+  }
+  for (const std::string& problem : era.problems) {
+    LOG(ERROR) << "Classic: " << problem;
+  }
+  return loaded;
+}
+
+void UseEra(std::unique_ptr<EraData> era) {
+  // Keeps them all, see the header.
+  static base::NoDestructor<std::vector<std::unique_ptr<EraData>>> all;
+  // Negative: real pictures have positive numbers.
+  static int next_key = -1;
+  const EraData* const old = g_era;
+  for (const auto& [id, png] : era->picture_files) {
+    const auto it =
+        old ? old->picture_files.find(id) : era->picture_files.end();
+    const bool same =
+        old && it != old->picture_files.end() && it->second == png;
+    era->picture_file_keys[id] =
+        same ? old->picture_file_keys.at(id) : next_key--;
+  }
+  g_era = era.get();
+  all->push_back(std::move(era));
+}
+
+const EraData& CurrentEra() {
+  if (!g_era) {
+    // Someone asks before RegisterEraPictures(), like a test.
+    UseEra(LoadEra());
+  }
+  return *g_era;
+}
+
+base::FilePath ErasFolder() {
+  return FilesFolder().AppendASCII("eras");
+}
+
+WindowFrame GetWindowFrame() {
+  // Other processes have no era.
+  const EraData* const era = g_era;
+  return era ? era->frame : ParseWindowFrame(GetLook().frame);
+}
+
+AvatarChoice GetAvatarChoice() {
+  const EraData* const era = g_era;
+  return era ? era->avatar : ParseAvatarChoice(GetLook().avatar);
+}
+
+bool HasOldMenus() {
+  return CurrentEra().menus == "native" || HasOldMenuItems();
+}
+
+bool HasOldMenuItems() {
+  const EraData& era = CurrentEra();
+  return era.menus == "old" ||
+         (era.menus != "modern" && era.menus != "native" &&
+          era.numbers.has_old_menus);
+}
+
+ZoomDisplay GetZoomDisplay() {
+  const EraData& era = CurrentEra();
+  if (era.zoom == "none") {
+    return ZoomDisplay::kNothing;
+  }
+  const bool has_icon =
+      era.zoom == "icon" || (era.zoom != "bubble" && era.numbers.has_zoom_icon);
+  return has_icon ? ZoomDisplay::kIconAndBubble : ZoomDisplay::kBubble;
+}
+
+Era GetEra() {
+  return CurrentEra().built_in;
+}
+
+const EraNumbers& Numbers() {
+  return CurrentEra().numbers;
+}
+
+const std::string* ErrorPageFile(const std::string& name) {
+  const auto& pages = CurrentEra().error_pages;
+  const auto page = pages.find(name);
+  return page == pages.end() ? nullptr : &page->second;
+}
+
+const std::string* PlayerFile() {
+  const EraData& era = CurrentEra();
+  return era.player ? &*era.player : nullptr;
+}
+
+const std::string* ControlsFile() {
+  const EraData& era = CurrentEra();
+  return era.controls ? &*era.controls : nullptr;
+}
+
+int PictureForEra(int resource_id) {
+  // Other processes use pictures too, and have no era.
+  const EraData* const era = g_era;
+  // A file wins from a built-in picture.
+  if (!era || era->picture_files.contains(resource_id)) {
+    return resource_id;
+  }
+  const auto it = era->pictures.find(resource_id);
+  return it == era->pictures.end() ? resource_id : it->second;
+}
+
+int PictureCacheKey(int resource_id) {
+  const EraData* const era = g_era;
+  if (!era) {
+    return resource_id;
+  }
+  const auto it = era->picture_file_keys.find(resource_id);
+  return it == era->picture_file_keys.end() ? resource_id : it->second;
+}
+
+const std::string* PictureFile(int resource_id) {
+  const EraData* const era = g_era;
+  if (!era) {
+    return nullptr;
+  }
+  const auto it = era->picture_files.find(resource_id);
+  return it == era->picture_files.end() ? nullptr : &it->second;
+}
+
+}  // namespace classic

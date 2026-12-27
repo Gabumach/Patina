@@ -515,6 +515,7 @@ component("base") {
     "//ui/base/clipboard:clipboard_types",
     "//ui/base/dragdrop/mojom",
     "//ui/base/interaction",
+    "//ui/classic",
     "//ui/display",
     "//ui/display/util:gpu_info_util",
     "//ui/strings",

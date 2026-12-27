@@ -1,0 +1,101 @@
+// Copyright 2026 The Chromium Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+#ifndef UI_CLASSIC_LOOK_H_
+#define UI_CLASSIC_LOOK_H_
+
+#include <string>
+
+#include "base/command_line.h"
+#include "base/component_export.h"
+#include "base/functional/callback_forward.h"
+
+namespace classic {
+
+// What's around the tabs.
+enum class WindowFrame {
+  kWindows10,  // The flat title bar that Chromium draws for Windows 10.
+  kWindows,    // Windows' own, with Aero Glass if Windows has it.
+  kBlue,       // The one that Chrome drew itself, like on Windows XP.
+};
+
+// When the user's picture is left of the tabs.
+enum class AvatarChoice {
+  kAsInEra,  // If the era has it and there's more than one user.
+  kAlways,
+  kNever,
+};
+
+// What was chosen, as in the switches and flags. Empty: nothing.
+struct Look {
+  std::string era;     // "25"
+  std::string brand;   // "chrome", "chromium"
+  std::string frame;   // "windows", "blue"
+  std::string avatar;  // "always", "never"
+  std::string menus;   // "old", "native", "modern"
+  std::string zoom;    // "icon", "bubble", "none"
+};
+
+// What chrome://flags sets for the next start: #classic-era, #classic-brand,
+// #window-frame, #classic-avatar, #classic-menus and #classic-zoom. The
+// switches without
+// "-flag" win:
+// --classic-era=25
+// --classic-brand=chrome
+// --disable-windows10-custom-titlebar (Supermium's) or
+// --enable-features=ForceXpTheme for the frame
+// --classic-avatar=always
+// --classic-menus=old, native or modern
+// --classic-zoom=icon, bubble or none
+inline constexpr char kEraFlagSwitch[] = "classic-era-flag";
+inline constexpr char kBrandFlagSwitch[] = "classic-brand-flag";
+inline constexpr char kFrameFlagSwitch[] = "classic-frame-flag";
+inline constexpr char kAvatarFlagSwitch[] = "classic-avatar-flag";
+inline constexpr char kAvatarSwitch[] = "classic-avatar";
+inline constexpr char kMenusFlagSwitch[] = "classic-menus-flag";
+inline constexpr char kMenusSwitch[] = "classic-menus";
+inline constexpr char kZoomFlagSwitch[] = "classic-zoom-flag";
+inline constexpr char kZoomSwitch[] = "classic-zoom";
+
+// The look for the next LoadEra(). On any thread.
+COMPONENT_EXPORT(UI_CLASSIC) Look GetLook();
+
+// The flags were changed to this. What's different from before counts from now
+// on, also when there's a switch for it.
+COMPONENT_EXPORT(UI_CLASSIC) void SetLookFlags(const Look& flags);
+// Called after that, to show it.
+COMPONENT_EXPORT(UI_CLASSIC)
+void SetLookChangedCallback(base::RepeatingClosure callback);
+
+// Before a restart: takes out the switches that would bring back a look from
+// before SetLookFlags().
+COMPONENT_EXPORT(UI_CLASSIC)
+void RemoveOldLookSwitches(base::CommandLine::SwitchMap& switches);
+
+// The frame of the era in use. It can change while running.
+COMPONENT_EXPORT(UI_CLASSIC) WindowFrame GetWindowFrame();
+// For LoadEra().
+WindowFrame ParseWindowFrame(const std::string& frame);
+
+// The same for the picture.
+COMPONENT_EXPORT(UI_CLASSIC) AvatarChoice GetAvatarChoice();
+AvatarChoice ParseAvatarChoice(const std::string& avatar);
+
+// "old": menus like in old Chromes.
+// "native": today's items, but looking like the old ones, as Windows draws
+// them. "modern": Chromium's own. Both can change while running.
+COMPONENT_EXPORT(UI_CLASSIC) bool HasOldMenus();      // The look.
+COMPONENT_EXPORT(UI_CLASSIC) bool HasOldMenuItems();  // What's in them.
+
+// What appears when you zoom a page. It can change while running.
+enum class ZoomDisplay {
+  kIconAndBubble,
+  kBubble,  // The bubble, but no icon in the address bar.
+  kNothing,
+};
+COMPONENT_EXPORT(UI_CLASSIC) ZoomDisplay GetZoomDisplay();
+
+}  // namespace classic
+
+#endif  // UI_CLASSIC_LOOK_H_

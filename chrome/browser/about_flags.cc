@@ -274,6 +274,7 @@
 #include "ui/base/ozone_buildflags.h"
 #include "ui/base/ui_base_features.h"
 #include "ui/base/ui_base_switches.h"
+#include "ui/classic/look.h"
 #include "ui/compositor/compositor_switches.h"
 #include "ui/display/display_features.h"
 #include "ui/display/display_switches.h"
@@ -447,6 +448,44 @@ const FeatureEntry::Choice kPullToRefreshChoices[] = {
     {flag_descriptions::kPullToRefreshEnabledTouchscreen,
      switches::kPullToRefresh, "2"}};
 #endif  // USE_AURA
+
+const FeatureEntry::Choice kClassicBrandChoices[] = {
+    {flags_ui::kGenericExperimentChoiceDefault, "", ""},
+    {flag_descriptions::kClassicBrandChromium, classic::kBrandFlagSwitch,
+     "chromium"},
+    {flag_descriptions::kClassicBrandChrome, classic::kBrandFlagSwitch,
+     "chrome"}};
+
+const FeatureEntry::Choice kClassicAvatarChoices[] = {
+    {flags_ui::kGenericExperimentChoiceDefault, "", ""},
+    {flag_descriptions::kClassicAvatarAlways, classic::kAvatarFlagSwitch,
+     "always"},
+    {flag_descriptions::kClassicAvatarNever, classic::kAvatarFlagSwitch,
+     "never"}};
+
+const FeatureEntry::Choice kClassicMenusChoices[] = {
+    {flags_ui::kGenericExperimentChoiceDefault, "", ""},
+    {flag_descriptions::kClassicMenusOld, classic::kMenusFlagSwitch, "old"},
+    {flag_descriptions::kClassicMenusNative, classic::kMenusFlagSwitch,
+     "native"},
+    {flag_descriptions::kClassicMenusModern, classic::kMenusFlagSwitch,
+     "modern"}};
+
+const FeatureEntry::Choice kClassicZoomChoices[] = {
+    {flags_ui::kGenericExperimentChoiceDefault, "", ""},
+    {flag_descriptions::kClassicZoomIcon, classic::kZoomFlagSwitch, "icon"},
+    {flag_descriptions::kClassicZoomBubble, classic::kZoomFlagSwitch, "bubble"},
+    {flag_descriptions::kClassicZoomNone, classic::kZoomFlagSwitch, "none"}};
+
+#if BUILDFLAG(IS_WIN)
+// These six don't need a restart: see ui/webui/flags/look_flags.cc, which
+// knows their choices too.
+const FeatureEntry::Choice kWindowFrameChoices[] = {
+    {flags_ui::kGenericExperimentChoiceDefault, "", ""},
+    {flag_descriptions::kWindowFrameWindows,
+     classic::kFrameFlagSwitch, "windows"},
+    {flag_descriptions::kWindowFrameBlue, classic::kFrameFlagSwitch, "blue"}};
+#endif  // BUILDFLAG(IS_WIN)
 
 const FeatureEntry::FeatureParam kScrollbarModeOverlay[] = {
     {"mode", "overlay"}};
@@ -8500,10 +8539,31 @@ const FeatureEntry kFeatureEntries[] = {
      flag_descriptions::kForceHighPerformanceGPUDescription, kOsWin,
      SINGLE_VALUE_TYPE(switches::kForceHighPerformanceGPU)},
 
+    // A text, because folders in classic/eras are looks too. The old pages show
+    // it as a list, see classic/eras/5/pages/flags/flags.js.
+    {"classic-era", flag_descriptions::kClassicEraName,
+     flag_descriptions::kClassicEraDescription, kOsDesktop,
+     STRING_VALUE_TYPE(classic::kEraFlagSwitch, "")},
+    {"classic-brand", flag_descriptions::kClassicBrandName,
+     flag_descriptions::kClassicBrandDescription, kOsDesktop,
+     MULTI_VALUE_TYPE(kClassicBrandChoices)},
+    {"classic-avatar", flag_descriptions::kClassicAvatarName,
+     flag_descriptions::kClassicAvatarDescription, kOsDesktop,
+     MULTI_VALUE_TYPE(kClassicAvatarChoices)},
+    {"classic-menus", flag_descriptions::kClassicMenusName,
+     flag_descriptions::kClassicMenusDescription, kOsDesktop,
+     MULTI_VALUE_TYPE(kClassicMenusChoices)},
+    {"classic-zoom", flag_descriptions::kClassicZoomName,
+     flag_descriptions::kClassicZoomDescription, kOsDesktop,
+     MULTI_VALUE_TYPE(kClassicZoomChoices)},
+
 #if BUILDFLAG(IS_WIN)
     {"force-gdi", flag_descriptions::kForceGdiName,
      flag_descriptions::kForceGdiDescription, kOsWin,
      SINGLE_VALUE_TYPE(sandbox::policy::switches::kDisableDirectWrite)},
+    {"window-frame", flag_descriptions::kWindowFrameName,
+     flag_descriptions::kWindowFrameDescription, kOsWin,
+     MULTI_VALUE_TYPE(kWindowFrameChoices)},
 #endif  // BUILDFLAG(IS_WIN)
 
     {"enable-webgpu-developer-features",
@@ -14595,6 +14655,7 @@ void SetStringFlag(const std::string& internal_name,
 
 void RemoveFlagsSwitches(base::CommandLine::SwitchMap* switch_list) {
   FlagsStateSingleton::GetFlagsState()->RemoveFlagsSwitches(switch_list);
+  classic::RemoveOldLookSwitches(*switch_list);
 }
 
 void ResetAllFlags(flags_ui::FlagsStorage* flags_storage) {

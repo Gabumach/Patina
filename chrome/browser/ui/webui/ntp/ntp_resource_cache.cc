@@ -33,6 +33,7 @@
 #include "chrome/common/channel_info.h"
 #include "chrome/common/pref_names.h"
 #include "chrome/common/url_constants.h"
+#include "chrome/grit/branded_strings.h"
 #include "chrome/grit/browser_resources.h"
 #include "chrome/grit/generated_resources.h"
 #include "chrome/grit/theme_resources.h"
@@ -47,6 +48,7 @@
 #include "ui/base/theme_provider.h"
 #include "ui/base/webui/jstemplate_builder.h"
 #include "ui/base/webui/web_ui_util.h"
+#include "ui/classic/classic_era.h"
 #include "ui/color/color_provider.h"
 #include "ui/gfx/color_utils.h"
 #include "ui/native_theme/native_theme.h"
@@ -273,7 +275,9 @@ void NTPResourceCache::CreateNewTabIncognitoHTML(
   replacements["learnMoreLink"] = kLearnMoreIncognitoUrl;
   replacements["learnMoreA11yLabel"] = l10n_util::GetStringUTF8(
       IDS_INCOGNITO_TAB_LEARN_MORE_ACCESSIBILITY_LABEL);
-  replacements["title"] = l10n_util::GetStringUTF8(IDS_NEW_INCOGNITO_TAB_TITLE);
+  // Chrome 5: just "New Tab". (156 originally: IDS_NEW_INCOGNITO_TAB_TITLE)
+  replacements["title"] = l10n_util::GetStringUTF8(IDS_NEW_TAB_TITLE);
+  replacements["productName"] = l10n_util::GetStringUTF8(IDS_PRODUCT_NAME);
 
   replacements["cookieControlsTitle"] = l10n_util::GetStringUTF8(
       IDS_INCOGNITO_NTP_BLOCK_THIRD_PARTY_COOKIES_HEADER);
@@ -294,14 +298,15 @@ void NTPResourceCache::CreateNewTabIncognitoHTML(
   const std::string& app_locale = g_browser_process->GetApplicationLocale();
   webui::SetLoadTimeDataDefaults(app_locale, &replacements);
 
-  static const base::NoDestructor<scoped_refptr<base::RefCountedMemory>>
-      incognito_tab_html(
-          ui::ResourceBundle::GetSharedInstance().LoadDataResourceBytes(
-              IDR_INCOGNITO_TAB_HTML));
-  CHECK(*incognito_tab_html);
+  // Chrome 5's page, or the era's own. 156 originally: IDR_INCOGNITO_TAB_HTML,
+  // loaded only once. The era can change while running.
+  const scoped_refptr<base::RefCountedMemory> incognito_tab_html =
+      ui::ResourceBundle::GetSharedInstance().LoadDataResourceBytes(
+          classic::PictureForEra(IDR_CLASSIC_INCOGNITO_TAB_HTML));
+  CHECK(incognito_tab_html);
   ui::TemplateReplacementsFromDictionaryValue(localized_strings, &replacements);
   new_tab_incognito_html_ = base::MakeRefCounted<base::RefCountedString>(
-      ReplaceTemplateExpressions(*incognito_tab_html, replacements));
+      ReplaceTemplateExpressions(incognito_tab_html, replacements));
 }
 
 void NTPResourceCache::CreateNewTabIsolatedHTML(

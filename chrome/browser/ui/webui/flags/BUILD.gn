@@ -8,6 +8,8 @@ source_set("flags") {
     "flags_ui.h",
     "flags_ui_handler.cc",
     "flags_ui_handler.h",
+    "look_flags.cc",
+    "look_flags.h",
   ]
   public_deps = [
     "//chrome/common",
@@ -31,6 +33,7 @@ source_set("flags") {
     "//components/webui/flags",
     "//components/webui/flags/resources",
     "//ui/base",
+    "//ui/classic",
     "//ui/webui",
     "//ui/webui/resources",
   ]

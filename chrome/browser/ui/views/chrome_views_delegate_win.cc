@@ -7,14 +7,18 @@
 #include <dwmapi.h>
 #include <shellapi.h>
 
+#include <map>
 #include <utility>
 
 #include "base/functional/bind.h"
+#include "base/no_destructor.h"
 #include "base/task/thread_pool.h"
 #include "base/win/windows_version.h"
 #include "chrome/browser/ui/views/native_widget_factory.h"
 #include "chrome/browser/win/app_icon.h"
 #include "components/keep_alive_registry/scoped_keep_alive.h"
+#include "ui/classic/brand.h"
+#include "ui/classic/classic_era.h"
 #include "ui/views/widget/widget_delegate.h"
 
 namespace {
@@ -111,14 +115,31 @@ int GetAppbarAutohideEdgesOnWorkerThread(HMONITOR monitor) {
   return edges;
 }
 
+using LookOfIcon = std::pair<classic::Era, classic::Brand>;
+
+LookOfIcon CurrentLookOfIcon() {
+  return {classic::GetEra(), classic::GetBrand()};
+}
+
 }  // namespace
 
 HICON ChromeViewsDelegate::GetDefaultWindowIcon() const {
-  return GetAppIcon();
+  // Nobody destroys them, so there's only one for every look.
+  static base::NoDestructor<std::map<LookOfIcon, HICON>> icons;
+  HICON& icon = (*icons)[CurrentLookOfIcon()];
+  if (!icon) {
+    icon = GetAppIcon();
+  }
+  return icon;
 }
 
 HICON ChromeViewsDelegate::GetSmallWindowIcon() const {
-  return GetSmallAppIcon();
+  static base::NoDestructor<std::map<LookOfIcon, HICON>> icons;
+  HICON& icon = (*icons)[CurrentLookOfIcon()];
+  if (!icon) {
+    icon = GetSmallAppIcon();
+  }
+  return icon;
 }
 
 views::NativeWidget* ChromeViewsDelegate::CreateNativeWidget(

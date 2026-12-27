@@ -324,6 +324,7 @@
     "channel": "stable",
     "contexts": ["webui"],
     "matches": [
+      "chrome://*/*",  // For the pages in classic/eras/*/pages.
       "chrome://extensions/*",
       "chrome://settings/*"
     ]

@@ -4858,6 +4858,51 @@ inline constexpr char kForceGdiDescription[] =
     "version 37. Programs like MacType work with it. Pages need more access to "
     "Windows for it, so a page that breaks out of Chromium can do more harm.";
 
+inline constexpr char kClassicEraName[] = "Look";
+inline constexpr char kClassicEraDescription[] =
+    "Which Chrome this browser looks like: 5, 25, or the name of a folder in "
+    "classic/eras. Default is Chrome 5.";
+
+inline constexpr char kClassicBrandName[] = "Name and logo";
+inline constexpr char kClassicBrandDescription[] =
+    "What the browser calls itself. Default is what the look says, or else "
+    "Chromium.";
+inline constexpr char kClassicBrandChromium[] = "Chromium";
+inline constexpr char kClassicBrandChrome[] = "Google Chrome";
+
+inline constexpr char kClassicAvatarName[] = "User picture";
+inline constexpr char kClassicAvatarDescription[] =
+    "The picture left of the tabs, with a menu to switch users. Default is "
+    "like the old ones: Chrome 25 has it if there's more than one user, "
+    "Chrome 5 never.";
+inline constexpr char kClassicAvatarAlways[] = "Always";
+inline constexpr char kClassicAvatarNever[] = "Never";
+
+inline constexpr char kClassicMenusName[] = "Menus";
+inline constexpr char kClassicMenusDescription[] =
+    "Old menus look like in old Chromes and only have what those had. Default "
+    "is what the look says: Chrome 5 and 25 have old ones.";
+inline constexpr char kClassicMenusOld[] = "Old";
+inline constexpr char kClassicMenusNative[] = "Today's, with the old look";
+inline constexpr char kClassicMenusModern[] = "Today's";
+
+inline constexpr char kClassicZoomName[] = "Zoom";
+inline constexpr char kClassicZoomDescription[] =
+    "What appears when you make a page bigger or smaller. Default is what the "
+    "look says: Chrome 25 has the icon in the address bar, Chrome 5 doesn't.";
+inline constexpr char kClassicZoomIcon[] = "Icon and bubble";
+inline constexpr char kClassicZoomBubble[] = "Only the bubble";
+inline constexpr char kClassicZoomNone[] = "Nothing";
+
+inline constexpr char kWindowFrameName[] = "Window frame";
+inline constexpr char kWindowFrameDescription[] =
+    "What the old looks have around their tabs. Default is the flat title bar "
+    "for Windows 10. Windows' own is the one every other program has, with "
+    "Aero Glass if Windows has that. Classic blue is drawn by the browser, "
+    "like on Windows XP.";
+inline constexpr char kWindowFrameWindows[] = "Windows' own (Aero Glass)";
+inline constexpr char kWindowFrameBlue[] = "Classic blue";
+
 inline constexpr char kUiPartialSwapName[] = "Partial swap";
 inline constexpr char kUiPartialSwapDescription[] =
     "Sets partial swap behavior.";

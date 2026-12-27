@@ -16,6 +16,8 @@
 #include "chrome/grit/webui_theme_resources.h"
       </emit>
     </output>
+    <output filename="grit/theme_resources_map.cc" type="resource_map_source" context="default_100_percent" />
+    <output filename="grit/theme_resources_map.h" type="resource_map_header" context="default_100_percent" />
     <output filename="theme_resources_100_percent.pak" type="data_package" context="default_100_percent" />
     <output filename="theme_resources_200_percent.pak" type="data_package" context="default_200_percent" />
     <output filename="theme_resources_300_percent.pak" type="data_package" context="default_300_percent" />
@@ -54,10 +56,10 @@
         <structure type="chrome_scaled_image" name="IDR_AVATAR_HOLDER_MASK" file="cros/avatar_holder_mask.png" />
       </if>
       <if expr="toolkit_views">
-        <structure type="chrome_scaled_image" name="IDR_BACK" file="common/browser_back_normal.png" />
-        <structure type="chrome_scaled_image" name="IDR_BACK_D" file="common/browser_back_disabled.png" />
-        <structure type="chrome_scaled_image" name="IDR_BACK_H" file="common/browser_back_hover.png" />
-        <structure type="chrome_scaled_image" name="IDR_BACK_P" file="common/browser_back_pressed.png" />
+        <structure type="chrome_scaled_image" name="IDR_BACK" file="classic/5/back.png" />
+        <structure type="chrome_scaled_image" name="IDR_BACK_D" file="classic/5/back_d.png" />
+        <structure type="chrome_scaled_image" name="IDR_BACK_H" file="classic/5/back_h.png" />
+        <structure type="chrome_scaled_image" name="IDR_BACK_P" file="classic/5/back_p.png" />
       </if>
       <structure type="chrome_scaled_image" name="IDR_BIOMETRIC_AUTHENTICATION_PROMPT_LIGHT" file="common/biometric_password_auth_light.png" />
       <structure type="chrome_scaled_image" name="IDR_BIOMETRIC_AUTHENTICATION_PROMPT_DARK" file="common/biometric_password_auth_dark.png" />
@@ -79,7 +81,8 @@
       <if expr="is_win">
         <structure type="chrome_scaled_image" name="IDR_CONFLICT_FAVICON" file="common/favicon_conflicts.png" />
       </if>
-      <structure type="chrome_scaled_image" name="IDR_DOWNLOADS_FAVICON" file="common/favicon_downloads.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOADS_FAVICON" file="classic/5/downloads_favicon.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_ANIMATION_BEGIN" file="classic/5/download_animation_begin.png" />
       <if expr="not is_android">
         <structure type="chrome_scaled_image" name="IDR_ENHANCED_BROWSING_ON_IOS" file="common/enhanced_browsing_on_ios.png" />
       </if>
@@ -89,10 +92,10 @@
         <structure type="chrome_scaled_image" name="IDR_EXTENSIONS_RATING_STAR_ON" file="common/extensions_rating_star_on.png" />
       </if>
       <if expr="toolkit_views">
-        <structure type="chrome_scaled_image" name="IDR_FORWARD" file="common/browser_forward_normal.png" />
-        <structure type="chrome_scaled_image" name="IDR_FORWARD_D" file="common/browser_forward_disabled.png" />
-        <structure type="chrome_scaled_image" name="IDR_FORWARD_H" file="common/browser_forward_hover.png" />
-        <structure type="chrome_scaled_image" name="IDR_FORWARD_P" file="common/browser_forward_pressed.png" />
+        <structure type="chrome_scaled_image" name="IDR_FORWARD" file="classic/5/forward.png" />
+        <structure type="chrome_scaled_image" name="IDR_FORWARD_D" file="classic/5/forward_d.png" />
+        <structure type="chrome_scaled_image" name="IDR_FORWARD_H" file="classic/5/forward_h.png" />
+        <structure type="chrome_scaled_image" name="IDR_FORWARD_P" file="classic/5/forward_p.png" />
       </if>
       <if expr="_google_chrome">
           <structure type="chrome_scaled_image" name="IDR_GOOGLE_G_GRADIENT_16" file="google_chrome/google_g_gradient_16.png" />
@@ -147,7 +150,7 @@
           </else>
         </if>
       </if>
-      <structure type="chrome_scaled_image" name="IDR_PLUGINS_FAVICON" file="common/favicon_plugins.png" />
+      <structure type="chrome_scaled_image" name="IDR_PLUGINS_FAVICON" file="classic/5/favicon_plugins.png" />
       <structure type="chrome_scaled_image" name="IDR_PRERENDER" file="common/prerender_succeed_icon.png" />
       <structure type="chrome_scaled_image" name="IDR_PRODUCT_LOGO_32" file="${branding_path_component}/product_logo_32.png" />
       <if expr="not is_android">
@@ -243,11 +246,467 @@
           <structure type="chrome_scaled_image" name="IDR_TAB_GROUPS_ON_IOS_ICON" file="common/tab_groups_on_ios.png" />
       </if>
       <structure type="chrome_scaled_image" name="IDR_THEME_BUTTON_BACKGROUND" file="notused.png" />
-      <structure type="chrome_scaled_image" name="IDR_THEME_FRAME" file="notused.png" />
-      <structure type="chrome_scaled_image" name="IDR_THEME_FRAME_INACTIVE" file="notused.png" />
-      <structure type="chrome_scaled_image" name="IDR_THEME_FRAME_INCOGNITO_INACTIVE" file="notused.png" />
+      <structure type="chrome_scaled_image" name="IDR_THEME_FRAME" file="classic/5/theme_frame_default.png" />
+      <structure type="chrome_scaled_image" name="IDR_THEME_FRAME_INACTIVE" file="classic/5/theme_frame_default_inactive.png" />
+      <structure type="chrome_scaled_image" name="IDR_THEME_FRAME_INCOGNITO_INACTIVE" file="classic/5/theme_frame_default_incognito_inactive.png" />
+      <structure type="chrome_scaled_image" name="IDR_THEME_FRAME_INCOGNITO" file="classic/5/theme_frame_default_incognito.png" />
       <structure type="chrome_scaled_image" name="IDR_THEME_FRAME_OVERLAY" file="notused.png" />
       <structure type="chrome_scaled_image" name="IDR_THEME_FRAME_OVERLAY_INACTIVE" file="notused.png" />
+      <!-- Chrome 5 tab pictures (classic tab shape). -->
+      <structure type="chrome_scaled_image" name="IDR_TAB_ACTIVE_LEFT" file="classic/5/tab_active_left.png" />
+      <structure type="chrome_scaled_image" name="IDR_TAB_ACTIVE_CENTER" file="classic/5/tab_active_center.png" />
+      <structure type="chrome_scaled_image" name="IDR_TAB_ACTIVE_RIGHT" file="classic/5/tab_active_right.png" />
+      <structure type="chrome_scaled_image" name="IDR_TAB_INACTIVE_LEFT" file="classic/5/tab_inactive_left.png" />
+      <structure type="chrome_scaled_image" name="IDR_TAB_INACTIVE_CENTER" file="classic/5/tab_inactive_center.png" />
+      <structure type="chrome_scaled_image" name="IDR_TAB_INACTIVE_RIGHT" file="classic/5/tab_inactive_right.png" />
+      <structure type="chrome_scaled_image" name="IDR_TAB_ALPHA_LEFT" file="classic/5/tab_alpha_left.png" />
+      <structure type="chrome_scaled_image" name="IDR_TAB_ALPHA_RIGHT" file="classic/5/tab_alpha_right.png" />
+      <structure type="chrome_scaled_image" name="IDR_THEME_TAB_BACKGROUND_V" file="classic/5/theme_tab_background_glass.png" />
+      <!-- Chrome 5 toolbar buttons and address bar. Back and forward are
+           IDR_BACK* and IDR_FORWARD* above, pointed at Chrome 5's pictures. -->
+      <structure type="chrome_scaled_image" name="IDR_RELOAD" file="classic/5/reload.png" />
+      <structure type="chrome_scaled_image" name="IDR_RELOAD_H" file="classic/5/reload_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_RELOAD_P" file="classic/5/reload_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_STOP" file="classic/5/stop.png" />
+      <structure type="chrome_scaled_image" name="IDR_STOP_H" file="classic/5/stop_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_STOP_P" file="classic/5/stop_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_HOME" file="classic/5/home.png" />
+      <structure type="chrome_scaled_image" name="IDR_HOME_H" file="classic/5/home_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_HOME_P" file="classic/5/home_p.png" />
+      <!-- The speaker and the others in a tab. Chrome 5 and 25 didn't have a
+           speaker yet: these are Chrome 32's, and the muted ones Chrome 40's. -->
+      <structure type="chrome_scaled_image" name="IDR_TAB_AUDIO_INDICATOR" file="classic/5/tab_audio_indicator.png" />
+      <structure type="chrome_scaled_image" name="IDR_TAB_AUDIO_MUTING_INDICATOR" file="classic/5/tab_audio_muting_indicator.png" />
+      <structure type="chrome_scaled_image" name="IDR_TAB_AUDIO_MUTING_AFFORDANCE" file="classic/5/tab_audio_muting_affordance.png" />
+      <structure type="chrome_scaled_image" name="IDR_TAB_RECORDING_INDICATOR" file="classic/5/tab_recording_indicator.png" />
+      <structure type="chrome_scaled_image" name="IDR_TAB_CAPTURE_INDICATOR" file="classic/5/tab_capture_indicator.png" />
+      <!-- One of the three bars on the icon of a tab that plays sound: Chrome
+           27's, and the small one from Chrome 30. -->
+      <structure type="chrome_scaled_image" name="IDR_AUDIO_EQUALIZER_COLUMN_TALL" file="classic/5/audio_equalizer_column_tall.png" />
+      <structure type="chrome_scaled_image" name="IDR_AUDIO_EQUALIZER_COLUMN" file="classic/5/audio_equalizer_column.png" />
+      <!-- Chrome 25, see chrome/browser/ui/classic_era/era_pictures.cc -->
+      <structure type="chrome_scaled_image" name="IDR_ERA25_BACK" file="classic/25/back.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_BACK_D" file="classic/25/back_d.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_BACK_H" file="classic/25/back_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_BACK_P" file="classic/25/back_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_FORWARD" file="classic/25/forward.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_FORWARD_D" file="classic/25/forward_d.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_FORWARD_H" file="classic/25/forward_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_FORWARD_P" file="classic/25/forward_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_RELOAD" file="classic/25/reload.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_RELOAD_H" file="classic/25/reload_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_RELOAD_P" file="classic/25/reload_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_STOP" file="classic/25/stop.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_STOP_H" file="classic/25/stop_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_STOP_P" file="classic/25/stop_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_HOME" file="classic/25/home.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_HOME_H" file="classic/25/home_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_HOME_P" file="classic/25/home_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_TOOLS" file="classic/25/tools.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_TOOLS_H" file="classic/25/tools_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_TOOLS_P" file="classic/25/tools_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_STAR" file="classic/25/star.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_STAR_LIT" file="classic/25/star_lit.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_OMNIBOX_HTTPS_VALID" file="classic/25/omnibox_https_valid.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_OMNIBOX_HTTPS_WARNING" file="classic/25/omnibox_https_warning.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_OMNIBOX_POPUP_C" file="classic/25/omnibox_popup_c.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_KEYWORD_SEARCH_BUBBLE_LEFT" file="classic/25/keyword_search_bubble_left.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_KEYWORD_SEARCH_BUBBLE_CENTER" file="classic/25/keyword_search_bubble_center.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_KEYWORD_SEARCH_BUBBLE_RIGHT" file="classic/25/keyword_search_bubble_right.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_TAB_ACTIVE_LEFT" file="classic/25/tab_active_left.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_TAB_ACTIVE_CENTER" file="classic/25/tab_active_center.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_TAB_ACTIVE_RIGHT" file="classic/25/tab_active_right.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_TAB_INACTIVE_LEFT" file="classic/25/tab_inactive_left.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_TAB_INACTIVE_CENTER" file="classic/25/tab_inactive_center.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_TAB_INACTIVE_RIGHT" file="classic/25/tab_inactive_right.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_TAB_ALPHA_LEFT" file="classic/25/tab_alpha_left.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_TAB_ALPHA_RIGHT" file="classic/25/tab_alpha_right.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_TAB_CLOSE" file="classic/25/tab_close.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_TAB_CLOSE_H" file="classic/25/tab_close_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_TAB_CLOSE_P" file="classic/25/tab_close_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_NEWTAB" file="classic/25/newtab.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_NEWTAB_H" file="classic/25/newtab_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_NEWTAB_P" file="classic/25/newtab_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_THEME_FRAME" file="classic/25/theme_frame.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_THEME_FRAME_INACTIVE" file="classic/25/theme_frame_inactive.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_THEME_FRAME_INCOGNITO" file="classic/25/theme_frame_incognito.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_THEME_FRAME_INCOGNITO_INACTIVE" file="classic/25/theme_frame_incognito_inactive.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_THEME_TAB_BACKGROUND" file="classic/25/theme_tab_background.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_THEME_TAB_BACKGROUND_INCOGNITO" file="classic/25/theme_tab_background_incognito.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_THEME_TAB_BACKGROUND_GLASS" file="classic/25/theme_tab_background_glass.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_THEME_TOOLBAR_DEFAULT" file="classic/25/theme_toolbar_default.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_CONTENT_TOP_LEFT_CORNER" file="classic/25/content_top_left_corner.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_CONTENT_TOP_CENTER" file="classic/25/content_top_center.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_CONTENT_TOP_RIGHT_CORNER" file="classic/25/content_top_right_corner.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_BOOKMARK_BAR_FOLDER" file="classic/25/bookmark_bar_folder.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_CHEVRON" file="classic/25/chevron.png" />
+      <!-- Chrome 5: the shapes a theme paints behind the toolbar's buttons. -->
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_BACK_MASK" file="classic/5/back_mask.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_FORWARD_MASK" file="classic/5/forward_mask.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_BUTTON_MASK" file="classic/5/button_mask.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_GO_MASK" file="classic/5/go_mask.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_STAR_MASK" file="classic/5/star_mask.png" />
+      <!-- Chrome 5: the find bar and the incognito spy. -->
+      <structure type="chrome_scaled_image" name="IDR_FIND_DIALOG_LEFT" file="classic/5/find_dialog_left.png" />
+      <structure type="chrome_scaled_image" name="IDR_FIND_DIALOG_MIDDLE" file="classic/5/find_dialog_middle.png" />
+      <structure type="chrome_scaled_image" name="IDR_FIND_DIALOG_RIGHT" file="classic/5/find_dialog_right.png" />
+      <structure type="chrome_scaled_image" name="IDR_FIND_BOX_BACKGROUND" file="classic/5/find_box_bg.png" />
+      <structure type="chrome_scaled_image" name="IDR_FIND_BOX_BACKGROUND_LEFT" file="classic/5/find_box_bg_left.png" />
+      <structure type="chrome_scaled_image" name="IDR_FINDINPAGE_NEXT" file="classic/5/find_next.png" />
+      <structure type="chrome_scaled_image" name="IDR_FINDINPAGE_NEXT_H" file="classic/5/find_next_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_FINDINPAGE_PREV" file="classic/5/find_prev.png" />
+      <structure type="chrome_scaled_image" name="IDR_FINDINPAGE_PREV_H" file="classic/5/find_prev_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLOSE_BAR" file="classic/5/close_bar.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLOSE_BAR_H" file="classic/5/close_bar_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLOSE_BAR_P" file="classic/5/close_bar_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLOSE_BAR_MASK" file="classic/5/close_bar_mask.png" />
+      <structure type="chrome_scaled_image" name="IDR_OTR_ICON" file="classic/5/otr_icon.png" />
+      <structure type="chrome_scaled_image" name="IDR_FINDINPAGE_NEXT_P" file="classic/5/find_next.png" />
+      <structure type="chrome_scaled_image" name="IDR_FINDINPAGE_PREV_P" file="classic/5/find_prev.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_FIND_DIALOG_LEFT" file="classic/25/find_dialog_left.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_FIND_DIALOG_MIDDLE" file="classic/25/find_dialog_middle.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_FIND_DIALOG_RIGHT" file="classic/25/find_dialog_right.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_FIND_BOX_BACKGROUND" file="classic/25/find_box_bg.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_FIND_BOX_BACKGROUND_LEFT" file="classic/25/find_box_bg_left.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_FINDINPAGE_NEXT" file="classic/25/find_next.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_FINDINPAGE_NEXT_H" file="classic/25/find_next_hover.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_FINDINPAGE_NEXT_P" file="classic/25/find_next_pressed.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_FINDINPAGE_PREV" file="classic/25/find_prev.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_FINDINPAGE_PREV_H" file="classic/25/find_prev_hover.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_FINDINPAGE_PREV_P" file="classic/25/find_prev_pressed.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_OTR_ICON" file="classic/25/otr_icon.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_PROFILE_SELECTED" file="classic/25/profile_selected.png" />
+      <!-- Chrome 5: the download shelf. -->
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_LEFT_TOP" file="classic/5/download_button_left_top.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_LEFT_TOP_H" file="classic/5/download_button_left_top_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_LEFT_TOP_P" file="classic/5/download_button_left_top_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_LEFT_MIDDLE" file="classic/5/download_button_left_middle.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_LEFT_MIDDLE_H" file="classic/5/download_button_left_middle_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_LEFT_MIDDLE_P" file="classic/5/download_button_left_middle_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_LEFT_BOTTOM" file="classic/5/download_button_left_bottom.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_LEFT_BOTTOM_H" file="classic/5/download_button_left_bottom_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_LEFT_BOTTOM_P" file="classic/5/download_button_left_bottom_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_CENTER_TOP" file="classic/5/download_button_center_top.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_CENTER_TOP_H" file="classic/5/download_button_center_top_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_CENTER_TOP_P" file="classic/5/download_button_center_top_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_CENTER_MIDDLE" file="classic/5/download_button_center_middle.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_CENTER_MIDDLE_H" file="classic/5/download_button_center_middle_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_CENTER_MIDDLE_P" file="classic/5/download_button_center_middle_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_CENTER_BOTTOM" file="classic/5/download_button_center_bottom.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_CENTER_BOTTOM_H" file="classic/5/download_button_center_bottom_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_CENTER_BOTTOM_P" file="classic/5/download_button_center_bottom_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_RIGHT_TOP" file="classic/5/download_button_right_top.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_RIGHT_TOP_H" file="classic/5/download_button_right_top_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_RIGHT_TOP_P" file="classic/5/download_button_right_top_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_RIGHT_MIDDLE" file="classic/5/download_button_right_middle.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_RIGHT_MIDDLE_H" file="classic/5/download_button_right_middle_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_RIGHT_MIDDLE_P" file="classic/5/download_button_right_middle_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_RIGHT_BOTTOM" file="classic/5/download_button_right_bottom.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_RIGHT_BOTTOM_H" file="classic/5/download_button_right_bottom_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_RIGHT_BOTTOM_P" file="classic/5/download_button_right_bottom_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_MENU_TOP" file="classic/5/download_button_menu_top.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_MENU_TOP_H" file="classic/5/download_button_menu_top_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_MENU_TOP_P" file="classic/5/download_button_menu_top_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_MENU_MIDDLE" file="classic/5/download_button_menu_middle.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_MENU_MIDDLE_H" file="classic/5/download_button_menu_middle_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_MENU_MIDDLE_P" file="classic/5/download_button_menu_middle_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_MENU_BOTTOM" file="classic/5/download_button_menu_bottom.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_MENU_BOTTOM_H" file="classic/5/download_button_menu_bottom_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_MENU_BOTTOM_P" file="classic/5/download_button_menu_bottom_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_RIGHT_TOP_NO_DD" file="classic/5/download_button_right_top_no_dd.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_RIGHT_MIDDLE_NO_DD" file="classic/5/download_button_right_middle_no_dd.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_BUTTON_RIGHT_BOTTOM_NO_DD" file="classic/5/download_button_right_bottom_no_dd.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_PROGRESS_BACKGROUND_16" file="classic/5/download_progress_background16.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_PROGRESS_FOREGROUND_16" file="classic/5/download_progress_foreground16.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_WARNING" file="classic/5/alert_small.png" />
+      <structure type="chrome_scaled_image" name="IDR_DOWNLOAD_MALICIOUS" file="classic/5/alert_small.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_LEFT_TOP" file="classic/25/download_button_left_top.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_LEFT_TOP_H" file="classic/25/download_button_left_top_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_LEFT_TOP_P" file="classic/25/download_button_left_top_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_LEFT_MIDDLE" file="classic/25/download_button_left_middle.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_LEFT_MIDDLE_H" file="classic/25/download_button_left_middle_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_LEFT_MIDDLE_P" file="classic/25/download_button_left_middle_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_LEFT_BOTTOM" file="classic/25/download_button_left_bottom.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_LEFT_BOTTOM_H" file="classic/25/download_button_left_bottom_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_LEFT_BOTTOM_P" file="classic/25/download_button_left_bottom_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_CENTER_TOP" file="classic/25/download_button_center_top.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_CENTER_TOP_H" file="classic/25/download_button_center_top_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_CENTER_TOP_P" file="classic/25/download_button_center_top_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_CENTER_MIDDLE" file="classic/25/download_button_center_middle.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_CENTER_MIDDLE_H" file="classic/25/download_button_center_middle_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_CENTER_MIDDLE_P" file="classic/25/download_button_center_middle_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_CENTER_BOTTOM" file="classic/25/download_button_center_bottom.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_CENTER_BOTTOM_H" file="classic/25/download_button_center_bottom_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_CENTER_BOTTOM_P" file="classic/25/download_button_center_bottom_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_RIGHT_TOP" file="classic/25/download_button_right_top.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_RIGHT_TOP_H" file="classic/25/download_button_right_top_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_RIGHT_TOP_P" file="classic/25/download_button_right_top_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_RIGHT_MIDDLE" file="classic/25/download_button_right_middle.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_RIGHT_MIDDLE_H" file="classic/25/download_button_right_middle_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_RIGHT_MIDDLE_P" file="classic/25/download_button_right_middle_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_RIGHT_BOTTOM" file="classic/25/download_button_right_bottom.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_RIGHT_BOTTOM_H" file="classic/25/download_button_right_bottom_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_RIGHT_BOTTOM_P" file="classic/25/download_button_right_bottom_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_MENU_TOP" file="classic/25/download_button_menu_top.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_MENU_TOP_H" file="classic/25/download_button_menu_top_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_MENU_TOP_P" file="classic/25/download_button_menu_top_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_MENU_MIDDLE" file="classic/25/download_button_menu_middle.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_MENU_MIDDLE_H" file="classic/25/download_button_menu_middle_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_MENU_MIDDLE_P" file="classic/25/download_button_menu_middle_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_MENU_BOTTOM" file="classic/25/download_button_menu_bottom.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_MENU_BOTTOM_H" file="classic/25/download_button_menu_bottom_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_MENU_BOTTOM_P" file="classic/25/download_button_menu_bottom_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_RIGHT_TOP_NO_DD" file="classic/25/download_button_right_top_no_dd.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_RIGHT_MIDDLE_NO_DD" file="classic/25/download_button_right_middle_no_dd.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_BUTTON_RIGHT_BOTTOM_NO_DD" file="classic/25/download_button_right_bottom_no_dd.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOADS_FAVICON" file="classic/25/downloads_favicon.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_PLUGINS_FAVICON" file="classic/25/favicon_plugins.png" />
+      <structure type="chrome_scaled_image" name="IDR_PAGEINFO_GOOD" file="classic/5/pageinfo_good.png" />
+      <structure type="chrome_scaled_image" name="IDR_PAGEINFO_BAD" file="classic/5/pageinfo_bad.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_PAGEINFO_GOOD" file="classic/25/pageinfo_good.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_PAGEINFO_BAD" file="classic/25/pageinfo_bad.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_PAGEINFO_INFO" file="classic/25/pageinfo_info.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_PAGEINFO_WARNING_MAJOR" file="classic/25/pageinfo_warning_major.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_PAGEINFO_WARNING_MINOR" file="classic/25/pageinfo_warning_minor.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_ACCESSED_COOKIES" file="classic/25/accessed_cookies.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_ASK_MEDIA" file="classic/25/ask_media.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_ALLOWED_IMAGES" file="classic/25/allowed_images.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_ALLOWED_LOCATION" file="classic/25/allowed_location.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_ALLOWED_NOTIFICATIONS" file="classic/25/allowed_notifications.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_ALLOWED_POPUPS" file="classic/25/allowed_popups.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_ALLOWED_SCRIPT" file="classic/25/allowed_script.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_BLOCKED_IMAGES" file="classic/5/blocked_images.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_BLOCKED_IMAGES" file="classic/25/blocked_images.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_BLOCKED_LOCATION" file="classic/5/blocked_location.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_BLOCKED_LOCATION" file="classic/25/blocked_location.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_BLOCKED_MEDIA" file="classic/25/blocked_media.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_BLOCKED_NOTIFICATIONS" file="classic/25/blocked_notifications.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_BLOCKED_POPUPS" file="classic/5/blocked_popups.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_BLOCKED_POPUPS" file="classic/25/blocked_popups.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_BLOCKED_SCRIPT" file="classic/5/blocked_script.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_BLOCKED_SCRIPT" file="classic/25/blocked_script.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_MENU_DROPARROW" file="classic/25/menu_droparrow.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DOWNLOAD_MALICIOUS" file="classic/25/safebrowsing_warning.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_CLOSE_BAR_MASK" file="classic/25/close_bar_mask.png" />
+      <!-- The frame of Chrome 25's print window. -->
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_CLOSE_SA" file="classic/25/close_sa.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_CLOSE_SA_H" file="classic/25/close_sa_hover.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_CLOSE_SA_P" file="classic/25/close_sa_pressed.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_CONSTRAINED_BOTTOM_CENTER" file="classic/25/constrained_bottom_center_v.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_CONSTRAINED_BOTTOM_LEFT_CORNER" file="classic/25/constrained_bottom_left_corner_v.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_CONSTRAINED_BOTTOM_RIGHT_CORNER" file="classic/25/constrained_bottom_right_corner_v.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_CONSTRAINED_LEFT_SIDE" file="classic/25/constrained_left_side_v.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_CONSTRAINED_RIGHT_SIDE" file="classic/25/constrained_right_side_v.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_CONSTRAINED_TOP_CENTER" file="classic/25/constrained_top_center_v.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_CONSTRAINED_TOP_LEFT_CORNER" file="classic/25/constrained_top_left_corner_v.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_CONSTRAINED_TOP_RIGHT_CORNER" file="classic/25/constrained_top_right_corner_v.png" />
+      <!-- Info bars. -->
+      <structure type="chrome_scaled_image" name="IDR_INFOBAR_THEME" file="classic/5/infobar_theme.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_INFOBAR_THEME" file="classic/25/infobar_theme.png" />
+      <structure type="chrome_scaled_image" name="IDR_INFOBAR_ALT_NAV_URL" file="classic/5/infobar_didyoumean.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_INFOBAR_ALT_NAV_URL" file="classic/25/infobar_didyoumean.png" />
+      <structure type="chrome_scaled_image" name="IDR_INFOBAR_RESTORE_SESSION" file="classic/5/infobar_restore.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_INFOBAR_RESTORE_SESSION" file="classic/25/infobar_restore.png" />
+      <structure type="chrome_scaled_image" name="IDR_INFOBAR_COOKIE" file="classic/25/infobar_cookie.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_BLOCKED_COOKIES" file="classic/5/blocked_cookies.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_BLOCKED_COOKIES" file="classic/25/blocked_cookies.png" />
+      <structure type="chrome_scaled_image" name="IDR_INFOBAR_GEOLOCATION" file="classic/5/infobar_geolocation.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_INFOBAR_GEOLOCATION" file="classic/25/infobar_geolocation.png" />
+      <structure type="chrome_scaled_image" name="IDR_INFOBAR_SAVEPASSWORD" file="classic/5/infobar_savepassword.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_INFOBAR_SAVEPASSWORD" file="classic/25/infobar_savepassword.png" />
+      <structure type="chrome_scaled_image" name="IDR_INFOBAR_QUESTIONMARK" file="classic/5/infobar_questionmark.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_INFOBAR_QUESTIONMARK" file="classic/25/infobar_questionmark.png" />
+      <structure type="chrome_scaled_image" name="IDR_INFOBAR_NOTIFICATION" file="classic/25/infobar_notification.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_ZOOM_MINUS" file="classic/25/zoom_minus.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_ZOOM_PLUS" file="classic/25/zoom_plus.png" />
+      <!-- Logos: which ones are used depends on the classic-brand switch,
+           see era_pictures.cc. -->
+      <!-- IDR_BRAND_(brand)(era)_(Chromium's name of the picture) -->
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROMIUM5_PRODUCT_LOGO" file="classic/5/chromium/product_logo.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROMIUM5_PRODUCT_LOGO_WHITE" file="classic/5/chromium/product_logo_white.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROMIUM5_PRODUCT_LOGO_16" file="classic/5/chromium/product_logo_16.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROMIUM5_PRODUCT_LOGO_32" file="classic/5/chromium/product_logo_32.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROMIUM5_PRODUCT_LOGO_48" file="classic/5/chromium/product_logo_48.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROMIUM5_PRODUCT_LOGO_256" file="classic/5/chromium/product_logo_256.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROMIUM5_PRODUCT_LOGO_NAME_22" file="classic/5/chromium/product_logo_name_22.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROMIUM5_PRODUCT_LOGO_NAME_22_WHITE" file="classic/5/chromium/product_logo_name_22_white.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROME5_PRODUCT_LOGO" file="classic/5/chrome/product_logo.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROME5_PRODUCT_LOGO_WHITE" file="classic/5/chrome/product_logo_white.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROME5_PRODUCT_LOGO_16" file="classic/5/chrome/product_logo_16.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROME5_PRODUCT_LOGO_32" file="classic/5/chrome/product_logo_32.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROME5_PRODUCT_LOGO_48" file="classic/5/chrome/product_logo_48.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROME5_ABOUT_BACKGROUND" file="classic/5/chrome/about_background.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROME5_PRODUCT_LOGO_NAME_22" file="classic/5/chrome/product_logo_name_22.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROME5_PRODUCT_LOGO_NAME_22_WHITE" file="classic/5/chrome/product_logo_name_22_white.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROMIUM25_PRODUCT_LOGO" file="classic/25/chromium/product_logo.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROMIUM25_PRODUCT_LOGO_WHITE" file="classic/25/chromium/product_logo_white.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROMIUM25_PRODUCT_LOGO_16" file="classic/25/chromium/product_logo_16.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROMIUM25_PRODUCT_LOGO_32" file="classic/25/chromium/product_logo_32.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROMIUM25_PRODUCT_LOGO_48" file="classic/25/chromium/product_logo_48.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROMIUM25_PRODUCT_LOGO_256" file="classic/25/chromium/product_logo_256.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROMIUM25_WEBSTORE_ICON" file="classic/25/chromium/webstore_icon.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROMIUM25_WEBSTORE_ICON_16" file="classic/25/chromium/webstore_icon_16.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROMIUM25_WEBSTORE_ICON_32" file="classic/25/chromium/webstore_icon_32.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROMIUM25_PRODUCT_LOGO_NAME_22" file="classic/25/chromium/product_logo_name_22.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROMIUM25_PRODUCT_LOGO_NAME_22_WHITE" file="classic/25/chromium/product_logo_name_22_white.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROME25_PRODUCT_LOGO" file="classic/25/chrome/product_logo.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROME25_PRODUCT_LOGO_WHITE" file="classic/25/chrome/product_logo_white.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROME25_PRODUCT_LOGO_16" file="classic/25/chrome/product_logo_16.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROME25_PRODUCT_LOGO_32" file="classic/25/chrome/product_logo_32.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROME25_PRODUCT_LOGO_48" file="classic/25/chrome/product_logo_48.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROME25_PRODUCT_LOGO_256" file="classic/25/chrome/product_logo_256.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROME25_WEBSTORE_ICON" file="classic/25/chrome/webstore_icon.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROME25_WEBSTORE_ICON_16" file="classic/25/chrome/webstore_icon_16.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROME25_WEBSTORE_ICON_32" file="classic/25/chrome/webstore_icon_32.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROME25_PRODUCT_LOGO_NAME_22" file="classic/25/chrome/product_logo_name_22.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROME25_PRODUCT_LOGO_NAME_22_WHITE" file="classic/25/chrome/product_logo_name_22_white.png" />
+      <structure type="chrome_scaled_image" name="IDR_INFOBARBUTTON_HOVER_BOTTOM" file="classic/25/infobarbutton_b_hover.png" />
+      <structure type="chrome_scaled_image" name="IDR_INFOBARBUTTON_HOVER_BOTTOM_LEFT" file="classic/25/infobarbutton_bl_hover.png" />
+      <structure type="chrome_scaled_image" name="IDR_INFOBARBUTTON_HOVER_BOTTOM_RIGHT" file="classic/25/infobarbutton_br_hover.png" />
+      <structure type="chrome_scaled_image" name="IDR_INFOBARBUTTON_HOVER_CENTER" file="classic/25/infobarbutton_c_hover.png" />
+      <structure type="chrome_scaled_image" name="IDR_INFOBARBUTTON_HOVER_LEFT" file="classic/25/infobarbutton_l_hover.png" />
+      <structure type="chrome_scaled_image" name="IDR_INFOBARBUTTON_HOVER_RIGHT" file="classic/25/infobarbutton_r_hover.png" />
+      <structure type="chrome_scaled_image" name="IDR_INFOBARBUTTON_HOVER_TOP" file="classic/25/infobarbutton_t_hover.png" />
+      <structure type="chrome_scaled_image" name="IDR_INFOBARBUTTON_HOVER_TOP_LEFT" file="classic/25/infobarbutton_tl_hover.png" />
+      <structure type="chrome_scaled_image" name="IDR_INFOBARBUTTON_HOVER_TOP_RIGHT" file="classic/25/infobarbutton_tr_hover.png" />
+      <structure type="chrome_scaled_image" name="IDR_INFOBARBUTTON_NORMAL_BOTTOM" file="classic/25/infobarbutton_b_n.png" />
+      <structure type="chrome_scaled_image" name="IDR_INFOBARBUTTON_NORMAL_BOTTOM_LEFT" file="classic/25/infobarbutton_bl_n.png" />
+      <structure type="chrome_scaled_image" name="IDR_INFOBARBUTTON_NORMAL_BOTTOM_RIGHT" file="classic/25/infobarbutton_br_n.png" />
+      <structure type="chrome_scaled_image" name="IDR_INFOBARBUTTON_NORMAL_CENTER" file="classic/25/infobarbutton_c_n.png" />
+      <structure type="chrome_scaled_image" name="IDR_INFOBARBUTTON_NORMAL_LEFT" file="classic/25/infobarbutton_l_n.png" />
+      <structure type="chrome_scaled_image" name="IDR_INFOBARBUTTON_NORMAL_RIGHT" file="classic/25/infobarbutton_r_n.png" />
+      <structure type="chrome_scaled_image" name="IDR_INFOBARBUTTON_NORMAL_TOP" file="classic/25/infobarbutton_t_n.png" />
+      <structure type="chrome_scaled_image" name="IDR_INFOBARBUTTON_NORMAL_TOP_LEFT" file="classic/25/infobarbutton_tl_n.png" />
+      <structure type="chrome_scaled_image" name="IDR_INFOBARBUTTON_NORMAL_TOP_RIGHT" file="classic/25/infobarbutton_tr_n.png" />
+      <structure type="chrome_scaled_image" name="IDR_INFOBARBUTTON_PRESSED_BOTTOM" file="classic/25/infobarbutton_b_pressed.png" />
+      <structure type="chrome_scaled_image" name="IDR_INFOBARBUTTON_PRESSED_BOTTOM_LEFT" file="classic/25/infobarbutton_bl_pressed.png" />
+      <structure type="chrome_scaled_image" name="IDR_INFOBARBUTTON_PRESSED_BOTTOM_RIGHT" file="classic/25/infobarbutton_br_pressed.png" />
+      <structure type="chrome_scaled_image" name="IDR_INFOBARBUTTON_PRESSED_CENTER" file="classic/25/infobarbutton_c_pressed.png" />
+      <structure type="chrome_scaled_image" name="IDR_INFOBARBUTTON_PRESSED_LEFT" file="classic/25/infobarbutton_l_pressed.png" />
+      <structure type="chrome_scaled_image" name="IDR_INFOBARBUTTON_PRESSED_RIGHT" file="classic/25/infobarbutton_r_pressed.png" />
+      <structure type="chrome_scaled_image" name="IDR_INFOBARBUTTON_PRESSED_TOP" file="classic/25/infobarbutton_t_pressed.png" />
+      <structure type="chrome_scaled_image" name="IDR_INFOBARBUTTON_PRESSED_TOP_LEFT" file="classic/25/infobarbutton_tl_pressed.png" />
+      <structure type="chrome_scaled_image" name="IDR_INFOBARBUTTON_PRESSED_TOP_RIGHT" file="classic/25/infobarbutton_tr_pressed.png" />
+      <!-- The find bar's close button: the one of the shelf in Chrome 5, the one of the tabs in Chrome 25. -->
+      <structure type="chrome_scaled_image" name="IDR_FINDINPAGE_CLOSE" file="classic/5/close_bar.png" />
+      <structure type="chrome_scaled_image" name="IDR_FINDINPAGE_CLOSE_H" file="classic/5/close_bar_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_FINDINPAGE_CLOSE_P" file="classic/5/close_bar_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_FINDINPAGE_CLOSE_MASK" file="classic/5/close_bar_mask.png" />
+      <!-- The shape of the find bar. Chrome 5 had the same as a window region. -->
+      <structure type="chrome_scaled_image" name="IDR_FIND_DLG_LEFT_BACKGROUND" file="classic/5/find_dlg_left_bg.png" />
+      <structure type="chrome_scaled_image" name="IDR_FIND_DLG_RIGHT_BACKGROUND" file="classic/5/find_dlg_right_bg.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_OMNIBOX_BORDER" file="classic/25/omnibox_border.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_LOCATION_BAR_HTTP" file="classic/25/location_bar_http.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_OMNIBOX_SEARCH" file="classic/25/omnibox_search.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_OMNIBOX_HTTPS_INVALID" file="classic/25/omnibox_https_invalid.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_NEWTAB_MASK" file="classic/25/newtab_mask.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_TAB_CLOSE_MASK" file="classic/25/tab_close_mask.png" />
+      <!-- The extensions' buttons in the toolbar. Chrome 5 drew them from the text button's pictures. -->
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_EXTENSION_BUTTON_H" file="classic/5/extension_button_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_EXTENSION_BUTTON_P" file="classic/5/extension_button_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_EXTENSIONS_CHEVRON" file="classic/5/extensions_chevron.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_EXTENSIONS_CHEVRON_H" file="classic/5/extensions_chevron_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_EXTENSIONS_CHEVRON_P" file="classic/5/extensions_chevron_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_EXTENSION_BADGE_LEFT" file="classic/5/extension_badge_left.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_EXTENSION_BADGE_CENTER" file="classic/5/extension_badge_center.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_EXTENSION_BADGE_RIGHT" file="classic/5/extension_badge_right.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_RESIZE_GRIPPER" file="classic/5/resize_gripper.png" />
+      <!-- The page and the tab's picture of a crashed page. -->
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_SAD_TAB" file="classic/5/sad_tab.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_SAD_FAVICON" file="classic/5/sad_favicon.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_KILLED_TAB" file="classic/25/killed_tab.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_SAD_FAVICON" file="classic/25/sad_favicon.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_EXTENSION_BUTTON_H" file="classic/25/extension_button_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_EXTENSION_BUTTON_P" file="classic/25/extension_button_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_EXTENSIONS_CHEVRON" file="classic/25/extensions_chevron.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_EXTENSIONS_CHEVRON_H" file="classic/25/extensions_chevron_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_EXTENSIONS_CHEVRON_P" file="classic/25/extensions_chevron_p.png" />
+      <!-- Chrome 5 again -->
+      <structure type="chrome_scaled_image" name="IDR_STAR" file="classic/5/star.png" />
+      <structure type="chrome_scaled_image" name="IDR_STAR_D" file="classic/5/star_d.png" />
+      <structure type="chrome_scaled_image" name="IDR_STAR_H" file="classic/5/star_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_STAR_P" file="classic/5/star_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_STARRED" file="classic/5/starred.png" />
+      <structure type="chrome_scaled_image" name="IDR_STARRED_H" file="classic/5/starred_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_STARRED_P" file="classic/5/starred_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_GO" file="classic/5/go.png" />
+      <structure type="chrome_scaled_image" name="IDR_GO_H" file="classic/5/go_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_GO_P" file="classic/5/go_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_MENU_PAGE" file="classic/5/menu_page.png" />
+      <structure type="chrome_scaled_image" name="IDR_MENU_CHROME" file="classic/5/menu_chrome.png" />
+      <structure type="chrome_scaled_image" name="IDR_MENU_PAGE_BUTTON" file="classic/5/menu_page_button.png" />
+      <structure type="chrome_scaled_image" name="IDR_MENU_PAGE_BUTTON_H" file="classic/5/menu_page_button_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_MENU_PAGE_BUTTON_P" file="classic/5/menu_page_button_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_MENU_CHROME_BUTTON" file="classic/5/menu_chrome_button.png" />
+      <structure type="chrome_scaled_image" name="IDR_MENU_CHROME_BUTTON_H" file="classic/5/menu_chrome_button_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_MENU_CHROME_BUTTON_P" file="classic/5/menu_chrome_button_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_LOCATIONBG" file="classic/5/locationbg.png" />
+      <!-- Chrome 5 address bar: security icons, keyword search, and the frame and icons of the suggestion list. -->
+      <structure type="chrome_scaled_image" name="IDR_LOCATIONBG_POPUPMODE_CENTER" file="classic/5/locationbg_readonly_center.png" />
+      <structure type="chrome_scaled_image" name="IDR_LOCK" file="classic/5/lock_small.png" />
+      <structure type="chrome_scaled_image" name="IDR_SECURITY_WARNING" file="classic/5/security_warning.png" />
+      <structure type="chrome_scaled_image" name="IDR_LOCATION_BAR_KEYWORD_HINT_TAB" file="classic/5/keyword_hint_tab.png" />
+      <structure type="chrome_scaled_image" name="IDR_LOCATION_BAR_SELECTED_KEYWORD_BACKGROUND_L" file="classic/5/location_bar_keyword_search_l.png" />
+      <structure type="chrome_scaled_image" name="IDR_LOCATION_BAR_SELECTED_KEYWORD_BACKGROUND_C" file="classic/5/location_bar_keyword_search_c.png" />
+      <structure type="chrome_scaled_image" name="IDR_LOCATION_BAR_SELECTED_KEYWORD_BACKGROUND_R" file="classic/5/location_bar_keyword_search_r.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_TEXTBUTTON_TL_H" file="classic/5/textbutton_tl_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_TEXTBUTTON_T_H" file="classic/5/textbutton_t_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_TEXTBUTTON_TR_H" file="classic/5/textbutton_tr_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_TEXTBUTTON_L_H" file="classic/5/textbutton_l_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_TEXTBUTTON_C_H" file="classic/5/textbutton_c_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_TEXTBUTTON_R_H" file="classic/5/textbutton_r_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_TEXTBUTTON_BL_H" file="classic/5/textbutton_bl_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_TEXTBUTTON_B_H" file="classic/5/textbutton_b_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_TEXTBUTTON_BR_H" file="classic/5/textbutton_br_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_TEXTBUTTON_TL_P" file="classic/5/textbutton_tl_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_TEXTBUTTON_T_P" file="classic/5/textbutton_t_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_TEXTBUTTON_TR_P" file="classic/5/textbutton_tr_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_TEXTBUTTON_L_P" file="classic/5/textbutton_l_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_TEXTBUTTON_C_P" file="classic/5/textbutton_c_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_TEXTBUTTON_R_P" file="classic/5/textbutton_r_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_TEXTBUTTON_BL_P" file="classic/5/textbutton_bl_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_TEXTBUTTON_B_P" file="classic/5/textbutton_b_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_TEXTBUTTON_BR_P" file="classic/5/textbutton_br_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_BOOKMARK_BAR_FOLDER" file="classic/5/bookmark_bar_folder.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_BOOKMARK_BAR_CHEVRONS" file="classic/5/chevron.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_DEFAULT_FAVICON" file="classic/5/classic_default_favicon.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_FOLDER_OPEN" file="classic/5/folder_open.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_FOLDER_CLOSED" file="classic/5/folder_closed.png" />
+      <structure type="chrome_scaled_image" name="IDR_BUBBLE_L" file="classic/5/bubble_l.png" />
+      <structure type="chrome_scaled_image" name="IDR_BUBBLE_T_ARROW" file="classic/5/bubble_t_arrow.png" />
+      <structure type="chrome_scaled_image" name="IDR_BUBBLE_B_ARROW" file="classic/5/bubble_b_arrow.png" />
+      <structure type="chrome_scaled_image" name="IDR_BUBBLE_TL" file="classic/5/bubble_tl.png" />
+      <structure type="chrome_scaled_image" name="IDR_BUBBLE_T" file="classic/5/bubble_t.png" />
+      <structure type="chrome_scaled_image" name="IDR_BUBBLE_TR" file="classic/5/bubble_tr.png" />
+      <structure type="chrome_scaled_image" name="IDR_BUBBLE_R" file="classic/5/bubble_r.png" />
+      <structure type="chrome_scaled_image" name="IDR_BUBBLE_BR" file="classic/5/bubble_br.png" />
+      <structure type="chrome_scaled_image" name="IDR_BUBBLE_B" file="classic/5/bubble_b.png" />
+      <structure type="chrome_scaled_image" name="IDR_BUBBLE_BL" file="classic/5/bubble_bl.png" />
+      <structure type="chrome_scaled_image" name="IDR_O2_GLOBE" file="classic/5/o2_globe.png" />
+      <structure type="chrome_scaled_image" name="IDR_O2_GLOBE_SELECTED" file="classic/5/o2_globe_selected.png" />
+      <structure type="chrome_scaled_image" name="IDR_O2_HISTORY" file="classic/5/o2_history.png" />
+      <structure type="chrome_scaled_image" name="IDR_O2_HISTORY_SELECTED" file="classic/5/o2_history_selected.png" />
+      <structure type="chrome_scaled_image" name="IDR_O2_MORE" file="classic/5/o2_more.png" />
+      <structure type="chrome_scaled_image" name="IDR_O2_MORE_SELECTED" file="classic/5/o2_more_selected.png" />
+      <structure type="chrome_scaled_image" name="IDR_O2_SEARCH" file="classic/5/o2_search.png" />
+      <structure type="chrome_scaled_image" name="IDR_O2_SEARCH_SELECTED" file="classic/5/o2_search_selected.png" />
+      <structure type="chrome_scaled_image" name="IDR_O2_STAR" file="classic/5/o2_star.png" />
+      <structure type="chrome_scaled_image" name="IDR_O2_STAR_SELECTED" file="classic/5/o2_star_selected.png" />
+      <structure type="chrome_scaled_image" name="IDR_CONTENT_TOP_CENTER" file="classic/5/content_top_center.png" />
+      <structure type="chrome_scaled_image" name="IDR_CONTENT_TOP_LEFT_CORNER" file="classic/5/content_top_left_corner.png" />
+      <structure type="chrome_scaled_image" name="IDR_CONTENT_TOP_RIGHT_CORNER" file="classic/5/content_top_right_corner.png" />
+      <!-- Old close tab buttons -->
+      <structure type="chrome_scaled_image" name="IDR_TAB_CLOSE" file="classic/5/tab_close.png" />
+      <structure type="chrome_scaled_image" name="IDR_TAB_CLOSE_H" file="classic/5/tab_close_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_TAB_CLOSE_P" file="classic/5/tab_close_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_TAB_CLOSE_MASK" file="classic/5/tab_close_mask.png" />
+      <!-- New tab buttons -->
+      <structure type="chrome_scaled_image" name="IDR_NEWTAB_BUTTON" file="classic/5/newtab.png" />
+      <structure type="chrome_scaled_image" name="IDR_NEWTAB_BUTTON_H" file="classic/5/newtab_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_NEWTAB_BUTTON_P" file="classic/5/newtab_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_NEWTAB_BUTTON_MASK" file="classic/5/newtab_button_mask.png" />       
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_ABOUT_BACKGROUND" file="classic/5/about_background.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_ABOUT_BACKGROUND_COLOR" file="classic/5/about_background_color.png" />
       <if expr="is_macosx">
         <structure type="chrome_scaled_image" name="IDR_THEME_TAB_BACKGROUND" file="mac/theme_default_inactive.png" />
         <structure type="chrome_scaled_image" name="IDR_THEME_TAB_BACKGROUND_INACTIVE" file="mac/theme_default_inactive_background.png" />
@@ -255,10 +714,10 @@
         <structure type="chrome_scaled_image" name="IDR_THEME_TAB_BACKGROUND_INCOGNITO_INACTIVE" file="mac/theme_default_inactive_background.png" />
       </if>
       <if expr="not is_macosx">
-        <structure type="chrome_scaled_image" name="IDR_THEME_TAB_BACKGROUND" file="notused.png" />
-        <structure type="chrome_scaled_image" name="IDR_THEME_TAB_BACKGROUND_INACTIVE" file="notused.png" />
-        <structure type="chrome_scaled_image" name="IDR_THEME_TAB_BACKGROUND_INCOGNITO" file="notused.png" />
-        <structure type="chrome_scaled_image" name="IDR_THEME_TAB_BACKGROUND_INCOGNITO_INACTIVE" file="notused.png" />
+        <structure type="chrome_scaled_image" name="IDR_THEME_TAB_BACKGROUND" file="classic/5/theme_tab_background.png" />
+        <structure type="chrome_scaled_image" name="IDR_THEME_TAB_BACKGROUND_INACTIVE" file="classic/5/theme_tab_background.png" />
+        <structure type="chrome_scaled_image" name="IDR_THEME_TAB_BACKGROUND_INCOGNITO" file="classic/5/theme_tab_background_incognito.png" />
+        <structure type="chrome_scaled_image" name="IDR_THEME_TAB_BACKGROUND_INCOGNITO_INACTIVE" file="classic/5/theme_tab_background_incognito.png" />
       </if>
       <if expr="not is_macosx">
         <!-- This identifier exists to give us something to associate with a custom image that a theme can provide.

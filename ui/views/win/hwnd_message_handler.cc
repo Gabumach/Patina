@@ -57,6 +57,7 @@
 #include "ui/base/win/session_change_observer.h"
 #include "ui/base/win/touch_input.h"
 #include "ui/base/win/win_cursor.h"
+#include "ui/classic/look.h"
 #include "ui/display/screen.h"
 #include "ui/display/types/display_constants.h"
 #include "ui/display/win/dpi.h"
@@ -100,12 +101,8 @@ bool ShouldCustomDrawSystemTitlebar() {
   if (!is_enabled || FAILED(is_enabled(&composition))) {
     return true;
   }
-  static const bool custom_titlebar_disabled =
-      base::CommandLine::InitializedForCurrentProcess() &&
-      (base::CommandLine::ForCurrentProcess()->HasSwitch(
-           "disable-windows10-custom-titlebar") ||
-       base::CommandLine::ForCurrentProcess()->HasSwitch(
-           "windows11-mica-titlebar"));
+  const bool custom_titlebar_disabled =
+      classic::GetWindowFrame() == classic::WindowFrame::kWindows;
   return (!custom_titlebar_disabled &&
           base::win::GetVersion() >= base::win::Version::WIN10) ||
          !composition;
@@ -1104,6 +1101,13 @@ void HWNDMessageHandler::PaintAsActiveChanged() {
 
 void HWNDMessageHandler::SetWindowIcons(const gfx::ImageSkia& window_icon,
                                         const gfx::ImageSkia& app_icon) {
+  if (window_icon.isNull() && !window_icon_.is_valid() &&
+      (window_ex_style() & WS_EX_DLGMODALFRAME) && delegate_->HasFrame()) {
+    // Chrome 5: dialogs have the browser's icon. Windows shows none unless
+    // told.
+    ::SendMessage(hwnd(), WM_SETICON, ICON_SMALL,
+                  reinterpret_cast<LPARAM>(GetSmallWindowIcon()));
+  }
   if (!window_icon.isNull()) {
     base::win::ScopedGDIObject<HICON> previous_icon = std::move(window_icon_);
     window_icon_ = IconUtil::CreateHICONFromSkBitmapSizedTo(
@@ -1189,7 +1193,11 @@ void HWNDMessageHandler::SizeConstraintsChanged() {
   set_style_func(WS_THICKFRAME, can_resize);
   set_style_func(WS_CAPTION,
                  (can_resize | had_caption_on_init) &&
-                     !(style & static_cast<LONG>(WS_POPUP | WS_CHILD)));
+                     !(style & static_cast<LONG>(WS_CHILD)) &&
+                     // Chrome 5: dialogs that block a window (WS_POPUP) have
+                     // Windows' title bar too.
+                     (!(style & static_cast<LONG>(WS_POPUP)) ||
+                      (had_caption_on_init && delegate_->HasFrame())));
   set_style_func(WS_MAXIMIZEBOX, can_maximize);
   set_style_func(WS_MINIMIZEBOX, delegate_->CanMinimize());
 
@@ -3855,14 +3863,23 @@ void HWNDMessageHandler::PerformDwmTransition() {
 
   dwm_transition_desired_ = false;
   delegate_->HandleFrameChanged();
+  // Chrome 5: WidgetWin::ChangeSize() cleared the window's region for a glass
+  // frame. A theme's frame rounds its corners with a region, and Windows
+  // doesn't draw glass on a window that has one. 156 only replaces it for the
+  // next frame that needs one, so without this line glass never came back.
+  ResetWindowRegion(/*force=*/true, /*redraw=*/false);
   SendFrameChanged();
+  UpdateDwmFrame();
 }
 
 void HWNDMessageHandler::UpdateDwmFrame() {
   TRACE_EVENT0("ui", "HWNDMessageHandler::UpdateDwmFrame");
 
   gfx::Insets insets;
-  if (!ShouldCustomDrawSystemTitlebar() &&
+  // With another frame there's still glass to take away, if the window had some.
+  const bool had_glass =
+      last_dwm_frame_insets_ && !last_dwm_frame_insets_->IsEmpty();
+  if ((!ShouldCustomDrawSystemTitlebar() || had_glass) &&
       delegate_->GetDwmFrameInsetsInPixels(&insets)) {
     // Avoid redundant cross-process DWM calls when the margins haven't changed.
     if (last_dwm_frame_insets_ == insets) {

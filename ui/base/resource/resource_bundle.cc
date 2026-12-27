@@ -52,6 +52,8 @@
 #include "ui/base/resource/resource_scale_factor.h"
 #include "ui/base/ui_base_paths.h"
 #include "ui/base/ui_base_switches.h"
+#include "ui/classic/brand.h"
+#include "ui/classic/classic_era.h"
 #include "ui/display/display.h"
 #include "ui/display/screen.h"
 #include "ui/gfx/codec/jpeg_codec.h"
@@ -664,15 +666,27 @@ gfx::ImageSkia* ResourceBundle::GetImageSkiaNamed(int resource_id) {
 
 gfx::Image& ResourceBundle::GetImageNamed(int resource_id) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  resource_id = classic::PictureForEra(resource_id);
+
+  // A picture from a file can change while running, see era_files.h. Every
+  // version has its own place in the cache.
+  const int cache_key = classic::PictureCacheKey(resource_id);
 
   // Check to see if the image is already in the cache.
-  auto found = images_.find(resource_id);
+  auto found = images_.find(cache_key);
   if (found != images_.end())
     return found->second;
 
   gfx::Image image;
   if (delegate_)
     image = delegate_->GetImageNamed(resource_id);
+
+  // A picture from classic/eras/<era>/pictures.
+  if (const std::string* png = classic::PictureFile(resource_id)) {
+    image =
+        gfx::Image(gfx::Image::CreateFrom1xPNGBytes(base::as_byte_span(*png))
+                       .AsImageSkia());
+  }
 
   if (image.IsEmpty()) {
     gfx::ImageSkia image_skia = CreateImageSkia(resource_id);
@@ -683,7 +697,7 @@ gfx::Image& ResourceBundle::GetImageNamed(int resource_id) {
   }
 
   // The load was successful, so cache the image.
-  auto inserted = images_.emplace(resource_id, image);
+  auto inserted = images_.emplace(cache_key, image);
   DCHECK(inserted.second);
   return inserted.first->second;
 }
@@ -796,6 +810,15 @@ std::string_view ResourceBundle::GetRawDataResourceForScale(
       return data;
     }
   }
+
+  // Pages get their pictures from here and not from GetImageNamed().
+  if (const std::string* png = classic::PictureFile(resource_id)) {
+    if (loaded_scale_factor) {
+      *loaded_scale_factor = ui::k100Percent;
+    }
+    return *png;
+  }
+  resource_id = classic::PictureForEra(resource_id);
 
   base::AutoLock lock_scope(*resource_handles_lock_);
 
@@ -1275,7 +1298,8 @@ std::u16string ResourceBundle::GetLocalizedStringImpl(int resource_id) const {
   IdToStringMap::const_iterator it =
       overridden_locale_strings_.find(resource_id);
   if (it != overridden_locale_strings_.end())
-    return MaybeMangleLocalizedString(it->second);
+    return MaybeMangleLocalizedString(
+        classic::PutBrandInText(resource_id, it->second));
 
   // If for some reason we were unable to load the resources , return an empty
   // string (better than crashing).
@@ -1321,7 +1345,9 @@ std::u16string ResourceBundle::GetLocalizedStringImpl(int resource_id) const {
     // Best-effort conversion.
     base::UTF8ToUTF16(data->data(), data->size(), &msg);
   }
-  return MaybeMangleLocalizedString(msg);
+  // The name, Chrome or Chromium: see ui/classic/brand.h.
+  return MaybeMangleLocalizedString(
+      classic::PutBrandInText(resource_id, std::move(msg)));
 }
 
 // static

@@ -33,6 +33,8 @@ grit("theme_resources") {
   ]
   outputs = [
     "grit/theme_resources.h",
+    "grit/theme_resources_map.cc",
+    "grit/theme_resources_map.h",
     "theme_resources_100_percent.pak",
     "theme_resources_200_percent.pak",
     "theme_resources_300_percent.pak",

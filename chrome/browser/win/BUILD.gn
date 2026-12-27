@@ -99,9 +99,11 @@ source_set("impl") {
 
   deps = [
     ":mica_titlebar",
+    "//ui/classic",
     "//chrome/app:chrome_exe_main_exports",
     "//chrome/app:generated_resources",
     "//chrome/app/theme:chrome_unscaled_resources_grit",
+    "//chrome/app/theme:theme_resources_grit",
     "//chrome/browser:browser_process",
     "//chrome/browser:shell_integration",
     "//chrome/browser/favicon",

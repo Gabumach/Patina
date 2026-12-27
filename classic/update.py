@@ -1,0 +1,201 @@
+#!/usr/bin/env python3
+"""Moves our changes to another Chromium version. See README.md.
+
+  python classic/update.py check 162.0.8233.1   what would break? Changes nothing.
+  python classic/update.py export               writes everything to ../../classic-patches
+  python C:/src/classic-patches/update.py apply run it in the *new* version, in its src
+                                                folder: puts everything back
+  python classic/update.py skia                 puts our changes to Skia back, for
+                                                when gclient sync removed them
+
+Only committed work counts.
+"""
+
+import argparse
+import collections
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SRC = os.path.dirname(HERE)
+if not os.path.exists(os.path.join(SRC, 'chrome', 'VERSION')):
+    SRC = os.getcwd()  # Started from classic-patches: use the current folder.
+# Next to the "src" folder's parent, so that it survives a new checkout.
+PATCHES = os.path.join(os.path.dirname(os.path.dirname(SRC)), 'classic-patches')
+
+
+def git(*args, ok=(0,), binary=False, stdin=None):
+    r = subprocess.run(['git', *args], cwd=SRC, input=stdin,
+                       capture_output=True)
+    if r.returncode not in ok:
+        sys.exit('git %s failed:\n%s' % (args[0], r.stderr.decode('utf-8', 'replace')))
+    return r.stdout if binary else r.stdout.decode('utf-8', 'replace')
+
+
+def lines(*args, **kw):
+    return [l for l in git(*args, **kw).split('\n') if l]
+
+
+def find_base():
+    """The Chromium version we're built on: the newest version tag below us."""
+    tag = git('describe', '--tags', '--abbrev=0', '--match', '[0-9]*.*.*.*',
+              'HEAD').strip()
+    return tag
+
+
+def our_files(base):
+    """(files of Chromium that we changed, files that are only ours, removed)"""
+    changed, new, removed = [], [], []
+    for l in lines('diff', '--no-renames', '--name-status', base, 'HEAD'):
+        kind, path = l.split('\t', 1)
+        {'A': new, 'D': removed}.get(kind[0], changed).append(path)
+    return changed, new, removed
+
+
+def check(version):
+    base = find_base()
+    if subprocess.run(['git', 'rev-parse', '-q', '--verify', version + '^{commit}'],
+                      cwd=SRC, capture_output=True).returncode:
+        sys.exit("I don't have %s yet. Get it with:\n  git fetch origin tag %s"
+                 % (version, version))
+    changed, new, _ = our_files(base)
+    # Merges in memory: neither the files nor the branch are touched.
+    out = git('merge-tree', '--write-tree', '--merge-base=' + base, 'HEAD',
+              version, ok=(0, 1))
+    bad = collections.OrderedDict()
+    for l in out.split('\n'):
+        m = re.match(r'CONFLICT \((.*?)\):', l)
+        if not m:
+            continue
+        for path in changed + new:
+            if re.search(r'(^|\s)' + re.escape(path) + r'(\s|\.?$)', l):
+                bad[path] = m.group(1)
+    print('%s -> %s' % (base, version))
+    print('  our own files:             %4d  (just copied)' % len(new))
+    print('  changed files that merge:  %4d' % (len(changed) - len(bad)))
+    print('  to fix by hand:            %4d' % len(bad))
+    for path, why in bad.items():
+        print('    %-15s %s' % ('GONE' if 'delete' in why else 'both changed', path))
+    print('\nFiles that merge can still fail to build: a function we call may have '
+          'changed.')
+
+
+def export(out):
+    if git('status', '--porcelain').strip():
+        print('Note: you have changes that are not committed. They are left out.')
+    base = find_base()
+    changed, new, removed = our_files(base)
+    marker = os.path.join(out, 'manifest.json')
+    if os.path.isdir(out) and os.listdir(out) and not os.path.exists(marker):
+        sys.exit('%s has other things in it. Pick another folder with --out.' % out)
+    for d in ('patches', 'files', 'others'):
+        shutil.rmtree(os.path.join(out, d), ignore_errors=True)
+
+    # One patch per file of Chromium, so one that breaks doesn't stop the rest.
+    for path in changed:
+        dst = os.path.join(out, 'patches', path + '.patch')
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        with open(dst, 'wb') as f:
+            f.write(git('diff', '--binary', '--full-index', base, 'HEAD', '--',
+                        path, binary=True))
+    # Our own files as they are.
+    for path in new:
+        dst = os.path.join(out, 'files', path)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        with open(dst, 'wb') as f:
+            f.write(git('show', 'HEAD:' + path, binary=True))
+    # What came from others, once more by itself.
+    with open(os.path.join(HERE, 'origins.json'), encoding='utf-8') as f:
+        origins = {k: v for k, v in json.load(f).items() if k != '_'}
+    os.makedirs(os.path.join(out, 'others'), exist_ok=True)
+    for name, info in origins.items():
+        with open(os.path.join(out, 'others', name + '.patch'), 'wb') as f:
+            f.write(git('diff', '--binary', '--full-index', info['commit'] + '^',
+                        info['commit'], binary=True))
+    with open(marker, 'w', encoding='utf-8') as f:
+        json.dump({'base': base, 'commit': git('rev-parse', 'HEAD').strip(),
+                   'changed': changed, 'new': new, 'removed': removed,
+                   'others': origins}, f, indent=1)
+    shutil.copyfile(os.path.abspath(__file__), os.path.join(out, 'update.py'))
+    print('%d patches and %d own files -> %s' % (len(changed), len(new), out))
+
+
+def apply(out):
+    if git('status', '--porcelain').strip():
+        sys.exit('Commit or stash your changes first.')
+    with open(os.path.join(out, 'manifest.json'), encoding='utf-8') as f:
+        manifest = json.load(f)
+    exists = [p for p in manifest['new'] if os.path.exists(os.path.join(SRC, p))]
+    if exists:
+        sys.exit('This version already has our files, like %s.\nStart from a clean '
+                 'one: git switch -c classic-162 162.0.8233.1' % exists[0])
+    for path in manifest['new']:
+        dst = os.path.join(SRC, path)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copyfile(os.path.join(out, 'files', path), dst)
+    good, conflicts, gone = [], [], []
+    for path in manifest['changed']:
+        if not os.path.exists(os.path.join(SRC, path)):
+            gone.append(path)
+            continue
+        r = subprocess.run(['git', 'apply', '--3way', '--whitespace=nowarn',
+                            os.path.join(out, 'patches', path + '.patch')],
+                           cwd=SRC, capture_output=True)
+        (conflicts if r.returncode else good).append(path)
+    print('%d own files copied, %d patches fine.' % (len(manifest['new']), len(good)))
+    if conflicts:
+        print('\nFix by hand (look for <<<<<<<):')
+        print('\n'.join('  ' + p for p in conflicts))
+    if gone:
+        print("\nNot in this version any more. Find where the code went, and read "
+              'our patch:')
+        print('\n'.join('  ' + os.path.join(out, 'patches', p + '.patch')
+                        for p in gone))
+    skia()
+
+
+def skia():
+    """Skia (third_party/skia) is a git repository of its own, so our commits
+    don't hold what we changed there. Those changes are in classic/skia."""
+    folder = os.path.join(SRC, 'classic', 'skia')
+    repo = os.path.join(SRC, 'third_party', 'skia')
+    for name in sorted(os.listdir(folder)):
+        def run(*args):
+            return subprocess.run(['git', 'apply', '--whitespace=nowarn', *args,
+                                   os.path.join(folder, name)],
+                                  cwd=repo, capture_output=True)
+        if run('--check', '-R').returncode == 0:
+            print('skia: %s is already in.' % name)
+        elif run().returncode == 0:
+            print('skia: %s put back.' % name)
+        else:
+            print("skia: %s doesn't fit this version. Look for a newer one from "
+                  'its author, see classic/origins.json.' % name)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument('what', choices=('check', 'export', 'apply', 'skia'))
+    p.add_argument('version', nargs='?')
+    p.add_argument('--out', default=HERE if os.path.exists(
+        os.path.join(HERE, 'manifest.json')) else PATCHES)
+    a = p.parse_args()
+    if a.what == 'check':
+        if not a.version:
+            p.error('check needs a version, like 162.0.8233.1')
+        check(a.version)
+    elif a.what == 'export':
+        export(os.path.abspath(a.out))
+    elif a.what == 'skia':
+        skia()
+    else:
+        apply(os.path.abspath(a.out))
+
+
+if __name__ == '__main__':
+    main()

@@ -9,6 +9,7 @@
 #include "chrome/browser/about_flags.h"
 #include "chrome/browser/lifetime/application_lifetime.h"
 #include "chrome/browser/ui/ui_features.h"
+#include "chrome/browser/ui/webui/flags/look_flags.h"
 #include "chrome/common/channel_info.h"
 #include "components/version_info/channel.h"
 #include "components/webui/flags/flags_storage.h"
@@ -191,6 +192,12 @@ void FlagsUIHandler::HandleEnableExperimentalFeatureMessage(
     NOTREACHED();
   }
 
+  if (classic::SetLookFlag(*flags_storage_, entry_internal_name,
+                           enable_str == "true")) {
+    classic::ShowLookFlags(*flags_storage_);
+    return;
+  }
+
   about_flags::SetFeatureEntryEnabled(flags_storage_.get(), entry_internal_name,
                                       enable_str == "true");
 }
@@ -216,6 +223,7 @@ void FlagsUIHandler::HandleSetStringFlagMessage(const base::ListValue& args) {
 
   about_flags::SetStringFlag(entry_internal_name, value_str,
                              flags_storage_.get());
+  classic::ShowLookFlags(*flags_storage_);
 }
 
 void FlagsUIHandler::HandleRestartBrowser(const base::ListValue& args) {
@@ -234,6 +242,7 @@ void FlagsUIHandler::HandleRestartBrowser(const base::ListValue& args) {
 void FlagsUIHandler::HandleResetAllFlags(const base::ListValue& args) {
   DCHECK(flags_storage_);
   about_flags::ResetAllFlags(flags_storage_.get());
+  classic::ShowLookFlags(*flags_storage_);
 }
 
 void FlagsUIHandler::HandleExportFlags(const base::ListValue& args) {
@@ -282,6 +291,7 @@ void FlagsUIHandler::HandleImportFlags(const base::ListValue& args) {
   }
 
   flags_storage_->CommitPendingWrites();
+  classic::ShowLookFlags(*flags_storage_);
 
   ResolveJavascriptCallback(callback_id, base::Value(true));
 }

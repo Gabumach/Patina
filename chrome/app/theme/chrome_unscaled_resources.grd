@@ -94,6 +94,11 @@
             <include name="IDR_PRODUCT_LOGO_128_SHORTCUTS" file="chromium/product_logo_128.png" type="BINDATA" />
         </else>
       </if> <!-- _google_chrome -->
+      <!-- Logos of the old versions, see era_pictures.cc. -->
+      <include name="IDR_BRAND_CHROMIUM5_PRODUCT_LOGO_SVG" file="default_100_percent/classic/5/chromium/product_logo.svg" type="BINDATA" />
+      <include name="IDR_BRAND_CHROME5_PRODUCT_LOGO_SVG" file="default_100_percent/classic/5/chrome/product_logo.svg" type="BINDATA" />
+      <include name="IDR_BRAND_CHROMIUM25_PRODUCT_LOGO_SVG" file="default_100_percent/classic/25/chromium/product_logo.svg" type="BINDATA" />
+      <include name="IDR_BRAND_CHROME25_PRODUCT_LOGO_SVG" file="default_100_percent/classic/25/chrome/product_logo.svg" type="BINDATA" />
       <!-- NOTE: product_logo_*.* files beyond what's listed above are
           referenced by installer code; don't remove them unless you know
           what you're doing! -->

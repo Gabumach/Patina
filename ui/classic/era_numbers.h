@@ -1,0 +1,297 @@
+// Copyright 2026 The Chromium Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+#ifndef UI_CLASSIC_ERA_NUMBERS_H_
+#define UI_CLASSIC_ERA_NUMBERS_H_
+
+#include <stdint.h>
+
+namespace classic {
+
+// A color from its red, green and blue (0-255). The same number as Chromium's
+// SkColor, so you can use it as one.
+constexpr uint32_t Rgb(uint32_t red, uint32_t green, uint32_t blue) {
+  return 0xFF000000 | red << 16 | green << 8 | blue;
+}
+
+// What differs from era to era and is just a number, a yes or no, or a color.
+// Every era fills in one of these: era_chrome5.cc, era_chrome25.cc.
+//
+// To add one: put it here, give it a value in *each* era_*.cc, and use it with
+// classic::Numbers().your_number. An era.json can set it by that name. Nothing
+// has a default value on purpose: an era that forgets a number doesn't compile.
+struct EraNumbers {
+  // ---- Everything
+  // If Windows' dark mode and Chrome's own dark setting count. If not, the
+  // browser is always light and pages are told that light is wanted. Old
+  // Chromes had no dark pictures, see "Dark mode" in classic/README.md.
+  bool dark_mode;
+
+  // ---- Tabs
+  // The part of a tab that sticks out above the toolbar.
+  int tab_height;
+  // A tab with enough space, slanted sides included.
+  int tab_width;
+  // Where the first tab starts. Negative is left of the toolbar.
+  int tab_strip_indent;
+  // How far a tab reaches under the next one.
+  int tab_overlap;
+  // From the edges of a tab to its icon and its close button.
+  int tab_top_padding;
+  int tab_bottom_padding;
+  int tab_left_padding;
+  int tab_right_padding;
+  // How much lower the title is than the middle of the tab.
+  int tab_title_y;
+  // The rows at the top of the tab pictures that are only shadow.
+  int tab_shadow_height;
+  int tab_close_button_size;
+  // The new tab button, from the last tab's end and from the top of the tabs.
+  int new_tab_button_x;
+  int new_tab_button_y;
+  // The empty frame above the tabs, not counting Windows' own border.
+  int space_above_tabs;
+  // How much of the tabs is above the screen in a maximized window: the rows
+  // that are only shadow, so that the tabs touch the edge.
+  int tabs_above_screen;
+  // How solid background tabs and the new tab button are on glass, 0-255.
+  int glass_tab_opacity;
+  // Background tabs have a picture of their own when the frame isn't glass but
+  // drawn by us. Or they always use the one for glass.
+  bool has_tabs_for_drawn_frame;
+
+  // ---- Incognito's spy and the user's picture, left of the tabs
+  // With more than one user, windows have a picture of theirs.
+  bool has_user_picture;
+  // Between the spy and the first tab. Negative is under the tab.
+  int incognito_avatar_gap;
+  // The empty rows above it in a maximized window, where it's cut to fit.
+  int incognito_avatar_top_maximized;
+
+  // ---- Toolbar
+  // The height of the toolbar's button pictures.
+  int toolbar_button_height;
+  // The space around everything on the toolbar.
+  int toolbar_top;
+  int toolbar_left;
+  int toolbar_bottom;
+  int toolbar_right;
+  // Before the reload and home buttons.
+  int toolbar_button_gap;
+  // Before the first of the extensions' buttons. You can drag it, to hide some.
+  int extension_buttons_gap;
+  // The grip there has a picture, and there is a line after the buttons.
+  bool extension_buttons_have_lines;
+  // The small text on such a button: its box from the top, the size of the
+  // letters, and the line they stand on in the box.
+  int extension_badge_top;
+  float extension_badge_text_size;
+  float extension_badge_text_y;
+  bool extension_badge_text_is_extra_bold;
+  // Before the address bar (or the star, if that comes first).
+  int toolbar_address_bar_gap;
+
+  // ---- Address bar
+  // From the edges of the bar to what's in it.
+  int address_bar_vertical_margin;
+  int address_bar_edge_padding;
+  // Between the text and the icons next to it.
+  int address_bar_text_gap;
+
+  // ---- Bookmark bar
+  int bookmark_button_height;
+  // How far the bar reaches over the bottom of the toolbar.
+  int bookmark_toolbar_overlap;
+
+  // How a tab shows that it plays sound, by the Chrome version that did it so:
+  // 27: moving bars over its whole icon.
+  // 30: small bars in the icon's corner.
+  // 32: a speaker at the tab's end.
+  // A click on the bars or the speaker mutes.
+  int tab_audio_sign;
+
+  // ---- Find bar
+  // From the page's scroll bar to the find bar, in a window that isn't
+  // maximized.
+  int find_bar_right_space;
+  // How much of the toolbar's bottom edge it covers.
+  int find_bar_toolbar_overlap;
+  // How far "1 of 5" is moved down. The typed text always is by 1.
+  int find_bar_count_offset;
+  // Dialogs: the free space beside and below their buttons.
+  int dialog_button_side_margin;
+  int dialog_button_bottom_margin;
+  // "The page at http://www.google.com/ says:", or without the "http://".
+  bool dialog_title_has_http;
+  // The window that asks if you want an extension: Chrome 25 has the icon on
+  // the right.
+  bool install_icon_on_the_right;
+  // A crashed page has a "Reload" button and is violet if the page was killed.
+  bool sad_tab_has_button;
+
+  // ---- Bubbles
+  int bubble_corner_radius;
+  // From the inside of the bubble to the tip of its arrow.
+  int bubble_arrow_height;
+  // How much of what it points at the picture of the arrow covers. Most of
+  // that is empty.
+  int bubble_overlap;
+
+  // Under the text in a bubble. It's 6 at the other sides.
+  int bubble_bottom_margin;
+  // "X is now installed", without how to use it.
+  bool installed_bubble_is_short;
+
+  // Page info: a window, "Security Information", or a bubble with two tabs.
+  bool page_info_is_window;
+
+  // The task manager. A list of Windows, without 156's tabs and search.
+  bool task_manager_is_a_list;
+  // Of the list, with what is around it.
+  int task_manager_height;
+  // Between the list and the button.
+  int task_manager_button_gap;
+  // "Page" above the first column, not "Task".
+  bool task_manager_says_page;
+  // Until you choose the columns yourself.
+  bool task_manager_shows_process_id;
+  // "About" in the menu opens a small window. If not: chrome://help.
+  bool about_is_window;
+  // "Options" in the menu opens a window with three tabs. If not:
+  // chrome://settings.
+  bool options_is_window;
+
+  // ---- Info bars, the bars between the toolbar and a page
+  int info_bar_height;
+  // How much further right the text of a bar without an icon starts.
+  int info_bar_no_icon_indent;
+  // The buttons at the right end of the bar and the link after the text, or the
+  // other way around.
+  bool info_bar_buttons_at_end;
+  // Buttons like Windows draws them, or the infobarbutton pictures.
+  bool info_bar_windows_buttons;
+  // The small arrow that points at the icon in the address bar.
+  bool has_info_bar_arrow;
+  // May a page know where you are, save the password and so on are asked in a
+  // bar. If not: in Chromium's own bubbles.
+  bool asks_in_info_bars;
+  // "http://example.com/ wants to track your physical location", not
+  // "example.com wants to use your computer's location."
+  bool questions_have_whole_address;
+
+  // ---- Small things in the address bar and around the page
+  // The magnifying glass on a page that's bigger or smaller than usual.
+  // #classic-zoom in chrome://flags wins.
+  bool has_zoom_icon;
+  // "Pop-up blocked" next to the icon for a moment.
+  bool shows_blocked_text;
+  // The full screen message: black at the top edge, or white below it.
+  bool full_screen_message_is_black;
+
+  // ---- Form controls in pages
+  // Colors and sizes are in the era's pages/controls/controls.css.
+  // Buttons, checkboxes, scrollbars and so on like Windows draws them. If not:
+  // Chromium's own.
+  bool windows_controls;
+  // The width of a text field is so many characters. If yes: of whole pixels.
+  bool text_field_whole_pixels;
+
+  // ---- Players in pages, <audio> and <video>
+  // Everything else about them is in the era's pages/player/player.css.
+  // The height of an <audio>, unless the page says something else.
+  int player_audio_height;
+  // How the time is written, by the Chrome version that did it so:
+  // 5: 00:05.
+  // 25: 0:05, or 00:05 and 0:00:05 when the whole length needs that many
+  // digits.
+  int player_time_format;
+  // A smaller player leaves out the time.
+  int player_time_min_width;
+  // Over a playing video, a mouse that doesn't move for a moment hides the
+  // buttons. Or only a mouse that leaves the video does.
+  bool player_hides_under_still_mouse;
+
+  // ---- Printing
+  // "Print..." shows Chrome's own window with a preview. If not, Windows' print
+  // dialog comes right away.
+  bool has_print_preview;
+
+  // ---- Menus
+  // Menus as Windows draws them, with the old entries. If not: Chromium's own,
+  // and the rest here doesn't count. #classic-menus in chrome://flags wins.
+  bool has_old_menus;
+  // "Paste as plain text" when you right-click a text field.
+  bool menu_has_plain_paste;
+  // In menus without icons: the space with a line between two items, ...
+  int menu_line_height;
+  // ... the least space after a text and before a shortcut, and after those.
+  int menu_space_after_text;
+  int menu_space_before_shortcut;
+  int menu_space_at_end;
+  uint32_t menu_shortcut_color;
+
+  // ---- What the toolbar has
+  // The go button after the address bar.
+  bool has_go_button;
+  // The page menu. Without it the wrench menu holds everything.
+  bool has_page_menu;
+  // The star at the end of the address bar, or a button in front of it.
+  bool star_inside_address_bar;
+  // The page, lock or warning icon in front of the address, or only a lock or
+  // warning behind it.
+  bool icon_before_address;
+  // "www.google.com" instead of "http://www.google.com/".
+  bool hides_http;
+  // The gray "(Type to search)".
+  bool has_type_to_search_hint;
+  // The new tab button's picture is only the edge, and the frame's tab picture
+  // goes inside it. Or it's a complete picture.
+  bool has_filled_new_tab_button;
+  // The light line and round corners in the toolbar's top rows.
+  bool has_toolbar_shine;
+  // A theme can paint behind the toolbar's buttons: theme_button_background.
+  bool theme_paints_behind_buttons;
+
+  // ---- Colors
+  // "1 of 5" in the find bar.
+  uint32_t find_bar_count_color;
+  // The toolbar where its picture (theme_toolbar) isn't drawn. To change the
+  // toolbar itself, change the picture.
+  uint32_t toolbar_color;
+  // The line under the toolbar.
+  uint32_t toolbar_line_color;
+  // The line at the top of the download shelf.
+  uint32_t download_shelf_line_color;
+  // Selected text in dialogs.
+  uint32_t text_selection_color;
+  uint32_t text_selection_text_color;
+  // Info bars go from one color at the top to another at the bottom. Most of
+  // them are warnings.
+  uint32_t info_bar_warning_top_color;
+  uint32_t info_bar_warning_bottom_color;
+  // Something was done, like "Installed theme".
+  uint32_t info_bar_notice_top_color;
+  uint32_t info_bar_notice_bottom_color;
+  // A page uses something or asks for it.
+  uint32_t info_bar_permission_top_color;
+  uint32_t info_bar_permission_bottom_color;
+  // The window's frame, for the parts its picture doesn't reach.
+  uint32_t frame_color;
+  uint32_t frame_inactive_color;
+  // The text on background tabs.
+  uint32_t background_tab_text_color;
+  uint32_t bookmark_text_color;
+  // The address bar on secure pages, and the word "https" there.
+  uint32_t secure_background_color;
+  uint32_t secure_scheme_color;
+  // The "https" of a page with a bad certificate, and the slash through it.
+  uint32_t insecure_scheme_color;
+  uint32_t insecure_slash_color;
+
+  friend bool operator==(const EraNumbers&, const EraNumbers&) = default;
+};
+
+}  // namespace classic
+
+#endif  // UI_CLASSIC_ERA_NUMBERS_H_

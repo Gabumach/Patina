@@ -1,0 +1,162 @@
+// Copyright 2026 The Chromium Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+#include "ui/classic/classic_era.h"
+
+// A forgotten number is an error, not a silent 0.
+#pragma clang diagnostic error "-Wmissing-designated-field-initializers"
+
+namespace classic {
+
+// Measured on Chrome 25.0.1364 for Windows. (In brackets: Chromium 156.)
+const EraNumbers kChrome25Numbers = {
+    // Everything
+    .dark_mode = false,
+
+    // Tabs
+    .tab_height = 28,  // (34)
+    .tab_width = 220,  // (256)
+    .tab_strip_indent = -6,
+    .tab_overlap = 26,        // (18)
+    .tab_top_padding = 8,     // (6)
+    .tab_bottom_padding = 4,  // (6)
+    .tab_left_padding = 22,   // (20)
+    .tab_right_padding = 20,  // (20)
+    .tab_title_y = 1,
+    .tab_shadow_height = 4,
+    .tab_close_button_size = 18,  // (16)
+    .new_tab_button_x = -11,
+    .new_tab_button_y = 7,
+    .space_above_tabs = 9,
+    .tabs_above_screen = 3,
+    .glass_tab_opacity = 200,
+    .has_tabs_for_drawn_frame = true,
+
+    // Incognito
+    .has_user_picture = true,
+    .incognito_avatar_gap = -2,
+    .incognito_avatar_top_maximized = 0,
+
+    // Toolbar
+    .toolbar_button_height = 29,  // (34)
+    .toolbar_top = 3,             // (6)
+    .toolbar_left = 3,            // (6)
+    .toolbar_bottom = 4,          // (6)
+    .toolbar_right = 2,           // (6)
+    .toolbar_button_gap = 0,      // (4)
+    .extension_buttons_gap = 3,
+    .extension_buttons_have_lines = false,
+    .extension_badge_top = 17,
+    .extension_badge_text_size = 10.0f,
+    .extension_badge_text_y = 9.0f,
+    .extension_badge_text_is_extra_bold = true,
+    .toolbar_address_bar_gap = 3,  // (11)
+
+    // Address bar
+    .address_bar_vertical_margin = 3,
+    .address_bar_edge_padding = 5,
+    .address_bar_text_gap = 2,
+
+    // Bookmark bar
+    .bookmark_button_height = 24,  // (28)
+    .bookmark_toolbar_overlap = 3,
+
+    // Find bar
+    // Chrome 5 and 25 had none. 27 was the first.
+    .tab_audio_sign = 27,
+    .find_bar_right_space = 0,
+    .find_bar_toolbar_overlap = 1,
+    .find_bar_count_offset = 1,
+
+    // Dialogs
+    .dialog_button_side_margin = 13,
+    .dialog_button_bottom_margin = 9,
+    .dialog_title_has_http = false,
+    .install_icon_on_the_right = true,
+    .sad_tab_has_button = true,
+    .bubble_corner_radius = 3,
+    .bubble_arrow_height = 9,
+    .bubble_overlap = 6,
+    .bubble_bottom_margin = 6,
+    .installed_bubble_is_short = false,
+    .page_info_is_window = false,
+    .task_manager_is_a_list = true,
+    .task_manager_height = 230,
+    .task_manager_button_gap = 5,
+    .task_manager_says_page = false,
+    .task_manager_shows_process_id = true,
+    .about_is_window = false,
+    .options_is_window = false,
+
+    // Info bars
+    .info_bar_height = 36,
+    .info_bar_no_icon_indent = 0,
+    .info_bar_buttons_at_end = false,
+    .info_bar_windows_buttons = false,
+    .has_info_bar_arrow = true,
+    .asks_in_info_bars = true,
+    .questions_have_whole_address = false,
+
+    // Small things in the address bar and around the page
+    .has_zoom_icon = true,
+    .shows_blocked_text = true,
+    .full_screen_message_is_black = false,
+
+    // Form controls in pages
+    .windows_controls = true,
+    .text_field_whole_pixels = false,
+
+    // Players in pages
+    .player_audio_height = 30,
+    .player_time_format = 25,
+    .player_time_min_width = 0,
+    .player_hides_under_still_mouse = false,
+
+    // Printing
+    .has_print_preview = true,
+
+    // Menus
+    .has_old_menus = true,
+    .menu_has_plain_paste = true,
+    .menu_line_height = 6,
+    .menu_space_after_text = 10,
+    .menu_space_before_shortcut = 10,
+    .menu_space_at_end = 23,
+    .menu_shortcut_color = Rgb(109, 109, 109),
+
+    // What the toolbar has
+    .has_go_button = false,
+    .has_page_menu = false,
+    .star_inside_address_bar = true,
+    .icon_before_address = true,
+    .hides_http = true,
+    .has_type_to_search_hint = false,
+    .has_filled_new_tab_button = true,
+    .has_toolbar_shine = true,
+    .theme_paints_behind_buttons = false,
+
+    // Colors
+    .find_bar_count_color = Rgb(77, 77, 77),
+    .toolbar_color = Rgb(223, 223, 223),
+    .toolbar_line_color = Rgb(170, 170, 171),
+    .download_shelf_line_color = Rgb(214, 214, 214),
+    .text_selection_color = Rgb(136, 195, 255),
+    .text_selection_text_color = Rgb(0, 0, 0),
+    .info_bar_warning_top_color = Rgb(255, 242, 183),
+    .info_bar_warning_bottom_color = Rgb(250, 230, 145),
+    .info_bar_notice_top_color = Rgb(237, 237, 237),
+    .info_bar_notice_bottom_color = Rgb(217, 217, 217),
+    .info_bar_permission_top_color = Rgb(237, 237, 237),
+    .info_bar_permission_bottom_color = Rgb(217, 217, 217),
+    .frame_color = Rgb(66, 116, 201),
+    .frame_inactive_color = Rgb(161, 182, 228),
+    .background_tab_text_color = Rgb(64, 64, 64),
+    .bookmark_text_color = Rgb(0, 0, 0),
+    .secure_background_color = Rgb(255, 255, 255),
+    .secure_scheme_color = Rgb(7, 149, 0),
+    .insecure_scheme_color = Rgb(162, 0, 0),
+    .insecure_slash_color = Rgb(162, 0, 0),
+};
+
+}  // namespace classic

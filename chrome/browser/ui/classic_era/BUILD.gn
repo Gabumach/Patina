@@ -1,0 +1,73 @@
+# Copyright 2026 The Chromium Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+# The texts that say "Google Chrome" and not just "Chrome".
+action("brand_texts") {
+  script = "brand_texts.py"
+  inputs = [
+    "//chrome/app/google_chrome_strings.grd",
+    "//chrome/app/settings_google_chrome_strings.grdp",
+    "//components/components_google_chrome_strings.grd",
+  ]
+  outputs = [ "$target_gen_dir/brand_texts.inc" ]
+  args = rebase_path(outputs + inputs, root_build_dir)
+}
+
+# Pictures with the colors of the browser's theme.
+source_set("theme_pictures") {
+  sources = [
+    "theme_pictures.cc",
+    "theme_pictures.h",
+  ]
+  deps = [
+    "//chrome/app/theme:theme_resources",
+    "//chrome/browser/themes",
+    "//chrome/browser/ui/color:color_headers",
+    "//skia",
+    "//ui/base",
+    "//ui/classic",
+    "//ui/color",
+    "//ui/gfx",
+    "//ui/views",
+  ]
+}
+
+source_set("classic_era") {
+  sources = [
+    "classic_controls.cc",
+    "classic_controls.h",
+    "classic_player.cc",
+    "classic_player.h",
+    "dark_mode.cc",
+    "dark_mode.h",
+    "era_pictures.cc",
+    "era_pictures.h",
+    "windows_controls.cc",
+    "windows_controls.h",
+  ]
+  public_deps = [ "//chrome/common:mojo_bindings" ]
+  deps = [
+    ":brand_texts",
+    "//base",
+    "//chrome/app:branded_strings",
+    "//chrome/app/theme:chrome_unscaled_resources",
+    "//chrome/app/theme:theme_resources",
+    "//chrome/app/theme:webui_theme_resources",
+    "//chrome/browser:resources",
+    "//components/resources:components_resources",
+    "//components/resources:components_scaled_resources",
+    "//components/strings:components_branded_strings",
+    "//content/public/browser",
+    "//ipc",
+    "//mojo/public/cpp/bindings",
+    "//ui/base",
+    "//ui/classic",
+    "//ui/native_theme",
+    "//ui/resources",
+  ]
+
+  if (is_win) {
+    libs = [ "uxtheme.lib" ]
+  }
+}

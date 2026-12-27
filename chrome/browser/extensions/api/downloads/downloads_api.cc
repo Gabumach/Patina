@@ -1281,7 +1281,9 @@ void DownloadsDownloadFunction::OnStarted(
       data->CreatorSuggestedFilename(creator_suggested_filename,
                                      creator_conflict_action);
     }
-    new DownloadedByExtension(item, extension()->id(), extension()->name());
+    if (extension()) {  // Our own pages use this too, see classic/README.md.
+      new DownloadedByExtension(item, extension()->id(), extension()->name());
+    }
     item->UpdateObservers();
   } else {
     DCHECK_NE(download::DOWNLOAD_INTERRUPT_REASON_NONE, interrupt_reason);
@@ -1649,8 +1651,8 @@ ExtensionFunction::ResponseAction DownloadsOpenFunction::RunInternal() {
             download_extension_errors::kNotComplete, &error) ||
       Fault(download_item->GetFileExternallyRemoved(),
             download_extension_errors::kFileAlreadyDeleted, &error) ||
-      Fault(!extension()->permissions_data()->HasAPIPermission(
-                APIPermissionID::kDownloadsOpen),
+      Fault(extension() && !extension()->permissions_data()->HasAPIPermission(
+                               APIPermissionID::kDownloadsOpen),
             download_extension_errors::kOpenPermission, &error)) {
     return RespondNow(Error(std::move(error)));
   }
@@ -1667,10 +1669,12 @@ ExtensionFunction::ResponseAction DownloadsOpenFunction::RunInternal() {
 
   // Extensions with debugger permission could fake user gestures and should
   // not be trusted.
-  if (GetSenderWebContents() &&
-      GetSenderWebContents()->HasRecentInteraction() &&
-      !extension()->permissions_data()->HasAPIPermission(
-          APIPermissionID::kDebugger)) {
+  // `extension()` is missing when one of our own pages asks: chrome://downloads
+  // from the classic folder.
+  if (!extension() || (GetSenderWebContents() &&
+                       GetSenderWebContents()->HasRecentInteraction() &&
+                       !extension()->permissions_data()->HasAPIPermission(
+                           APIPermissionID::kDebugger))) {
     download_item->OpenDownload();
     return RespondNow(NoArguments());
   }
@@ -1728,8 +1732,8 @@ ExtensionFunction::ResponseAction DownloadsSetShelfEnabledFunction::Run() {
       downloads::SetShelfEnabled::Params::Create(args());
   EXTENSION_FUNCTION_VALIDATE(params);
   // TODO(devlin): Solve this with the feature system.
-  if (!extension()->permissions_data()->HasAPIPermission(
-          APIPermissionID::kDownloadsShelf)) {
+  if (!extension() || !extension()->permissions_data()->HasAPIPermission(
+                          APIPermissionID::kDownloadsShelf)) {
     return RespondNow(Error(download_extension_errors::kShelfPermission));
   }
 
@@ -1784,8 +1788,8 @@ ExtensionFunction::ResponseAction DownloadsSetUiOptionsFunction::Run() {
       downloads::SetUiOptions::Params::Create(args());
   EXTENSION_FUNCTION_VALIDATE(params);
   const downloads::UiOptions& options = params->options;
-  if (!extension()->permissions_data()->HasAPIPermission(
-          APIPermissionID::kDownloadsUi)) {
+  if (!extension() || !extension()->permissions_data()->HasAPIPermission(
+                          APIPermissionID::kDownloadsUi)) {
     return RespondNow(Error(download_extension_errors::kUiPermission));
   }
 

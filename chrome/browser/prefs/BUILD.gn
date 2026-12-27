@@ -465,6 +465,7 @@ source_set("impl") {
       "//chrome/browser/new_tab_page",
       "//chrome/browser/ui/webui/cr_components/most_visited",
       "//chrome/browser/ui/webui/cr_components/theme_color_picker:impl",
+      "//chrome/browser/ui/webui/classic_ntp",
       "//chrome/browser/ui/webui/new_tab_page",
       "//chrome/browser/ui/webui/new_tab_page:impl",
     ]

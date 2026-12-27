@@ -1,0 +1,30 @@
+# Copyright 2026 The Chromium Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+action("era_numbers_table") {
+  script = "era_numbers_table.py"
+  inputs = [ "era_numbers.h" ]
+  outputs = [ "$target_gen_dir/era_numbers_table.inc" ]
+  args = rebase_path(inputs + outputs, root_build_dir)
+}
+
+component("classic") {
+  sources = [
+    "brand.cc",
+    "brand.h",
+    "classic_era.cc",
+    "classic_era.h",
+    "era_chrome25.cc",
+    "era_chrome5.cc",
+    "era_files.h",
+    "era_numbers.h",
+    "look.cc",
+    "look.h",
+    "one_file_page.cc",
+    "one_file_page.h",
+  ]
+  defines = [ "IS_UI_CLASSIC_IMPL" ]
+  public_deps = [ "//base" ]
+  deps = [ ":era_numbers_table" ]
+}

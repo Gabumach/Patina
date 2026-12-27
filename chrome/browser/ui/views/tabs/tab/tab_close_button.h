@@ -50,6 +50,8 @@ class TabCloseButton : public views::LabelButton,
                         views::LayerRegion region) override;
   void RemoveLayerFromRegions(ui::Layer* old_layer) override;
 
+  void OnThemeChanged() override;
+
  protected:
   // Set/reset the image models for the icon with new colors.
   void UpdateIcon();

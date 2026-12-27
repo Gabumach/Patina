@@ -1965,6 +1965,31 @@
     "expiry_milestone": 157
   },
   {
+    "name": "classic-avatar",
+    "owners": [ "//chrome/browser/ui/OWNERS" ],
+    "expiry_milestone": -1
+  },
+  {
+    "name": "classic-brand",
+    "owners": [ "//chrome/browser/ui/OWNERS" ],
+    "expiry_milestone": -1
+  },
+  {
+    "name": "classic-era",
+    "owners": [ "//chrome/browser/ui/OWNERS" ],
+    "expiry_milestone": -1
+  },
+  {
+    "name": "classic-menus",
+    "owners": [ "//chrome/browser/ui/OWNERS" ],
+    "expiry_milestone": -1
+  },
+  {
+    "name": "classic-zoom",
+    "owners": [ "//chrome/browser/ui/OWNERS" ],
+    "expiry_milestone": -1
+  },
+  {
     "name": "client-side-detection-ios",
     "owners": [
       "jdh@chromium.org",
@@ -10593,6 +10618,11 @@
     "name": "wifi-connect-mac-address-randomization",
     "owners": [ "jsiuda@chromium.org", "chromeos-wifi-team@chromium.org" ],
     "expiry_milestone": 130
+  },
+  {
+    "name": "window-frame",
+    "owners": [ "//chrome/browser/ui/OWNERS" ],
+    "expiry_milestone": -1
   },
   {
     "name": "window-preview-on-shelf",

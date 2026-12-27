@@ -16,11 +16,14 @@
 #include "chrome/browser/bookmarks/bookmark_merged_surface_service_factory.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/net/system_network_context_manager.h"
+#include "chrome/browser/ui/classic_era/dark_mode.h"
+#include "chrome/browser/ui/classic_era/era_pictures.h"
 #include "chrome/browser/ui/infobars/browser_infobar_registry.h"
 #include "chrome/browser/ui/views/bookmarks/bookmark_account_storage_move_dialog.h"
 #include "chrome/browser/ui/views/chrome_constrained_window_views_client.h"
 #include "chrome/browser/ui/views/chrome_layout_provider.h"
 #include "chrome/browser/ui/views/chrome_views_delegate.h"
+#include "chrome/browser/ui/views/classic_era_reloader.h"
 #include "chrome/browser/ui/views/media_router/media_router_dialog_controller_views.h"
 #include "chrome/browser/ui/views/relaunch_notification/relaunch_notification_controller.h"
 #include "chrome/common/chrome_paths.h"
@@ -87,6 +90,9 @@ ChromeBrowserMainExtraPartsViews* ChromeBrowserMainExtraPartsViews::Get() {
 }
 
 void ChromeBrowserMainExtraPartsViews::ToolkitInitialized() {
+  classic::RegisterEraPictures();
+  classic::UpdateDarkMode();
+
   // The delegate needs to be set before any UI is created so that windows
   // display the correct icon.
   if (!views::ViewsDelegate::GetInstance()) {
@@ -196,6 +202,8 @@ void ChromeBrowserMainExtraPartsViews::PostBrowserStart() {
           UpgradeDetector::GetInstance());
 
   infobars::RegisterInfoBars();
+
+  classic::StartEraReloader();
 }
 
 void ChromeBrowserMainExtraPartsViews::PostMainMessageLoopRun() {

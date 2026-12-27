@@ -342,6 +342,7 @@ source_set("browser") {
     "//ui/accessibility",
     "//ui/accessibility:ax_enums_mojo",
     "//ui/base",
+    "//ui/classic",
     "//ui/base:buildflags",
     "//ui/base:data_exchange",
     "//ui/base:ozone_buildflags",

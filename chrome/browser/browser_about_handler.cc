@@ -22,6 +22,7 @@
 #include "components/policy/core/browser/url_list/url_blocklist_manager.h"
 #include "content/public/common/content_features.h"
 #include "extensions/buildflags/buildflags.h"
+#include "ui/classic/era_files.h"
 
 namespace {
 
@@ -56,7 +57,8 @@ bool HandleChromeAboutAndChromeSyncRewrite(
   }
 
   std::string host(url->GetHost());
-  if (host == chrome::kChromeUIAboutHost) {
+  if (host == chrome::kChromeUIAboutHost &&
+      !classic::CurrentEra().pages.contains(host)) {
     // Replace chrome://about with chrome://chrome-urls.
     host = chrome::kChromeUIChromeURLsHost;
   }

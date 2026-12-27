@@ -1,0 +1,21 @@
+{
+  "_": "Parts that aren't ours. The commit that brought each one in is exported as a patch of its own, so it can be credited, left out, or replaced by a newer version from its author.",
+  "supermium-aero-glass": {
+    "commit": "7598c0602f055d296bec5f5e675afe5406d70c4e",
+    "from": "Supermium by win32ss, https://github.com/win32ss/supermium",
+    "license": "Not stated in their repository (checked 2026-12-26). It is a fork of Chromium, which is BSD-3-Clause. Ask before sharing a build or the patch.",
+    "on update": "Look for a newer version in their repository first. In December 2026 they were on 150."
+  },
+  "bart-oski-gdi-text": {
+    "commit": "20e6f01a987b3a70070bb8d5cdebc9ef1bfc7619",
+    "from": "bart-oski, https://gist.github.com/bart-oski/8ada98da488e2fdd64e9e7b79764668c (version of 2026-11-01, for 157.0.8103.15)",
+    "license": "Not stated (checked 2026-12-26). Ask before sharing a build or the patch.",
+    "on update": "Look for a newer version at the link first. Skia's part is classic/skia/gdi-text.patch, put it back with: python classic/update.py skia"
+  },
+  "thorium-download-shelf": {
+    "commit": "481b9afa1586c893c3238b4a804cff2c43e2b374",
+    "from": "Thorium by Alexander Frick (Alex313031), https://github.com/Alex313031/thorium/blob/main/other/restore_download_shelf.patch (commit a006c4ed4f)",
+    "license": "BSD-3-Clause. Copyright (c) 2021-2026, Alexander Frick <alex313031>. Keep this notice when sharing a build.",
+    "on update": "Look for a newer version at the link first, it's kept up to date there. Leave out its IsThorium2024() check. The Chrome 5 and 25 look is ours, in the commit after it."
+  }
+}

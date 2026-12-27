@@ -104,6 +104,9 @@
 #include "chrome/browser/ui/views/toolbar/back_forward_button.h"
 #include "chrome/browser/ui/views/toolbar/browser_app_menu_button.h"
 #include "chrome/browser/ui/views/toolbar/chrome_labs/chrome_labs_coordinator.h"
+#include "chrome/browser/ui/views/toolbar/classic_go_button.h"
+#include "chrome/browser/ui/views/toolbar/classic_star_button.h"
+#include "chrome/browser/ui/views/toolbar/classic_toolbar_menus.h"
 #include "chrome/browser/ui/views/toolbar/home_button.h"
 #include "chrome/browser/ui/views/toolbar/overflow_menu.h"
 #include "chrome/browser/ui/views/toolbar/pinned_toolbar_actions_container.h"
@@ -150,6 +153,7 @@
 #include "ui/base/ui_base_features.h"
 #include "ui/base/window_open_disposition.h"
 #include "ui/base/window_open_disposition_utils.h"
+#include "ui/classic/classic_era.h"
 #include "ui/color/color_id.h"
 #include "ui/color/color_provider.h"
 #include "ui/compositor/layer.h"
@@ -211,11 +215,12 @@ auto& GetViewCommandMap() {
        {VIEW_ID_FORWARD_BUTTON, IDC_FORWARD},
        {VIEW_ID_HOME_BUTTON, IDC_HOME},
        {VIEW_ID_RELOAD_BUTTON, IDC_RELOAD},
+       {VIEW_ID_STAR_BUTTON, IDC_BOOKMARK_THIS_TAB},
        {VIEW_ID_AVATAR_BUTTON, IDC_SHOW_AVATAR_MENU}});
   return kViewCommandMap;
 }
 
-constexpr int kBrowserAppMenuRefreshCollapsedMargin = 2;
+[[maybe_unused]] constexpr int kBrowserAppMenuRefreshCollapsedMargin = 2;
 constexpr int kLargeSpaceBetweenButtons = 6;
 constexpr int kInsideBorderAroundGlicButtons = 2;
 constexpr int kGlicButtonMargin = 5;
@@ -253,13 +258,23 @@ bool IsPositionInWindowCaptionForView(const views::View* view,
 }
 
 void SetRefreshMargins(views::View* button, bool expanded) {
+  // Chrome 5: none, it touches the page menu's button. InitLayout() sets the
+  // 3 px before that one. Without a page menu they're here.
+  (void)expanded;
   button->SetProperty(
       views::kMarginsKey,
-      gfx::Insets::VH(
-          0, expanded ? GetLayoutConstant(
-                            LayoutConstant::kToolbarButtonRefreshExpandedMargin)
-                      : kBrowserAppMenuRefreshCollapsedMargin));
+      gfx::Insets::TLBR(0, classic::Numbers().has_page_menu ? 0 : 3, 0, 0));
 }
+
+// 156 originally:
+// void SetRefreshMarginsOld(views::View* button, bool expanded) {
+//   button->SetProperty(
+//       views::kMarginsKey,
+//       gfx::Insets::VH(
+//           0, expanded ? GetLayoutConstant(
+//                             LayoutConstant::kToolbarButtonRefreshExpandedMargin)
+//                       : kBrowserAppMenuRefreshCollapsedMargin));
+// }
 
 }  // namespace
 
@@ -420,7 +435,8 @@ void ToolbarView::Init() {
   }
 
   std::unique_ptr<MediaToolbarButtonView> media_button;
-#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
+  // 156 originally: on Windows too. Old Chromes had no such button.
+#if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
   if (!features::IsWebUIMediaButtonEnabled()) {
     media_button = std::make_unique<MediaToolbarButtonView>(
         browser_view_, std::make_unique<MediaToolbarButtonContextualMenu>(
@@ -484,8 +500,30 @@ void ToolbarView::Init() {
   }
 
   if (location_bar_view) {
+    // Chrome 5: [star][address bar][go], drawn as one box.
+    // Chrome 25: [address bar], with the star inside.
+    const classic::EraNumbers& era = classic::Numbers();
+    auto star = std::make_unique<ClassicStarButton>(browser_);
+    star_ = star.get();
+    if (!era.star_inside_address_bar) {
+      AddChildView(std::move(star));
+    }
     location_bar_view_ = AddChildView(std::move(location_bar_view));
     location_bar_ = location_bar_view_;
+    if (era.star_inside_address_bar) {
+      location_bar_view_->SetClassicStar(std::move(star));
+    }
+    if (era.has_go_button) {
+      go_ = AddChildView(
+          std::make_unique<ClassicGoButton>(location_bar_view_, browser_));
+    }
+
+    // Dragging the star drags the page's address, like Chrome 5.
+    star_->set_drag_controller(location_bar_view_);
+    // The suggestion list is as wide as all three.
+    location_bar_view_->SetClassicEndWidths(
+        era.star_inside_address_bar ? 0 : star_->GetPreferredSize().width(),
+        go_ ? go_->GetPreferredSize().width() : 0);
   } else {
     location_bar_ = toolbar_webview_->GetLocationBar();
   }
@@ -614,6 +652,7 @@ void ToolbarView::Init() {
     bool show_avatar_toolbar_button =
         AvatarToolbarButtonInterface::CanShowForProfile(browser_->GetProfile());
     avatar_->SetVisible(show_avatar_toolbar_button);
+    avatar_->SetVisible(false);
   }
 
   // Only manage the overflow button when there are at least some views
@@ -627,6 +666,11 @@ void ToolbarView::Init() {
   // WebUI app menu button handles these internally, so no need to set these
   // properties here, and the control is added as part of the WebUI toolbar.
   if (!features::IsWebUIAppMenuButtonEnabled()) {
+    // Chrome 5: the page menu, left of the wrench.
+    if (classic::Numbers().has_page_menu) {
+      page_menu_ = AddChildView(std::make_unique<ClassicPageMenuButton>(this));
+    }
+
     auto app_menu_button = std::make_unique<BrowserAppMenuButton>(this);
     app_menu_button->SetFlipCanvasOnPaintForRTLUI(true);
     app_menu_button->GetViewAccessibility().SetName(
@@ -699,8 +743,8 @@ void ToolbarView::Init() {
 
   InitLayout();
 
-  for (auto* button : std::array<views::Button*, 5>{back_, forward_, reload_,
-                                                    home_, avatar_}) {
+  for (auto* button : std::array<views::Button*, 6>{back_, forward_, reload_,
+                                                    home_, star_, avatar_}) {
     if (button) {
       button->set_tag(GetViewCommandMap().at(button->GetID()));
     }
@@ -1204,6 +1248,10 @@ void ToolbarView::Update(WebContents* tab) {
     location_bar_->Update(tab);
   }
 
+  if (star_) {
+    star_->SetTab(GetWebContents());
+  }
+
   if (custom_tab_bar_) {
     custom_tab_bar_->UpdateContents();
   }
@@ -1304,6 +1352,13 @@ void ToolbarView::ShowBookmarkBubble(const GURL& url, bool already_bookmarked) {
     bookmark_star_icon = GetPageActionViewInterface(kActionBookmarkThisTab);
     CHECK(bookmark_star_icon);
   }
+  if (star_) {
+    // Chrome 5: the bubble hangs from the star.
+    BookmarkBubbleView::ShowBubble(
+        views::BubbleAnchor(star_), GetWebContents(), bookmark_star_icon,
+        browser_, url, already_bookmarked, views::BubbleBorder::TOP_LEFT);
+    return;
+  }
   BookmarkBubbleView::ShowBubble(GetBubbleAnchor(std::nullopt),
                                  GetWebContents(), bookmark_star_icon, browser_,
                                  url, already_bookmarked);
@@ -1378,8 +1433,8 @@ void ToolbarView::EnabledStateChangedForCommand(int id, bool enabled) {
     return;
   }
 
-  const std::array<views::Button*, 5> kButtons{back_, forward_, reload_, home_,
-                                               avatar_};
+  const std::array<views::Button*, 6> kButtons{back_, forward_, reload_,
+                                               home_, star_,    avatar_};
   auto it = std::ranges::find_if(
       kButtons, [id](views::Button* b) { return b && b->tag() == id; });
   if (it != kButtons.end()) {
@@ -1505,6 +1560,10 @@ void ToolbarView::Layout(PassKey) {
   // Call super implementation to ensure layout manager and child layouts
   // happen.
   LayoutSuperclass<AccessiblePaneView>(this);
+
+  if (extensions_container_) {
+    extensions_container_->UpdateClassicChevron();
+  }
 }
 
 void ToolbarView::OnThemeChanged() {
@@ -1557,11 +1616,94 @@ views::View* ToolbarView::GetDefaultFocusableChild() {
   return location_bar_view_;
 }
 
+void ToolbarView::UpdateClassicMargins() {
+  // Chrome 5: 4 px before reload and before home (kControlHorizOffset).
+  const int button_gap = classic::Numbers().toolbar_button_gap;
+  if (reload_) {
+    reload_->SetProperty(views::kMarginsKey,
+                         gfx::Insets::TLBR(0, button_gap, 0, 0));
+  }
+  if (home_) {
+    home_->SetProperty(views::kMarginsKey,
+                       gfx::Insets::TLBR(0, button_gap, 0, 0));
+  }
+
+  // Chrome 5: 4 px before the star. The address bar and go touch it.
+  // Chrome 25: 3 px before the address bar, which has the star inside.
+  const bool star_is_first =
+      star_ && !classic::Numbers().star_inside_address_bar;
+  const auto address_bar_gap =
+      gfx::Insets::TLBR(0, classic::Numbers().toolbar_address_bar_gap, 0, 0);
+  if (star_is_first) {
+    star_->SetProperty(views::kMarginsKey, address_bar_gap);
+  }
+
+  // Chrome 5: 3 px before the menu buttons (kMenuButtonOffset).
+  if (page_menu_) {
+    page_menu_->SetProperty(views::kMarginsKey, gfx::Insets::TLBR(0, 3, 0, 0));
+  }
+  if (app_menu_button_) {
+    app_menu_button_->SetProperty(
+        views::kMarginsKey, gfx::Insets::TLBR(0, page_menu_ ? 0 : 3, 0, 0));
+  }
+
+  if (location_bar_view_) {
+    location_bar_view_->SetProperty(
+        views::kMarginsKey,
+        star_is_first
+            ? gfx::Insets::VH(
+                  0, GetLayoutConstant(LayoutConstant::kLocationBarMargin))
+            : address_bar_gap);
+  }
+}
+
+void ToolbarView::UpdateClassicEra() {
+  if (!initialized_ || display_mode_ != DisplayMode::kNormal) {
+    return;
+  }
+  const classic::EraNumbers& era = classic::Numbers();
+
+  if (star_ && location_bar_view_) {
+    const bool inside = star_->parent() == location_bar_view_;
+    if (inside && !era.star_inside_address_bar) {
+      AddChildViewAt(location_bar_view_->TakeClassicStar(),
+                     *GetIndexOf(location_bar_view_));
+    } else if (!inside && era.star_inside_address_bar) {
+      star_->ClearProperty(views::kMarginsKey);
+      location_bar_view_->SetClassicStar(RemoveChildViewT(star_.get()));
+    }
+    if (go_ && !era.has_go_button) {
+      RemoveChildViewT(std::exchange(go_, nullptr));
+    } else if (!go_ && era.has_go_button) {
+      go_ = AddChildViewAt(
+          std::make_unique<ClassicGoButton>(location_bar_view_, browser_),
+          *GetIndexOf(location_bar_view_) + 1);
+      if (GetWebContents() && GetWebContents()->IsLoading()) {
+        go_->ChangeMode(ClassicGoButton::Mode::kStop, /*force=*/true);
+      }
+    }
+    // Not every look hides "http://". Leaves alone what you're typing.
+    if (OmniboxView* const omnibox = location_bar_view_->GetOmniboxView()) {
+      omnibox->Update();
+    }
+    location_bar_view_->SetClassicEndWidths(
+        era.star_inside_address_bar ? 0 : star_->GetPreferredSize().width(),
+        go_ ? go_->GetPreferredSize().width() : 0);
+  }
+
+  if (page_menu_ && !era.has_page_menu) {
+    RemoveChildViewT(std::exchange(page_menu_, nullptr));
+  } else if (!page_menu_ && era.has_page_menu && app_menu_button_) {
+    page_menu_ = AddChildViewAt(std::make_unique<ClassicPageMenuButton>(this),
+                                *GetIndexOf(app_menu_button_));
+  }
+
+  UpdateClassicMargins();
+}
+
 void ToolbarView::InitLayout() {
   const int default_margin =
       GetLayoutConstant(LayoutConstant::kToolbarIconDefaultMargin);
-  const int location_bar_margin =
-      GetLayoutConstant(LayoutConstant::kLocationBarMargin);
 
   // Shift previously flex-able elements' order by `kOrderOffset`.
   // This will cause them to be the first ones to drop out or shrink to minimum.
@@ -1585,17 +1727,20 @@ void ToolbarView::InitLayout() {
 
   layout_manager_ = SetLayoutManager(std::make_unique<views::FlexLayout>());
 
+  // Chrome 5: buttons touch unless a gap is set on them below (156 put
+  // `default_margin` on each side of every button).
+  (void)default_margin;
   layout_manager_->SetOrientation(views::LayoutOrientation::kHorizontal)
       .SetCrossAxisAlignment(views::LayoutAlignment::kCenter)
       .SetCollapseMargins(true)
-      .SetDefault(views::kMarginsKey, gfx::Insets::VH(0, default_margin));
+      .SetDefault(views::kMarginsKey, gfx::Insets());
+
+  UpdateClassicMargins();
 
   // If the Views location bar is in use, set its properties here.
   if (location_bar_view_) {
     location_bar_view_->SetProperty(views::kFlexBehaviorKey,
                                     location_bar_flex_rule);
-    location_bar_view_->SetProperty(views::kMarginsKey,
-                                    gfx::Insets::VH(0, location_bar_margin));
   }
 
   if (extensions_container_) {
@@ -1811,8 +1956,20 @@ void ToolbarView::LayoutCommon() {
       ShouldAppMenuApplyFittsLaw(is_maximized_or_fullscreen));
 
   if (toolbar_divider_ && extensions_container_) {
+    // The extensions' buttons have Chrome 5's line, or none (Chrome 25).
+    // 156 originally: hidden if !extensions_container_->GetVisible()
     views::ManualLayoutUtil(layout_manager_)
-        .SetViewHidden(toolbar_divider_, !extensions_container_->GetVisible());
+        .SetViewHidden(toolbar_divider_, true);
+  }
+
+  // Chrome 5: the line after the extensions' buttons is close to the page menu.
+  if (page_menu_ && extensions_container_) {
+    const auto margins =
+        gfx::Insets::TLBR(0, extensions_container_->GetVisible() ? 1 : 3, 0, 0);
+    const gfx::Insets* const old = page_menu_->GetProperty(views::kMarginsKey);
+    if (!old || *old != margins) {
+      page_menu_->SetProperty(views::kMarginsKey, margins);
+    }
   }
   // Cast button visibility is controlled externally.
 }

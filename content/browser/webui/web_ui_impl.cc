@@ -50,6 +50,7 @@
 #include "services/service_manager/public/cpp/interface_provider.h"
 #include "third_party/blink/public/mojom/loader/local_resource_loader_config.mojom.h"
 #include "ui/base/webui/jstemplate_builder.h"
+#include "ui/classic/classic_era.h"
 
 namespace content {
 
@@ -80,7 +81,12 @@ void PopulateLocalResourceMap(
         path_to_resource_map,
     bool enable_in_process_loading_v2) {
   // Add IDR resources.
-  for (const auto& [path, resource_id] : webui_data_source.path_to_idr_map()) {
+  for (const auto& [path, original_id] : webui_data_source.path_to_idr_map()) {
+    // The page's process knows no era, so it gets the era's own pictures here.
+    if (classic::PictureFile(original_id)) {
+      continue;  // From a file: the page asks for it the slow way.
+    }
+    const int resource_id = classic::PictureForEra(original_id);
     path_to_resource_map[path] =
         blink::mojom::LocalResourceValue::NewResourceId(resource_id);
   }

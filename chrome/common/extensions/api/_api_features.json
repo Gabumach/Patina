@@ -162,6 +162,7 @@
     "channel": "stable",
     "contexts": ["webui"],
     "matches": [
+      "chrome://*/*",  // For the pages in classic/eras/*/pages.
       "chrome://bookmarks/*",
       "chrome://bookmarks-side-panel.top-chrome/*",
       "chrome://read-later.top-chrome/*",
@@ -395,15 +396,28 @@
     "dependencies": ["permission:documentScan"],
     "contexts": ["privileged_extension"]
   },
-  "downloads": {
+  "downloads": [{
     "dependencies": ["permission:downloads"],
-    "contexts": ["privileged_extension"]
-  },
-  "downloadsInternal": {
+    "contexts": ["privileged_extension"],
+    "default_parent": true
+  }, {
+    // For the pages in classic/eras/*/pages.
+    "channel": "stable",
+    "contexts": ["webui"],
+    "matches": ["chrome://*/*"]
+  }],
+  "downloadsInternal": [{
     "internal": true,
     "contexts": ["privileged_extension"],
-    "dependencies": ["permission:downloads"]
-  },
+    "dependencies": ["permission:downloads"],
+    "default_parent": true
+  }, {
+    // For the pages in classic/eras/*/pages.
+    "internal": true,
+    "channel": "stable",
+    "contexts": ["webui"],
+    "matches": ["chrome://*/*"]
+  }],
   "echoPrivate": {
     "dependencies": ["permission:echoPrivate"],
     "contexts": ["privileged_extension"]
@@ -576,10 +590,16 @@
     "dependencies": ["permission:gcm"],
     "contexts": ["privileged_extension"]
   },
-  "history": {
+  "history": [{
     "dependencies": ["permission:history"],
-    "contexts": ["privileged_extension"]
-  },
+    "contexts": ["privileged_extension"],
+    "default_parent": true
+  }, {
+    // For the pages in classic/eras/*/pages.
+    "channel": "stable",
+    "contexts": ["webui"],
+    "matches": ["chrome://*/*"]
+  }],
   "identity": {
     "dependencies": ["permission:identity"],
     "contexts": ["privileged_extension"]
@@ -835,10 +855,16 @@
     "dependencies": ["permission:search"],
     "contexts": ["privileged_extension"]
   },
-  "sessions": {
+  "sessions": [{
     "dependencies": ["permission:sessions"],
-    "contexts": ["privileged_extension"]
-  },
+    "contexts": ["privileged_extension"],
+    "default_parent": true
+  }, {
+    // For the pages in classic/eras/*/pages.
+    "channel": "stable",
+    "contexts": ["webui"],
+    "matches": ["chrome://*/*"]
+  }],
   "settingsPrivate": [{
     "dependencies": ["permission:settingsPrivate"],
     "contexts": ["privileged_extension"]
@@ -846,6 +872,7 @@
     "channel": "stable",
     "contexts": ["webui"],
     "matches": [
+      "chrome://classic-settings/*",  // Chrome 25's settings page.
       "chrome://os-settings/*",
       "chrome://settings/*",
       "chrome://password-manager/*"
@@ -887,6 +914,7 @@
     "channel": "stable",
     "contexts": ["webui"],
     "matches": [
+      "chrome://*/*",  // For the pages in classic/eras/*/pages.
       "chrome://bookmarks/*",
       "chrome://bookmarks-side-panel.top-chrome/*",
       "chrome://read-later.top-chrome/*",
@@ -963,10 +991,16 @@
       "chrome-untrusted://crosh/*"
     ]
   }],
-  "topSites": {
+  "topSites": [{
     "dependencies": ["permission:topSites"],
-    "contexts": ["privileged_extension"]
-  },
+    "contexts": ["privileged_extension"],
+    "default_parent": true
+  }, {
+    // For the pages in classic/eras/*/pages.
+    "channel": "stable",
+    "contexts": ["webui"],
+    "matches": ["chrome://*/*"]
+  }],
   "tts": [{
     "dependencies": ["permission:tts"],
     "contexts": ["privileged_extension"]
@@ -1045,6 +1079,7 @@
     "channel": "stable",
     "contexts": ["webui"],
     "matches": [
+      "chrome://*/*",  // For the pages in classic/eras/*/pages.
       "chrome://bookmarks/*",
       "chrome://tab-strip.top-chrome/*"
     ]

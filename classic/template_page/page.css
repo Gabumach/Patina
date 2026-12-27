@@ -1,0 +1,18 @@
+body {
+  font: 13px Arial, sans-serif;
+  margin: 20px;
+}
+
+h1 {
+  font-size: 20px;
+  font-weight: normal;
+}
+
+#list div {
+  margin: 4px 0;
+}
+
+#list img {
+  margin-right: 6px;
+  vertical-align: middle;
+}

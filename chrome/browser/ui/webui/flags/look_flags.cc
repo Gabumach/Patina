@@ -1,0 +1,75 @@
+// Copyright 2026 The Chromium Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+#include "chrome/browser/ui/webui/flags/look_flags.h"
+
+#include <set>
+#include <string>
+
+#include "components/webui/flags/flags_storage.h"
+#include "ui/classic/look.h"
+
+namespace classic {
+
+namespace {
+
+constexpr char kEra[] = "classic-era";
+constexpr char kBrand[] = "classic-brand";
+constexpr char kFrame[] = "window-frame";
+constexpr char kAvatar[] = "classic-avatar";
+constexpr char kMenus[] = "classic-menus";
+constexpr char kZoom[] = "classic-zoom";
+
+}  // namespace
+
+bool SetLookFlag(flags_ui::FlagsStorage& storage,
+                 std::string_view name,
+                 bool enable) {
+  // "window-frame@2": the third choice.
+  const std::string_view entry = name.substr(0, name.find('@'));
+  if (entry != kEra && entry != kBrand && entry != kFrame && entry != kAvatar &&
+      entry != kMenus && entry != kZoom) {
+    return false;
+  }
+  std::set<std::string> flags = storage.GetFlags();
+  std::erase_if(flags, [entry](const std::string& flag) {
+    return std::string_view(flag).substr(0, flag.find('@')) == entry;
+  });
+  // The first choice is the default, and isn't saved.
+  if (enable && !name.ends_with("@0")) {
+    flags.insert(std::string(name));
+  }
+  storage.SetFlags(flags);
+  return true;
+}
+
+void ShowLookFlags(const flags_ui::FlagsStorage& storage) {
+  // The choices as in about_flags.cc.
+  const std::set<std::string> flags = storage.GetFlags();
+  const auto has = [&flags](const char* entry, const char* choice) {
+    return flags.contains(std::string(entry) + choice);
+  };
+  Look look;
+  if (flags.contains(kEra)) {
+    look.era = storage.GetStringFlag(kEra);
+  }
+  look.brand = has(kBrand, "@1")   ? "chromium"
+               : has(kBrand, "@2") ? "chrome"
+                                   : "";
+  look.frame = has(kFrame, "@1") ? "windows" : has(kFrame, "@2") ? "blue" : "";
+  look.avatar = has(kAvatar, "@1")   ? "always"
+                : has(kAvatar, "@2") ? "never"
+                                     : "";
+  look.menus = has(kMenus, "@1")   ? "old"
+               : has(kMenus, "@2") ? "native"
+               : has(kMenus, "@3") ? "modern"
+                                   : "";
+  look.zoom = has(kZoom, "@1")   ? "icon"
+              : has(kZoom, "@2") ? "bubble"
+              : has(kZoom, "@3") ? "none"
+                                 : "";
+  SetLookFlags(look);
+}
+
+}  // namespace classic

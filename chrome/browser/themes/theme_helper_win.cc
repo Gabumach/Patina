@@ -10,10 +10,7 @@
 #include "chrome/browser/win/mica_titlebar.h"
 #include "chrome/browser/win/titlebar_config.h"
 #include "chrome/grit/theme_resources.h"
-
-BASE_FEATURE(kForceXpTheme,
-             "ForceXpTheme",
-             base::FEATURE_DISABLED_BY_DEFAULT);
+#include "ui/classic/look.h"
 
 int ThemeHelperWin::GetDefaultDisplayProperty(int id) const {
   if (id == ThemeProperties::SHOULD_FILL_BACKGROUND_TAB_COLOR) {
@@ -31,5 +28,5 @@ bool ThemeHelperWin::ShouldUseNativeFrame(
 	// by Chromium itself.
 	// Only the "original" Chromium theme that mimicks Aero is not considered native.
   return !HasCustomImage(IDR_THEME_FRAME, theme_supplier) && ((base::win::GetVersion() >= base::win::Version::WIN8) 
-         || !ShouldCustomDrawSystemTitlebar()) && !base::FeatureList::IsEnabled(kForceXpTheme);
+         || !ShouldCustomDrawSystemTitlebar()) && classic::GetWindowFrame() != classic::WindowFrame::kBlue;
 }
