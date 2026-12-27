@@ -14,6 +14,7 @@
 #include "third_party/blink/renderer/core/layout/layout_box_model_object.h"
 #include "third_party/blink/renderer/core/resize_observer/resize_observer.h"
 #include "third_party/blink/renderer/core/resize_observer/resize_observer_entry.h"
+#include "third_party/blink/renderer/modules/media_controls/classic_player.h"
 #include "third_party/blink/renderer/modules/media_controls/elements/media_control_elements_helper.h"
 #include "third_party/blink/renderer/modules/media_controls/media_controls_impl.h"
 #include "third_party/blink/renderer/platform/wtf/text/string_builder.h"
@@ -140,8 +141,21 @@ void MediaControlSliderElement::SetAfterSegmentFraction(double fraction) {
 }
 
 int MediaControlSliderElement::TrackWidth() {
+  if (IsClassicPlayer()) {
+    // The old players filled the whole slider inside its border. The track,
+    // where the thumb moves, may be a bit wider or smaller.
+    const LayoutBox* box = GetLayoutBox();
+    return box ? box->PhysicalPaddingBoxRect().Width().Round() : 0;
+  }
   LayoutBoxModelObject* box = GetTrackElement().GetLayoutBoxModelObject();
   return box ? box->OffsetWidth().Round() : 0;
+}
+
+double MediaControlSliderElement::ThumbRadius() const {
+  const Element* thumb =
+      GetShadowRoot()->getElementById(shadow_element_names::kIdSliderThumb);
+  const LayoutBox* box = thumb ? thumb->GetLayoutBox() : nullptr;
+  return box ? box->OffsetWidth().ToDouble() / 2 / ZoomFactor() : 0;
 }
 
 float MediaControlSliderElement::ZoomFactor() const {

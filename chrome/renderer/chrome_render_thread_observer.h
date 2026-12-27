@@ -137,6 +137,9 @@ class ChromeRenderThreadObserver : public content::RenderThreadObserver,
       mojo::PendingRemote<chrome::mojom::BoundSessionRequestThrottledHandler>
           bound_session_request_throttled_handler) override;
   void SetConfiguration(chrome::mojom::DynamicParamsPtr params) override;
+  void SetClassicPlayer(chrome::mojom::ClassicPlayerPtr player) override;
+  void SetPrintPreview(bool enabled) override;
+  void SetClassicControls(chrome::mojom::ClassicControlsPtr controls) override;
 #if !BUILDFLAG(IS_ANDROID)
   void SetConfigurationOnProcessLockUpdate(
       chrome::mojom::StaticParamsPtr params) override;

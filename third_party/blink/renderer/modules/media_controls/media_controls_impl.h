@@ -99,6 +99,7 @@ class MODULES_EXPORT MediaControlsImpl final : public HTMLDivElement,
 
   // MediaControls implementation.
   void MaybeShow() override;
+  bool OpensOutsideAudio() const override;
   void Hide() override;
   void Reset() override;
   void OnControlsListUpdated() override;
@@ -260,6 +261,8 @@ class MODULES_EXPORT MediaControlsImpl final : public HTMLDivElement,
 
   // Attach hover background div to buttons
   void AttachHoverBackground(Element*);
+  void PopulateClassicPanel();
+  void ShowAllClassicControls() const;
 
   void MakeOpaque();
   void MakeOpaqueFromPointerEvent();

@@ -6,6 +6,7 @@
 
 #include "third_party/blink/renderer/core/dom/dom_token_list.h"
 #include "third_party/blink/renderer/core/dom/events/event.h"
+#include "third_party/blink/renderer/core/geometry/dom_rect.h"
 #include "third_party/blink/renderer/modules/media_controls/elements/media_control_consts.h"
 #include "third_party/blink/renderer/modules/media_controls/elements/media_control_elements_helper.h"
 #include "third_party/blink/renderer/modules/media_controls/media_controls_impl.h"
@@ -34,8 +35,17 @@ void MediaControlVolumeControlContainerElement::CloseContainer() {
 
 void MediaControlVolumeControlContainerElement::DefaultEventHandler(
     Event& event) {
-  if (event.type() == event_type_names::kMouseover)
+  if (event.type() == event_type_names::kMouseover) {
+    // Chrome 5's volume popup is above the button, or below it if the page has
+    // no space there.
+    constexpr double kPopupHeight = 100;
+    if (GetBoundingClientRect()->top() < kPopupHeight) {
+      classList().Add(AtomicString("at-top"));
+    } else {
+      classList().Remove(AtomicString("at-top"));
+    }
     GetMediaControls().OpenVolumeSliderIfNecessary();
+  }
 
   if (event.type() == event_type_names::kMouseout)
     GetMediaControls().CloseVolumeSliderIfNecessary();

@@ -113,8 +113,13 @@ class CSSDefaultStyleSheets final
   }
 
   CORE_EXPORT void ResetTextTrackStyleSheet();
+  // The era got a different player: see classic_player.h.
+  CORE_EXPORT void ResetMediaControlsStyleSheet();
 
   CORE_EXPORT void PrepareForLeakDetection();
+
+  // Rules that are added to html.css, see web_classic_controls.h.
+  static void SetClassicStyle(const String& css);
 
   // Media Controls UA stylesheet loading is handled by the media_controls
   // module.
@@ -125,6 +130,8 @@ class CSSDefaultStyleSheets final
     UAStyleSheetLoader& operator=(const UAStyleSheetLoader&) = delete;
     virtual ~UAStyleSheetLoader() = default;
     virtual String GetUAStyleSheet() = 0;
+    // For the <audio> itself. The one above only reaches what's inside it.
+    virtual String GetClassicAudioStyleSheet() { return String(); }
   };
   CORE_EXPORT void SetMediaControlsStyleSheetLoader(
       std::unique_ptr<UAStyleSheetLoader>);

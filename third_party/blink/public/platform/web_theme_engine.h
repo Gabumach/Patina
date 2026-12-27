@@ -108,6 +108,7 @@ class WebThemeEngine {
   struct ButtonExtraParams {
     bool checked = false;
     bool indeterminate = false;  // Whether the button state is indeterminate.
+    bool is_focused = false;     // Only for classic_controls.cc.
     bool has_border = false;
     SkColor background_color = gfx::kPlaceholderColor;
     float zoom = 0;
@@ -120,6 +121,7 @@ class WebThemeEngine {
     SkColor background_color = gfx::kPlaceholderColor;
     bool has_border = false;
     bool auto_complete_active = false;
+    bool is_focused = false;  // Only for classic_controls.cc.
     float zoom = 0;
   };
 

@@ -13,6 +13,8 @@
 #include "chrome/browser/content_settings/content_settings_manager_delegate.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/ui/classic_era/classic_controls.h"
+#include "chrome/browser/ui/classic_era/classic_player.h"
 #include "chrome/common/pref_names.h"
 #include "chrome/common/renderer_configuration.mojom.h"
 #include "components/content_settings/common/content_settings_manager.mojom.h"
@@ -28,6 +30,8 @@
 #include "ipc/ipc_channel_proxy.h"
 #include "mojo/public/cpp/bindings/pending_receiver.h"
 #include "services/network/public/cpp/features.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 
 #if BUILDFLAG(IS_CHROMEOS)
 #include "chrome/browser/ash/login/signin/merge_session_throttling_utils.h"
@@ -148,6 +152,9 @@ void RendererUpdater::InitializeRenderer(
       std::move(bound_session_request_throttled_handler));
 
   renderer_configuration->SetConfiguration(CreateRendererDynamicParams());
+  renderer_configuration->SetClassicPlayer(classic::GetClassicPlayer());
+  renderer_configuration->SetClassicControls(classic::GetClassicControls());
+  renderer_configuration->SetPrintPreview(classic::Numbers().has_print_preview);
 }
 
 RendererUpdater::RendererConfigurations

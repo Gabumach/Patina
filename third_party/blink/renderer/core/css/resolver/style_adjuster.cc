@@ -51,6 +51,7 @@
 #include "third_party/blink/renderer/core/html/canvas/html_canvas_element.h"
 #include "third_party/blink/renderer/core/html/fenced_frame/html_fenced_frame_element.h"
 #include "third_party/blink/renderer/core/html/forms/html_field_set_element.h"
+#include "third_party/blink/renderer/core/html/forms/html_form_control_element.h"
 #include "third_party/blink/renderer/core/html/forms/html_input_element.h"
 #include "third_party/blink/renderer/core/html/forms/html_legend_element.h"
 #include "third_party/blink/renderer/core/html/forms/html_select_element.h"
@@ -104,6 +105,7 @@
 #include "third_party/blink/renderer/platform/geometry/length.h"
 #include "third_party/blink/renderer/platform/instrumentation/use_counter.h"
 #include "third_party/blink/renderer/platform/runtime_enabled_features.h"
+#include "third_party/blink/renderer/platform/theme/classic_controls.h"
 #include "third_party/blink/renderer/platform/transforms/transform_operations.h"
 #include "third_party/blink/renderer/platform/wtf/casting.h"
 #include "ui/base/ui_base_features.h"
@@ -1131,6 +1133,35 @@ void StyleAdjuster::AdjustForSVGTextElement(ComputedStyleBuilder& builder) {
   builder.ResetColumnSpan();
 }
 
+// Chrome 5: 2 pixels around a form control, but only in directions where the
+// page didn't say how big it is, and not with tiny text. CSS can't say that. So
+// controls.css says 2.001 pixels, which no page ever does: like that we know
+// it's not the page's own margin.
+static void AdjustClassicMargins(ComputedStyleBuilder& builder) {
+  constexpr float kMark = 2.001f;
+  const float zoom = builder.EffectiveZoom();
+  const auto is_mark = [zoom](const Length& margin) {
+    return margin.IsFixed() &&
+           std::abs(margin.Pixels() - kMark * zoom) < 0.0005f * zoom;
+  };
+  const auto margin = [&](const Length& size) {
+    return Length::Fixed(size.IsAuto() && builder.FontSize() >= 11 ? 2 * zoom
+                                                                   : 0);
+  };
+  if (is_mark(builder.MarginLeft())) {
+    builder.SetMarginLeft(margin(builder.Width()));
+  }
+  if (is_mark(builder.MarginRight())) {
+    builder.SetMarginRight(margin(builder.Width()));
+  }
+  if (is_mark(builder.MarginTop())) {
+    builder.SetMarginTop(margin(builder.Height()));
+  }
+  if (is_mark(builder.MarginBottom())) {
+    builder.SetMarginBottom(margin(builder.Height()));
+  }
+}
+
 void StyleAdjuster::AdjustComputedStyle(StyleResolverState& state,
                                         Element* element) {
   DCHECK(state.LayoutParentStyle());
@@ -1458,6 +1489,11 @@ void StyleAdjuster::RunUncacheableStyleAdjustment(
     }
   }
 
+  if (HasClassicControls() &&
+      IsA<HTMLFormControlElement>(element_or_pseudo_element)) {
+    AdjustClassicMargins(builder);
+  }
+
   // The layout theme has its own style adjustment, mostly related to
   // the appearance property (although it can also modify display,
   // seemingly for historical reasons).
@@ -1466,6 +1502,14 @@ void StyleAdjuster::RunUncacheableStyleAdjustment(
     builder.SetEffectiveAppearance(AppearanceValue::kNone);
   } else {
     LayoutTheme::GetTheme().AdjustStyle(*element_or_pseudo_element, builder);
+    if (HasClassicControls() && builder.OutlineStyleIsAuto() &&
+        (builder.EffectiveAppearance() == AppearanceValue::kPushButton ||
+         builder.EffectiveAppearance() == AppearanceValue::kButton)) {
+      // Chrome 5: no ring around a button that Windows draws, because Windows
+      // has its own look for the focus.
+      builder.SetOutlineStyleIsAuto(false);
+      builder.SetOutlineStyle(EBorderStyle::kNone);
+    }
   }
 
   bool is_media_control =

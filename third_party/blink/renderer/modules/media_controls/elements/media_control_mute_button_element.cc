@@ -37,6 +37,12 @@ void MediaControlMuteButtonElement::UpdateDisplayType() {
       AtomicString(GetLocale().QueryString(muted ? IDS_AX_MEDIA_UNMUTE_BUTTON
                                                  : IDS_AX_MEDIA_MUTE_BUTTON)));
   SetClass("muted", muted);
+  // For the old players: Chrome 25 has a picture for each of these, and Chrome
+  // 5 only showed "muted" if it really was.
+  const double volume = MediaElement().volume();
+  SetClass("volume-zero", volume == 0 && !MediaElement().muted());
+  SetClass("volume-low", !muted && volume <= 0.33);
+  SetClass("volume-middle", !muted && volume > 0.33 && volume <= 0.66);
   UpdateOverflowString();
 
   MediaControlInputElement::UpdateDisplayType();

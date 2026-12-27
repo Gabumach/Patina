@@ -21,6 +21,8 @@
 #include "ui/views/animation/animation_delegate_views.h"
 #include "ui/views/view.h"
 
+class ClassicAudioBars;
+
 namespace base {
 class TickClock;
 }
@@ -94,6 +96,10 @@ class TabIcon : public views::View, public views::AnimationDelegateViews {
 
  protected:
   class CrashAnimation;
+
+  // Chrome 27: the bars moved. Only called with an era that has them.
+  void RepaintAudioBars();
+
   friend CrashAnimation;
   friend class TabTest;
   FRIEND_TEST_ALL_PREFIXES(TabTest, DiscardIndicatorResponsiveness);
@@ -206,6 +212,9 @@ class TabIcon : public views::View, public views::AnimationDelegateViews {
   // Crash animation (in place of favicon). Lazily created since most of the
   // time it will be unneeded.
   std::unique_ptr<CrashAnimation> crash_animation_;
+
+  // Chrome 27: moving bars on the icon while the tab plays sound.
+  std::unique_ptr<ClassicAudioBars> audio_bars_;
 
   bool can_paint_to_layer_ = false;
 

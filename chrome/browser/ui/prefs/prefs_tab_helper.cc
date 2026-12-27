@@ -122,16 +122,10 @@ ALL_FONT_SCRIPTS(WEBKIT_WEBPREFS_FONTS_STANDARD)
 #endif  // !BUILDFLAG(IS_ANDROID)
 
 #if BUILDFLAG(IS_WIN)
-// On Windows with antialiasing we want to use an alternate fixed font like
-// Consolas, which looks much better than Courier New.
+// 156 originally: Consolas instead of Courier New if Windows smooths its fonts.
+// Chrome 5 and 25: always Courier New. The user can still choose another one.
 bool ShouldUseAlternateDefaultFixedFont(const std::string& script) {
-  if (!base::StartsWith(script, "courier",
-                        base::CompareCase::INSENSITIVE_ASCII)) {
-    return false;
-  }
-  UINT smooth_type = 0;
-  SystemParametersInfo(SPI_GETFONTSMOOTHINGTYPE, 0, &smooth_type, 0);
-  return smooth_type == FE_FONTSMOOTHINGCLEARTYPE;
+  return false;
 }
 #endif
 

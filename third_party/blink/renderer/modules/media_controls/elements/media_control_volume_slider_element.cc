@@ -17,6 +17,7 @@
 #include "third_party/blink/renderer/core/html/media/html_media_element.h"
 #include "third_party/blink/renderer/core/html_names.h"
 #include "third_party/blink/renderer/core/layout/layout_object.h"
+#include "third_party/blink/renderer/modules/media_controls/classic_player.h"
 #include "third_party/blink/renderer/modules/media_controls/elements/media_control_consts.h"
 #include "third_party/blink/renderer/modules/media_controls/elements/media_control_elements_helper.h"
 #include "third_party/blink/renderer/modules/media_controls/elements/media_control_volume_control_container_element.h"
@@ -170,10 +171,27 @@ void MediaControlVolumeSliderElement::DefaultEventHandler(Event& event) {
 
 void MediaControlVolumeSliderElement::SetVolumeInternal(double volume) {
   SetupBarSegments();
-  SetAfterSegmentFraction(volume);
+  SetAfterSegmentFraction(FilledFraction(volume));
   int percent_vol = 100 * volume;
   setAttribute(html_names::kAriaValuenowAttr,
                AtomicString::Number(percent_vol));
+}
+
+double MediaControlVolumeSliderElement::FilledFraction(double volume) {
+  const double width = TrackWidth() / ZoomFactor();
+  if (!IsClassicPlayer() || width <= 0 || volume <= 0) {
+    return volume;
+  }
+  // Chrome 25: up to about the middle of the thumb.
+  const double radius = ThumbRadius();
+  return (volume * (width - radius) + radius / 2) / width;
+}
+
+void MediaControlVolumeSliderElement::NotifyElementSizeChanged() {
+  if (IsClassicPlayer()) {
+    SetVolumeInternal(StringToDouble(Value()).value_or(0));
+  }
+  MediaControlSliderElement::NotifyElementSizeChanged();
 }
 
 bool MediaControlVolumeSliderElement::KeepEventInNode(

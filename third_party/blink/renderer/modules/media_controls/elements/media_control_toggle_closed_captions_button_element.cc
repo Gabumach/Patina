@@ -10,6 +10,7 @@
 #include "third_party/blink/renderer/core/html/track/text_track.h"
 #include "third_party/blink/renderer/core/html/track/text_track_list.h"
 #include "third_party/blink/renderer/core/input_type_names.h"
+#include "third_party/blink/renderer/modules/media_controls/classic_player.h"
 #include "third_party/blink/renderer/modules/media_controls/media_controls_impl.h"
 #include "third_party/blink/renderer/modules/media_controls/media_controls_text_track_manager.h"
 #include "third_party/blink/renderer/platform/language.h"
@@ -114,7 +115,9 @@ void MediaControlToggleClosedCaptionsButtonElement::DefaultEventHandler(
       event.type() == event_type_names::kGesturetap) {
     // With the caption settings button enabled, always show the track list
     // submenu. Otherwise, if only one track exists, toggle it on/off.
-    if (!RuntimeEnabledFeatures::MediaCaptionSettingsButtonEnabled() &&
+    // Chrome 25: always the second one, it had no settings.
+    if ((IsClassicPlayer() ||
+         !RuntimeEnabledFeatures::MediaCaptionSettingsButtonEnabled()) &&
         MediaElement().textTracks()->length() == 1) {
       if (MediaElement().textTracks()->HasShowingTracks())
         GetMediaControls().GetTextTrackManager().DisableShowingTextTracks();

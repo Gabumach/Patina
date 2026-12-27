@@ -43,10 +43,13 @@
 #include "mojo/public/cpp/bindings/associated_remote.h"
 #include "net/base/module/net_module.h"
 #include "net/base/net_errors.h"
+#include "printing/buildflags/buildflags.h"
 #include "third_party/blink/public/common/associated_interfaces/associated_interface_registry.h"
 #include "third_party/blink/public/common/features.h"
 #include "third_party/blink/public/platform/web_string.h"
 #include "third_party/blink/public/platform/web_url.h"
+#include "third_party/blink/public/web/modules/media_controls/web_classic_player.h"
+#include "third_party/blink/public/web/web_classic_controls.h"
 #include "third_party/blink/public/web/web_document.h"
 #include "third_party/blink/public/web/web_frame.h"
 #include "third_party/blink/public/web/web_security_policy.h"
@@ -54,6 +57,11 @@
 
 #if BUILDFLAG(IS_CHROMEOS)
 #include "chrome/renderer/ash_merge_session_loader_throttle.h"
+#endif
+
+#if BUILDFLAG(ENABLE_PRINT_PREVIEW)
+#include "chrome/common/chrome_switches.h"
+#include "components/printing/renderer/print_render_frame_helper.h"
 #endif
 
 #if BUILDFLAG(ENABLE_BOUND_SESSION_CREDENTIALS)
@@ -214,6 +222,52 @@ void ChromeRenderThreadObserver::SetConfiguration(
     chrome::mojom::DynamicParamsPtr params) {
   base::AutoLock lock(dynamic_params_lock_);
   dynamic_params_ = std::move(params);
+}
+
+void ChromeRenderThreadObserver::SetClassicPlayer(
+    chrome::mojom::ClassicPlayerPtr player) {
+  blink::SetClassicPlayer(
+      {.css = blink::WebString::FromUtf8(player->css),
+       .audio_height = player->audio_height,
+       .time_format = player->time_format,
+       .time_min_width = player->time_min_width,
+       .hides_under_still_mouse = player->hides_under_still_mouse});
+}
+
+void ChromeRenderThreadObserver::SetPrintPreview(bool enabled) {
+#if BUILDFLAG(ENABLE_PRINT_PREVIEW)
+  // The policy that turns it off is still in charge.
+  printing::PrintRenderFrameHelper::SetPreviewEnabled(
+      enabled && !base::CommandLine::ForCurrentProcess()->HasSwitch(
+                     switches::kDisablePrintPreview));
+#endif
+}
+
+void ChromeRenderThreadObserver::SetClassicControls(
+    chrome::mojom::ClassicControlsPtr controls) {
+  blink::WebClassicControls web_controls;
+  web_controls.css = blink::WebString::FromUtf8(controls->css);
+  web_controls.scrollbar_size = controls->scrollbar_size;
+  web_controls.text_field_whole_pixels = controls->text_field_whole_pixels;
+  for (const chrome::mojom::ClassicControlPtr& control : controls->pictures) {
+    SkBitmap picture;
+    const SkImageInfo info =
+        SkImageInfo::Make(control->width, control->height,
+                          kBGRA_8888_SkColorType, kPremul_SkAlphaType);
+    if (!picture.tryAllocPixels(info) ||
+        picture.computeByteSize() != control->pixels.size()) {
+      continue;
+    }
+    picture.writePixels(
+        SkPixmap(info, control->pixels.data(), info.minRowBytes()));
+    picture.setImmutable();
+    web_controls.pictures.push_back(
+        {.name = control->name,
+         .picture = std::move(picture),
+         .edges = gfx::Insets::TLBR(control->top, control->left,
+                                    control->bottom, control->right)});
+  }
+  blink::SetClassicControls(web_controls);
 }
 
 #if !BUILDFLAG(IS_ANDROID)

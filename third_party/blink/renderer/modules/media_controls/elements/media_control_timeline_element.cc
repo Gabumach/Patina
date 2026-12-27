@@ -24,6 +24,7 @@
 #include "third_party/blink/renderer/core/input_type_names.h"
 #include "third_party/blink/renderer/core/layout/layout_box.h"
 #include "third_party/blink/renderer/core/page/chrome_client.h"
+#include "third_party/blink/renderer/modules/media_controls/classic_player.h"
 #include "third_party/blink/renderer/modules/media_controls/elements/media_control_current_time_display_element.h"
 #include "third_party/blink/renderer/modules/media_controls/elements/media_control_elements_helper.h"
 #include "third_party/blink/renderer/modules/media_controls/elements/media_control_remaining_time_display_element.h"
@@ -286,7 +287,13 @@ void MediaControlTimelineElement::RenderBarSegments() {
   // Convert 6px into ratio respect to progress bar width since
   // current_fraction is range from 0 to 1
   double width = TrackWidth() / ZoomFactor();
-  if (width != 0 && current_fraction != 0 && !MediaElement().ended()) {
+  if (IsClassicPlayer()) {
+    // The same for the era's own thumb, also at the very start and end.
+    if (width != 0) {
+      const double offset = ThumbRadius() / width;
+      current_fraction += offset - (2 * offset * current_fraction);
+    }
+  } else if (width != 0 && current_fraction != 0 && !MediaElement().ended()) {
     double offset = kThumbRadius / width;
     current_fraction += offset - (2 * offset * current_fraction);
   }

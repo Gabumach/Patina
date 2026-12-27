@@ -43,6 +43,9 @@ class MediaControlVolumeSliderElement final : public MediaControlSliderElement {
   void DefaultEventHandler(Event&) override;
   bool KeepEventInNode(const Event&) const override;
   void SetVolumeInternal(double);
+  // How much of the slider to fill for this volume.
+  double FilledFraction(double volume);
+  void NotifyElementSizeChanged() override;
   void OnWheelEvent(WheelEvent*);
   void UnmuteAndSetVolume(double);
 

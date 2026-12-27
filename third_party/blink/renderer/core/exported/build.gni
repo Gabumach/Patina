@@ -9,6 +9,7 @@ blink_core_sources_exported = [
   "web_array_buffer_converter.cc",
   "web_blob.cc",
   "web_bundled_code_cache_generator.cc",
+  "web_classic_controls.cc",
   "web_console_message.cc",
   "web_content_holder.cc",
   "web_custom_element.cc",

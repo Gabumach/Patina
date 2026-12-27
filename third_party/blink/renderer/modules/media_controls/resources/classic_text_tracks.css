@@ -1,0 +1,112 @@
+/* Copyright 2017 The Chromium Authors
+   Use of this source code is governed by a BSD-style license that can be
+   found in the LICENSE file.*/
+
+/* The "Text Tracks" part of mediaControls.css, unchanged: how captions on a video
+   look like. An era's own player.css replaces mediaControls.css, but captions still
+   need this. See classic_player.h. */
+
+@namespace "http://www.w3.org/1999/xhtml";
+
+video::-webkit-media-text-track-container {
+    position: relative !important;
+    width: inherit;
+    height: inherit;
+    overflow: hidden;
+    contain: paint !important;
+
+    font: 22px sans-serif;
+    text-align: center;
+    color: rgba(255, 255, 255, 1);
+
+    letter-spacing: normal;
+    word-spacing: normal;
+    text-transform: none;
+    text-indent: 0;
+    text-decoration: none;
+    pointer-events: none;
+    -webkit-user-modify: read-only !important;
+    user-select: none;
+    word-break: break-word;
+}
+
+video::cue {
+    display: inline;
+    line-height: normal;
+
+    background-color: rgba(0, 0, 0, 0.8);
+}
+
+video::-webkit-media-text-track-region {
+    position: absolute;
+    line-height: 5.33vh;
+    writing-mode: horizontal-tb;
+    background: rgba(0, 0, 0, 0.8);
+    color: rgba(255, 255, 255, 1);
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    overflow: hidden;
+    -webkit-user-modify: read-only !important;
+}
+
+video::-webkit-media-text-track-region-container {
+    position: relative;
+
+    display: flex;
+    flex-flow: column;
+    flex-direction: column;
+    -webkit-user-modify: read-only !important;
+}
+
+video::-webkit-media-text-track-region-container.scrolling {
+    transition: top 433ms linear;
+}
+
+video::-webkit-media-text-track-display {
+    position: absolute;
+    overflow: hidden;
+    white-space: pre-wrap;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    -webkit-user-modify: read-only !important;
+}
+
+video::cue(:future) {
+    color: gray;
+}
+
+video::cue(b) {
+    font-weight: bold;
+}
+
+video::cue(u) {
+    text-decoration: underline;
+}
+
+video::cue(i) {
+    font-style: italic;
+}
+
+video::cue(rt) {
+    display: ruby-text;
+    font-size: 50%;
+    line-height: normal;
+    text-align: start;
+    text-emphasis: none;
+    text-indent: 0;
+}
+
+video::cue(ruby) {
+    display: ruby;
+}
+
+/*
+ * ::-webkit-media-text-track-container needs to create new formatting context
+ * because LayoutMedia is a legacy object, and
+ * ::-webkit-media-text-track-container can be a LayoutNG object.
+ */
+audio::-webkit-media-text-track-container {
+    overflow: hidden;
+    -webkit-user-modify: read-only !important;
+}
+

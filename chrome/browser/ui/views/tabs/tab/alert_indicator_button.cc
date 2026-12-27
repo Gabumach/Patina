@@ -18,6 +18,7 @@
 #include "chrome/browser/ui/views/tabs/tab_slot_controller.h"
 #include "chrome/common/chrome_features.h"
 #include "chrome/grit/generated_resources.h"
+#include "chrome/grit/theme_resources.h"
 #include "components/tabs/public/tab_alert.h"
 #include "media/base/media_switches.h"
 #include "ui/base/l10n/l10n_util.h"
@@ -91,6 +92,26 @@ const int kMinGestureSelectableAreaPercent = 400;
 // strip instead.
 bool IsShiftOrControlDown(const ui::Event& event) {
   return (event.flags() & (ui::EF_SHIFT_DOWN | ui::EF_CONTROL_DOWN)) != 0;
+}
+
+// Chrome 32: the speaker and its friends were pictures. Returns 0 for what
+// didn't exist then (Bluetooth, USB...), which keeps 156's icon.
+int GetClassicPicture(tabs::TabAlert alert_state) {
+  switch (alert_state) {
+    case tabs::TabAlert::kAudioPlaying:
+      return IDR_TAB_AUDIO_INDICATOR;
+    case tabs::TabAlert::kAudioMuting:
+      return IDR_TAB_AUDIO_MUTING_INDICATOR;
+    case tabs::TabAlert::kMediaRecording:
+    case tabs::TabAlert::kAudioRecording:
+    case tabs::TabAlert::kVideoRecording:
+    case tabs::TabAlert::kDesktopCapturing:
+      return IDR_TAB_RECORDING_INDICATOR;
+    case tabs::TabAlert::kTabCapturing:
+      return IDR_TAB_CAPTURE_INDICATOR;
+    default:
+      return 0;
+  }
 }
 
 ui::ImageModel GetTabAlertIndicatorImageForPressedState(
@@ -268,8 +289,8 @@ void AlertIndicatorButton::TransitionToAlertState(
 void AlertIndicatorButton::UpdateEnabledForMuteToggle() {
   const bool was_enabled = GetEnabled();
 
-  bool enable = base::FeatureList::IsEnabled(media::kEnableTabMuting) &&
-                (alert_state_ == tabs::TabAlert::kAudioPlaying ||
+  // 156 originally: only with chrome://flags/#enable-tab-audio-muting.
+  bool enable = (alert_state_ == tabs::TabAlert::kAudioPlaying ||
                  alert_state_ == tabs::TabAlert::kAudioMuting);
 
   // If the tab is not the currently-active tab, make sure it is wide enough
@@ -288,8 +309,9 @@ void AlertIndicatorButton::UpdateEnabledForMuteToggle() {
 }
 
 void AlertIndicatorButton::OnParentTabButtonColorChanged() {
-  if (alert_state_ == tabs::TabAlert::kAudioPlaying ||
-      alert_state_ == tabs::TabAlert::kAudioMuting) {
+  // 156 originally: only for the two audio states. The era's picture can have
+  // changed for the others too.
+  if (alert_state_ && GetClassicPicture(*alert_state_)) {
     UpdateIconForAlertState(alert_state_.value());
   }
 }
@@ -513,6 +535,25 @@ AlertIndicatorButton::CreateTabAlertIndicatorFadeAnimation(
 }
 
 void AlertIndicatorButton::UpdateIconForAlertState(tabs::TabAlert state) {
+  if (const int picture = GetClassicPicture(state)) {
+    ui::ResourceBundle& rb = ui::ResourceBundle::GetSharedInstance();
+    const auto image =
+        ui::ImageModel::FromImageSkia(*rb.GetImageSkiaNamed(picture));
+    SetImageModel(views::Button::STATE_NORMAL, image);
+    SetImageModel(views::Button::STATE_DISABLED, image);
+    // Chrome 40: a faint "muted" sign under the mouse, if a click would mute.
+    const bool can_mute = state == tabs::TabAlert::kAudioPlaying;
+    const auto pointed_at =
+        can_mute ? ui::ImageModel::FromImageSkia(
+                       *rb.GetImageSkiaNamed(IDR_TAB_AUDIO_MUTING_AFFORDANCE))
+                 : image;
+    SetImageModel(views::Button::STATE_HOVERED, pointed_at);
+    SetImageModel(views::Button::STATE_PRESSED, pointed_at);
+    return;
+  }
+
+  // 156 originally, for everything newer:
+  SetImageModel(views::Button::STATE_HOVERED, ui::ImageModel());
   const ui::ColorId color =
       GetColorProvider()
           ? tabs::GetAlertIndicatorColor(state, delegate_->IsApparentlyActive(),

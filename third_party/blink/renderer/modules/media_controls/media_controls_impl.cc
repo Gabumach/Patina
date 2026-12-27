@@ -68,6 +68,7 @@
 #include "third_party/blink/renderer/core/pointer_type_names.h"
 #include "third_party/blink/renderer/core/resize_observer/resize_observer.h"
 #include "third_party/blink/renderer/core/resize_observer/resize_observer_entry.h"
+#include "third_party/blink/renderer/modules/media_controls/classic_player.h"
 #include "third_party/blink/renderer/modules/media_controls/elements/media_control_animated_arrow_container_element.h"
 #include "third_party/blink/renderer/modules/media_controls/elements/media_control_button_panel_element.h"
 #include "third_party/blink/renderer/modules/media_controls/elements/media_control_cast_button_element.h"
@@ -728,6 +729,11 @@ void MediaControlsImpl::PopulatePanel() {
   if (media_button_panel_)
     media_button_panel_->SetInnerHTMLWithoutTrustedTypes("");
 
+  if (IsClassicPlayer()) {
+    PopulateClassicPanel();
+    return;
+  }
+
   Element* button_panel = panel_;
   if (ShouldShowVideoControls()) {
     MaybeParserAppendChild(panel_, scrubbing_message_);
@@ -762,6 +768,45 @@ void MediaControlsImpl::PopulatePanel() {
   AttachHoverBackground(play_button_);
   AttachHoverBackground(fullscreen_button_);
   AttachHoverBackground(overflow_menu_);
+}
+
+// Chrome 5 and 25: everything is in one row, in this order, and there's no menu
+// for what doesn't fit. What an era didn't have, its CSS hides.
+void MediaControlsImpl::PopulateClassicPanel() {
+  Element* row = panel_;
+  if (ShouldShowVideoControls()) {
+    panel_->ParserAppendChild(media_button_panel_);
+    row = media_button_panel_;
+  }
+  row->ParserAppendChild(play_button_);
+  row->ParserAppendChild(timeline_);
+  row->ParserAppendChild(current_time_display_);
+  row->ParserAppendChild(duration_display_);
+  volume_control_container_->ParserAppendChild(mute_button_);
+  volume_control_container_->ParserAppendChild(volume_slider_);
+  row->ParserAppendChild(volume_control_container_);
+  row->ParserAppendChild(toggle_closed_captions_button_);
+  row->ParserAppendChild(fullscreen_button_);
+}
+
+void MediaControlsImpl::ShowAllClassicControls() const {
+  MediaControlElementBase* const controls[] = {
+      play_button_.Get(),       timeline_.Get(),
+      duration_display_.Get(),  mute_button_.Get(),
+      volume_slider_.Get(),     volume_control_container_.Get(),
+      fullscreen_button_.Get(), toggle_closed_captions_button_.Get(),
+      media_button_panel_.Get()};
+  for (MediaControlElementBase* control : controls) {
+    if (control) {
+      control->SetDoesFit(true);
+    }
+  }
+  play_button_->SetIsWanted(true);
+  volume_control_container_->SetIsWanted(true);
+  overflow_menu_->SetIsWanted(false);
+  // Chrome 5 leaves out the time of a small player.
+  current_time_display_->SetDoesFit(size_.width() >=
+                                    ClassicPlayer().time_min_width);
 }
 
 void MediaControlsImpl::AttachHoverBackground(Element* element) {
@@ -1052,6 +1097,10 @@ void MediaControlsImpl::SetTestMode(bool enable) {
   SetClass(kTestModeCSSClass, enable);
 }
 
+bool MediaControlsImpl::OpensOutsideAudio() const {
+  return IsClassicPlayer();
+}
+
 void MediaControlsImpl::MaybeShow() {
   panel_->SetIsWanted(true);
   panel_->SetIsDisplayed(true);
@@ -1313,7 +1362,11 @@ void MediaControlsImpl::EndScrubbing() {
 }
 
 void MediaControlsImpl::UpdateCurrentTimeDisplay() {
-  timeline_->SetIsWanted(!IsLivePlayback());
+  // The old players always had one.
+  timeline_->SetIsWanted(!IsLivePlayback() || IsClassicPlayer());
+  // Chrome 25 shows the length until you play it, and then the time.
+  SetClass("started",
+           !MediaElement().paused() || MediaElement().currentTime() > 0);
   if (panel_->IsWanted()) {
     current_time_display_->SetCurrentValue(MediaElement().currentTime());
   }
@@ -1428,6 +1481,11 @@ void MediaControlsImpl::RemotePlaybackStateChanged() {
 }
 
 void MediaControlsImpl::UpdateOverflowMenuWanted() const {
+  if (IsClassicPlayer()) {
+    ShowAllClassicControls();
+    return;
+  }
+
   // If the bool is true then the element is "sticky" this means that we will
   // always try and show it unless there is not room for it.
   std::pair<MediaControlElementBase*, bool> row_elements[] = {
@@ -1902,6 +1960,12 @@ void MediaControlsImpl::TapTimerFired(TimerBase*) {
 void MediaControlsImpl::HideMediaControlsTimerFired(TimerBase*) {
   unsigned behavior_flags =
       hide_timer_behavior_flags_ | kIgnoreFocus | kIgnoreVideoHover;
+  // Old players stay as long as the mouse is over the video, moving or not.
+  // Except in fullscreen, where it's always over the video.
+  if (IsClassicPlayer() && !ClassicPlayer().hides_under_still_mouse &&
+      !MediaElement().IsFullscreen()) {
+    behavior_flags &= ~kIgnoreVideoHover;
+  }
   hide_timer_behavior_flags_ = kIgnoreNone;
   keep_showing_until_timer_fires_ = false;
 
@@ -2015,7 +2079,7 @@ void MediaControlsImpl::OnDurationChange() {
   // Show the duration display if we have a duration or if we are showing the
   // audio controls without a source.
   duration_display_->SetIsWanted(
-      std::isfinite(duration) ||
+      std::isfinite(duration) || IsClassicPlayer() ||
       (ShouldShowAudioControls() && State() == kNoSource));
 
   // TODO(crbug.com/756698): Determine if this is still needed since the format

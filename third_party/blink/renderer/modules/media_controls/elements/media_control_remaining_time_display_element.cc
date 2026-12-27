@@ -5,6 +5,7 @@
 #include "third_party/blink/renderer/modules/media_controls/elements/media_control_remaining_time_display_element.h"
 
 #include "third_party/blink/public/strings/grit/blink_strings.h"
+#include "third_party/blink/renderer/modules/media_controls/classic_player.h"
 #include "third_party/blink/renderer/modules/media_controls/media_controls_impl.h"
 
 namespace {
@@ -31,6 +32,9 @@ int MediaControlRemainingTimeDisplayElement::EstimateElementWidth() const {
 }
 
 String MediaControlRemainingTimeDisplayElement::FormatTime() const {
+  if (IsClassicPlayer()) {
+    return MediaControlTimeDisplayElement::FormatTime();
+  }
   // For the duration display, we prepend a "/ " to deliminate the current time
   // from the duration, e.g. "0:12 / 3:45".
   return StrCat({"/ ", MediaControlTimeDisplayElement::FormatTime()});

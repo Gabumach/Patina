@@ -28,6 +28,8 @@
 #include "third_party/blink/renderer/core/html/forms/html_input_element.h"
 #include "third_party/blink/renderer/core/html/forms/html_select_element.h"
 #include "third_party/blink/renderer/core/html/forms/text_control_element.h"
+#include "third_party/blink/renderer/core/html/media/html_audio_element.h"
+#include "third_party/blink/renderer/core/html/media/media_controls.h"
 #include "third_party/blink/renderer/core/layout/anchor_position_scroll_data.h"
 #include "third_party/blink/renderer/core/layout/block_break_token.h"
 #include "third_party/blink/renderer/core/layout/fragmentation_utils.h"
@@ -2969,6 +2971,13 @@ static bool NeedsOverflowClipForReplacedContents(
   if (replaced.StyleRef().HasBorderRadius() ||
       replaced.StyleRef().HasBorderShape()) {
     return true;
+  }
+
+  // 156 originally: <audio> always clips what's in it.
+  if (const auto* audio = DynamicTo<HTMLAudioElement>(replaced.GetNode());
+      audio && audio->GetMediaControls() &&
+      audio->GetMediaControls()->OpensOutsideAudio()) {
+    return false;
   }
 
   // ImagePainter (but not painters for LayoutMedia whose IsImage is also true)

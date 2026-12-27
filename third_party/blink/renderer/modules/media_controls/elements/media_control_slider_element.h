@@ -38,7 +38,9 @@ class MODULES_EXPORT MediaControlSliderElement
   void SetBeforeSegmentFraction(double fraction);
   void SetAfterSegmentFraction(double fraction);
 
-  void NotifyElementSizeChanged();
+  virtual void NotifyElementSizeChanged();
+  // Half of the thumb, in CSS pixels.
+  double ThumbRadius() const;
 
   Element& GetTrackElement();
 

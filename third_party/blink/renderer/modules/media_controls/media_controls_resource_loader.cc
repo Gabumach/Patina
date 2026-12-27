@@ -6,9 +6,11 @@
 
 #include "build/build_config.h"
 #include "third_party/blink/renderer/core/style/computed_style.h"
+#include "third_party/blink/renderer/modules/media_controls/classic_player.h"
 #include "third_party/blink/renderer/modules/media_controls/resources/grit/media_controls_resources.h"
 #include "third_party/blink/renderer/platform/data_resource_helper.h"
 #include "third_party/blink/renderer/platform/runtime_enabled_features.h"
+#include "third_party/blink/renderer/platform/wtf/text/format.h"
 #include "third_party/blink/renderer/platform/wtf/text/wtf_string.h"
 
 namespace {
@@ -75,7 +77,20 @@ String MediaControlsResourceLoader::GetMediaInterstitialsStyleSheet() {
   return UncompressResourceAsString(IDR_UASTYLE_MEDIA_INTERSTITIALS_CSS);
 }
 
+String MediaControlsResourceLoader::GetClassicAudioStyleSheet() {
+  // 156 originally: 54px, in html.css.
+  return Format("audio {{ height: {}px; }}",
+                IsClassicPlayer() ? ClassicPlayer().audio_height : 54);
+}
+
 String MediaControlsResourceLoader::GetUAStyleSheet() {
+  // An era's player: its CSS instead of mediaControls.css, except for the part
+  // about captions.
+  if (IsClassicPlayer()) {
+    return StrCat({ClassicPlayer().css,
+                   UncompressResourceAsString(IDR_CLASSIC_TEXT_TRACKS_CSS),
+                   GetMediaInterstitialsStyleSheet()});
+  }
   if (ShouldLoadAndroidCSS()) {
     return StrCat({GetMediaControlsCSS(), GetMediaControlsAndroidCSS(),
                    GetMediaInterstitialsStyleSheet()});

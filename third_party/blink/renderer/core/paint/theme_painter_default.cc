@@ -421,6 +421,7 @@ bool ThemePainterDefault::PaintButton(const Element& element,
                                       const gfx::Rect& rect) {
   WebThemeEngine::ButtonExtraParams button;
   button.has_border = true;
+  button.is_focused = element.IsFocused();
   button.zoom = style.EffectiveZoom();
   WebThemeEngine::ExtraParams extra_params(button);
   mojom::blink::ColorScheme color_scheme = style.UsedColorScheme();
@@ -451,6 +452,7 @@ bool ThemePainterDefault::PaintTextField(const Element& element,
   text_field.is_text_area = appearance == AppearanceValue::kTextArea;
   text_field.is_listbox = appearance == AppearanceValue::kListbox;
   text_field.has_border = true;
+  text_field.is_focused = element.IsFocused();
   text_field.zoom = style.EffectiveZoom();
 
   Color background_color =

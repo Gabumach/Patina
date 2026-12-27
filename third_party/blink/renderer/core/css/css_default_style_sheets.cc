@@ -73,6 +73,11 @@ String MaybeRemoveCSSImportant(String string) {
 }
 }  // namespace
 
+static String& ClassicStyle() {
+  DEFINE_STATIC_LOCAL(String, css, ());
+  return css;
+}
+
 CSSDefaultStyleSheets& CSSDefaultStyleSheets::Instance() {
   DEFINE_STATIC_LOCAL(Persistent<CSSDefaultStyleSheets>,
                       css_default_style_sheets,
@@ -136,6 +141,15 @@ CSSDefaultStyleSheets::CSSDefaultStyleSheets()
   InitializeDefaultStyles();
 }
 
+void CSSDefaultStyleSheets::SetClassicStyle(const String& css) {
+  if (ClassicStyle() == css) {
+    return;
+  }
+  ClassicStyle() = css;
+  // Everything is made again when it's needed.
+  Instance().Reset();
+}
+
 void CSSDefaultStyleSheets::PrepareForLeakDetection() {
   Reset();
 }
@@ -168,6 +182,21 @@ void CSSDefaultStyleSheets::ResetTextTrackStyleSheet() {
   }
 
   VerifyUniversalRuleCount();
+  rule_set_group_cache_.clear();
+}
+
+void CSSDefaultStyleSheets::ResetMediaControlsStyleSheet() {
+  if (!media_controls_style_sheet_) {
+    return;
+  }
+  // EnsureDefaultStyleSheetsForElement() makes them again, with the new CSS.
+  media_controls_style_sheet_.Clear();
+  text_track_style_sheet_.Clear();
+  default_media_controls_style_ = MakeGarbageCollected<RuleSet>();
+  if (default_forced_colors_media_controls_style_) {
+    default_forced_colors_media_controls_style_ =
+        MakeGarbageCollected<RuleSet>();
+  }
   rule_set_group_cache_.clear();
 }
 
@@ -222,10 +251,8 @@ void CSSDefaultStyleSheets::VerifyUniversalRuleCount() {
     DCHECK_EQ(default_svg_style_->UniversalRules().size(), 1u);
   }
 
-  if (media_controls_style_sheet_) {
-    default_media_controls_style_->CompactRulesIfNeeded();
-    DCHECK_EQ(default_media_controls_style_->UniversalRules().size(), 5u);
-  }
+  // 156 originally: exactly 5 in default_media_controls_style_. But an era's
+  // player can have any number.
 
   if (fullscreen_style_sheet_) {
     default_fullscreen_style_->CompactRulesIfNeeded();
@@ -282,6 +309,12 @@ void CSSDefaultStyleSheets::InitializeDefaultStyles() {
   if (QuirksStyleSheet()) {
     default_html_quirks_style_->AddRulesFromSheet(QuirksStyleSheet(),
                                                   ScreenEval(), /*mixins=*/{});
+  }
+
+  if (!ClassicStyle().empty()) {
+    // After the others, so these win.
+    default_html_style_->AddRulesFromSheet(ParseUASheet(ClassicStyle()),
+                                           ScreenEval(), /*mixins=*/{});
   }
 
   default_html_style_->CompactRulesIfNeeded();
@@ -399,6 +432,11 @@ bool CSSDefaultStyleSheets::EnsureDefaultStyleSheetsForElement(
         ParseUASheet(media_controls_style_sheet_loader_->GetUAStyleSheet());
     AddRulesToDefaultStyleSheets(media_controls_style_sheet_,
                                  NamespaceType::kMediaControls);
+    if (const String css =
+            media_controls_style_sheet_loader_->GetClassicAudioStyleSheet();
+        !css.empty()) {
+      AddRulesToDefaultStyleSheets(ParseUASheet(css), NamespaceType::kHTML);
+    }
     changed_default_style = true;
   }
 

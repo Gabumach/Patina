@@ -1565,6 +1565,8 @@ component("platform") {
     "text/writing_mode.cc",
     "text/writing_mode.h",
     "text/writing_mode_utils.h",
+    "theme/classic_controls.cc",
+    "theme/classic_controls.h",
     "theme/web_theme_engine_conversions.cc",
     "theme/web_theme_engine_conversions.h",
     "theme/web_theme_engine_default.cc",

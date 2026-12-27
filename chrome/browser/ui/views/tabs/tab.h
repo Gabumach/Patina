@@ -356,6 +356,12 @@ class Tab : public gfx::AnimationDelegate,
   // Whether the shift key was pressed at the start of the click. Used on mouse
   // up.
   bool shift_pressed_on_mouse_down_ = false;
+
+  // Chrome 27's bars on the icon: whether a click there mutes the tab or turns
+  // its sound on again (the original didn't have that).
+  bool IsOnAudioBars(const gfx::Point& point) const;
+  bool audio_bars_pressed_ = false;
+
   bool should_fill_background_tab_color_ = false;
 
   std::unique_ptr<TabCloseButtonObserver> tab_close_button_observer_;

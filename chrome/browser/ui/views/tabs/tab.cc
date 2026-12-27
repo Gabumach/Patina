@@ -46,6 +46,7 @@
 #include "chrome/browser/ui/views/tabs/dragging/tab_drag_controller.h"
 #include "chrome/browser/ui/views/tabs/shared/tab_strip_types.h"
 #include "chrome/browser/ui/views/tabs/tab/alert_indicator_button.h"
+#include "chrome/browser/ui/views/tabs/tab/classic_audio_bars.h"
 #include "chrome/browser/ui/views/tabs/tab/glow_hover_controller.h"
 #include "chrome/browser/ui/views/tabs/tab/tab_accessibility.h"
 #include "chrome/browser/ui/views/tabs/tab/tab_close_button.h"
@@ -70,6 +71,7 @@
 #include "ui/base/models/list_selection_model.h"
 #include "ui/base/pointer/touch_ui_controller.h"
 #include "ui/base/theme_provider.h"
+#include "ui/classic/classic_era.h"
 #include "ui/compositor/clip_recorder.h"
 #include "ui/compositor/compositor.h"
 #include "ui/gfx/animation/tween.h"
@@ -603,7 +605,9 @@ void Tab::Layout(PassKey) {
   }
 
   if (show_title) {
-    int title_left = start;
+    // Old Chromes kept the space after the icon even without one.
+    int title_left =
+        start + GetLayoutConstant(LayoutConstant::kTabPreTitlePadding);
     if (showing_icon_) {
       // When computing the spacing from the favicon, don't count the actual
       // icon view width (which will include extra room for the alert
@@ -624,8 +628,9 @@ void Tab::Layout(PassKey) {
     const int title_width = std::max(title_right - title_left, 0);
     // The Label will automatically center the font's cap height within the
     // provided vertical space.
-    const gfx::Rect title_bounds(title_left, GetLocalBounds().y(), title_width,
-                                 GetLocalBounds().height());
+    const gfx::Rect title_bounds(
+        title_left, GetLocalBounds().y() + classic::Numbers().tab_title_y,
+        title_width, GetLocalBounds().height());
     show_title = title_width > 0;
 
     if (title_bounds != target_title_bounds_) {
@@ -726,7 +731,29 @@ bool IsSelectionModifierDown(const ui::MouseEvent& event) {
 }
 }  // namespace
 
+bool Tab::IsOnAudioBars(const gfx::Point& point) const {
+  if (!ClassicAudioBars::IsUsed() || !showing_icon_ || closing_ ||
+      (data_.alert_state != tabs::TabAlert::kAudioPlaying &&
+       data_.alert_state != tabs::TabAlert::kAudioMuting)) {
+    return false;
+  }
+  gfx::Rect icon = icon_->GetMirroredBounds();
+  icon.Inset(icon_->GetInsets());
+  // Like the speaker: on a narrow background tab a click still has to be able
+  // to select the tab.
+  return icon.Contains(point) &&
+         (IsActive() ||
+          GetWidthOfLargestSelectableRegion() >= 4 * gfx::kFaviconSize);
+}
+
 bool Tab::OnMousePressed(const ui::MouseEvent& event) {
+  audio_bars_pressed_ = event.IsOnlyLeftMouseButton() && !event.IsShiftDown() &&
+                        !IsSelectionModifierDown(event) &&
+                        IsOnAudioBars(event.location());
+  if (audio_bars_pressed_) {
+    return true;
+  }
+
   shift_pressed_on_mouse_down_ = event.IsShiftDown();
   controller_->UpdateHoverCard(nullptr,
                                TabSlotController::HoverCardUpdateType::kEvent);
@@ -772,12 +799,23 @@ bool Tab::OnMousePressed(const ui::MouseEvent& event) {
 }
 
 bool Tab::OnMouseDragged(const ui::MouseEvent& event) {
+  if (audio_bars_pressed_) {
+    return true;
+  }
   // TODO: ensure ignoring return value is ok.
   std::ignore = controller_->ContinueDrag(this, event);
   return true;
 }
 
 void Tab::OnMouseReleased(const ui::MouseEvent& event) {
+  if (audio_bars_pressed_) {
+    audio_bars_pressed_ = false;
+    if (IsOnAudioBars(event.location())) {
+      ToggleTabAudioMute();
+    }
+    return;
+  }
+
   base::WeakPtr<Tab> self = weak_ptr_factory_.GetWeakPtr();
   controller_->OnMouseEventInTab(this, event);
 
@@ -826,6 +864,7 @@ void Tab::OnMouseReleased(const ui::MouseEvent& event) {
 }
 
 void Tab::OnMouseCaptureLost() {
+  audio_bars_pressed_ = false;
   controller_->EndDrag(EndDragReason::kCaptureLost);
 }
 
@@ -979,6 +1018,7 @@ void Tab::OnThemeChanged() {
         ThemeProperties::SHOULD_FILL_BACKGROUND_TAB_COLOR);
   }
   UpdateForegroundColors();
+  UpdateInsets();  // The era's numbers can have changed.
 }
 
 TabSlotView::ViewType Tab::GetTabSlotViewType() const {
@@ -1325,6 +1365,14 @@ void Tab::UpdateIconVisibility() {
     // Tab underlines for glic multitab replace `alert_indicator_button` as the
     // UI indicator for sharing. In this case, ensure the alert indicator is
     // hidden.
+    has_alert_icon = false;
+  }
+
+  // Chrome 27: the bars on the icon say it already, and a muted tab shows
+  // nothing at all.
+  if (ClassicAudioBars::IsUsed() && has_favicon &&
+      (current_alert_state == tabs::TabAlert::kAudioPlaying ||
+       current_alert_state == tabs::TabAlert::kAudioMuting)) {
     has_alert_icon = false;
   }
 

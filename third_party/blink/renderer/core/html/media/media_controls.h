@@ -41,6 +41,8 @@ class CORE_EXPORT MediaControls : public GarbageCollectedMixin {
 
   // Enables showing of the controls - only shows if appropriate.
   virtual void MaybeShow() = 0;
+  // Chrome 5: <audio> had its volume slider over the page, above its own box.
+  virtual bool OpensOutsideAudio() const { return false; }
   // Disables showing of the controls - immediately hides.
   virtual void Hide() = 0;
 

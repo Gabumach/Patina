@@ -41,6 +41,7 @@
 #include "third_party/blink/renderer/core/style/computed_style_base_constants.h"
 #include "third_party/blink/renderer/platform/graphics/graphics_context.h"
 #include "third_party/blink/renderer/platform/graphics/paint/drawing_recorder.h"
+#include "third_party/blink/renderer/platform/theme/classic_controls.h"
 #include "third_party/blink/renderer/platform/theme/web_theme_engine_helper.h"
 #include "third_party/blink/renderer/platform/web_test_support.h"
 #include "ui/gfx/geometry/point_conversions.h"
@@ -89,6 +90,11 @@ PartPaintingParams ButtonPartPaintingParams(const Scrollbar& scrollbar,
                                             float position,
                                             ScrollbarPart part) {
   const WebThemeEngine::State state = scrollbar.GetStateForPart(part);
+  if (HasClassicControls()) {
+    // Chrome 5: the arrows are only gray if there's nothing to scroll. 156
+    // originally: also the one for a side you can't scroll to.
+    position = scrollbar.Maximum() / 2.f;
+  }
   if (part == kBackButtonStartPart) {
     return PartPaintingParams(
         (scrollbar.Orientation() == kHorizontalScrollbar)
@@ -107,6 +113,12 @@ PartPaintingParams ButtonPartPaintingParams(const Scrollbar& scrollbar,
 }  // namespace
 
 ScrollbarTheme& ScrollbarTheme::NativeTheme() {
+  // Chrome 5: the ones that are really there and take up space.
+  if (HasClassicControls() && !OverlayScrollbarsEnabled()) {
+    DEFINE_STATIC_LOCAL(ScrollbarThemeAura, classic_theme, ());
+    return classic_theme;
+  }
+
   if (FluentScrollbarsEnabled()) {
     return ScrollbarThemeFluent::GetInstance();
   }
@@ -466,7 +478,7 @@ gfx::Size ScrollbarThemeAura::ButtonSize(const Scrollbar& scrollbar) const {
 }
 
 bool ScrollbarThemeAura::UsesSolidColorThumb() const {
-  return true;
+  return !HasClassicControls();
 }
 
 gfx::Insets ScrollbarThemeAura::SolidColorThumbInsets(

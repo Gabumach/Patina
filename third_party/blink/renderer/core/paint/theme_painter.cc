@@ -47,6 +47,7 @@
 #include "third_party/blink/renderer/platform/graphics/paint/paint_canvas.h"
 #include "third_party/blink/renderer/platform/instrumentation/use_counter.h"
 #include "third_party/blink/renderer/platform/text/writing_mode.h"
+#include "third_party/blink/renderer/platform/theme/classic_controls.h"
 #include "ui/base/ui_base_features.h"
 #include "ui/native_theme/native_theme.h"
 
@@ -200,6 +201,11 @@ bool ThemePainter::Paint(const LayoutObject& o,
       return PaintSearchFieldCancelButton(o, paint_info, r);
     }
     case AppearanceValue::kListbox:
+      if (HasClassicControls() &&
+          style.UsedColorScheme() != mojom::blink::ColorScheme::kDark) {
+        // Chrome 5: the same frame as a text field.
+        return PaintTextField(element, style, paint_info, r);
+      }
       return true;
     default:
       break;
@@ -224,8 +230,11 @@ bool ThemePainter::PaintBorderOnly(const Node* node,
       return false;
     case AppearanceValue::kMenulistButton:
     case AppearanceValue::kSearchField:
-    case AppearanceValue::kListbox:
       return true;
+    case AppearanceValue::kListbox:
+      // Chrome 5: part of Windows' picture. 156 originally: always true.
+      return !HasClassicControls() ||
+             style.UsedColorScheme() == mojom::blink::ColorScheme::kDark;
     case AppearanceValue::kButton:
     case AppearanceValue::kCheckbox:
     case AppearanceValue::kInnerSpinButton:

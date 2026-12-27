@@ -122,6 +122,7 @@
 #include "third_party/blink/renderer/platform/instrumentation/histogram.h"
 #include "third_party/blink/renderer/platform/runtime_enabled_features.h"
 #include "third_party/blink/renderer/platform/text/platform_locale.h"
+#include "third_party/blink/renderer/platform/theme/classic_controls.h"
 #include "third_party/blink/renderer/platform/theme/web_theme_engine_helper.h"
 #include "third_party/blink/renderer/platform/wtf/size_assertions.h"
 #include "ui/gfx/geometry/quad_f.h"
@@ -202,6 +203,12 @@ LayoutUnit TextFieldIntrinsicInlineSize(const HTMLInputElement& input,
   if (max_char_width > char_width)
     float_result += max_char_width - char_width;
 
+  if (HasClassicControls() && max_char_width > 0) {
+    // Chrome 5: a lot less extra width for Arial.
+    float_result = ClassicTextFieldWidth(factor, char_width,
+                                         font->PrimaryFont()->PlatformData());
+  }
+
   LayoutUnit result(ceilf(float_result));
   if (includes_decoration) {
     const auto* spin_button =
@@ -277,9 +284,11 @@ LayoutUnit FileUploadControlIntrinsicInlineSize(const HTMLInputElement& input,
   constexpr int kDefaultWidthNumChars = 34;
   constexpr UChar kCharacter = '0';
   const String character_as_string = String(base::span_from_ref(kCharacter));
-  const float min_default_label_width =
-      kDefaultWidthNumChars *
-      ComputeTextWidth(character_as_string, box.StyleRef());
+  float character_width = ComputeTextWidth(character_as_string, box.StyleRef());
+  if (HasClassicControls()) {
+    character_width = floorf(character_width);  // Chrome 5: whole pixels.
+  }
+  const float min_default_label_width = kDefaultWidthNumChars * character_width;
 
   const String label =
       input.GetLocale().QueryString(IDS_FORM_FILE_NO_FILE_LABEL);

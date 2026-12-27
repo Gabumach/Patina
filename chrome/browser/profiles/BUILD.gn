@@ -360,6 +360,7 @@ source_set("renderer_updater") {
     "//chrome/browser/content_settings",
     "//chrome/browser/content_settings:content_settings_factory",
     "//chrome/browser/signin",
+    "//chrome/browser/ui/classic_era",
     "//chrome/common:constants",
     "//components/content_settings/common:mojom",
     "//components/content_settings/core/common",

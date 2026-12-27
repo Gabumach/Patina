@@ -66,6 +66,7 @@
 #include "third_party/blink/renderer/platform/graphics/touch_action.h"
 #include "third_party/blink/renderer/platform/runtime_enabled_features.h"
 #include "third_party/blink/renderer/platform/text/writing_mode.h"
+#include "third_party/blink/renderer/platform/theme/classic_controls.h"
 #include "third_party/blink/renderer/platform/theme/web_theme_engine_helper.h"
 #include "third_party/blink/renderer/platform/web_test_support.h"
 #include "ui/base/ui_base_features.h"
@@ -492,6 +493,12 @@ bool LayoutTheme::IsControlStyled(AppearanceValue appearance,
     case AppearanceValue::kMeter:
       return builder.HasAuthorBackground() || builder.HasAuthorBorder();
 
+    case AppearanceValue::kListbox:
+      // Chrome 5: has a frame that the page can replace. 156 originally: never
+      // has one.
+      return HasClassicControls() &&
+             (builder.HasAuthorBackground() || builder.HasAuthorBorder());
+
     case AppearanceValue::kMenulist:
     case AppearanceValue::kSearchField:
     case AppearanceValue::kTextArea:
@@ -592,7 +599,15 @@ void LayoutTheme::AdjustSliderThumbSize(ComputedStyleBuilder& builder) const {
           WebThemeEngine::kPartSliderThumb)),
       builder.EffectiveZoom());
 
-  const AppearanceValue appearance = builder.EffectiveAppearance();
+  // 156 originally: just the appearance. That's also "horizontal" for a slider
+  // that only the writing mode turns. 156's thumb is square, so it didn't
+  // matter.
+  const AppearanceValue appearance =
+      builder.EffectiveAppearance() ==
+                  AppearanceValue::kSliderThumbHorizontal &&
+              !IsHorizontalWritingMode(builder.GetWritingMode())
+          ? AppearanceValue::kSliderThumbVertical
+          : builder.EffectiveAppearance();
   if (appearance == AppearanceValue::kSliderThumbHorizontal) {
     builder.SetWidth(Length::Fixed(size.width()));
     builder.SetHeight(Length::Fixed(size.height()));

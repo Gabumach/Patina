@@ -19,8 +19,10 @@
 #include "third_party/blink/renderer/core/html/media/html_media_element.h"
 #include "third_party/blink/renderer/core/html_names.h"
 #include "third_party/blink/renderer/core/keywords.h"
+#include "third_party/blink/renderer/modules/media_controls/classic_player.h"
 #include "third_party/blink/renderer/modules/media_controls/elements/media_control_elements_helper.h"
 #include "third_party/blink/renderer/modules/media_controls/elements/media_control_overflow_menu_button_element.h"
+#include "third_party/blink/renderer/modules/media_controls/elements/media_control_toggle_closed_captions_button_element.h"
 #include "third_party/blink/renderer/modules/media_controls/media_controls_impl.h"
 #include "third_party/blink/renderer/platform/keyboard_codes.h"
 #include "third_party/blink/renderer/platform/wtf/functional.h"
@@ -252,6 +254,10 @@ void MediaControlPopupMenuElement::SetPosition() {
 }
 
 Element* MediaControlPopupMenuElement::PopupAnchor() const {
+  if (IsClassicPlayer()) {
+    // The only menu they can open is the one with the captions.
+    return &GetMediaControls().ToggleClosedCaptions();
+  }
   return &GetMediaControls().OverflowButton();
 }
 

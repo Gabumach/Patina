@@ -22,10 +22,12 @@
 #include "chrome/browser/ui/tabs/tab_favicon_theming.h"
 #include "chrome/browser/ui/user_education/browser_user_education_interface.h"
 #include "chrome/browser/ui/views/dotted_icon.h"
+#include "chrome/browser/ui/views/tabs/tab/classic_audio_bars.h"
+#include "chrome/grit/theme_resources.h"
 #include "components/feature_engagement/public/feature_constants.h"
-#include "components/grit/components_scaled_resources.h"
 #include "components/performance_manager/public/user_tuning/prefs.h"
 #include "components/prefs/pref_service.h"
+#include "components/tabs/public/tab_alert.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/base/resource/resource_bundle.h"
 #include "ui/base/theme_provider.h"
@@ -95,6 +97,9 @@ TabIcon::TabIcon()
       tab_discard_animation_(this) {
   SetCanProcessEventsWithinSubtree(false);
 
+  audio_bars_ = std::make_unique<ClassicAudioBars>(
+      base::BindRepeating(&TabIcon::RepaintAudioBars, base::Unretained(this)));
+
   // Add padding to avoid clipping the attention indicator and the increased
   // discard ring radius. Padding must be symmetric on each side so that
   // elements will anchor to the center of the favicon.
@@ -126,6 +131,7 @@ void TabIcon::SetData(const tabs::TabData& data) {
   SetIcon(data.favicon, data.should_themify_favicon);
   SetNetworkState(data.network_state);
   SetCrashed(data.is_crashed);
+  audio_bars_->SetPlaying(data.alert_state == tabs::TabAlert::kAudioPlaying);
   SetDiscarded(data.should_show_discard_status);
   has_tab_data_ = true;
 
@@ -140,6 +146,12 @@ void TabIcon::SetData(const tabs::TabData& data) {
   } else if (!was_showing_load && showing_load) {
     // Loading animation transitioning from off to on. The animation painting
     // function will lazily initialize the data.
+    SchedulePaint();
+  }
+}
+
+void TabIcon::RepaintAudioBars() {
+  if (ClassicAudioBars::IsUsed()) {
     SchedulePaint();
   }
 }
@@ -245,7 +257,16 @@ void TabIcon::OnPaint(gfx::Canvas* canvas) {
   } else if (was_discard_indicator_shown_) {
     PaintDiscardRingAndIcon(canvas, GetIconToPaint(), icon_bounds);
   } else {
+    gfx::ScopedCanvas scoped_canvas(canvas);
+    const bool can_have_bars =
+        !GetShowingLoadingAnimation() && !should_display_crashed_favicon_;
+    if (can_have_bars) {
+      audio_bars_->PaintBeforeIcon(canvas, icon_bounds);
+    }
     MaybePaintFavicon(canvas, GetIconToPaint(), icon_bounds);
+    if (can_have_bars) {
+      audio_bars_->PaintAfterIcon(canvas, icon_bounds);
+    }
   }
 
   if (GetShowingLoadingAnimation()) {
@@ -355,10 +376,10 @@ gfx::ImageSkia TabIcon::GetIconToPaint() {
   CHECK(GetWidget());
   if (should_display_crashed_favicon_) {
     if (crashed_icon_.isNull()) {
-      // Lazily create a themed sad tab icon.
+      // Chrome 5: its own picture. 156 originally: IDR_CRASH_SAD_FAVICON in the
+      // theme's colors.
       ui::ResourceBundle& rb = ui::ResourceBundle::GetSharedInstance();
-      crashed_icon_ = tabs::ThemeFaviconForTab(
-          *rb.GetImageSkiaNamed(IDR_CRASH_SAD_FAVICON), *GetColorProvider());
+      crashed_icon_ = *rb.GetImageSkiaNamed(IDR_CLASSIC_SAD_FAVICON);
     }
     return crashed_icon_;
   }
@@ -588,8 +609,9 @@ void TabIcon::UpdateThemedFavicon() {
   }
 
   if (!GetNonDefaultFavicon() || should_themify_favicon_) {
-    themed_favicon_ = tabs::ThemeFaviconForTab(
-        favicon_.Rasterize(GetColorProvider()), *GetColorProvider());
+    // Chrome 5: icons are drawn as they are. 156 originally: a globe in the
+    // color of the toolbar's icons, where the frame is dark.
+    themed_favicon_ = gfx::ImageSkia();
   } else if (is_monochrome_favicon_) {
     themed_favicon_ = tabs::ThemeMonochromeFaviconForTab(
         favicon_.Rasterize(GetColorProvider()), *GetColorProvider(),

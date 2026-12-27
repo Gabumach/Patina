@@ -40,6 +40,7 @@ class MediaControlsResourceLoader
   static String GetMediaInterstitialsStyleSheet();
 
   String GetUAStyleSheet() override;
+  String GetClassicAudioStyleSheet() override;
 
   MediaControlsResourceLoader();
 

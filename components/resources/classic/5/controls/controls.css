@@ -1,0 +1,159 @@
+/* Copyright 2009 The Chromium Authors
+   Use of this source code is governed by a BSD-style license that can be
+   found in the LICENSE file. */
+
+/* Form controls like Chrome 5's. Added to html.css: what the browser says about every
+   page's look, before the page says anything itself. From WebKit's html.css and
+   themeWin.css.
+
+   Buttons, frames, arrows and so on aren't in here. Those are pictures that Windows
+   draws, see chrome/browser/ui/classic_era/windows_controls.cc. This is only for the
+   colors and sizes around them.
+
+   light-dark(): the second color is for pages that asked for dark controls. Those keep
+   156's, because Windows only has light ones.
+   -internal-auto-base(): the second one is for "appearance: base-select". */
+
+@namespace "http://www.w3.org/1999/xhtml";
+
+/* The space around controls: 2 pixels, but none if the page says how big the control is.
+   2.001 is the sign for that rule, see AdjustClassicMargins() in style_adjuster.cc. */
+input:not([type="checkbox" i], [type="radio" i], [type="image" i], [type="hidden" i],
+    [type="range" i]),
+textarea,
+select,
+button {
+  margin: -internal-auto-base(2.001px, revert-rule);
+}
+
+/* Only for buttons with a color of their own. Windows doesn't draw those. */
+input[type="button" i],
+input[type="submit" i],
+input[type="reset" i],
+input[type="file" i]::-webkit-file-upload-button,
+button {
+  border-color: -internal-auto-base(light-dark(#f0f0f0, #858585), revert-rule);
+  padding-block: -internal-auto-base(1px 0, revert-rule);
+}
+
+input[type="button" i]:disabled,
+input[type="submit" i]:disabled,
+input[type="reset" i]:disabled,
+input[type="file" i]:disabled::-webkit-file-upload-button,
+button:disabled {
+  color: -internal-auto-base(light-dark(#838383, #aaa), revert-rule);
+}
+
+/* Text is one pixel lower and to the left. */
+input:is(:not([type]), [type="email" i], [type="number" i], [type="password" i],
+    [type="search" i], [type="tel" i], [type="text" i], [type="url" i], [type="date" i],
+    [type="datetime-local" i], [type="month" i], [type="time" i], [type="week" i]) {
+  padding-block: -internal-auto-base(2px 1px, revert-rule);
+  padding-inline: -internal-auto-base(1px, revert-rule);
+}
+
+textarea {
+  line-height: 1.2;
+}
+
+input:is(:not([type]), [type="email" i], [type="password" i],
+    [type="search" i], [type="tel" i], [type="text" i], [type="url" i], [type="date" i],
+    [type="datetime-local" i], [type="month" i], [type="time" i], [type="week" i]):disabled,
+textarea:disabled {
+  color: light-dark(#545454, #aaa);
+  background-color: light-dark(#ebebe4, #3b3b3b);
+}
+
+/* The black border is also only for lists with a color. */
+select:not(:-internal-list-box) {
+  border-color: -internal-auto-base(light-dark(black, #858585), revert-rule);
+  padding: -internal-auto-base(1px 2px 0 0, revert-rule);
+}
+
+select:not(:-internal-list-box):not([multiple]):disabled {
+  opacity: 1;
+  color: light-dark(#6d6d6d, #aaa);
+}
+
+select:-internal-list-box {
+  border-radius: 0;
+}
+
+select:-internal-list-box option {
+  padding-inline: -internal-auto-base(2px 0, revert-rule);
+}
+
+/* The x in search fields: always there if there's text. */
+input[type="search" i] {
+  padding-inline: 3px 1px;
+}
+
+input[type="search" i]::-webkit-search-cancel-button {
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  margin-inline: 1px 2px;
+  opacity: 1;
+  background: url(search_cancel.png) center / contain no-repeat;
+}
+
+input[type="search" i]::-webkit-search-cancel-button:active {
+  background-image: url(search_cancel_pressed.png);
+}
+
+/* What's chosen in a list that doesn't have the focus. */
+select:-internal-list-box:not(:focus) option:checked,
+select:-internal-list-box:not(:focus) option:checked:enabled:hover,
+select:-internal-list-box:not(:focus) option:checked:enabled:active {
+  color: -internal-auto-base(light-dark(white, white), revert-rule);
+  background-color: -internal-auto-base(light-dark(#6d6d6d, #545454), revert-rule);
+}
+
+/* <meter>, without the round corners. */
+meter::-webkit-meter-bar:-internal-shadow-host-has-non-auto-appearance {
+  grid-row: 1 / -1;
+  background: linear-gradient(to bottom, #ddd, #eee 20%, #ccc 45%, #ccc 55%, #ddd);
+  border: none;
+  border-radius: 0;
+}
+
+meter::-webkit-meter-optimum-value:-internal-shadow-host-has-non-auto-appearance {
+  background: linear-gradient(to bottom, #ad7, #cea 20%, #7a3 45%, #7a3 55%, #ad7);
+}
+
+meter::-webkit-meter-suboptimum-value:-internal-shadow-host-has-non-auto-appearance {
+  background: linear-gradient(to bottom, #fe7, #ffc 20%, #db3 45%, #db3 55%, #fe7);
+}
+
+meter::-webkit-meter-even-less-good-value:-internal-shadow-host-has-non-auto-appearance {
+  background: linear-gradient(to bottom, #f77, #fcc 20%, #d44 45%, #d44 55%, #f77);
+}
+
+/* Chrome 5 didn't know number fields yet: just text, white even if it's disabled. */
+input[type="number" i]:disabled {
+  background-color: light-dark(white, #3b3b3b);
+}
+
+/* The ring around what has the focus. Where Windows draws the button there's none, see
+   style_adjuster.cc: that only looks for "auto". */
+:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+input:is([type="checkbox" i], [type="radio" i]):focus-visible {
+  outline: 2px solid rgb(229 151 0 / 50%);
+  outline-offset: -1px;
+}
+
+input:is([type="button" i], [type="submit" i], [type="reset" i]):focus-visible,
+input[type="file" i]:focus-visible::-webkit-file-upload-button,
+button:focus-visible {
+  outline: 2px auto rgb(229 151 0 / 50%);
+  outline-offset: 0;
+}
+
+html:focus-visible,
+body:focus-visible,
+input[type="file" i]:focus-visible {
+  outline: none;
+}

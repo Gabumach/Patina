@@ -10,6 +10,7 @@
 #include "skia/ext/platform_canvas.h"
 #include "third_party/blink/public/platform/web_theme_engine.h"
 #include "third_party/blink/renderer/platform/graphics/scrollbar_theme_settings.h"
+#include "third_party/blink/renderer/platform/theme/classic_controls.h"
 #include "third_party/blink/renderer/platform/theme/web_theme_engine_conversions.h"
 #include "third_party/blink/renderer/platform/web_test_support.h"
 #include "third_party/blink/renderer/platform/wtf/casting.h"
@@ -189,6 +190,9 @@ WebThemeEngineDefault::WebThemeEngineDefault() = default;
 WebThemeEngineDefault::~WebThemeEngineDefault() = default;
 
 gfx::Size WebThemeEngineDefault::GetSize(WebThemeEngine::Part part) {
+  if (const gfx::Size size = ClassicControlSize(part); !size.IsEmpty()) {
+    return size;
+  }
   ui::NativeTheme::ExtraParams extra;
   ui::NativeTheme::Part native_theme_part = NativeThemePart(part);
   return ui::NativeTheme::GetInstanceForWeb()->GetPartSize(
@@ -206,6 +210,11 @@ void WebThemeEngineDefault::Paint(
     mojom::blink::PreferredContrast contrast,
     const ui::ColorProvider* color_provider,
     const std::optional<SkColor>& accent_color) {
+  // Chrome 5: like Windows draws them.
+  if (PaintClassicControl(canvas, part, state, rect, extra_params,
+                          forced_colors, color_scheme)) {
+    return;
+  }
   ui::NativeTheme::ExtraParams native_theme_extra_params =
       GetNativeThemeExtraParams(part, state, extra_params);
   ui::NativeTheme::GetInstanceForWeb()->Paint(
@@ -253,8 +262,9 @@ void WebThemeEngineDefault::GetOverlayScrollbarStyle(ScrollbarStyle* style) {
 }
 
 bool WebThemeEngineDefault::SupportsNinePatch(Part part) const {
-  return ui::NativeTheme::GetInstanceForWeb()->SupportsNinePatch(
-      NativeThemePart(part));
+  return !HasClassicControls() &&
+         ui::NativeTheme::GetInstanceForWeb()->SupportsNinePatch(
+             NativeThemePart(part));
 }
 
 gfx::Size WebThemeEngineDefault::NinePatchCanvasSize(Part part) const {

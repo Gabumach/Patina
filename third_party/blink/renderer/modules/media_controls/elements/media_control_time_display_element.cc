@@ -5,6 +5,7 @@
 #include "third_party/blink/renderer/modules/media_controls/elements/media_control_time_display_element.h"
 
 #include "third_party/blink/renderer/core/keywords.h"
+#include "third_party/blink/renderer/modules/media_controls/classic_player.h"
 #include "third_party/blink/renderer/modules/media_controls/elements/media_control_elements_helper.h"
 #include "third_party/blink/renderer/modules/media_controls/media_controls_impl.h"
 #include "third_party/blink/renderer/modules/media_controls/media_controls_shared_helper.h"
@@ -33,7 +34,8 @@ MediaControlTimeDisplayElement::MediaControlTimeDisplayElement(
 }
 
 void MediaControlTimeDisplayElement::SetCurrentValue(double time) {
-  if (current_value_ == time) {
+  // An old time can also change because the length does.
+  if (current_value_ == time && !IsClassicPlayer()) {
     return;
   }
   current_value_ = time;
@@ -58,6 +60,9 @@ int MediaControlTimeDisplayElement::EstimateElementWidth() const {
 }
 
 String MediaControlTimeDisplayElement::FormatTime() const {
+  if (IsClassicPlayer()) {
+    return ClassicFormatTime(CurrentValue(), MediaElement().duration());
+  }
   return MediaControlsSharedHelpers::FormatTime(CurrentValue());
 }
 

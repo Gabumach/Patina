@@ -78,8 +78,47 @@ interface ChromeOSListener {
   MergeSessionComplete();
 };
 
+// The era's look of <audio controls> and <video controls>, see
+// chrome/browser/ui/classic_era/classic_player.h.
+struct ClassicPlayer {
+  string css;
+  int32 audio_height;
+  int32 time_format;
+  int32 time_min_width;
+  bool hides_under_still_mouse;
+};
+
+// A picture of a button, checkbox and so on.
+struct ClassicControl {
+  string name;
+  int32 width;
+  int32 height;
+  // Blue, green, red and alpha of every pixel, with alpha multiplied in.
+  array<uint8> pixels;
+  // The parts at the edges that aren't stretched.
+  int32 left;
+  int32 top;
+  int32 right;
+  int32 bottom;
+};
+
+// The era's look of everything that a page can use without drawing it itself,
+// see chrome/browser/ui/classic_era/classic_controls.h.
+struct ClassicControls {
+  string css;
+  array<ClassicControl> pictures;
+  int32 scrollbar_size;
+  bool text_field_whole_pixels;
+};
+
 // Configures the renderer.
 interface RendererConfiguration {
+  // When the process starts, and again when the era's files change.
+  SetClassicPlayer(ClassicPlayer player);
+  SetClassicControls(ClassicControls controls);
+  // If window.print() shows a preview, or Windows' print dialog.
+  SetPrintPreview(bool enabled);
+
   // Configures the renderer with settings that won't change.
   // The |chromeos_listener| is only passed on Chrome OS when
   // the merge session is still running - otherwise not set.

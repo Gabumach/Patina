@@ -157,7 +157,8 @@ void PaintedScrollbarLayerImpl::AppendThumbQuads(
   // If Fluent scrollbars are enabled but there is no `thumb_color_`, that means
   // that the scrollbar's bounds or thumb have no dimensions so we can exit
   // early.
-  if (IsFluentScrollbarEnabled()) {
+  // Chrome 5: unless it's a picture. 156 originally: never one here.
+  if (IsFluentScrollbarEnabled() && !thumb_ui_resource_id_) {
     return;
   }
 

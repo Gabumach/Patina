@@ -32,6 +32,7 @@
 #include "third_party/blink/renderer/core/page/chrome_client.h"
 #include "third_party/blink/renderer/core/page/page.h"
 #include "third_party/blink/renderer/core/scroll/scrollbar_theme.h"
+#include "third_party/blink/renderer/platform/theme/classic_controls.h"
 
 namespace blink {
 
@@ -172,6 +173,12 @@ float GetAvgCharWidth(const ComputedStyle& style) {
   const Font* font = style.GetFont();
   const SimpleFontData* primary_font = font->PrimaryFont();
   if (primary_font && HasValidAvgCharWidth(*font)) {
+    if (HasClassicControls()) {
+      if (const float average =
+              ClassicAverageCharacterWidth(primary_font->PlatformData())) {
+        return average;
+      }
+    }
     const float width = primary_font->AvgCharWidth();
     // We apply roundf() only if the fractional part of |width| is >= 0.5
     // because:
