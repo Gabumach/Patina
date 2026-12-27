@@ -47,6 +47,13 @@ bool IsFirstRunEligibleProfile(Profile* profile) {
 }
 
 bool IsFirstRunEligibleProcess() {
+  // 156 originally: a welcome screen with music that wants you to sign in. Old
+  // Chromes just opened. --force-first-run still shows it.
+  if (!base::CommandLine::ForCurrentProcess()->HasSwitch(
+          switches::kForceFirstRun)) {
+    return false;
+  }
+
   if (!first_run::IsChromeFirstRun()) {
     return false;
   }

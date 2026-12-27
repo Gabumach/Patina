@@ -1,0 +1,15 @@
+# Google keys that are built into the browser. Without them Translate is gray
+# and you can't sign in for sync.
+#
+# Copy this to google_keys.gni (same folder), fill it in between the quotes and
+# build. git ignores the copy, so your keys never get into a commit. But they
+# are in every browser you build with it and give to others.
+#
+# How to get your own: https://www.chromium.org/developers/how-tos/api-keys/
+
+# Translate, spelling suggestions from Google and so on.
+google_api_key = ""
+
+# Signing in and sync. Both or none.
+google_default_client_id = ""
+google_default_client_secret = ""
