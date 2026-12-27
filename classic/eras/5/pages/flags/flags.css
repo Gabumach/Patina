@@ -1,0 +1,149 @@
+/* Copyright (c) 2012 The Chromium Authors. All rights reserved.
+ * Use of this source code is governed by a BSD-style license that can be
+ * found in the LICENSE file. */
+
+body {
+  font-family: Arial, sans-serif;
+  font-size: 84%;
+  margin: 10px;
+  min-width: 47em;
+  padding-bottom: 65px;
+}
+
+a {
+  color: blue;
+  font-size: 103%;
+}
+
+#header {
+  box-sizing: border-box;
+  margin-bottom: 1.05em;
+  /* 67px is the height of the header's background image. */
+  min-height: 67px;
+  overflow: hidden;
+  padding-bottom: 20px;
+  padding-top: 20px;
+  position: relative;
+}
+
+#header h1 {
+  background: url(logo.png) 0 20px no-repeat;
+  display: inline;
+  margin: 0;
+  padding-bottom: 43px;
+  padding-left: 75px;
+  padding-top: 40px;
+}
+
+h1 {
+  font-size: 156%;
+  font-weight: bold;
+}
+
+#blurb-container {
+  font-size: 120%;
+  padding-bottom: 1.5em;
+}
+
+#blurb-warning {
+  color: red;
+  font-weight: bold;
+}
+
+.content {
+  font-size: 88%;
+  margin-top: 5px;
+}
+
+.section-header {
+  align-items: center;
+  background: rgb(235, 239, 249);
+  border-top: 1px solid rgb(181, 199, 222);
+  display: flex;
+  font-size: 99%;
+  justify-content: space-between;
+  padding: 3px 5px 2px;
+}
+
+.section-header-title {
+  font-weight: bold;
+}
+
+#tools > * {
+  font: inherit;
+}
+
+/* Disabled and unsupported experiments display grey text on a grey background.
+   The title, however, should remain legible. */
+.experiment-unsupported > td,
+.experiment-disabled > td {
+  background: #F0F0F0;
+  color: #A0A0A0;
+}
+
+.experiment-name {
+  color: #000;
+  font-weight: bold;
+}
+
+.experiment {
+  border-bottom: 1px solid #cdcdcd;
+}
+
+.experiment table {
+  border-spacing: 0;
+  width: 100%;
+}
+
+.experiment td {
+  padding: 5px 2px 4px;
+  vertical-align: top;
+}
+
+/* The one in the address: chrome://flags/#name. */
+.experiment-found td {
+  background: #FFFFCC;
+}
+
+.experiment-text,
+.experiment-actions {
+  padding-left: 5px;
+}
+
+.experiment-actions {
+  margin-bottom: 0.2em;
+  margin-top: 0.2em;
+}
+
+.experiment-field {
+  box-sizing: border-box;
+  max-width: 100%;
+  width: 40em;
+}
+
+.no-experiments {
+  font-size: 1.2em;
+  margin: 6em 0 0;
+  text-align: center;
+}
+
+.needs-restart {
+  /* 156: Chrome 11 had it below the list. That is a long way down now. */
+  background: #FFF;
+  border-top: 1px solid rgb(181, 199, 222);
+  bottom: 0;
+  /* If you change these, update body's padding-bottom. */
+  height: 30px;
+  left: 0;
+  padding: 15px 0 25px 15px;
+  position: fixed;
+  width: 100%;
+}
+
+button {
+  font-size: 104%;
+}
+
+[hidden] {
+  display: none !important;
+}

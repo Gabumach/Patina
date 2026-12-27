@@ -1,0 +1,20 @@
+# Copyright 2026 The Chromium Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+source_set("classic_theme") {
+  public = [ "classic_theme_css.h" ]
+  sources = [ "classic_theme_css.cc" ]
+  deps = [
+    "//base",
+    "//chrome/app/theme:theme_resources",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/themes",
+    "//chrome/common/extensions",
+    "//components/bookmarks/common",
+    "//components/prefs",
+    "//extensions/browser",
+    "//extensions/common",
+    "//ui/base",
+  ]
+}

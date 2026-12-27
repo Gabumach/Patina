@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html i18n-values="
+  dir:textdirection;
+  bookmarkbarattached:bookmarkbarattached;
+  hasattribution:hasattribution;
+  anim:anim;
+  syncispresent:syncispresent">
+
+<meta charset="utf-8">
+<title i18n-content="title"></title>
+<!-- 156: Chrome 5's C++ wrote `var templateData = {...}` in here. 156 serves
+     the strings as strings.js, which fills loadTimeData: catch them there. -->
+<script>
+  var loadTimeData = {set data(value) { window.templateData = value; }};
+</script>
+<script src="strings.js"></script>
+<script>
+// 156: three messages the page answers by itself instead of asking the C++.
+// This has to come before the page's first chrome.send() below.
+(function() {
+  var realSend = chrome.send;
+  var saved = localStorage.getItem('shown_sections');
+  if (saved) {
+    templateData['shown_sections'] = Number(saved);
+  }
+  chrome.send = function(name, args) {
+    switch (name) {
+      case 'setShownSections':  // Thumbnail view, list view, hidden parts.
+        localStorage.setItem('shown_sections', String(args[0]));
+        return;
+      case 'stopPromoLineMessage':  // The x on the yellow line.
+        localStorage.setItem('promo_closed', '1');
+        return;
+      case 'getTips':
+        // Chrome 5 got its tips from a Google server that is long gone. These
+        // are stand-ins; each new tab shows the next one.
+        var all = [
+          'Tip: Type a search into the address bar and press Enter to search the web.',
+          'Tip: Drag a tab out of the window to open it in a new window.',
+          'Tip: Press <b>Ctrl+Shift+T</b> to reopen the last tab you closed.',
+          'Tip: Press <b>Ctrl+Shift+N</b> to open an incognito window.',
+          'Tip: Drag a link onto the tab strip to open it in a new tab.',
+          'Tip: Press <b>Ctrl+L</b> to jump to the address bar.',
+          'Tip: Press <b>Ctrl+D</b> to bookmark the current page.'
+        ];
+        var i = Number(localStorage.getItem('tip') || 0) % all.length;
+        localStorage.setItem('tip', String(i + 1));
+        window.tips([{tip_html_text: all[i]}]);
+        return;
+    }
+    realSend.call(chrome, name, args || []);
+  };
+})();
+</script>
+<script>
+// Logging info for benchmarking purposes.
+var log = [];
+function logEvent(name, shouldLogTime) {
+  if (shouldLogTime) {
+    chrome.send('logEventTime', [name]);
+  }
+  log.push([name, Date.now()]);
+}
+logEvent('Tab.NewTabScriptStart', true);
+
+var global = this;
+
+/**
+ * Registers a callback function so that if the backend calls it too early it
+ * will get delayed until DOMContentLoaded is fired.
+ * @param {string} name The name of the global function that the backend calls.
+ */
+function registerCallback(name) {
+  var f = function(var_args) {
+    var args = Array.prototype.slice.call(arguments);
+    // If we still have the temporary function we delay until the dom is ready.
+    if (global[name] == f) {
+      logEvent(name + ' is not yet ready. Waiting for DOMContentLoaded');
+      document.addEventListener('DOMContentLoaded', function() {
+        logEvent('Calling the new ' + name);
+        global[name].apply(null, args);
+      });
+    }
+  };
+  global[name] = f;
+}
+
+registerCallback('onShownSections');
+registerCallback('mostVisitedPages');
+registerCallback('recentlyClosedTabs');
+registerCallback('syncMessageChanged');
+registerCallback('tips');
+registerCallback('onHomePageSet');
+
+// 156: these three were above the registerCallback lines; tips need them first.
+chrome.send('getMostVisited');
+chrome.send('getRecentlyClosedTabs');
+chrome.send('getTips');
+
+</script>
+<link rel="stylesheet" href="new_new_tab.css">
+<script>
+
+/**
+ * Bitmask for the different UI sections.
+ * This matches the Section enum in ../dom_ui/shown_sections_handler.h
+ * @enum {number}
+ */
+var Section = {
+  THUMB: 1,
+  LIST: 2,
+  RECENT: 4,
+  TIPS: 8,
+  SYNC: 16
+};
+
+var shownSections = templateData['shown_sections'];
+
+function $(id) {
+  return document.getElementById(id);
+}
+
+// 156: chrome://theme/css/newtab.css is gone. The first file is what the theme
+// has, the second one uses it.
+document.write('<link id="themevars" rel="stylesheet" ' +
+               'href="chrome://theme/css/classic_theme.css">');
+document.write('<link id="themecss" rel="stylesheet" ' +
+               'href="newtab_theme_default.css">');
+
+function useSmallGrid() {
+  return window.innerWidth <= 920;
+}
+
+function isRtl() {
+  return templateData['textdirection'] == 'rtl';
+}
+
+// Keep track of the last small state so we can ensure that we are using the
+// right mode. This is a workaround for http://crbug.com/25329
+var wasSmallGrid;
+
+function getMostVisitedLayoutRects() {
+  var small = useSmallGrid();
+  wasSmallGrid = small;
+
+  var cols = 4;
+  var rows = 2;
+  var marginWidth = 10;
+  var marginHeight = 7;
+  var borderWidth = 4;
+  var thumbWidth = small ? 150 : 207;
+  var thumbHeight = small ? 93 : 129;
+  var w = thumbWidth + 2 * borderWidth + 2 * marginWidth;
+  var h = thumbHeight + 40 + 2 * marginHeight;
+  var sumWidth = cols * w  - 2 * marginWidth;
+  // Since the list mode does not have a toolbar move it down a little to add
+  // some spacing at the top.
+  var LIST_TOP_SPACING = 22;
+
+  if (shownSections & Section.LIST) {
+    h = 34;
+    rows = 8;
+    cols = 1;
+  }
+
+  var rtl = isRtl();
+  var rects = [];
+
+  if (shownSections & Section.THUMB || shownSections & Section.LIST) {
+    for (var i = 0; i < rows * cols; i++) {
+      var row, col, left, top;
+      if (shownSections & Section.THUMB) {
+        row = Math.floor(i / cols);
+        col = i % cols;
+      } else {
+        col = Math.floor(i / rows);
+        row = i % rows;
+      }
+
+      if (shownSections & Section.THUMB) {
+        left = rtl ? sumWidth - col * w - thumbWidth - 2 * borderWidth :
+            col * w;
+      } else {
+        left = rtl ? sumWidth - col * w - w + 2 * marginWidth : col * w;
+      }
+      top = row * h;
+
+      if (shownSections & Section.LIST) {
+        top += LIST_TOP_SPACING;
+      }
+
+      rects[i] = {left: left, top: top};
+    }
+  }
+  return rects;
+}
+
+function applyMostVisitedRects() {
+  var isList = shownSections & Section.LIST;
+  if (shownSections & Section.THUMB || isList) {
+    var rects = getMostVisitedLayoutRects();
+    var rtlList = isRtl() && isList;
+    var children = $('most-visited').children;
+    for (var i = 0; i < 8; i++) {
+      var t = children[i];
+      t.style.left = rtlList ? '' : rects[i].left + 'px';
+      t.style.top = rects[i].top + 'px';
+      t.style.right = '';
+      var innerStyle = t.firstElementChild.style;
+      innerStyle.left = innerStyle.top = '';
+    }
+  }
+}
+
+function updateSimpleSection(id, section) {
+  $(id).style.display = shownSections & section ? '' : 'none';
+}
+
+</script>
+</head>
+<body class="loading"
+      i18n-values=".style.fontFamily:fontfamily;.style.fontSize:fontsize">
+
+<div id="container">
+<div id="main">
+
+  <div id="view-toolbar"
+      ><input type=checkbox id="thumb-checkbox" checked
+              i18n-values="title:showhidethumbnailtooltip"
+      ><input type=checkbox id="list-checkbox"
+              i18n-values="title:showhidelisttooltip"
+      ><input type="button" id="option-button"
+              i18n-values="title:pagedisplaytooltip"></div>
+
+  <div id="option-menu" class="window-menu">
+    <div command="hide" section="THUMB" i18n-content="mostvisited"></div>
+    <div command="hide" section="RECENT" i18n-content="recentlyclosed"></div>
+    <div command="hide" section="TIPS" i18n-content="tips"></div>
+    <hr>
+    <div command="clear-all-blacklisted"
+         i18n-content="restorethumbnails"></div>
+  </div>
+
+  <script>
+    $('thumb-checkbox').checked = shownSections & Section.THUMB;
+    $('list-checkbox').checked = shownSections & Section.LIST;
+  </script>
+
+  <div id="notification">
+    <span>&nbsp;</span>
+    <span class="link"><span class="link-color"></span></span>
+  </div>
+
+  <div id="most-visited">
+    <a class="thumbnail-container filler" tabindex="1" id="t0">
+      <div class="edit-mode-border">
+        <div class="edit-bar">
+          <div class="pin"></div>
+          <div class="spacer"></div>
+          <div class="remove"></div>
+        </div>
+        <span class="thumbnail-wrapper">
+          <span class="thumbnail"></span>
+        </span>
+      </div>
+      <div class="title">
+        <div></div>
+      </div>
+    </a>
+  </div>
+
+  <script>
+    (function() {
+      var el = $('most-visited');
+      if (shownSections & Section.LIST) {
+        el.className += ' list';
+      } else if (!(shownSections & Section.THUMB)) {
+        el.className += ' collapsed';
+      }
+
+      for (var i = 1; i < 8; i++) {
+        el.appendChild(el.firstElementChild.cloneNode(true)).id = 't' + i;
+      }
+
+      applyMostVisitedRects();
+    })();
+  </script>
+
+  <div id="recently-closed">
+    <h2 i18n-content="recentlyclosed"></h2>
+    <span class="nav">
+      <a href="chrome://history/" class="item"
+          i18n-content="viewfullhistory"></a>
+    </span>
+  </div>
+  <script>updateSimpleSection('recently-closed', Section.RECENT);</script>
+
+  <div id="sync-status">
+    <h2></h2>
+    <span></span>
+  </div>
+
+  <div id="tip-line"></div>
+  <script>updateSimpleSection('tip-line', Section.TIPS);</script>
+
+  <div id="attribution" class="attribution">
+    <div i18n-content="attributionintro"></div>
+    <img id="attribution-img">
+  </div>
+
+</div> <!-- main -->
+
+<div id="footer">
+  <div id="promo-line">
+    <span id="promo-new" i18n-content="promonew"></span>
+    <span id="promo-message" i18n-values=".innerHTML:promomessage"></span>
+    <button class="link" id="promo-close"></button>
+  </div>
+  <script>
+    if (localStorage.getItem('promo_closed')) {
+      $('promo-line').className = 'hide-promo-line';
+    }
+  </script>
+  <div id="bottom-right-promo">
+    <a i18n-values="href:extensionslink">
+      <img id="promo-image" src="images/ntp_extensions_promo.png">
+    </a>
+  </div>
+</div>
+
+</div>  <!-- container -->
+
+<div class="window-menu" id="window-tooltip"></div>
+
+</body>
+<script src="i18n_template.js"></script>
+<!-- 156: Chrome 5's C++ added this call; it puts the texts into the page. -->
+<script>i18nTemplate.process(document, templateData);</script>
+<script src="local_strings.js"></script>
+<script src="new_new_tab.js"></script>
+</html>

@@ -8,6 +8,7 @@
 
 #include "base/i18n/rtl.h"
 #include "base/values.h"
+#include "components/classic_error_pages/error_pages.h"
 #include "components/grit/components_resources.h"
 #include "components/prefs/pref_service.h"
 #include "components/safe_browsing/core/common/safe_browsing_prefs.h"
@@ -76,9 +77,23 @@ std::string SecurityInterstitialPage::GetHTMLContents() {
   PopulateInterstitialStrings(load_time_data);
   webui::SetLoadTimeDataDefaults(controller()->GetApplicationLocale(),
                                  &load_time_data);
+
+  // Chrome 5: the era's own page. Not for pages that aren't 156's usual one,
+  // those are for Android.
+  const int template_id = GetHTMLTemplateId();
+  if (template_id == IDR_SECURITY_INTERSTITIAL_HTML ||
+      template_id == IDR_SECURITY_INTERSTITIAL_WITHOUT_PROMO_HTML) {
+    const std::string page =
+        classic::WarningPage(GetFormattedHostName(), load_time_data);
+    if (!page.empty()) {
+      return webui::GetLocalizedHtml(page, load_time_data);
+    }
+  }
+
+  // 156 originally: only this.
   std::string html =
       ui::ResourceBundle::GetSharedInstance().LoadDataResourceString(
-          GetHTMLTemplateId());
+          template_id);
 
   webui::AppendWebUiCssTextDefaults(&html);
   return webui::GetLocalizedHtml(html, load_time_data);

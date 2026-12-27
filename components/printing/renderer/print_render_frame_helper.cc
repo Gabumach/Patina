@@ -1159,6 +1159,13 @@ PrintRenderFrameHelper::PrintRenderFrameHelper(
 
 PrintRenderFrameHelper::~PrintRenderFrameHelper() = default;
 
+#if BUILDFLAG(ENABLE_PRINT_PREVIEW)
+// static
+void PrintRenderFrameHelper::SetPreviewEnabled(bool enabled) {
+  g_is_preview_enabled = enabled;
+}
+#endif
+
 const mojo::AssociatedRemote<mojom::PrintManagerHost>&
 PrintRenderFrameHelper::GetPrintManagerHost() {
   // We should not make calls back to the host while handling PrintWithParams().

@@ -59,7 +59,9 @@ export class PdfViewerPrintElement extends PdfViewerBaseElement {
   }
 
   getBackgroundColor() {
-    return PRINT_PREVIEW_BACKGROUND_COLOR;
+    // The print window in classic/eras has a gray of its own.
+    const page = window.parent as Window & {classicViewerBackground?: number};
+    return page.classicViewerBackground || PRINT_PREVIEW_BACKGROUND_COLOR;
   }
 
   private getStreamUrl_(): TrustedScriptURL {
@@ -151,7 +153,7 @@ export class PdfViewerPrintElement extends PdfViewerBaseElement {
   private setBackgroundColorForPrintPreview_() {
     this.pluginController_.setBackgroundColor(
         this.dark_ ? PRINT_PREVIEW_DARK_BACKGROUND_COLOR :
-                     PRINT_PREVIEW_BACKGROUND_COLOR);
+                     this.getBackgroundColor());
   }
 
   updateUiForViewportChange() {

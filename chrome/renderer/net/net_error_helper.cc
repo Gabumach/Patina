@@ -5,6 +5,7 @@
 #include "chrome/renderer/net/net_error_helper.h"
 
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -226,6 +227,25 @@ LocalizedError::PageState NetErrorHelper::GenerateLocalizedErrorPage(
         IsExtensionExtendedErrorCode(error.extended_reason()),
         &error_page_params_);
   }
+
+  // Chrome 5: the browser sent the era's own page along. 156 originally: only
+  // the line with LoadDataResourceString.
+  if (std::optional<base::Value> page =
+          error_page_params_.Extract("classicPage")) {
+    page_state.strings.Set("classicUrl", error.url().spec());
+    page_state.strings.Set("classicHost", error.url().GetHost());
+    page_state.strings.Set("classicNumber", error.reason());
+    page_state.strings.Set(
+        "classicHttp", error.domain() == error_page::Error::kHttpErrorDomain);
+    if (const std::string* product =
+            error_page_params_.FindString("classicProduct")) {
+      page_state.strings.Set("classicProduct", *product);
+    }
+    *error_html =
+        webui::GetLocalizedHtml(page->GetString(), page_state.strings);
+    return page_state;
+  }
+
   std::string template_html =
       ui::ResourceBundle::GetSharedInstance().LoadDataResourceString(
           resource_id);

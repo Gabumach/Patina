@@ -42,6 +42,8 @@
 #include "chrome/browser/ui/singleton_tabs.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/user_education/show_promo_in_page.h"
+#include "chrome/browser/ui/views/classic_about_box.h"
+#include "chrome/browser/ui/views/classic_options/options_window.h"
 #include "chrome/browser/ui/webui/bookmarks/bookmarks_ui.h"
 #include "chrome/browser/ui/webui/settings/site_settings_helper.h"
 #include "chrome/browser/ui/window_feature_controller/window_feature_controller.h"
@@ -72,6 +74,8 @@
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/page_transition_types.h"
 #include "ui/base/window_open_disposition.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "url/url_util.h"
 
 #if BUILDFLAG(IS_CHROMEOS)
@@ -468,6 +472,11 @@ bool IsTrustedPopupWindowWithScheme(const BrowserWindowInterface* browser,
 }
 
 void ShowSettings(BrowserWindowInterface* browser) {
+#if defined(TOOLKIT_VIEWS)
+  if (classic_options::ShowWindow(browser)) {  // Chrome 5
+    return;
+  }
+#endif
   ShowSettingsSubPage(browser, std::string());
 }
 
@@ -624,6 +633,12 @@ void ShowImportDialog(BrowserWindowInterface* browser) {
 
 void ShowAboutChrome(BrowserWindowInterface* browser) {
   base::RecordAction(UserMetricsAction("AboutChrome"));
+#if defined(TOOLKIT_VIEWS)
+  if (classic::Numbers().about_is_window) {
+    ShowClassicAboutBox(browser);
+    return;
+  }
+#endif
   ShowSingletonTabIgnorePathOverwriteNTP(browser, GURL(kChromeUIHelpURL));
 }
 

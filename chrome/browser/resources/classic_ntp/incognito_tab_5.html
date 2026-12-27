@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<!-- Chrome 5's incognito new tab page. -->
+<html dir="$i18n{textdirection}"
+      hascustombackground="$i18n{hasCustomBackground}"
+      lang="$i18n{language}">
+<head>
+<meta charset="utf-8">
+<title>$i18n{title}</title>
+<style>
+body {
+  margin: 10px 8px 10px 8px;
+}
+html[dir="ltr"] .icon {
+  float: right;
+  margin: 0 6px 0 3px;
+  transform: scale(-1, 1);
+}
+html[dir="rtl"] .icon {
+  float: left;
+  margin: 0 3px 0 6px;
+}
+.content {
+  border-radius: 5px 5px;
+  background-color: #eee;
+  color: black;
+  padding: 10px 10px 10px 10px;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+  margin-top: 66px;
+}
+.extensionsmessage {
+  color: black;
+  padding: 10px 10px 10px 10px;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+  margin-top: 5px;
+}
+.extensionicon {
+  float: left;
+  margin: 10px 5px 0 0;
+  width: 30px;
+}
+</style>
+<!-- The background, or a theme's picture. -->
+<link id="incognitothemecss" rel="stylesheet" href="chrome://theme/css/incognito_tab_theme.css">
+<script>
+document.querySelector('#incognitothemecss').href =
+    'chrome://theme/css/incognito_tab_theme.css?' + Date.now();
+</script>
+</head>
+<!-- Chrome 5's font for its own pages (IDS_WEB_FONT_FAMILY). -->
+<body style="font-family:Arial;font-size:13px;line-height:16px">
+<div class="content">
+  <img src="images/otr_icon_standalone.png" class="icon">
+  <span><strong>You've gone incognito</strong>. Pages you view in this window won't appear in your browser history or search history, and they won't leave other traces, like cookies, on your computer after you close the incognito window. Any files you download or bookmarks you create will be preserved, however.
+    <br><br>
+    <strong>Going incognito doesn't affect the behavior of other people, servers, or software. Be wary of:</strong>
+    <ul>
+      <li>Websites that collect or share information about you</li>
+      <li>Internet service providers or employers that track the pages you visit</li>
+      <li>Malicious software that tracks your keystrokes in exchange for free smileys</li>
+      <li>Surveillance by secret agents</li>
+      <li>People standing behind you</li>
+    </ul>
+    <a href="$i18n{learnMoreLink}">Learn more</a> about incognito browsing.</span>
+</div>
+<div class="extensionsmessage">
+  <img src="images/extensions_section.png" class="extensionicon">
+  <span>Because $i18n{productName} does not control how extensions handle your personal data, all extensions have been disabled for incognito windows. You can reenable them individually in the <a href="chrome://extensions/">extensions manager</a>.</span>
+</div>
+<script type="module" src="chrome://resources/js/cr.js"></script>
+</body>
+</html>

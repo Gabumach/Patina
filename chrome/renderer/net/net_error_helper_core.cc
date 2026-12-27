@@ -203,7 +203,12 @@ void NetErrorHelperCore::PrepareErrorPageForMainFrame(
   std::string error_param;
   error_page::Error error = pending_error_page_info->error;
 
-  if (!alternative_error_page_info &&
+  // 156 originally: `!alternative_error_page_info`. The era's page (see
+  // chrome_content_browser_client.cc) also wants to know why a server wasn't
+  // found.
+  if ((!alternative_error_page_info ||
+       alternative_error_page_info->alternative_error_page_params.contains(
+           "classicPage")) &&
       IsNetDnsError(pending_error_page_info->error)) {
     // The last probe status needs to be reset if this is a DNS error.  This
     // means that if a DNS error page is committed but has not yet finished

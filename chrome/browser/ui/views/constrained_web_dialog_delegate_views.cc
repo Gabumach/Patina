@@ -9,9 +9,12 @@
 #include "chrome/browser/renderer_preferences_util.h"
 #include "chrome/browser/ui/blocked_content/popunder_preventer.h"
 #include "chrome/browser/ui/browser_element_identifiers.h"
+#include "chrome/browser/ui/views/classic_constrained_frame.h"
 #include "chrome/browser/ui/webui/chrome_web_contents_handler.h"
 #include "chrome/browser/ui/webui/constrained_web_dialog_ui.h"
+#include "chrome/common/webui_url_constants.h"
 #include "components/constrained_window/constrained_window_views.h"
+#include "components/constrained_window/modal_dialog_host_property.h"
 #include "components/input/native_web_keyboard_event.h"
 #include "components/web_modal/web_contents_modal_dialog_manager.h"
 #include "components/web_modal/web_contents_modal_dialog_manager_delegate.h"
@@ -24,6 +27,7 @@
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/base/mojom/ui_base_types.mojom-shared.h"
 #include "ui/base/page_transition_types.h"
+#include "ui/classic/era_files.h"
 #include "ui/views/controls/webview/unhandled_keyboard_event_handler.h"
 #include "ui/views/controls/webview/webview.h"
 #include "ui/views/view.h"
@@ -464,6 +468,19 @@ views::View* ConstrainedDialogWebView::GetContentsView() {
 
 std::unique_ptr<views::FrameView> ConstrainedDialogWebView::CreateFrameView(
     views::Widget* widget) {
+  if (GetWebDialogDelegate()->GetDialogContentURL().host() ==
+          chrome::kChromeUIPrintHost &&
+      classic::CurrentEra().pages.contains(chrome::kChromeUIPrintHost)) {
+    // Chrome 25's print window, in the middle of the page.
+    widget->SetProperty(
+        constrained_window::kDialogAreaKey,
+        std::make_unique<constrained_window::DialogArea>(base::BindRepeating(
+            [](base::WeakPtr<content::WebContents> page) {
+              return page ? page->GetContainerBounds() : gfx::Rect();
+            },
+            initiator_web_contents_)));
+    return std::make_unique<ClassicConstrainedFrame>();
+  }
   return views::DialogDelegate::CreateDialogFrameView(widget);
 }
 

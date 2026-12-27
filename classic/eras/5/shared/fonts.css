@@ -1,0 +1,9 @@
+/* Copyright 2026 The Chromium Authors
+ * Use of this source code is governed by a BSD-style license that can be
+ * found in the LICENSE file. */
+
+/* Chrome 5 got the height of a line from Windows: 16 px for Arial at 13 px.
+ * Today it is 15 px. */
+body {
+  line-height: 1.19;
+}

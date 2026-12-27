@@ -245,6 +245,7 @@
 #include "components/autofill/core/common/autofill_switches.h"
 #include "components/blocked_content/popup_blocker.h"
 #include "components/captive_portal/core/buildflags.h"
+#include "components/classic_error_pages/error_pages.h"
 #include "components/content_settings/browser/page_specific_content_settings.h"
 #include "components/content_settings/browser/ui/javascript_optimizer_setting.h"
 #include "components/content_settings/core/browser/content_settings_utils.h"
@@ -450,6 +451,8 @@
 #include "ui/base/resource/resource_bundle.h"
 #include "ui/base/ui_base_features.h"
 #include "ui/base/window_open_disposition.h"
+#include "ui/classic/brand.h"
+#include "ui/classic/era_files.h"
 #include "ui/color/color_provider.h"
 #include "ui/color/color_provider_key.h"
 #include "ui/gfx/color_utils.h"
@@ -2942,6 +2945,10 @@ void ChromeContentBrowserClient::AppendExtraCommandLineSwitches(
     base::CommandLine* command_line,
     int child_process_id) {
   crash_keys::AppendStringAnnotationsCommandLineSwitch(command_line);
+  // For the name in error pages.
+  if (classic::GetBrand() == classic::Brand::kChrome) {
+    command_line->AppendSwitchASCII(classic::kBrandSwitch, "chrome");
+  }
 #if BUILDFLAG(IS_MAC)
   std::unique_ptr<metrics::ClientInfo> client_info =
       GoogleUpdateSettings::LoadMetricsClientInfo();
@@ -7558,9 +7565,18 @@ bool ChromeContentBrowserClient::HandleWebUI(
 
   // Rewrite chrome://help to chrome://settings/help.
   if (url->SchemeIs(content::kChromeUIScheme) &&
-      url->host() == chrome::kChromeUIHelpHost) {
+      url->host() == chrome::kChromeUIHelpHost &&
+      !classic::CurrentEra().pages.contains(chrome::kChromeUIHelpHost)) {
     *url = ReplaceURLHostAndPath(*url, chrome::kChromeUISettingsHost,
                                  chrome::kChromeUIHelpHost);
+  }
+
+  // Chrome 25: chrome://settings is its own page. The ones below it, like
+  // chrome://settings/content, are 156's.
+  if (url->SchemeIs(content::kChromeUIScheme) &&
+      url->host() == chrome::kChromeUISettingsHost && url->path() == "/" &&
+      classic::CurrentEra().pages.contains(classic::kClassicSettingsHost)) {
+    *url = GURL(base::StrCat({"chrome://", classic::kClassicSettingsHost}));
   }
 
 #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX) || \
@@ -8829,6 +8845,20 @@ ChromeContentBrowserClient::GetAlternativeErrorPageOverrideInfo(
     return alternative_error_page_override_info;
   }
 #endif
+
+  // Chrome 5: "This webpage is not available", as the era says it. 156
+  // originally: always the page that's built into the renderer. The dinosaur
+  // stays: it's an error page as well.
+  if (!url.SchemeIs(content::kChromeUIScheme) ||
+      url.GetHost() != content::kChromeUIDinoHost) {
+    base::DictValue params = classic::NetErrorPageParams();
+    if (!params.empty()) {
+      auto info = content::mojom::AlternativeErrorPageOverrideInfo::New();
+      params.Set(error_page::kOverrideErrorPage, false);
+      info->alternative_error_page_params = std::move(params);
+      return info;
+    }
+  }
 
   return nullptr;
 }

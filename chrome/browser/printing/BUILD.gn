@@ -214,6 +214,7 @@ if (enable_printing) {
         "//components/guest_view/browser",
         "//components/pref_registry",
         "//components/web_modal",
+        "//ui/classic",
         "//ui/web_dialogs",
       ]
       if (is_chromeos) {

@@ -214,6 +214,8 @@
 #include "ui/base/models/list_selection_model.h"
 #include "ui/base/page_transition_types.h"
 #include "ui/base/window_open_disposition.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "ui/events/keycodes/keyboard_codes.h"
 #include "url/gurl.h"
 #include "url/url_constants.h"
@@ -2451,8 +2453,9 @@ void Print(BrowserWindowInterface* browser) {
 #if BUILDFLAG(IS_CHROMEOS)
                        /*print_renderer=*/mojo::NullAssociatedRemote(),
 #endif
-                       browser->GetProfile()->GetPrefs()->GetBoolean(
-                           prefs::kPrintPreviewDisabled),
+                       !classic::Numbers().has_print_preview ||
+                           browser->GetProfile()->GetPrefs()->GetBoolean(
+                               prefs::kPrintPreviewDisabled),
                        /*has_selection=*/false);
 #endif  // BUILDFLAG(ENABLE_PRINTING)
 }

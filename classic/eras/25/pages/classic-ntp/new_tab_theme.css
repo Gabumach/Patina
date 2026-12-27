@@ -1,0 +1,122 @@
+/* Copyright (c) 2012 The Chromium Authors. All rights reserved.
+ * Use of this source code is governed by a BSD-style license that can be
+ * found in the LICENSE file. */
+
+/* Chrome 25's C++ put a theme's values into this file. Now they come as
+ * variables from chrome://theme/css/classic_theme.css, and what's written here
+ * is for whatever the theme doesn't have. */
+:root {
+  --background: var(--theme-ntp-background, rgb(255, 255, 255));
+  --text: var(--theme-ntp-text, rgb(0, 0, 0));
+  --text-light: hsl(from var(--text) h s calc(l + (100 - l) * 0.4) / alpha);
+  --header: var(--theme-ntp-header, rgb(150, 150, 150));
+}
+
+html {
+  background-attachment: fixed;
+  background-color: var(--background);
+  background-image: var(--theme-ntp-background-image, none);
+  background-position: var(--theme-ntp-background-position, 0 0);
+  background-repeat: var(--theme-ntp-background-repeat, no-repeat);
+}
+
+#attribution {
+  display: var(--theme-ntp-attribution-display, none);
+  left: var(--theme-ntp-attribution-left, auto);
+  right: var(--theme-ntp-attribution-right, 0);
+  text-align: var(--theme-ntp-attribution-align, left);
+}
+
+body {
+  color: var(--text);
+  height: 100%;
+  overflow: auto;
+}
+
+#attribution,
+.link-button,
+.link-span {
+  color: var(--text-light);
+}
+
+.link-button:active {
+  color: var(--text);
+}
+
+.page-switcher {
+  color: rgb(from var(--text) r g b / 0.5);
+}
+
+.page-switcher:hover,
+.page-switcher:focus,
+.page-switcher.drag-target {
+  background-color: rgb(from var(--text) r g b / 0.06);
+}
+
+/* Only change the background to a gradient when a promo is showing. */
+.showing-login-area #page-switcher-end:hover,
+.showing-login-area #page-switcher-end:focus,
+.showing-login-area #page-switcher-end.drag-target {
+  background:
+      -webkit-linear-gradient(top, rgb(from var(--text) r g b / 0) 0,
+                                   rgb(from var(--text) r g b / .01) 60px,
+                                   rgb(from var(--text) r g b / .06) 183px);
+}
+
+.tile-page-scrollbar {
+  background-color: var(--text-light);
+}
+
+/* Footer *********************************************************************/
+
+#footer-border {
+  background: -webkit-linear-gradient(left,
+      rgb(from var(--header) r g b / 0.2),
+      rgb(from var(--header) r g b / 0.3) 20%,
+      rgb(from var(--header) r g b / 0.3) 80%,
+      rgb(from var(--header) r g b / 0.2));
+}
+
+.dot input:focus {
+  background-color: var(--background);
+}
+
+.bare-minimum #footer {
+  color: var(--text);
+}
+
+.bare-minimum .disclosure-triangle {
+  background-color: var(--text);
+}
+
+.bare-minimum .footer-menu-button:hover,
+.bare-minimum .footer-menu-button[menu-shown],
+.bare-minimum #chrome-web-store-link:hover {
+  color: rgb(from var(--text) r g b / 0.85);
+}
+
+.bare-minimum .footer-menu-button:hover .disclosure-triangle,
+.bare-minimum .footer-menu-button[menu-shown] .disclosure-triangle {
+  background-color: rgb(from var(--text) r g b / 0.85);
+}
+
+/* Most Visited ***************************************************************/
+
+.most-visited,
+.most-visited > .title {
+  color: var(--text);
+}
+
+.most-visited:focus:not(.filler) .thumbnail-wrapper,
+.most-visited:hover:not(.filler) .thumbnail-wrapper {
+  background-color: var(--header);
+}
+
+.thumbnail-wrapper {
+  /* This shows through at the (rounded) thumbnail's corners. */
+  background-color: rgb(from var(--header) r g b / 0.31);
+}
+
+.filler .thumbnail {
+  border-color: var(--background);
+}

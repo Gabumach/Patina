@@ -36,6 +36,7 @@
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/mojom/ui_base_types.mojom-shared.h"
 #include "ui/base/page_transition_types.h"
+#include "ui/classic/era_files.h"
 #include "ui/web_dialogs/web_dialog_delegate.h"
 
 #if BUILDFLAG(IS_CHROMEOS)
@@ -124,6 +125,14 @@ void PrintPreviewDialogDelegate::GetDialogSize(gfx::Size* size) const {
   const gfx::Size kMinDialogSize(800, 480);
   const int kBorder = 25;
   *size = kMinDialogSize;
+
+  if (classic::CurrentEra().pages.contains(chrome::kChromeUIPrintHost) &&
+      initiator()) {
+    // Chrome 25: as big as the page, but for a border.
+    size->SetToMax(initiator()->GetContainerBounds().size());
+    size->Enlarge(-2 * kBorder, -2 * kBorder);
+    return;
+  }
 
   web_modal::WebContentsModalDialogHost* host = nullptr;
   content::WebContents* outermost_web_contents =

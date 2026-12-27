@@ -7,11 +7,13 @@
 #include "components/web_modal/modal_dialog_host.h"
 
 DEFINE_UI_CLASS_PROPERTY_TYPE(web_modal::ModalDialogHost*)
+DEFINE_UI_CLASS_PROPERTY_TYPE(constrained_window::DialogArea*)
 
 namespace constrained_window {
 
 DEFINE_UI_CLASS_PROPERTY_KEY(web_modal::ModalDialogHost*,
                              kModalDialogHostKey,
                              nullptr)
+DEFINE_OWNED_UI_CLASS_PROPERTY_KEY(DialogArea, kDialogAreaKey)
 
 }  // namespace constrained_window

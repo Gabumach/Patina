@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>Settings</title>
+<link rel="stylesheet" href="shared/css/bubble.css">
+<link rel="stylesheet" href="shared/css/chrome_shared.css">
+<link rel="stylesheet" href="shared/css/list.css">
+<link rel="stylesheet" href="shared/css/overlay.css">
+<link rel="stylesheet" href="shared/css/uber_shared.css">
+<link rel="stylesheet" href="shared/css/nav.css">
+<link rel="stylesheet" href="options.css">
+<link rel="icon" href="icon.png">
+</head>
+
+<body class="uber-frame"
+    style="font-family: 'Segoe UI', Tahoma, sans-serif; font-size: 75%">
+<div id="overlay-container-1" class="overlay" hidden>
+<div id="startup-overlay" class="page" hidden>
+  <div class="close-button"></div>
+  <h1>Startup pages</h1>
+  <div class="content-area">
+    <list id="startupPagesList"></list>
+  </div>
+  <div class="action-area">
+    <span class="hbox stretch">
+      <button id="startupUseCurrentButton">Use current pages</button>
+    </span>
+    <div class="button-strip">
+      <button id="startup-overlay-cancel">Cancel</button>
+      <button id="startup-overlay-confirm">OK</button>
+    </div>
+  </div>
+  
+</div>
+<div id="home-page-overlay" class="page" hidden>
+  <div class="close-button"></div>
+  <h1>Home page</h1>
+  <div class="content-area">
+    <div class="radio">
+      <span class="controlled-setting-with-label">
+        <input id="homepage-use-ntp" type="radio" name="homepage"
+            value="true">
+        <span>
+          <label for="homepage-use-ntp">Use the New Tab page</label>
+          <span class="controlled-setting-indicator"
+              value="true">
+          </span>
+        </span>
+      </span>
+    </div>
+    <div class="radio">
+      <span class="controlled-setting-with-label">
+        <input id="homepage-use-url" type="radio" name="homepage"
+            value="false">
+        <span>
+          <label for="homepage-use-url">Open this page:</label>
+          <span class="controlled-setting-indicator"
+              value="false">
+          </span>
+          <input id="homepage-url-field" type="url" data-type="url"
+              class="weakrtl favicon-cell stretch"
+             >
+          
+          <span id="homepage-url-field-indicator"
+              class="controlled-setting-indicator"
+             >
+          </span>
+        </span>
+      </span>
+    </div>
+  </div>
+  <div class="action-area">
+    <div class="button-strip">
+      <button id="home-page-cancel" type="reset">Cancel</button>
+      <button id="home-page-confirm">OK</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<div id="main-content">
+  <div id="mainview">
+    <div id="mainview-content">
+      <div id="page-container">
+<div id="searchBox" class="page">
+  <header >
+    <span id="browser-options-search-field-container"
+        class="search-field-container">
+      <input id="search-field" type="search"
+          placeholder="Search settings" aria-label="Search settings">
+    </span>
+  </header>
+</div>
+<div id="searchPage" class="page" hidden>
+  <header>
+    <h1>Search results</h1>
+  </header>
+  <div id="searchPageNoMatches" hidden>
+    <p>No matches were found.</p>
+  </div>
+</div>
+<div id="settings" class="page">
+  <header>
+    <h1>Settings</h1>
+  </header>
+
+  
+<section id="sync-section">
+  <h3>Sign in</h3>
+  <div id="sync-overview" class="settings-row">
+    <p>Sign in to $brand{short} with your Google Account to save your personalized browser features to the web and access them from $brand{short} on any computer. You'll also be automatically signed in to your favorite Google services.</p>
+  </div>
+  <div class="settings-row">
+    <button data-page="people">Sign in to $brand{short}</button>
+    <button data-page="googleServices">Google services...</button>
+  </div>
+</section>
+
+
+  <section id="startup-section">
+  <h3>On startup</h3>
+  <div>
+    <div class="radio">
+      <span class="controlled-setting-with-label">
+        <input id="startup-newtab" type="radio" name="startup" value="5"
+            pref="session.restore_on_startup">
+        <span>
+          <label for="startup-newtab">Open the New Tab page</label>
+          <span class="controlled-setting-indicator"
+              pref="session.restore_on_startup" value="5">
+          </span>
+        </span>
+      </span>
+    </div>
+    <div class="radio">
+      <span class="controlled-setting-with-label">
+        <input id="startup-restore-session" type="radio" name="startup"
+            value="1" pref="session.restore_on_startup">
+        <span>
+          <label for="startup-restore-session">Continue where I left off.</label>
+          <span class="controlled-setting-indicator"
+              pref="session.restore_on_startup" value="1">
+          </span>
+        </span>
+      </span>
+    </div>
+    <div class="radio">
+      <span class="controlled-setting-with-label">
+        <input id="startup-show-pages" type="radio" name="startup"
+            pref="session.restore_on_startup"
+            value="4">
+        <span>
+          <label for="startup-show-pages">Open a specific page or set of pages.</label>
+          <span class="controlled-setting-indicator"
+              pref="session.restore_on_startup" value="4">
+          </span>
+          <button id="startup-set-pages" class="link-button">Set pages</button>
+          <span class="controlled-setting-indicator"
+              pref="session.startup_urls">
+          </span>
+        </span>
+      </label>
+    </div>
+  </div>
+</section>
+
+  <section>
+    <h3>Appearance</h3>
+    <div class="settings-row">
+
+      <button id="themes-gallery">Get themes</button>
+      <button id="themes-reset">Reset to default theme</button>
+    </div>
+    <div class="checkbox">
+      <span class="controlled-setting-with-label">
+        <input id="show-home-button" type="checkbox"
+            pref="browser.show_home_button">
+        <span>
+          <label for="show-home-button">Show Home button</label>
+          <span class="controlled-setting-indicator"
+              pref="browser.show_home_button">
+          </span>
+        </span>
+      </span>
+    </div>
+    <div id="change-home-page-section" hidden>
+      <div id="change-home-page-section-container">
+        <span id="home-page-ntp" class="home-page-label">New Tab page</span>
+        <span id="home-page-url" class="home-page-label"></span>
+        <button id="change-home-page" class="link-button">Change</button>
+      </div>
+    </div>
+    <div class="checkbox">
+      <span class="controlled-setting-with-label">
+        <input id="show-bookmark-bars" type="checkbox"
+            pref="bookmark_bar.show_on_all_tabs">
+        <span>
+          <label for="show-bookmark-bars">Always show the bookmarks bar</label>
+          <span class="controlled-setting-indicator"
+              pref="bookmark_bar.show_on_all_tabs">
+          </span>
+        </span>
+      </span>
+    </div>
+  </section>
+  <section>
+    <h3>Search</h3>
+      <div>
+        <span class="settings-row">Set which search engine is used when searching from the <a target="_blank" href="https://support.google.com/chrome/answer/95426">omnibox</a>.</span>
+        <div class="settings-row">
+          <select id="default-search-engine" class="weakrtl"></select>
+          <span class="controlled-setting-indicator"
+              pref="default_search_provider_data.template_url_data">
+          </span>
+          <button id="manage-default-search-engines" data-page="searchEngines">Manage search engines...</button>
+        </div>
+        </div>
+    <div class="search-new">
+    <div class="settings-row">
+      <label class="web-content-select-label">
+        <span>Key to search a site from the address bar:</span>
+        <select pref="omnibox.keyword_space_triggering_enabled" data-type="boolean">
+          <option value="true">Space or Tab</option>
+          <option value="false">Tab</option>
+        </select>
+      </label>
+      <span class="controlled-setting-indicator" pref="omnibox.keyword_space_triggering_enabled"></span>
+    </div>
+    <div class="checkbox">
+      <span class="controlled-setting-with-label">
+        <input id="new-1" type="checkbox" pref="omnibox_everywhere.enabled">
+        <span>
+          <label for="new-1">Show search with Chromium in system tray and turn on keyboard shortcut</label>
+          <span class="controlled-setting-indicator" pref="omnibox_everywhere.enabled"></span><button class="link-button" data-page="search">Change shortcut</button>
+        </span>
+      </span>
+    </div>
+    <div class="checkbox">
+      <span class="controlled-setting-with-label">
+        <input id="new-2" type="checkbox" pref="omnibox_everywhere.show_shortcuts" data-on="2" data-off="1">
+        <span>
+          <label for="new-2">Show Chromium site shortcuts</label>
+          <span class="controlled-setting-indicator" pref="omnibox_everywhere.show_shortcuts"></span>
+        </span>
+      </span>
+    </div>
+    </div>
+  </section>
+  <section id="sync-users-section">
+    <h3>Users</h3>
+    <div id="profiles-section">
+      <div id="profiles-single-message" class="settings-row">You are currently the only $brand{short} user.</div>
+      <div id="profiles-buttons">
+        <button data-page="manageProfile">Name and picture...</button>
+        <button data-page="importData">Import bookmarks and settings...</button>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h3>Default browser</h3>
+    <div>
+      <button id="set-as-default-browser" hidden>Make $brand{long} my default browser</button>
+      <div id="default-browser-state">$brand{long} cannot determine or set the default browser.</div>
+      </div>
+  </section>
+  <!-- not pp_ifdef('chromeos') -->
+<div id="advanced-settings" hidden>
+<div id="advanced-settings-container">
+  <section id="privacy-section">
+    <h3>Privacy</h3>
+    <div>
+      <div class="settings-row">
+        <button id="privacyContentSettingsButton" data-page="content">Content settings...</button>
+        <button id="privacyClearDataButton" data-page="clearBrowserData">Clear browsing data...</button>
+      </div>
+      <div class="settings-row">
+        <button data-page="cookies">Third-party cookies...</button>
+        <button data-page="privacy/guide">Privacy guide...</button>
+        <button data-page="safetyCheck">Safety check...</button>
+      </div>
+      <p id="privacy-explanation" class="settings-row">
+        <span>Chromium may use web services to improve your browsing experience.</span>
+        <span>You may optionally disable these services.</span>
+        <a target="_blank"
+            href="https://support.google.com/chrome/answer/114836">Learn more</a>
+      </p>
+      <div class="checkbox">
+        <span class="controlled-setting-with-label">
+          <input id="searchSuggestEnabled" pref="search.suggest_enabled" type="checkbox">
+          <span>
+            <label for="searchSuggestEnabled">Use a prediction service to help complete searches and URLs typed in the address bar</label>
+            <span class="controlled-setting-indicator"
+                pref="search.suggest_enabled">
+            </span>
+          </span>
+        </span>
+      </div>
+      <div class="checkbox">
+        <span class="controlled-setting-with-label">
+          <input id="dnsPrefetchingEnabled" pref="net.network_prediction_options"
+              data-on="0" data-off="2" type="checkbox">
+          <span>
+            <label for="dnsPrefetchingEnabled">Predict network actions to improve page load performance</label>
+            <span class="controlled-setting-indicator"
+                pref="net.network_prediction_options">
+            </span>
+          </span>
+        </span>
+      </div>
+    <div class="checkbox suboption">
+      <span class="controlled-setting-with-label">
+        <input id="new-3" type="checkbox" pref="net.network_prediction_options" data-on="3" data-off="0" data-gray="2">
+        <span>
+          <label for="new-3">Extended preloading</label>
+          <span class="controlled-setting-indicator" pref="net.network_prediction_options"></span>
+        </span>
+      </span>
+    </div>
+
+      <div class="checkbox">
+        <span class="controlled-setting-with-label">
+          <input id="safeBrowsingEnabled" pref="generated.safe_browsing" data-on="1" data-off="0" type="checkbox">
+          <span>
+            <label for="safeBrowsingEnabled">Enable phishing and malware protection</label>
+            <span class="controlled-setting-indicator"
+                pref="generated.safe_browsing">
+            </span>
+          </span>
+        </span>
+      </div>
+    <div class="checkbox suboption">
+      <span class="controlled-setting-with-label">
+        <input id="new-4" type="checkbox" pref="generated.safe_browsing" data-on="2" data-off="1" data-gray="0">
+        <span>
+          <label for="new-4">Enhanced protection</label>
+          <span class="controlled-setting-indicator" pref="generated.safe_browsing"></span>
+        </span>
+      </span>
+    </div>
+
+  <!-- pp_ifdef('_google_chrome') -->
+      <div class="checkbox">
+        <label>
+          <input id="do-not-track-enabled" pref="enable_do_not_track" type="checkbox">
+          <span>Send a ‘Do Not Track’ request with your browsing traffic</span>
+        </label>
+      </div>
+    <div class="checkbox">
+      <span class="controlled-setting-with-label">
+        <input id="new-5" type="checkbox" pref="url_keyed_anonymized_data_collection.enabled">
+        <span>
+          <label for="new-5">Make searches and browsing better</label>
+          <span class="controlled-setting-indicator" pref="url_keyed_anonymized_data_collection.enabled"></span>
+        </span>
+      </span>
+    </div>
+    <div class="checkbox">
+      <span class="controlled-setting-with-label">
+        <input id="new-6" type="checkbox" pref="generated.third_party_cookie_blocking_setting" data-on="0" data-off="1">
+        <span>
+          <label for="new-6">Block third-party cookies</label>
+          <span class="controlled-setting-indicator" pref="generated.third_party_cookie_blocking_setting"></span>
+        </span>
+      </span>
+    </div>
+    <div class="checkbox">
+      <span class="controlled-setting-with-label">
+        <input id="new-7" type="checkbox" pref="safety_hub.unused_site_permissions_revocation.enabled">
+        <span>
+          <label for="new-7">Automatically remove permissions from unused sites</label>
+          <span class="controlled-setting-indicator" pref="safety_hub.unused_site_permissions_revocation.enabled"></span>
+        </span>
+      </span>
+    </div>
+    <div class="settings-row">
+      <label class="web-content-select-label">
+        <span>Data that sites save:</span>
+        <select pref="generated.cookie_default_content_setting" data-type="string">
+          <option value="allow">Allow</option>
+          <option value="session_only">Delete when all windows are closed</option>
+          <option value="block">Don't allow (not recommended)</option>
+        </select>
+      </label>
+      <span class="controlled-setting-indicator" pref="generated.cookie_default_content_setting"></span>
+    </div>
+    <div class="settings-row">
+      <label class="web-content-select-label">
+        <span>Sites that ask to send notifications:</span>
+        <select pref="generated.notification" data-type="number">
+          <option value="0">Expand all requests</option>
+          <option value="1">Collapse all requests in the address bar</option>
+          <option value="2">Collapse unwanted requests (recommended)</option>
+        </select>
+      </label>
+      <span class="controlled-setting-indicator" pref="generated.notification"></span>
+    </div>
+
+    </div>
+  </section>
+  <!-- pp_ifdef('chromeos') -->
+  <section id="passwords-and-autofill-section">
+    <h3>Passwords and forms</h3>
+    <div class="checkbox">
+      <span class="controlled-setting-with-label">
+        <input id="autofill-enabled" pref="autofill.profile_enabled" type="checkbox">
+        <span>
+          <label for="autofill-enabled">Enable Autofill to fill out web forms in a single click.</label>
+          <span class="controlled-setting-indicator" pref="autofill.profile_enabled">
+          </span>
+          <button id="autofill-settings" data-page="autofill" class="link-button">Manage Autofill settings</button>
+        </span>
+      </span>
+    </div>
+    <div class="checkbox">
+      <span class="controlled-setting-with-label">
+        <input id="password-manager-enabled"
+            pref="credentials_enable_service" type="checkbox">
+        <span>
+          <label for="password-manager-enabled">Offer to save passwords I enter on the web.</label>
+          <span class="controlled-setting-indicator"
+              pref="credentials_enable_service">
+          </span>
+          <button id="manage-passwords" data-page="chrome://password-manager/" class="link-button">Manage saved passwords</button>
+        </span>
+      </span>
+    </div>
+    <div class="checkbox">
+      <span class="controlled-setting-with-label">
+        <input id="new-8" type="checkbox" pref="generated.password_leak_detection">
+        <span>
+          <label for="new-8">Warn you if a password was compromised in a data breach</label>
+          <span class="controlled-setting-indicator" pref="generated.password_leak_detection"></span>
+        </span>
+      </span>
+    </div>
+  </section>
+  <section id="web-content-section">
+    <h3>Web content</h3>
+    <div>
+      <div class="settings-row">
+        <label class="web-content-select-label">
+          <span>Font size:</span>
+          <select id="defaultFontSize" pref="webkit.webprefs.default_font_size" data-type="number">
+            <option value="9">Very Small</option>
+            <option value="12">Small</option>
+            <option value="16">Medium</option>
+            <option value="20">Large</option>
+            <option value="24">Very Large</option>
+          </select>
+        </label>
+        <button id="fontSettingsCustomizeFontsButton" data-page="fonts">Customize fonts...</button>
+      </div>
+      <div class="settings-row">
+        <label class="web-content-select-label">
+          <span>Page zoom:</span>
+          <select id="defaultZoomFactor" dataType="double"></select>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <section id="network-section">
+    <h3>Network</h3>
+    <div>
+      <span id="proxiesLabel" class="settings-row">Set up a proxy to connect to the network.</span>
+      <div class="settings-row">
+        <button id="proxiesConfigureButton">Change proxy settings...</button>
+        <span class="controlled-setting-indicator" pref="proxy"></span>
+      </div>
+    </div>
+    <div class="settings-row">
+      <button data-page="security">Secure DNS...</button>
+    </div>
+  </section>
+  <section id="languages-section">
+    <h3>Languages</h3>
+    <span class="settings-row">Change how $brand{long} handles and displays languages</span>
+    <div class="settings-row">
+      <button id="language-button" data-page="languages">Language and input settings...</button>
+    </div>
+    <div class="checkbox">
+      <span class="controlled-setting-with-label">
+        <input id="enableTranslate" pref="translate.enabled" type="checkbox">
+        <span>
+          <label for="enableTranslate">Offer to translate pages that aren't in a language I read</label>
+          <span class="controlled-setting-indicator" pref="translate.enabled">
+          </span>
+        </span>
+      </span>
+    </div>
+    <div class="checkbox">
+      <span class="controlled-setting-with-label">
+        <input id="new-9" type="checkbox" pref="browser.enable_spellchecking">
+        <span>
+          <label for="new-9">Check for spelling errors when you type text on web pages</label>
+          <span class="controlled-setting-indicator" pref="browser.enable_spellchecking"></span>
+        </span>
+      </span>
+    </div>
+  </section>
+  <section>
+    <h3>Downloads</h3>
+    <div>
+      <div class="settings-row">
+        <label>
+          <span id="download-location-label">Download location:</span>
+          <input id="downloadLocationPath" class="weakrtl" type="text"
+              size="36" readonly>
+        </label>
+        <button id="downloadLocationChangeButton">Change...</button>
+        <span class="controlled-setting-indicator"
+          pref="download.default_directory">
+        </span>
+      </div>
+      <div class="checkbox">
+        <span class="controlled-setting-with-label">
+          <input id="prompt-for-download" type="checkbox"
+                pref="download.prompt_for_download">
+          <span>
+            <label for="prompt-for-download">Ask where to save each file before downloading</label>
+            <span class="controlled-setting-indicator"
+                pref="download.prompt_for_download">
+            </span>
+          </span>
+        </span>
+      </div>
+    <div class="checkbox">
+      <span class="controlled-setting-with-label">
+        <input id="new-10" type="checkbox" pref="download_bubble.partial_view_enabled">
+        <span>
+          <label for="new-10">Show downloads when they're done</label>
+          <span class="controlled-setting-indicator" pref="download_bubble.partial_view_enabled"></span>
+        </span>
+      </span>
+    </div>
+
+
+      <div id="auto-open-file-types-section" hidden>
+        <div id="auto-open-file-types-container">
+          <div id="auto-open-file-types-label">You have chosen to open certain file types automatically after downloading.</div>
+          <button id="autoOpenFileTypesResetToDefault">Clear auto-opening settings</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section>
+      <h3>HTTPS/SSL</h3>
+      <div>
+
+        <div class="settings-row">
+          <button id="certificatesManageButton" data-page="chrome://certificate-manager/">Manage certificates...</button>
+        </div>
+        </div>
+        <div class="checkbox">
+      <span class="controlled-setting-with-label">
+        <input id="new-11" type="checkbox" pref="generated.https_first_mode_enabled" data-on="3" data-off="0">
+        <span>
+          <label for="new-11">Always use secure connections</label>
+          <span class="controlled-setting-indicator" pref="generated.https_first_mode_enabled"></span>
+        </span>
+      </span>
+    </div>
+    <div class="checkbox suboption">
+      <span class="controlled-setting-with-label">
+        <input id="new-12" type="checkbox" pref="generated.https_first_mode_enabled" data-on="2" data-off="3" data-gray="0">
+        <span>
+          <label for="new-12">Warns you for insecure public &amp; private sites</label>
+          <span class="controlled-setting-indicator" pref="generated.https_first_mode_enabled"></span>
+        </span>
+      </span>
+    </div>
+    <div class="settings-row">
+      <button data-page="security">More security settings...</button>
+    </div>
+    </section>
+
+    <section>
+    <h3>Tabs and Windows</h3>
+    <div>
+    <div class="checkbox">
+      <span class="controlled-setting-with-label">
+        <input id="new-14" type="checkbox" pref="bookmark_bar.show_tab_groups">
+        <span>
+          <label for="new-14">Show tab groups in bookmarks bar</label>
+          <span class="controlled-setting-indicator" pref="bookmark_bar.show_tab_groups"></span>
+        </span>
+      </span>
+    </div>
+    <div class="checkbox">
+      <span class="controlled-setting-with-label">
+        <input id="new-15" type="checkbox" pref="auto_pin_new_tab_groups">
+        <span>
+          <label for="new-15">Automatically pin new tab groups created on any device to the bookmarks bar</label>
+          <span class="controlled-setting-indicator" pref="auto_pin_new_tab_groups"></span>
+        </span>
+      </span>
+    </div>
+    <div class="checkbox">
+      <span class="controlled-setting-with-label">
+        <input id="new-16" type="checkbox" pref="tab_search.pinned_to_tabstrip">
+        <span>
+          <label for="new-16">Show tab search button</label>
+          <span class="controlled-setting-indicator" pref="tab_search.pinned_to_tabstrip"></span>
+        </span>
+      </span>
+    </div>
+    <div class="checkbox">
+      <span class="controlled-setting-with-label">
+        <input id="new-17" type="checkbox" pref="browser.ctrl_tab_mru">
+        <span>
+          <label for="new-17">Switch between two most recently used tabs with Ctrl+Tab</label>
+          <span class="controlled-setting-indicator" pref="browser.ctrl_tab_mru"></span>
+        </span>
+      </span>
+    </div>
+    <div class="checkbox">
+      <span class="controlled-setting-with-label">
+        <input id="new-18" type="checkbox" pref="browser.hovercard.image_previews_enabled">
+        <span>
+          <label for="new-18">Show tab preview images</label>
+          <span class="controlled-setting-indicator" pref="browser.hovercard.image_previews_enabled"></span>
+        </span>
+      </span>
+    </div>
+    <div class="checkbox">
+      <span class="controlled-setting-with-label">
+        <input id="new-19" type="checkbox" pref="browser.hovercard.memory_usage_enabled">
+        <span>
+          <label for="new-19">Show tab memory usage</label>
+          <span class="controlled-setting-indicator" pref="browser.hovercard.memory_usage_enabled"></span>
+        </span>
+      </span>
+    </div>
+    <div class="checkbox">
+      <span class="controlled-setting-with-label">
+        <input id="new-20" type="checkbox" pref="browser.split_view_drag_and_drop_enabled">
+        <span>
+          <label for="new-20">Allow split view drag-and-drop on left, right, or bottom edge of window</label>
+          <span class="controlled-setting-indicator" pref="browser.split_view_drag_and_drop_enabled"></span>
+        </span>
+      </span>
+    </div>
+    <div class="settings-row">
+      <label class="web-content-select-label">
+        <span>Tab position:</span>
+        <select pref="vertical_tabs.enabled" data-type="boolean">
+          <option value="false">Top</option>
+          <option value="true">Side</option>
+        </select>
+      </label>
+      <span class="controlled-setting-indicator" pref="vertical_tabs.enabled"></span>
+    </div>
+    <div class="settings-row">
+      <label class="web-content-select-label">
+        <span>Side panel position:</span>
+        <select pref="side_panel.is_right_aligned" data-type="boolean">
+          <option value="false">Left</option>
+          <option value="true">Right</option>
+        </select>
+      </label>
+      <span class="controlled-setting-indicator" pref="side_panel.is_right_aligned"></span>
+    </div>
+    <div class="settings-row">
+      <button data-page="appearance">Customize toolbar...</button>
+    </div>
+    </div>
+  </section>
+  <section>
+    <h3>Performance</h3>
+    <div>
+    <div class="checkbox">
+      <span class="controlled-setting-with-label">
+        <input id="new-21" type="checkbox" pref="performance_tuning.high_efficiency_mode.state" data-on="2" data-off="0">
+        <span>
+          <label for="new-21">Free up memory from tabs that aren't used</label>
+          <span class="controlled-setting-indicator" pref="performance_tuning.high_efficiency_mode.state"></span>
+        </span>
+      </span>
+    </div>
+    <div class="settings-row">
+      <label class="web-content-select-label">
+        <span>How soon tabs are freed:</span>
+        <select pref="performance_tuning.high_efficiency_mode.aggressiveness" data-type="number">
+          <option value="0">Moderate</option>
+          <option value="1">Balanced (recommended)</option>
+          <option value="2">Maximum</option>
+        </select>
+      </label>
+      <span class="controlled-setting-indicator" pref="performance_tuning.high_efficiency_mode.aggressiveness"></span>
+    </div>
+    <div class="checkbox">
+      <span class="controlled-setting-with-label">
+        <input id="new-22" type="checkbox" pref="performance_tuning.discard_ring_treatment.enabled">
+        <span>
+          <label for="new-22">Show a dotted circle around tabs that were freed</label>
+          <span class="controlled-setting-indicator" pref="performance_tuning.discard_ring_treatment.enabled"></span>
+        </span>
+      </span>
+    </div>
+    <div class="checkbox">
+      <span class="controlled-setting-with-label">
+        <input id="new-23" type="checkbox" pref="performance_tuning.intervention_notification.enabled">
+        <span>
+          <label for="new-23">Tell me when tabs slow the computer down</label>
+          <span class="controlled-setting-indicator" pref="performance_tuning.intervention_notification.enabled"></span>
+        </span>
+      </span>
+    </div>
+    <div class="settings-row">
+      <label class="web-content-select-label">
+        <span>Speed of this computer that sites are told:</span>
+        <select pref="cpu_performance_tier_override" data-type="number">
+          <option value="-1">Don't override</option>
+          <option value="0">0</option>
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+        </select>
+      </label>
+      <span class="controlled-setting-indicator" pref="cpu_performance_tier_override"></span>
+    </div>
+    <div class="settings-row">
+      <button data-page="performance">Sites that always stay active...</button>
+    </div>
+    </div>
+  </section>
+  <section>
+    <h3>Accessibility</h3>
+    <div>
+    <div class="checkbox">
+      <span class="controlled-setting-with-label">
+        <input id="new-24" type="checkbox" pref="settings.a11y.focus_highlight">
+        <span>
+          <label for="new-24">Show a quick highlight on the focused object</label>
+          <span class="controlled-setting-indicator" pref="settings.a11y.focus_highlight"></span>
+        </span>
+      </span>
+    </div>
+    <div class="checkbox">
+      <span class="controlled-setting-with-label">
+        <input id="new-25" type="checkbox" pref="settings.a11y.caretbrowsing.enabled">
+        <span>
+          <label for="new-25">Navigate pages with a text cursor</label>
+          <span class="controlled-setting-indicator" pref="settings.a11y.caretbrowsing.enabled"></span>
+        </span>
+      </span>
+    </div>
+    <div class="checkbox">
+      <span class="controlled-setting-with-label">
+        <input id="new-26" type="checkbox" pref="settings.a11y.overscroll_history_navigation">
+        <span>
+          <label for="new-26">Swipe between pages</label>
+          <span class="controlled-setting-indicator" pref="settings.a11y.overscroll_history_navigation"></span>
+        </span>
+      </span>
+    </div>
+    <div class="checkbox">
+      <span class="controlled-setting-with-label">
+        <input id="new-27" type="checkbox" pref="settings.toast.alert_level" data-on="0" data-off="1">
+        <span>
+          <label for="new-27">Copied to clipboard confirmations</label>
+          <span class="controlled-setting-indicator" pref="settings.toast.alert_level"></span>
+        </span>
+      </span>
+    </div>
+    <div class="checkbox">
+      <span class="controlled-setting-with-label">
+        <input id="new-28" type="checkbox" pref="settings.a11y.enable_ax_tree_fixing">
+        <span>
+          <label for="new-28">AXTree Fixing</label>
+          <span class="controlled-setting-indicator" pref="settings.a11y.enable_ax_tree_fixing"></span>
+        </span>
+      </span>
+    </div>
+    <div class="checkbox">
+      <span class="controlled-setting-with-label">
+        <input id="new-29" type="checkbox" pref="accessibility.captions.live_caption_enabled">
+        <span>
+          <label for="new-29">Live Caption</label>
+          <span class="controlled-setting-indicator" pref="accessibility.captions.live_caption_enabled"></span>
+        </span>
+      </span>
+    </div>
+    <div class="checkbox">
+      <span class="controlled-setting-with-label">
+        <input id="new-30" type="checkbox" pref="accessibility.captions.live_translate_enabled">
+        <span>
+          <label for="new-30">Live Translate</label>
+          <span class="controlled-setting-indicator" pref="accessibility.captions.live_translate_enabled"></span>
+        </span>
+      </span>
+    </div>
+    <div class="settings-row">
+      <button data-page="accessibility">More accessibility settings...</button>
+    </div>
+    </div>
+  </section>
+  <section id="background-section">
+    <h3 >System</h3>
+    <div class="checkbox">
+      <span class="controlled-setting-with-label">
+        <input id="backgroundModeCheckbox" pref="background_mode.enabled"
+            type="checkbox">
+        <span>
+          <label for="backgroundModeCheckbox">Continue running background apps when Chromium is closed</label>
+          <span class="controlled-setting-indicator"
+              pref="background_mode.enabled">
+          </span>
+        </span>
+      </span>
+    </div>
+    <div class="checkbox">
+      <span class="controlled-setting-with-label">
+        <input id="new-13" type="checkbox" pref="hardware_acceleration_mode.enabled">
+        <span>
+          <label for="new-13">Use graphics acceleration when available</label>
+          <span class="controlled-setting-indicator" pref="hardware_acceleration_mode.enabled"></span>
+        </span>
+      </span>
+    </div>
+  </section>
+  <section>
+    <h3>Everything else</h3>
+    <div>
+    <div class="settings-row">
+      <button data-page="ai">AI features...</button>
+      <button data-page="people">Show all settings in a tab...</button>
+      <button data-page="resetProfileSettings">Reset all settings...</button>
+    </div>
+    </div>
+  </section>
+</div>  <!-- advanced-settings-container -->
+</div>  <!-- advanced-settings -->
+<footer>
+  <button id="advanced-settings-expander" class="link-button">Show advanced settings...</button>
+</footer>
+</div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="shared/js/nav.js"></script>
+<script src="settings.js"></script>
+</body>
+</html>

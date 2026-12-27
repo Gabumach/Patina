@@ -39,6 +39,7 @@
 #endif
 
 class GURL;
+class Profile;
 
 namespace base {
 class FilePath;
@@ -47,12 +48,18 @@ class RefCountedMemory;
 
 namespace content {
 class BrowserContext;
+class WebUIDataSource;
 }  // namespace content
 
 namespace printing {
 
 class PrintPreviewHandler;
 class PrintPreviewUI;
+
+// Chromium's own files of chrome://print, for an era that has a page of its
+// own: it still needs the viewer in chrome://print/pdf/.
+void SetUpSourceForClassicPrintPage(content::WebUIDataSource* source,
+                                    Profile* profile);
 
 class PrintPreviewUIConfig
     : public content::DefaultWebUIConfig<PrintPreviewUI> {

@@ -7476,6 +7476,843 @@ Keep your key file in a safe place. You will need it to create new versions of y
       <message name="IDS_OMNIBOX_KEYWORD_TEXT" desc="Text shown in the search button at the front of the omnibox when the user has selected a keyword">
         Search <ph name="SITE_NAME">$1<ex>google.com</ex></ph>:
       </message>
+      <!-- Chrome 5's bookmark bar texts. -->
+      <message name="IDS_BOOKMARKS_NO_ITEMS" desc="Chrome 5: shown on the bookmark bar while it is empty" translateable="false">
+        For quick access, place your bookmarks here on the bookmarks bar.
+      </message>
+      <message name="IDS_BOOKMARK_BAR_IMPORT_LINK" desc="Chrome 5: link on the empty bookmark bar" translateable="false">
+        Import bookmarks now...
+      </message>
+      <!-- Chrome 5's bookmark bubble and editor. -->
+      <message name="IDS_CLASSIC_BOOKMARK_BUBBLE_ADDED" desc="Chrome 5: title of the bubble after clicking the star" translateable="false">
+        Bookmark Added!
+      </message>
+      <message name="IDS_CLASSIC_BOOKMARK_BUBBLE_EXISTING" desc="Chrome 5: title of the bubble for a page that already was bookmarked" translateable="false">
+        Bookmark
+      </message>
+      <message name="IDS_CLASSIC_BOOKMARK_BUBBLE_REMOVE" desc="Chrome 5: link that deletes the bookmark" translateable="false">
+        Remove
+      </message>
+      <message name="IDS_CLASSIC_BOOKMARK_BUBBLE_EDIT" desc="Chrome 5: button that opens the bookmark editor" translateable="false">
+        Edit...
+      </message>
+      <message name="IDS_CLASSIC_BOOKMARK_BUBBLE_NAME" desc="Chrome 5: in front of the bookmark's name" translateable="false">
+        Name:
+      </message>
+      <message name="IDS_CLASSIC_BOOKMARK_BUBBLE_FOLDER" desc="Chrome 5: in front of the list of folders" translateable="false">
+        Folder:
+      </message>
+      <message name="IDS_CLASSIC_BOOKMARK_EDITOR_URL" desc="Chrome 5: in front of the bookmark's address" translateable="false">
+        URL:
+      </message>
+      <message name="IDS_CLASSIC_BOOKMARK_EDITOR_TITLE" desc="Chrome 5: title of the bookmark editor" translateable="false">
+        Edit Bookmark
+      </message>
+      <!-- Chrome 5's page and wrench menus. The letter after an ampersand is
+           underlined, and can be pressed to choose the item. -->
+      <message name="IDS_CLASSIC_CREATE_SHORTCUTS" desc="Chrome 5: menu item" translateable="false">
+        Create application &amp;shortcuts...
+      </message>
+      <message name="IDS_CLASSIC_CUT" desc="Chrome 5: menu item" translateable="false">
+        Cu&amp;t
+      </message>
+      <message name="IDS_CLASSIC_COPY" desc="Chrome 5: menu item" translateable="false">
+        &amp;Copy
+      </message>
+      <message name="IDS_CLASSIC_PASTE" desc="Chrome 5: menu item" translateable="false">
+        &amp;Paste
+      </message>
+      <message name="IDS_CLASSIC_FIND" desc="Chrome 5: menu item" translateable="false">
+        &amp;Find...
+      </message>
+      <message name="IDS_CLASSIC_SAVE_PAGE" desc="Chrome 5: menu item" translateable="false">
+        Save page &amp;as...
+      </message>
+      <message name="IDS_CLASSIC_PRINT" desc="Chrome 5: menu item" translateable="false">
+        &amp;Print...
+      </message>
+      <message name="IDS_CLASSIC_ZOOM_MENU" desc="Chrome 5: menu item" translateable="false">
+        &amp;Zoom
+      </message>
+      <message name="IDS_CLASSIC_ZOOM_PLUS" desc="Chrome 5: menu item" translateable="false">
+        &amp;Larger
+      </message>
+      <message name="IDS_CLASSIC_ZOOM_NORMAL" desc="Chrome 5: menu item" translateable="false">
+        &amp;Normal
+      </message>
+      <message name="IDS_CLASSIC_ZOOM_MINUS" desc="Chrome 5: menu item" translateable="false">
+        &amp;Smaller
+      </message>
+      <message name="IDS_CLASSIC_ENCODING_MENU" desc="Chrome 5: menu item" translateable="false">
+        &amp;Encoding
+      </message>
+      <message name="IDS_CLASSIC_DEVELOPER_MENU" desc="Chrome 5: menu item" translateable="false">
+        Developer
+      </message>
+      <message name="IDS_CLASSIC_VIEW_SOURCE" desc="Chrome 5: menu item" translateable="false">
+        View s&amp;ource
+      </message>
+      <message name="IDS_CLASSIC_DEV_TOOLS" desc="Chrome 5: menu item" translateable="false">
+        &amp;Developer tools
+      </message>
+      <message name="IDS_CLASSIC_DEV_TOOLS_CONSOLE" desc="Chrome 5: menu item" translateable="false">
+        &amp;JavaScript console
+      </message>
+      <message name="IDS_CLASSIC_TASK_MANAGER" desc="Chrome 5: menu item" translateable="false">
+        &amp;Task manager
+      </message>
+      <message name="IDS_CLASSIC_REPORT_BUG" desc="Chrome 5: menu item" translateable="false">
+        &amp;Report bug or broken website...
+      </message>
+      <message name="IDS_CLASSIC_NEW_TAB" desc="Chrome 5: menu item" translateable="false">
+        New &amp;tab
+      </message>
+      <message name="IDS_CLASSIC_NEW_WINDOW" desc="Chrome 5: menu item" translateable="false">
+        &amp;New window
+      </message>
+      <message name="IDS_CLASSIC_NEW_INCOGNITO_WINDOW" desc="Chrome 5: menu item" translateable="false">
+        New &amp;incognito window
+      </message>
+      <message name="IDS_CLASSIC_SHOW_BOOKMARK_BAR" desc="Chrome 5: menu item" translateable="false">
+        &amp;Always show bookmarks bar
+      </message>
+      <message name="IDS_CLASSIC_FULLSCREEN" desc="Chrome 5: menu item" translateable="false">
+        &amp;Full screen
+      </message>
+      <message name="IDS_CLASSIC_SHOW_HISTORY" desc="Chrome 5: menu item" translateable="false">
+        &amp;History
+      </message>
+      <message name="IDS_CLASSIC_BOOKMARK_MANAGER" desc="Chrome 5: menu item" translateable="false">
+        &amp;Bookmark manager
+      </message>
+      <message name="IDS_CLASSIC_SHOW_DOWNLOADS" desc="Chrome 5: menu item" translateable="false">
+        &amp;Downloads
+      </message>
+      <message name="IDS_CLASSIC_SHOW_EXTENSIONS" desc="Chrome 5: menu item" translateable="false">
+        &amp;Extensions
+      </message>
+      <message name="IDS_CLASSIC_SET_UP_SYNC" desc="Chrome 5: menu item" translateable="false">
+        Set up sync...
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS" desc="Chrome 5: menu item" translateable="false">
+        &amp;Options
+      </message>
+      <message name="IDS_CLASSIC_ABOUT" desc="Chrome 5: menu item" translateable="false">
+        About &amp;Google Chromium
+      </message>
+      <message name="IDS_CLASSIC_HELP_PAGE" desc="Chrome 5: menu item" translateable="false">
+        H&amp;elp
+      </message>
+      <message name="IDS_CLASSIC_EXIT" desc="Chrome 5: menu item" translateable="false">
+        E&amp;xit
+      </message>
+      <message name="IDS_CLASSIC_PAGEMENU_TOOLTIP" desc="Chrome 5: menu button" translateable="false">
+        Control the current page
+      </message>
+      <message name="IDS_CLASSIC_APPMENU_TOOLTIP" desc="Chrome 5: menu button" translateable="false">
+        Customize and control Google Chromium
+      </message>
+      <message name="IDS_CLASSIC_ACCNAME_PAGE" desc="Chrome 5: menu button" translateable="false">
+        Page
+      </message>
+      <!-- The extensions' buttons in the toolbar. -->
+      <message name="IDS_CLASSIC_EXTENSIONS_CHEVRON" desc="Chrome 5: name of the button with the hidden extensions" translateable="false">
+        Extensions
+      </message>
+      <message name="IDS_CLASSIC_EXTENSION_HIDE_BUTTON" desc="Chrome 25: menu item of an extension's button" translateable="false">
+        Hide button
+      </message>
+      <message name="IDS_CLASSIC_EXTENSION_SHOW_BUTTON" desc="Chrome 25: menu item of a hidden extension's button" translateable="false">
+        Show button
+      </message>
+      <!-- The window that asks if you want an extension. -->
+      <message name="IDS_CLASSIC_EXTENSION_INSTALL_TITLE" desc="Chrome 5: title of the window" translateable="false">
+        Confirm Installation
+      </message>
+      <message name="IDS_CLASSIC_EXTENSION_INSTALL_TITLE_25" desc="Chrome 25: title of the window" translateable="false">
+        Confirm New Extension
+      </message>
+      <message name="IDS_CLASSIC_EXTENSION_INSTALL_TITLE_25_APP" desc="Chrome 25: title of the window for an app" translateable="false">
+        Confirm New App
+      </message>
+      <message name="IDS_CLASSIC_EXTENSION_RE_ENABLE_TITLE" desc="Chrome 25: title of the window for an extension that wants more" translateable="false">
+        Confirm Re-enable
+      </message>
+      <message name="IDS_CLASSIC_EXTENSION_PERMISSIONS_TITLE" desc="Chrome 25: title of the window for an extension that asks for more" translateable="false">
+        Confirm Permissions
+      </message>
+      <message name="IDS_CLASSIC_EXTENSION_INSTALL_HEADING" desc="Chrome 5: the question" translateable="false">
+        Install <ph name="EXTENSION_NAME">$1<ex>Gmail Checker</ex></ph>?
+      </message>
+      <message name="IDS_CLASSIC_EXTENSION_INSTALL_BUTTON" desc="Chrome 5: button" translateable="false">
+        Install
+      </message>
+      <message name="IDS_CLASSIC_EXTENSION_INSTALL_BUTTON_25" desc="Chrome 25: button" translateable="false">
+        Add
+      </message>
+      <message name="IDS_CLASSIC_EXTENSION_PERMISSION_LINE" desc="Chrome 25: one thing an extension can do" translateable="false">
+        &#8226; <ph name="PERMISSION">$1<ex>Access your data on all websites</ex></ph>
+      </message>
+      <!-- A crashed page. -->
+      <message name="IDS_CLASSIC_SAD_TAB_TITLE" desc="Chrome 5: title of a crashed page" translateable="false">
+        Aw, Snap!
+      </message>
+      <message name="IDS_CLASSIC_SAD_TAB_MESSAGE" desc="Chrome 5: text of a crashed page" translateable="false">
+        Something went wrong while displaying this webpage. To continue, press Reload or go to another page.
+      </message>
+      <message name="IDS_CLASSIC_SAD_TAB_MESSAGE_25" desc="Chrome 25: text of a crashed page" translateable="false">
+        Something went wrong while displaying this webpage. To continue, reload or go to another page.
+      </message>
+      <message name="IDS_CLASSIC_SAD_TAB_HELP_MESSAGE" desc="Chrome 25: help on a crashed page" translateable="false">
+        If you're seeing this frequently, try <ph name="HELP_LINK">$1<ex>these suggestions</ex></ph>.
+      </message>
+      <message name="IDS_CLASSIC_SAD_TAB_HELP_LINK" desc="Chrome 25: the link in the help on a crashed page" translateable="false">
+        these suggestions
+      </message>
+      <message name="IDS_CLASSIC_KILLED_TAB_TITLE" desc="Chrome 25: title of a page whose process was ended" translateable="false">
+        He's dead, Jim!
+      </message>
+      <message name="IDS_CLASSIC_KILLED_TAB_MESSAGE" desc="Chrome 25: text of a page whose process was ended" translateable="false">
+        Either <ph name="PRODUCT_NAME">$1<ex>Chromium</ex></ph> ran out of memory or the process for the webpage was terminated for some other reason. To continue, reload or go to another page.
+      </message>
+      <!-- The task manager. -->
+      <message name="IDS_CLASSIC_TASK_MANAGER_TITLE" desc="Chrome 5: title of the window" translateable="false">
+        Task Manager - Google Chromium
+      </message>
+      <message name="IDS_CLASSIC_TASK_MANAGER_PAGE_COLUMN" desc="Chrome 5: title of the first column" translateable="false">
+        Page
+      </message>
+      <message name="IDS_CLASSIC_TASK_MANAGER_MEMORY_COLUMN" desc="Chrome 5: title of a column" translateable="false">
+        Memory
+      </message>
+      <message name="IDS_CLASSIC_TASK_MANAGER_STATS_LINK" desc="Chrome 5: link that opens a page about memory" translateable="false">
+        Stats for nerds
+      </message>
+      <!-- Chrome 25: the user's picture left of the tabs and its menu. -->
+      <message name="IDS_CLASSIC_AVATAR_MENU_NAME" desc="Chrome 25: name of the menu with all users" translateable="false">
+        Users
+      </message>
+      <message name="IDS_CLASSIC_AVATAR_EDIT" desc="Chrome 25: menu with all users" translateable="false">
+        edit
+      </message>
+      <message name="IDS_CLASSIC_AVATAR_NEW_USER" desc="Chrome 25: menu with all users" translateable="false">
+        New user
+      </message>
+      <message name="IDS_CLASSIC_AVATAR_SWITCH_USER" desc="Chrome 25: menu with all users, for screen readers" translateable="false">
+        Switch to user: <ph name="PROFILE_NAME">$1<ex>First user</ex></ph>
+      </message>
+      <!-- Questions in a bar above the page, and the full screen message. -->
+      <message name="IDS_CLASSIC_ASK_LOCATION_LONG" desc="Chrome 5 and 25: question in a bar, or full screen message" translateable="false">
+        <ph name="SITE">$1<ex>maps.google.com</ex></ph> wants to track your physical location
+      </message>
+      <message name="IDS_CLASSIC_ASK_LOCATION" desc="Chrome 5 and 25: question in a bar, or full screen message" translateable="false">
+        <ph name="SITE">$1<ex>maps.google.com</ex></ph> wants to use your computer's location.
+      </message>
+      <message name="IDS_CLASSIC_ASK_NOTIFICATIONS" desc="Chrome 5 and 25: question in a bar, or full screen message" translateable="false">
+        Allow <ph name="SITE">$1<ex>maps.google.com</ex></ph> to show desktop notifications?
+      </message>
+      <message name="IDS_CLASSIC_ASK_CAMERA_AND_MICROPHONE" desc="Chrome 5 and 25: question in a bar, or full screen message" translateable="false">
+        <ph name="SITE">$1<ex>maps.google.com</ex></ph> wants to use your camera and microphone.
+      </message>
+      <message name="IDS_CLASSIC_ASK_MICROPHONE" desc="Chrome 5 and 25: question in a bar, or full screen message" translateable="false">
+        <ph name="SITE">$1<ex>maps.google.com</ex></ph> wants to use your microphone.
+      </message>
+      <message name="IDS_CLASSIC_ASK_CAMERA" desc="Chrome 5 and 25: question in a bar, or full screen message" translateable="false">
+        <ph name="SITE">$1<ex>maps.google.com</ex></ph> wants to use your camera.
+      </message>
+      <message name="IDS_CLASSIC_ASK_OTHER" desc="Chrome 5 and 25: question in a bar, or full screen message" translateable="false">
+        <ph name="SITE">$1<ex>maps.google.com</ex></ph> wants to: <ph name="WHAT">$2<ex>Edit files</ex></ph>
+      </message>
+      <message name="IDS_CLASSIC_ALLOW" desc="Chrome 5 and 25: question in a bar, or full screen message" translateable="false">
+        Allow
+      </message>
+      <message name="IDS_CLASSIC_DENY" desc="Chrome 5 and 25: question in a bar, or full screen message" translateable="false">
+        Deny
+      </message>
+      <message name="IDS_CLASSIC_SAVE_PASSWORD_QUESTION" desc="Chrome 5 and 25: question in a bar, or full screen message" translateable="false">
+        Do you want Google Chromium to save your password?
+      </message>
+      <message name="IDS_CLASSIC_SAVE_PASSWORD" desc="Chrome 5 and 25: question in a bar, or full screen message" translateable="false">
+        Save password
+      </message>
+      <message name="IDS_CLASSIC_NEVER_SAVE_PASSWORD" desc="Chrome 5 and 25: question in a bar, or full screen message" translateable="false">
+        Never for this site
+      </message>
+      <message name="IDS_CLASSIC_UPDATE_PASSWORD_QUESTION" desc="Chrome 5 and 25: question in a bar, or full screen message" translateable="false">
+        Do you want Google Chromium to update your saved password?
+      </message>
+      <message name="IDS_CLASSIC_UPDATE_PASSWORD" desc="Chrome 5 and 25: question in a bar, or full screen message" translateable="false">
+        Update password
+      </message>
+      <message name="IDS_CLASSIC_KEEP_PASSWORD" desc="Chrome 5 and 25: question in a bar, or full screen message" translateable="false">
+        Keep the old one
+      </message>
+      <message name="IDS_CLASSIC_GONE_FULL_SCREEN" desc="Chrome 5 and 25: question in a bar, or full screen message" translateable="false">
+        You have gone full screen.
+      </message>
+      <message name="IDS_CLASSIC_PAGE_FULL_SCREEN" desc="Chrome 5 and 25: question in a bar, or full screen message" translateable="false">
+        This page is now full screen.
+      </message>
+      <message name="IDS_CLASSIC_SITE_FULL_SCREEN" desc="Chrome 5 and 25: question in a bar, or full screen message" translateable="false">
+        <ph name="SITE">$1<ex>example.com</ex></ph> is now full screen.
+      </message>
+      <message name="IDS_CLASSIC_EXIT_FULL_SCREEN" desc="Chrome 5 and 25: question in a bar, or full screen message" translateable="false">
+        Exit full screen (<ph name="KEY">$1<ex>F11</ex></ph>)
+      </message>
+      <!-- Names in the menu of a page that 156 has changed since. -->
+      <message name="IDS_CLASSIC_CONTEXT_DELETE" desc="Chrome 5: item of the menu of a page" translateable="false">
+        &amp;Delete
+      </message>
+      <message name="IDS_CLASSIC_CONTEXT_COPY_IMAGE_URL" desc="Chrome 5: item of the menu of a page" translateable="false">
+        C&amp;opy image URL
+      </message>
+      <message name="IDS_CLASSIC_CONTEXT_COPY_VIDEO_URL" desc="Chrome 5: item of the menu of a page" translateable="false">
+        C&amp;opy video URL
+      </message>
+      <message name="IDS_CLASSIC_CONTEXT_COPY_AUDIO_URL" desc="Chrome 5: item of the menu of a page" translateable="false">
+        C&amp;opy audio URL
+      </message>
+      <message name="IDS_CLASSIC_CONTEXT_SHOW_CONTROLS" desc="Chrome 5: item of the menu of a page" translateable="false">
+        Show &amp;controls
+      </message>
+      <message name="IDS_CLASSIC_CONTEXT_SPELLCHECK_MENU" desc="Chrome 5: item of the menu of a page" translateable="false">
+        &amp;Spell-checker options
+      </message>
+      <message name="IDS_CLASSIC_CONTEXT_INSPECT_ELEMENT" desc="Chrome 5: item of the menu of a page" translateable="false">
+        I&amp;nspect element
+      </message>
+      <!-- Page info: Chrome 5's window and Chrome 25's bubble. -->
+      <message name="IDS_CLASSIC_VIEW_PAGE_INFO" desc="Chrome 5: item of the menu of a page" translateable="false">
+        View page &amp;info
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_WINDOW_TITLE" desc="Chrome 5 or 25: page info" translateable="false">
+        Security Information
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_CLOSE" desc="Chrome 5 or 25: page info" translateable="false">
+        Close
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_CERTIFICATE" desc="Chrome 5 or 25: page info" translateable="false">
+        Certificate information
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_MORE" desc="Chrome 5 or 25: page info" translateable="false">
+        More...
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_IDENTITY" desc="Chrome 5 or 25: page info" translateable="false">
+        Identity
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_CONNECTION" desc="Chrome 5 or 25: page info" translateable="false">
+        Connection
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_HISTORY" desc="Chrome 5 or 25: page info" translateable="false">
+        Visit history
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_NOT_VERIFIED" desc="Chrome 5 or 25: page info" translateable="false">
+        The identity of this website has not been verified.
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_UNKNOWN_NAME" desc="Chrome 5 or 25: page info" translateable="false">
+        unknown name
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_VERIFIED" desc="Chrome 5 or 25: page info" translateable="false">
+        The identity of this website has been verified by <ph name="ISSUER">$1<ex>VeriSign</ex></ph>.
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_EV_TITLE" desc="Chrome 5 or 25: page info" translateable="false">
+        <ph name="ORGANIZATION">$1<ex>Google Inc</ex></ph> (<ph name="DOMAIN">$2<ex>www.google.com</ex></ph>)
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_VERIFIED_EV" desc="Chrome 5 or 25: page info" translateable="false">
+        The identity of <ph name="ORGANIZATION">$1<ex>Google</ex></ph> at <ph name="LOCALITY">$2<ex>Mountain View, CA US</ex></ph> has been verified by <ph name="ISSUER">$3<ex>VeriSign</ex></ph>.
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_ENCRYPTED" desc="Chrome 5 or 25: page info" translateable="false">
+        Your connection to <ph name="DOMAIN">$1<ex>www.google.com</ex></ph> is encrypted with <ph name="BIT_COUNT">$2<ex>128</ex></ph>-bit encryption.
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_NOT_ENCRYPTED" desc="Chrome 5 or 25: page info" translateable="false">
+        Your connection to <ph name="DOMAIN">$1<ex>www.google.com</ex></ph> is not encrypted.
+      </message>
+      <message name="IDS_CLASSIC_INSTALLED_HEADING" desc="Chrome 5: the bubble after installing an extension" translateable="false">
+        <ph name="EXTENSION_NAME">$1<ex>Gmail Checker</ex></ph> is now installed.
+      </message>
+      <message name="IDS_CLASSIC_INSTALLED_MANAGE" desc="Chrome 5: the bubble after installing an extension" translateable="false">
+        You can manage your installed extensions by clicking Extensions in the Tools menu.
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_NEVER_VISITED" desc="Chrome 5 or 25: page info" translateable="false">
+        You have never visited this site before today.
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_VISITED" desc="Chrome 5 or 25: page info" translateable="false">
+        You first visited this site on <ph name="VISIT_DATE">$1<ex>Nov 7, 2007</ex></ph>.
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_PERMISSIONS" desc="Chrome 5 or 25: page info" translateable="false">
+        Permissions
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_COOKIES" desc="Chrome 5 or 25: page info" translateable="false">
+        Cookies and site data
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_TITLE" desc="Chrome 5: the options window" translateable="false">
+        Google Chromium Options
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_BASICS" desc="Chrome 5: the options window" translateable="false">
+        Basics
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_PERSONAL_STUFF" desc="Chrome 5: the options window" translateable="false">
+        Personal Stuff
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_UNDER_THE_HOOD" desc="Chrome 5: the options window" translateable="false">
+        Under the Hood
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_STARTUP" desc="Chrome 5: the options window" translateable="false">
+        On startup:
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_STARTUP_NEW_TAB" desc="Chrome 5: the options window" translateable="false">
+        Open the New Tab page
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_STARTUP_LAST" desc="Chrome 5: the options window" translateable="false">
+        Reopen the pages that were open last
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_STARTUP_PAGES" desc="Chrome 5: the options window" translateable="false">
+        Open the following pages:
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_STARTUP_ADD" desc="Chrome 5: the options window" translateable="false">
+        Add...
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_STARTUP_REMOVE" desc="Chrome 5: the options window" translateable="false">
+        Remove
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_STARTUP_CURRENT" desc="Chrome 5: the options window" translateable="false">
+        Use Current
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_ADD_TITLE" desc="Chrome 5: the options window" translateable="false">
+        Add page
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_ADD_URL" desc="Chrome 5: the options window" translateable="false">
+        URL:
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_ADD_BUTTON" desc="Chrome 5: the options window" translateable="false">
+        Add
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_HOME" desc="Chrome 5: the options window" translateable="false">
+        Home page:
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_HOME_NEW_TAB" desc="Chrome 5: the options window" translateable="false">
+        Use the New Tab page
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_HOME_URL" desc="Chrome 5: the options window" translateable="false">
+        Open this page:
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_HOME_BUTTON" desc="Chrome 5: the options window" translateable="false">
+        Show Home button on the toolbar
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_SEARCH" desc="Chrome 5: the options window" translateable="false">
+        Default search:
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_SEARCH_MANAGE" desc="Chrome 5: the options window" translateable="false">
+        Manage
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_DEFAULT" desc="Chrome 5: the options window" translateable="false">
+        Default browser:
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_DEFAULT_IS" desc="Chrome 5: the options window" translateable="false">
+        The default browser is currently Google Chromium.
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_DEFAULT_IS_NOT" desc="Chrome 5: the options window" translateable="false">
+        Google Chromium is not currently your default browser.
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_DEFAULT_UNKNOWN" desc="Chrome 5: the options window" translateable="false">
+        Google Chromium cannot determine or set the default browser.
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_DEFAULT_MAKE" desc="Chrome 5: the options window" translateable="false">
+        Make Google Chromium my default browser
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_SYNC" desc="Chrome 5: the options window" translateable="false">
+        Sync:
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_SYNC_TEXT" desc="Chrome 5: the options window" translateable="false">
+        You are not set up to sync your Google Chromium data with your other computers.
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_SYNC_SETUP" desc="Chrome 5: the options window" translateable="false">
+        Set up sync...
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_PROFILE" desc="Chrome 5: the options window" translateable="false">
+        Name and picture...
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_PASSWORDS" desc="Chrome 5: the options window" translateable="false">
+        Passwords:
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_PASSWORDS_OFFER" desc="Chrome 5: the options window" translateable="false">
+        Offer to save passwords
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_PASSWORDS_NEVER" desc="Chrome 5: the options window" translateable="false">
+        Never save passwords
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_PASSWORDS_SHOW" desc="Chrome 5: the options window" translateable="false">
+        Show saved passwords
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_AUTOFILL" desc="Chrome 5: the options window" translateable="false">
+        Form autofill:
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_AUTOFILL_ON" desc="Chrome 5: the options window" translateable="false">
+        Enable AutoFill to fill in web forms with a single click
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_AUTOFILL_OFF" desc="Chrome 5: the options window" translateable="false">
+        Disable AutoFill
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_AUTOFILL_CHANGE" desc="Chrome 5: the options window" translateable="false">
+        Change AutoFill settings
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_BROWSING_DATA" desc="Chrome 5: the options window" translateable="false">
+        Browsing data:
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_IMPORT" desc="Chrome 5: the options window" translateable="false">
+        Import data from another browser...
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_THEMES" desc="Chrome 5: the options window" translateable="false">
+        Themes:
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_THEMES_RESET" desc="Chrome 5: the options window" translateable="false">
+        Reset to default theme
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_THEMES_GET" desc="Chrome 5: the options window" translateable="false">
+        Get themes
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_RESTART" desc="Chrome 5: the options window" translateable="false">
+        Google Chromium has to restart for this change. Your tabs will open again. Restart now?
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_PRIVACY" desc="Chrome 5: the options window" translateable="false">
+        Privacy
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_CONTENT_SETTINGS" desc="Chrome 5: the options window" translateable="false">
+        Content settings...
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_CLEAR_DATA" desc="Chrome 5: the options window" translateable="false">
+        Clear browsing data...
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_PRIVACY_GUIDE" desc="Chrome 5: the options window" translateable="false">
+        Privacy guide...
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_SAFETY_CHECK" desc="Chrome 5: the options window" translateable="false">
+        Safety check...
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_COOKIES" desc="Chrome 5: the options window" translateable="false">
+        Third-party cookies...
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_WEB_SERVICES" desc="Chrome 5: the options window" translateable="false">
+        Google Chromium may use web services to improve your browsing experience. You may optionally disable these services.
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_LEARN_MORE" desc="Chrome 5: the options window" translateable="false">
+        Learn more
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_SUGGEST" desc="Chrome 5: the options window" translateable="false">
+        Use a suggestion service to help complete searches and URLs typed in the address bar
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_PREFETCH" desc="Chrome 5: the options window" translateable="false">
+        Use DNS pre-fetching to improve page load performance
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_PHISHING" desc="Chrome 5: the options window" translateable="false">
+        Enable phishing and malware protection
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_SITE_DATA" desc="Chrome 5: the options window" translateable="false">
+        Data that sites save:
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_SITE_DATA_ALLOW" desc="Chrome 5: the options window" translateable="false">
+        Allow
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_SITE_DATA_SESSION" desc="Chrome 5: the options window" translateable="false">
+        Delete when all windows are closed
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_SITE_DATA_BLOCK" desc="Chrome 5: the options window" translateable="false">
+        Don't allow (not recommended)
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_NOTIFICATIONS" desc="Chrome 5: the options window" translateable="false">
+        Sites that ask to send notifications:
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_NETWORK" desc="Chrome 5: the options window" translateable="false">
+        Network
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_PROXY_TEXT" desc="Chrome 5: the options window" translateable="false">
+        Set up a proxy to connect to the network.
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_PROXY" desc="Chrome 5: the options window" translateable="false">
+        Change proxy settings
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_SECURE_DNS" desc="Chrome 5: the options window" translateable="false">
+        Secure DNS...
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_TRANSLATE" desc="Chrome 5: the options window" translateable="false">
+        Translate
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_TRANSLATE_OFFER" desc="Chrome 5: the options window" translateable="false">
+        Offer to translate pages that aren't in a language I read
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_TRANSLATE_LANGUAGES" desc="Chrome 5: the options window" translateable="false">
+        Languages to translate...
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_DOWNLOADS" desc="Chrome 5: the options window" translateable="false">
+        Downloads
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_DOWNLOADS_LOCATION" desc="Chrome 5: the options window" translateable="false">
+        Download location:
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_BROWSE" desc="Chrome 5: the options window" translateable="false">
+        Browse...
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_ASK_WHERE" desc="Chrome 5: the options window" translateable="false">
+        Ask where to save each file before downloading
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_AUTO_OPEN_TEXT" desc="Chrome 5: the options window" translateable="false">
+        You have chosen to open certain file types automatically after downloading. You can clear these settings so that downloaded files don't open automatically.
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_AUTO_OPEN" desc="Chrome 5: the options window" translateable="false">
+        Clear auto-opening settings
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_WEB_CONTENT" desc="Chrome 5: the options window" translateable="false">
+        Web Content
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_FONTS_TEXT" desc="Chrome 5: the options window" translateable="false">
+        Change the default font and language for webpages.
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_FONTS" desc="Chrome 5: the options window" translateable="false">
+        Change font settings
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_LANGUAGES" desc="Chrome 5: the options window" translateable="false">
+        Languages and spell check...
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_FONT_SIZE" desc="Chrome 5: the options window" translateable="false">
+        Font size:
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_ZOOM" desc="Chrome 5: the options window" translateable="false">
+        Page zoom:
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_SECURITY" desc="Chrome 5: the options window" translateable="false">
+        Security
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_CERTIFICATES_TEXT" desc="Chrome 5: the options window" translateable="false">
+        Select trusted SSL certificates.
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_CERTIFICATES" desc="Chrome 5: the options window" translateable="false">
+        Manage certificates
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_MORE_SECURITY" desc="Chrome 5: the options window" translateable="false">
+        More security settings...
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_SEARCH_SECTION" desc="Chrome 5: the options window" translateable="false">
+        Search
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_KEYWORD" desc="Chrome 5: the options window" translateable="false">
+        Key to search a site from the address bar:
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_SEARCH_SHORTCUT" desc="Chrome 5: the options window" translateable="false">
+        Keyboard shortcut...
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_TABS" desc="Chrome 5: the options window" translateable="false">
+        Tabs and Windows
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_TAB_POSITION" desc="Chrome 5: the options window" translateable="false">
+        Tab position:
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_TABS_TOP" desc="Chrome 5: the options window" translateable="false">
+        Top
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_TABS_SIDE" desc="Chrome 5: the options window" translateable="false">
+        Side
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_SIDE_PANEL" desc="Chrome 5: the options window" translateable="false">
+        Side panel position:
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_LEFT" desc="Chrome 5: the options window" translateable="false">
+        Left
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_RIGHT" desc="Chrome 5: the options window" translateable="false">
+        Right
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_APPEARANCE" desc="Chrome 5: the options window" translateable="false">
+        Customize toolbar...
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_PERFORMANCE" desc="Chrome 5: the options window" translateable="false">
+        Performance
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_MEMORY_SAVER" desc="Chrome 5: the options window" translateable="false">
+        Free up memory from tabs that aren't used
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_MEMORY_SAVER_HOW" desc="Chrome 5: the options window" translateable="false">
+        How soon tabs are freed:
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_INACTIVE_TABS" desc="Chrome 5: the options window" translateable="false">
+        Show a dotted circle around tabs that were freed
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_PERFORMANCE_ALERTS" desc="Chrome 5: the options window" translateable="false">
+        Tell me when tabs slow the computer down
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_CPU_TIER" desc="Chrome 5: the options window" translateable="false">
+        Speed of this computer that sites are told:
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_ACTIVE_SITES" desc="Chrome 5: the options window" translateable="false">
+        Sites that always stay active...
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_ACCESSIBILITY" desc="Chrome 5: the options window" translateable="false">
+        Accessibility
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_LIVE_CAPTION" desc="Chrome 5: the options window" translateable="false">
+        Live Caption
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_MORE_ACCESSIBILITY" desc="Chrome 5: the options window" translateable="false">
+        More accessibility settings...
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_SYSTEM" desc="Chrome 5: the options window" translateable="false">
+        System
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_AI" desc="Chrome 5: the options window" translateable="false">
+        AI features...
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_GOOGLE_SERVICES" desc="Chrome 5: the options window" translateable="false">
+        Google services...
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_ALL" desc="Chrome 5: the options window" translateable="false">
+        Show all settings in a tab...
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_RESET_EVERYTHING" desc="Chrome 5: the options window" translateable="false">
+        Reset all settings...
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_RESET" desc="Chrome 5: the options window" translateable="false">
+        Reset to defaults
+      </message>
+      <message name="IDS_CLASSIC_OPTIONS_RESET_TEXT" desc="Chrome 5: the options window" translateable="false">
+        Set everything on the "Under the Hood" tab back to what it was at first?
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_SHOW_COOKIES" desc="Chrome 5 or 25: page info" translateable="false">
+        Show cookies and site data
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_MANAGE_PERMISSIONS" desc="Chrome 5 or 25: page info" translateable="false">
+        Manage permission settings
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_OTHERS" desc="Chrome 5 or 25: page info" translateable="false">
+        Others
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_COOKIE_COUNT" desc="Chrome 5 or 25: page info" translateable="false">
+        <ph name="SITE">$1<ex>foo.bar.org</ex></ph> (<ph name="ALLOWED_COUNT">$2<ex>6</ex></ph> allowed / <ph name="BLOCKED_COUNT">$3<ex>0</ex></ph> blocked)
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_IDENTITY_VERIFIED" desc="Chrome 5 or 25: page info" translateable="false">
+        Identity verified
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_IDENTITY_NOT_VERIFIED" desc="Chrome 5 or 25: page info" translateable="false">
+        Identity not verified
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_SITE_INFORMATION" desc="Chrome 5 or 25: page info" translateable="false">
+        Site information
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_HELP" desc="Chrome 5 or 25: page info" translateable="false">
+        What do these mean?
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_PERMISSION" desc="Chrome 5 or 25: page info" translateable="false">
+        <ph name="PERMISSION">$1<ex>Images</ex></ph>:
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_ALLOWED_BY_POLICY" desc="Chrome 5 or 25: page info" translateable="false">
+        Allowed by policy
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_BLOCKED_BY_POLICY" desc="Chrome 5 or 25: page info" translateable="false">
+        Blocked by policy
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_ALLOWED_BY_EXTENSION" desc="Chrome 5 or 25: page info" translateable="false">
+        Allowed by extension
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_BLOCKED_BY_EXTENSION" desc="Chrome 5 or 25: page info" translateable="false">
+        Blocked by extension
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_ALLOWED_BY_YOU" desc="Chrome 5 or 25: page info" translateable="false">
+        Allowed by you
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_BLOCKED_BY_YOU" desc="Chrome 5 or 25: page info" translateable="false">
+        Blocked by you
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_ASK_BY_YOU" desc="Chrome 5 or 25: page info" translateable="false">
+        Ask
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_ALLOWED_BY_DEFAULT" desc="Chrome 5 or 25: page info" translateable="false">
+        Allowed by default
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_BLOCKED_BY_DEFAULT" desc="Chrome 5 or 25: page info" translateable="false">
+        Blocked by default
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_ASK_BY_DEFAULT" desc="Chrome 5 or 25: page info" translateable="false">
+        Ask by default
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_MENU_DEFAULT_ALLOW" desc="Chrome 5 or 25: page info" translateable="false">
+        Use global default (Allow)
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_MENU_DEFAULT_BLOCK" desc="Chrome 5 or 25: page info" translateable="false">
+        Use global default (Block)
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_MENU_DEFAULT_ASK" desc="Chrome 5 or 25: page info" translateable="false">
+        Use global default (Ask)
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_MENU_ALLOW" desc="Chrome 5 or 25: page info" translateable="false">
+        Always allow on this site
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_MENU_BLOCK" desc="Chrome 5 or 25: page info" translateable="false">
+        Always block on this site
+      </message>
+      <!-- Chrome 25's only menu, where it differs from Chrome 5's two. -->
+      <message name="IDS_CLASSIC25_BOOKMARKS_MENU" desc="Chrome 25: menu item" translateable="false">
+        &amp;Bookmarks
+      </message>
+      <message name="IDS_CLASSIC25_SHOW_BOOKMARK_BAR" desc="Chrome 25: menu item" translateable="false">
+        &amp;Show bookmarks bar
+      </message>
+      <message name="IDS_CLASSIC25_IMPORT_SETTINGS" desc="Chrome 25: menu item" translateable="false">
+        Import bookmarks and settings...
+      </message>
+      <message name="IDS_CLASSIC25_BOOKMARK_PAGE" desc="Chrome 25: menu item" translateable="false">
+        Bookmark this page
+      </message>
+      <message name="IDS_CLASSIC25_TOOLS_MENU" desc="Chrome 25: menu item" translateable="false">
+        Too&amp;ls
+      </message>
+      <message name="IDS_CLASSIC25_CLEAR_BROWSING_DATA" desc="Chrome 25: menu item" translateable="false">
+        &amp;Clear browsing data...
+      </message>
+      <message name="IDS_CLASSIC25_FEEDBACK" desc="Chrome 25: menu item" translateable="false">
+        &amp;Report an issue...
+      </message>
+      <message name="IDS_CLASSIC25_SIGN_IN" desc="Chrome 25: menu item" translateable="false">
+        Sign in to Chromium...
+      </message>
+      <message name="IDS_CLASSIC25_SETTINGS" desc="Chrome 25: menu item" translateable="false">
+        &amp;Settings
+      </message>
+      <!-- Chrome 5's right-click menu for bookmarks. -->
+      <message name="IDS_CLASSIC_BOOKMARK_OPEN_NEW_TAB" desc="Chrome 5: menu item" translateable="false">
+        Open in new tab
+      </message>
+      <message name="IDS_CLASSIC_BOOKMARK_OPEN_NEW_WINDOW" desc="Chrome 5: menu item" translateable="false">
+        Open in new window
+      </message>
+      <message name="IDS_CLASSIC_BOOKMARK_OPEN_INCOGNITO" desc="Chrome 5: menu item" translateable="false">
+        Open in incognito window
+      </message>
+      <message name="IDS_CLASSIC_BOOKMARK_OPEN_ALL" desc="Chrome 5: menu item" translateable="false">
+        Open all bookmarks
+      </message>
+      <message name="IDS_CLASSIC_BOOKMARK_OPEN_ALL_NEW_WINDOW" desc="Chrome 5: menu item" translateable="false">
+        Open all bookmarks in new window
+      </message>
+      <message name="IDS_CLASSIC_BOOKMARK_OPEN_ALL_INCOGNITO" desc="Chrome 5: menu item" translateable="false">
+        Open all bookmarks in incognito window
+      </message>
+      <message name="IDS_CLASSIC_BOOKMARK_SHOW_BAR" desc="Chrome 5: menu item" translateable="false">
+        Always show bookmarks bar
+      </message>
+      <!-- Chrome 5's address bar texts that 156 no longer has. -->
+      <message name="IDS_OMNIBOX_EMPTY_TEXT" desc="Chrome 5: shown on the right of the address bar while it is empty or searching" translateable="false">
+        Type to search
+      </message>
+      <message name="IDS_OMNIBOX_KEYWORD_HINT" desc="Chrome 5: shown when the typed site can be searched. $1 is replaced with a picture of the Tab key." translateable="false">
+        Press <ph name="SEARCH_KEY">$1<ex>Tab</ex></ph> to search <ph name="SITE_NAME">$2<ex>google.com</ex></ph>
+      </message>
+      <message name="IDS_TOOLTIP_GO_SITE" desc="Chrome 5: tooltip of the go button when going to a site" translateable="false">
+        Go to <ph name="URL">$1<ex>http://www.google.com/</ex></ph>
+      </message>
+      <message name="IDS_TOOLTIP_GO_SEARCH" desc="Chrome 5: tooltip of the go button when searching" translateable="false">
+        Search <ph name="ENGINE">$1<ex>Google</ex></ph> for <ph name="SEARCH_TERMS">$2<ex>flowers</ex></ph>
+      </message>
+      <message name="IDS_ACCNAME_GO" desc="Chrome 5: accessible name of the go/stop button" translateable="false">
+        Go
+      </message>
       <message name="IDS_OMNIBOX_CLEAR_ALL" desc="Accessibility text for the button that deletes all text input from the omnibox on touch devices.">
         Clear input
       </message>

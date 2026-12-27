@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html i18n-values="dir:textdirection;" id="print-preview">
+
+<head>
+  <meta charset="utf-8">
+  <title i18n-content="title"></title>
+  <link rel="stylesheet" href="shared/css/chrome_shared.css">
+  <link rel="stylesheet" href="shared/css/overlay.css">
+  <link rel="stylesheet" href="print_window.css">
+
+  <script src="shared/js/bridge.js"></script>
+  <script src="strings.js"></script>
+  <script src="shared/js/cr.js"></script>
+  <script src="shared/js/cr/event_target.js"></script>
+  <script src="shared/js/event_tracker.js"></script>
+  <script src="local_strings.js"></script>
+  <script src="shared/js/util.js"></script>
+  <script src="bridge.js"></script>
+  <script src="i18n_template.js"></script>
+  <script src="print_window.js"></script>
+</head>
+
+<body i18n-values=".style.fontFamily:fontfamily;.style.fontSize:fontsize">
+  <div id="navbar-container">
+    <header>
+      <h1 id="navbar-content-title" i18n-content="title"></h1>
+      <div id="print-header" class="print-header">
+        <span class="print-header-summary"></span>
+        <div class="button-strip">
+          <button class="print-header-print-button default"
+                  i18n-content="printButton"
+                  disabled></button>
+          <button class="print-header-cancel-button"
+                  i18n-content="cancelButton"></button>
+        </div>
+      </div>
+    </header>
+    <div id="navbar-scroll-container">
+      <div id="settings">
+        <div id="destination-settings" class="two-column visible">
+          <h1 i18n-content="destinationLabel"></h1>
+          <div class="right-column">
+            <div class="throbber"></div>
+            <div class="destination-settings-box" hidden>
+              <img class="destination-settings-icon">
+              <div class="destination-settings-info-wrapper">
+                <div class="destination-settings-info">
+                  <div class="destination-settings-name"></div>
+                  <div class="destination-settings-location"></div>
+                </div>
+              </div>
+            </div>
+            <button class="destination-settings-change-button"
+                i18n-content="changeDestination"></button>
+          </div>
+        </div>
+        <div id="page-settings" class="two-column visible page-settings">
+          <h1 i18n-content="pagesLabel"></h1>
+          <div class="right-column">
+            <div class="radio"><label>
+              <input class="page-settings-all-radio" name="pages" checked type="radio">
+              <span i18n-content="optionAllPages"></span>
+            </label></div>
+            <div class="radio">
+              <label class="page-settings-print-pages-div">
+                <input class="page-settings-custom-radio"
+                       name="pages"
+                       type="radio"
+                       i18n-values="aria-label:printPagesLabel;">
+                <div class="page-settings-custom-input-wrapper">
+                  <input class="page-settings-custom-input"
+                         type="text"
+                         i18n-values="placeholder:examplePageRangeText">
+                </div>
+              </label>
+              <span class="page-settings-custom-hint hint suggestion"
+                    aria-hidden="true"
+                    aria-live="polite"></span>
+            </div>
+          </div>
+        </div>
+        <div id="copies-settings" class="copies-settings two-column visible">
+          <h1 i18n-content="copiesLabel"></h1>
+          <div class="right-column">
+            <div>
+              <input class="copies-settings-copies" type="text" value="1" maxlength="3">
+              <button class="copies-settings-increment"
+                  i18n-values="title:incrementTitle;">+</button>
+              <button class="copies-settings-decrement"
+                  i18n-values="title:decrementTitle;">–</button>
+              <div class="copies-settings-collate checkbox" aria-live="polite" hidden>
+                <label>
+                  <input class="copies-settings-collate-checkbox" type="checkbox"
+                      checked>
+                  <span i18n-content="optionCollate"></span>
+                </label>
+              </div>
+            </div>
+            <span class="copies-settings-hint hint" i18n-content="copiesInstruction"
+                aria-live="polite">
+            </span>
+          </div>
+        </div>
+        <div id="layout-settings" class="two-column visible layout-settings">
+          <h1 i18n-content="layoutLabel"></h1>
+          <div class="right-column">
+            <div class="radio"><label>
+              <input class="layout-settings-portrait-radio"
+                     type="radio"
+                     name="layout"
+                     checked>
+              <span i18n-content="optionPortrait"></span>
+            </label></div>
+            <div class="radio"><label>
+              <input class="layout-settings-landscape-radio"
+                     type="radio"
+                     name="layout">
+              <span i18n-content="optionLandscape"></span>
+            </label></div>
+          </div>
+        </div>
+        <div id="color-settings"
+             class="color-settings two-column visible"
+             aria-hidden="false"
+             aria-live="polite">
+          <h1 i18n-content="optionColor"></h1>
+          <div class="right-column">
+            <div class="radio"><label>
+              <input class="color-settings-color-option" type="radio" name="color">
+              <span i18n-content="optionColor"></span>
+            </label></div>
+            <div class="radio"><label>
+              <input class="color-settings-bw-option" type="radio" name="color"
+                  checked>
+              <span i18n-content="optionBw"></span>
+            </label></div>
+          </div>
+        </div>
+        <div id="margin-settings" class="two-column visible margin-settings">
+          <h1 i18n-content="marginsLabel"></h1>
+          <div class="right-column">
+            <select class="margin-settings-select">
+              <!-- The order of these options must match the natural order of their
+              values, which come from print_preview.ticket_items.MarginsType.Value. -->
+              <option i18n-content="defaultMargins" value="0" selected></option>
+              <option i18n-content="noMargins" value="1"></option>
+              <option i18n-content="minimumMargins" value="2"></option>
+              <option i18n-content="customMargins" value="3"></option>
+            </select>
+          </div>
+        </div>
+        <div id="other-options-settings"
+             class="other-options-settings two-column visible">
+          <h1 i18n-content="optionsLabel"></h1>
+          <div class="right-column checkbox">
+            <div class="header-footer-container checkbox">
+              <label aria-live="polite">
+                <input class="header-footer-checkbox" type="checkbox">
+                <span i18n-content="optionHeaderFooter"></span>
+              </label>
+            </div>
+            <div class="fit-to-page-container checkbox">
+              <label aria-live="polite">
+                <input class="fit-to-page-checkbox" type="checkbox">
+                <span i18n-content="optionFitToPage"></span>
+              </label>
+            </div>
+            <div class="duplex-container checkbox">
+              <label aria-live="polite">
+                <input class="duplex-checkbox" type="checkbox">
+                <span i18n-content="optionTwoSided"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="link-container">
+        <div>
+          <button id="system-dialog-link" class="link-button navbar-link"
+              i18n-content="systemDialogOption"></button>
+          <div id="system-dialog-throbber" hidden class="throbber"></div>
+        </div>
+        <div>
+          <button id="open-pdf-in-preview-link" class="link-button navbar-link"
+              hidden i18n-content="openPdfInPreviewOption"></button>
+          <div id="open-preview-app-throbber" hidden class="throbber"></div>
+        </div>
+        <div>
+          <button id="cloud-print-dialog-link" class="link-button navbar-link"
+              hidden i18n-content="cloudPrintDialogOption"></button>
+          <div id="cloud-print-dialog-throbber" hidden class="throbber"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="destination-search" class="destination-search overlay transparent">
+    <div class="page">
+      <h1 i18n-content="destinationSearchTitle"></h1>
+      <span class="user-info" hidden></span>
+      <div class="close-button"></div>
+      <div id="search-box" class="search-box">
+        <img src="images/search.png" class="search-box-icon">
+        <input type="text" class="search-box-input"
+            i18n-values="placeholder:searchBoxPlaceholder">
+      </div>
+      <div class="lists">
+        <div class="recent-list"></div>
+        <div class="local-list"></div>
+        <div class="cloud-list" hidden></div>
+      </div>
+      <div class="cloudprint-promo" hidden>
+        <img src="images/cloud.png" class="icon">
+        <div class="promo-text"></div>
+        <div class="close-button"></div>
+      </div>
+    </div>
+  </div>
+  <div id="no-destinations-promo" class="overlay" hidden>
+    <div class="page">
+      <div class="dialog-title" i18n-content="noDestsPromoTitle"></div>
+      <div class="text-content">
+        <img class="gcp-logo" src="images/gcp_logo.png" />
+        <p i18n-content="noDestsPromoBody"></p>
+        <p class="gcp-description"></p>
+      </div>
+      <div class="action-button-container">
+        <button
+            class="add-printer-button"
+            i18n-content="noDestsPromoAddPrinterButtonLabel"></button>
+        <button
+            class="not-now-button"
+            i18n-content="noDestsPromoNotNowButtonLabel"></button>
+      </div>
+      <div class="close-button"></div>
+    </div>
+  </div>
+  <div id="main-container">
+    <div id="preview-area" class="preview-area">
+      <div class="preview-area-overlay-layer">
+        <div class="preview-area-messages">
+
+          <div class="preview-area-loading-message preview-area-message">
+            <span i18n-content="loading"></span>
+            <span class="preview-area-loading-message-jumping-dots jumping-dots"
+                ><span>.</span><span>.</span><span>.</span></span>
+          </div>
+
+          <div class="preview-area-custom-message preview-area-message" hidden>
+            <div class="preview-area-custom-message-text"></div>
+            <div class="preview-area-custom-action-area">
+              <button class="preview-area-open-system-dialog-button"
+                  i18n-content="launchNativeDialog"></button>
+              <div class="preview-area-open-system-dialog-button-throbber throbber"
+                  hidden></div>
+            </div>
+          </div>
+
+          <div class="preview-area-preview-failed-message preview-area-message"
+              i18n-content="previewFailed" hidden></div>
+
+          <div class="preview-area-print-failed preview-area-message" hidden>
+            <div i18n-content="invalidPrinterSettings"></div>
+            <div class="preview-area-print-failed-action-area">
+              <button class="preview-area-open-system-dialog-button"
+                  i18n-content="launchNativeDialog"></button>
+              <div class="preview-area-open-system-dialog-button-throbber throbber"
+                  hidden></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+      <div class="preview-area-plugin-wrapper">
+      </div>
+    </div>
+  </div>
+
+  <!-- HTML Templates -->
+  <div id="margin-control-template" class="margin-control invisible" hidden>
+    <div class="margin-control-line"></div>
+    <input class="margin-control-textbox" type="text">
+  </div>
+  <div id="destination-list-template" class="destination-list" hidden>
+    <header>
+      <h4 class="title"></h4>
+      <button class="action-link link-button" hidden></button>
+    </header>
+    <ul></ul>
+    <div class="throbber-container">
+      <div class="throbber"></div>
+    </div>
+    <div class="no-destinations-message"
+        i18n-content="noDestinationsMessage"></div>
+    <footer hidden>
+      <button class="show-all-button" i18n-content="showAllButtonText"></button>
+      <span class="total"></span>
+    </footer>
+  </div>
+  <li id="destination-list-item-template" class="destination-list-item" hidden>
+    <img class="destination-list-item-icon">
+    <span class="destination-list-item-name"></span>
+    <span class="offline-status" hidden></span>
+  </li>
+  <div id="fedex-tos-template" class="fedex-tos" aria-hidden="false"
+      aria-live="polite" hidden style="height: 0;">
+    <div class="height-helper">
+      <div class="tos-text"></div>
+      <div class="agreement-box">
+        <label>
+          <input class="agree-checkbox" type="checkbox">
+          <span i18n-content="tosCheckboxLabel"></span>
+        </label>
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>

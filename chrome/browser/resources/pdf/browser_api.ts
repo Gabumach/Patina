@@ -231,18 +231,7 @@ export function createBrowserApiForPrintPreview(): Promise<BrowserApi> {
     tabId: -1,
     mimeType: '',
   };
-  return new Promise<void>(function(resolve) {
-           if (!chrome.tabs) {
-             resolve();
-             return;
-           }
-           chrome.tabs.getCurrent(function(tab) {
-             streamInfo.tabId = tab!.id!;
-             streamInfo.tabUrl = tab!.url;
-             resolve();
-           });
-         })
-      .then(function() {
-        return BrowserApi.create(streamInfo, ZoomBehavior.NONE);
-      });
+  // chrome.tabs is there for the pages in classic/eras, but the print window
+  // still isn't a tab.
+  return BrowserApi.create(streamInfo, ZoomBehavior.NONE);
 }

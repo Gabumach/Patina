@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<!-- Chrome 5's neterror.html. -->
+<html>
+<head>
+<meta charset="utf-8">
+<title></title>
+<style>
+body {
+  background-color: #fff;
+  color: #000;
+  font-family: Helvetica, Arial, sans-serif;
+  font-size: 83%;
+  line-height: 120%;
+  max-width: 35em;
+  padding: 0.5em 1em;
+}
+[hidden] {
+  display: none !important;
+}
+li {
+  padding-bottom: .3em;
+}
+ul {
+  margin: .5em 0 0;
+  padding-bottom: 0;
+}
+h1 {
+  font-size: 1.5em;
+  margin-bottom: 1.5em;
+}
+h2 {
+  font-size: 1em;
+  font-weight: bold;
+  margin: 0 0 .5em;
+  padding: 0;
+}
+a {
+  color: #00c;
+}
+a:active {
+  color: #f00;
+}
+#errorSummary, #suggestions {
+  margin-bottom: 2.5em;
+}
+#zipInfo {
+  padding-left: 16px;
+  overflow: hidden;
+}
+#plus {
+  border: 0;
+  cursor: pointer;
+  vertical-align: baseline;
+}
+#details {
+  background-color: #e0e0e0;
+  max-width: 30em;
+  padding: 1em;
+}
+#errorDetails.show-details #plus,
+#errorDetails.hide-details #minus,
+#errorDetails.hide-details #zipInfo {
+  display: none;
+}
+</style>
+<script src="texts.js"></script>
+<script>
+// What Chrome 5 knew: heading, summary, details, suggestions.
+const NOT_AVAILABLE = ['NOT_AVAILABLE', 'NOT_AVAILABLE'];
+const ERRORS = {
+  ERR_TIMED_OUT: [...NOT_AVAILABLE, 'TIMED_OUT', 'RELOAD'],
+  ERR_CONNECTION_TIMED_OUT: [...NOT_AVAILABLE, 'TIMED_OUT', 'RELOAD'],
+  ERR_CONNECTION_FAILED: [...NOT_AVAILABLE, 'CONNECT_FAILED', 'RELOAD'],
+  ERR_NAME_NOT_RESOLVED: [...NOT_AVAILABLE, 'NAME_NOT_RESOLVED', 'RELOAD'],
+  ERR_INTERNET_DISCONNECTED: [...NOT_AVAILABLE, 'DISCONNECTED', 'RELOAD'],
+  ERR_FILE_NOT_FOUND: ['NOT_FOUND', 'NOT_FOUND', 'FILE_NOT_FOUND'],
+  ERR_TOO_MANY_REDIRECTS: ['TOO_MANY_REDIRECTS', 'TOO_MANY_REDIRECTS',
+                           'TOO_MANY_REDIRECTS', 'RELOAD', 'LEARNMORE'],
+  ERR_SSL_PROTOCOL_ERROR: ['SSL_PROTOCOL_ERROR', 'SSL_PROTOCOL_ERROR',
+                           'SSL_PROTOCOL_ERROR'],
+  ERR_BAD_SSL_CLIENT_AUTH_CERT: ['BAD_SSL_CLIENT_AUTH_CERT',
+                                 'BAD_SSL_CLIENT_AUTH_CERT',
+                                 'BAD_SSL_CLIENT_AUTH_CERT'],
+};
+// It had these too, but nothing special to say about them.
+for (const name of [
+         'FAILED', 'ACCESS_DENIED', 'ABORTED', 'INVALID_URL', 'UNSAFE_PORT',
+         'CONNECTION_CLOSED', 'CONNECTION_RESET', 'CONNECTION_REFUSED',
+         'CONNECTION_ABORTED', 'ADDRESS_INVALID', 'ADDRESS_UNREACHABLE',
+         'TUNNEL_CONNECTION_FAILED', 'PROXY_CONNECTION_FAILED',
+         'EMPTY_RESPONSE', 'INVALID_RESPONSE',
+     ]) {
+  ERRORS[`ERR_${name}`] = [...NOT_AVAILABLE, 'UNKNOWN'];
+}
+
+classic.onNetworkError((error) => {
+  const {url, isPost} = error;
+  document.documentElement.dir = classic.data.textdirection ?? 'ltr';
+  const text = (id, ...values) => classic.text(TEXTS[id], values);
+  const old = ERRORS[error.name];
+  const page = {
+    detailsLink: TEXTS.DETAILS_LINK,
+    detailsHeading: TEXTS.DETAILS_HEADING,
+  };
+  if (isPost) {
+    page.title = text('TITLE_NOT_AVAILABLE', url);
+    page.heading = TEXTS.HTTP_POST_WARNING_TITLE;
+    page.summary = TEXTS.HTTP_POST_WARNING;
+    page.details = '';
+  } else if (old) {
+    const [heading, summary, details, ...suggestions] = old;
+    page.title = {NOT_AVAILABLE: 'TITLE_NOT_AVAILABLE',
+                  NOT_FOUND: 'TITLE_NOT_FOUND'}[heading] ?? 'TITLE_LOAD_FAILED';
+    page.title = TEXTS[page.title].replace('$1', url);
+    page.heading = TEXTS[`HEADING_${heading}`];
+    page.summary = text(`SUMMARY_${summary}`);
+    page.suggestions = suggestions.map(
+        (id) => classic.text(TEXTS[`SUGGESTION_${id}`], [], {
+          learnMoreUrl: 'https://support.google.com/chrome/?p=rl_error',
+        }));
+    page.details = TEXTS[`DETAILS_${details}`];
+  } else {
+    // An error that's newer than Chrome 5: today's texts.
+    Object.assign(page, error.today);
+    page.title = TEXTS.TITLE_NOT_AVAILABLE.replace('$1', url);
+    page.details = error.http ? '' : TEXTS.DETAILS_UNKNOWN;
+  }
+  if (!isPost) {
+    page.details = error.number && !error.http ?
+        TEXTS.DETAILS_TEMPLATE.replace('$1', error.number)
+            .replace('$2', `net::${error.name}`)
+            .replace('$3', page.details) :
+        error.name;
+  }
+  if (page.suggestions?.length) {
+    page.suggestionsHeading = TEXTS.SUGGESTION_HEADING;
+    page.suggestions = page.suggestions.map((s) => `<li>${s}</li>`).join('');
+  }
+  classic.fill(page);
+});
+
+function toggleDiv() {
+  const {classList} = document.getElementById('errorDetails');
+  classList.toggle('show-details');
+  classList.toggle('hide-details');
+}
+</script>
+</head>
+<body>
+
+<h1 data-html="heading"></h1>
+
+<div id="errorSummary">
+ <p data-html="summary"></p>
+</div>
+
+<div id="suggestions" data-if="suggestions">
+ <h2 data-text="suggestionsHeading"></h2>
+ <ul data-html="suggestions"></ul>
+</div>
+
+<div id="errorDetails" class="hide-details" data-if="details">
+ <a href="#" style="text-decoration:none" onclick="toggleDiv()">
+  <img id="plus" src="plus.png">
+  <img id="minus" src="minus.png">
+  <span id="errorExpander" data-text="detailsLink" style="text-decoration:underline"></span>
+ </a>
+ <div id="zipInfo">
+  <p data-text="detailsHeading"></p>
+  <div id="details" data-text="details"></div>
+ </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,475 @@
+// Copyright 2026 The Chromium Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+// What the settings page does. In the HTML, pref="..." is the name of a setting,
+// the same as in 156's own settings: Chromium's source has the list in
+// chrome/browser/extensions/api/settings_private/prefs_util.cc. To add one, copy
+// a checkbox and change its pref. data-page="..." on a button opens a page of
+// today's settings.
+
+function $(id) {
+  return document.getElementById(id);
+}
+
+// ---- Talking to the browser
+
+// chrome.send() with an answer: 156's settings page does it like this too.
+var waiting = {};
+var nextId = 0;
+var listeners = {};
+var cr = {
+  webUIResponse: function(id, isSuccess, answer) {
+    if (isSuccess)
+      waiting[id](answer);
+    delete waiting[id];
+  },
+  webUIListenerCallback: function(event, value) {
+    if (listeners[event])
+      listeners[event](value);
+  },
+};
+
+function ask(message) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  return new Promise(function(resolve) {
+    var id = message + '_' + nextId++;
+    waiting[id] = resolve;
+    chrome.send(message, [id].concat(args));
+  });
+}
+
+// ---- Settings
+
+var prefs = {};
+
+function valueOf(name) {
+  return prefs[name] && prefs[name].value;
+}
+
+function isLocked(name) {
+  return !prefs[name] || prefs[name].enforcement == 'ENFORCED' ||
+      !!prefs[name].userControlDisabled;
+}
+
+function save(name, value) {
+  if (prefs[name])
+    prefs[name].value = value;
+  chrome.settingsPrivate.setPref(name, value);
+}
+
+// "4" of an <option> or a radio button -> 4.
+function convert(text, example, type) {
+  type = type || typeof example;
+  return type == 'number' ? Number(text) :
+      type == 'boolean' ? text == 'true' : text;
+}
+
+function show(control) {
+  var name = control.getAttribute('pref');
+  var value = valueOf(name);
+  if (control.className == 'controlled-setting-indicator') {
+    var by = prefs[name] && prefs[name].controlledBy;
+    control.textContent = '';
+    control.removeAttribute('controlled-by');
+    if (by && isLocked(name)) {
+      control.setAttribute(
+          'controlled-by', by == 'EXTENSION' ? 'extension' : 'policy');
+      control.title = by == 'EXTENSION' ?
+          'This setting is controlled by an extension.' :
+          'This setting is enforced by your administrator.';
+      control.appendChild(document.createElement('div'));
+    }
+    return;
+  }
+  var gray = isLocked(name);
+  if (control.type == 'checkbox') {
+    if ('on' in control.dataset) {
+      // A number. A detail (data-gray) belongs to the checkbox above it.
+      var isDetail = 'gray' in control.dataset;
+      var parentOff = isDetail && value == Number(control.dataset.gray);
+      control.checked = isDetail ? value == Number(control.dataset.on) :
+                                   value != Number(control.dataset.off);
+      gray = gray || parentOff;
+    } else {
+      control.checked = !!value;
+    }
+  } else if (control.type == 'radio') {
+    control.checked = String(value) == control.value;
+  } else if (value !== undefined && value !== '') {
+    control.value = String(value);
+  }
+  control.disabled = gray;
+}
+
+function change(control) {
+  var name = control.getAttribute('pref');
+  if (control.type == 'checkbox') {
+    save(name, 'on' in control.dataset ?
+        Number(control.checked ? control.dataset.on : control.dataset.off) :
+        control.checked);
+  } else {
+    save(name, convert(control.value, valueOf(name), control.dataset.type));
+  }
+  showAll();
+}
+
+function showAll() {
+  document.querySelectorAll('[pref]').forEach(show);
+
+  // The home page.
+  $('change-home-page-section').hidden = !valueOf('browser.show_home_button');
+  var isNtp = !!valueOf('homepage_is_newtabpage') || !valueOf('homepage');
+  $('home-page-ntp').hidden = !isNtp;
+  $('home-page-url').hidden = isNtp;
+  $('home-page-url').textContent = valueOf('homepage') || '';
+  $('change-home-page').disabled =
+      isLocked('homepage') && isLocked('homepage_is_newtabpage');
+
+  $('startup-set-pages').disabled = isLocked('session.startup_urls');
+  $('downloadLocationPath').value = valueOf('download.default_directory') || '';
+  $('downloadLocationChangeButton').disabled =
+      isLocked('download.default_directory');
+}
+
+// ---- Boxes over the page
+
+function openBox(id) {
+  document.querySelectorAll('#overlay-container-1 > .page').forEach(
+      function(page) {
+        page.hidden = page.id != id;
+      });
+  $('overlay-container-1').hidden = false;
+  var first = $(id).querySelector('input:not([hidden]):not(:disabled)');
+  if (first)
+    first.focus();
+}
+
+function closeBox() {
+  $('overlay-container-1').hidden = true;
+}
+
+// "example.com" -> http://example.com/
+function toUrl(text) {
+  text = text.trim();
+  if (!text)
+    return '';
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(text))
+    text = 'http://' + text;
+  try {
+    return new URL(text).href;
+  } catch (e) {
+    return '';
+  }
+}
+
+// ---- "Set pages": what opens at startup
+
+function addPageRow(url) {
+  var row = document.createElement('div');
+  row.className = 'deletable-item';
+  var field = document.createElement('input');
+  field.type = 'text';
+  field.value = url;
+  field.placeholder = 'Add a new page';
+  field.addEventListener('input', function() {
+    // There's always an empty one at the end.
+    if (row == row.parentNode.lastElementChild && field.value)
+      addPageRow('');
+  });
+  var remove = document.createElement('button');
+  remove.className = 'raw-button row-delete-button custom-appearance';
+  remove.addEventListener('click', function() {
+    if (row != row.parentNode.lastElementChild)
+      row.remove();
+  });
+  row.appendChild(field);
+  row.appendChild(remove);
+  $('startupPagesList').appendChild(row);
+}
+
+function showPages(urls) {
+  $('startupPagesList').textContent = '';
+  urls.forEach(addPageRow);
+  addPageRow('');
+}
+
+function initStartup() {
+  $('startup-set-pages').onclick = function() {
+    showPages(valueOf('session.startup_urls') || []);
+    openBox('startup-overlay');
+  };
+  $('startupUseCurrentButton').onclick = function() {
+    chrome.tabs.query({currentWindow: true}, function(tabs) {
+      showPages(tabs.map(function(tab) {
+        return tab.url;
+      }).filter(function(url) {
+        return url && url != location.href && url != 'chrome://settings/';
+      }));
+    });
+  };
+  $('startup-overlay-cancel').onclick = closeBox;
+  $('startup-overlay-confirm').onclick = function() {
+    var urls = [];
+    $('startupPagesList').querySelectorAll('input').forEach(function(field) {
+      var url = toUrl(field.value);
+      if (url)
+        urls.push(url);
+    });
+    save('session.startup_urls', urls);
+    if (urls.length)
+      save('session.restore_on_startup', 4);
+    closeBox();
+    showAll();
+  };
+}
+
+// ---- "Change" next to the home page
+
+function initHomePage() {
+  $('change-home-page').onclick = function() {
+    var isNtp = !!valueOf('homepage_is_newtabpage');
+    $('homepage-use-ntp').checked = isNtp;
+    $('homepage-use-url').checked = !isNtp;
+    $('homepage-url-field').value = valueOf('homepage') || '';
+    openBox('home-page-overlay');
+  };
+  $('homepage-url-field').onfocus = function() {
+    $('homepage-use-url').checked = true;
+  };
+  $('home-page-cancel').onclick = closeBox;
+  $('home-page-confirm').onclick = function() {
+    var url = toUrl($('homepage-url-field').value);
+    if (url)
+      save('homepage', url);
+    save('homepage_is_newtabpage', $('homepage-use-ntp').checked || !url);
+    closeBox();
+    showAll();
+  };
+}
+
+// ---- Search
+
+function initSearch() {
+  var box = $('default-search-engine');
+  function showEngines(lists) {
+    box.textContent = '';
+    (lists.defaults || []).forEach(function(engine) {
+      var option = new Option(
+          engine.displayName.replace(/ \(Default\)$/, ''), engine.modelIndex);
+      option.selected = engine.default;
+      box.appendChild(option);
+    });
+    box.disabled = !box.length ||
+        isLocked('default_search_provider_data.template_url_data');
+  }
+  listeners['search-engines-changed'] = showEngines;
+  ask('getSearchEnginesList').then(showEngines);
+  box.onchange = function() {
+    // 0: changed in the settings.
+    chrome.send('setDefaultSearchEngine', [Number(box.value), 0, false]);
+  };
+}
+
+// ---- Default browser
+
+function initDefaultBrowser() {
+  function showState(state) {
+    $('set-as-default-browser').hidden =
+        state.isDefault || !state.canBeDefault || state.isDisabledByPolicy;
+    $('default-browser-state').textContent =
+        state.isDefault ? 'The default browser is currently $brand{long}.' :
+        state.canBeDefault && !state.isUnknownError ?
+                          '$brand{long} is not currently your default browser.' :
+                          '$brand{long} cannot determine or set the default browser.';
+  }
+  listeners['browser-default-state-changed'] = showState;
+  ask('requestDefaultBrowserState').then(showState);
+  $('set-as-default-browser').onclick = function() {
+    chrome.send('setAsDefaultBrowser');
+  };
+}
+
+// ---- The rest
+
+function initZoom() {
+  var box = $('defaultZoomFactor');
+  chrome.settingsPrivate.getDefaultZoom(function(zoom) {
+    [25, 33, 50, 67, 75, 80, 90, 100, 110, 125, 150, 175, 200, 250, 300, 400,
+     500].forEach(function(percent) {
+      var option = new Option(percent + '%', percent / 100);
+      option.selected = Math.round(zoom * 100) == percent;
+      box.appendChild(option);
+    });
+  });
+  box.onchange = function() {
+    chrome.settingsPrivate.setDefaultZoom(Number(box.value));
+  };
+}
+
+function initDownloads() {
+  listeners['auto-open-downloads-changed'] = function(isUsed) {
+    $('auto-open-file-types-section').hidden = !isUsed;
+  };
+  chrome.send('initializeDownloads');
+  $('autoOpenFileTypesResetToDefault').onclick = function() {
+    chrome.send('resetAutoOpenFileTypes');
+  };
+  $('downloadLocationChangeButton').onclick = function() {
+    chrome.send('selectDownloadLocation');
+  };
+}
+
+function offerRestart() {
+  if (confirm('$brand{long} has to restart for this change. Your tabs will open again. Restart now?'))
+    location.href = 'chrome://restart/';
+}
+
+// "Show advanced settings..." at the bottom, with the slide.
+function toggleAdvanced(isOpen) {
+  var area = $('advanced-settings');
+  var height = $('advanced-settings-container').offsetHeight;
+  area.classList.add('sliding');
+  if (isOpen) {
+    area.hidden = false;
+    height = $('advanced-settings-container').offsetHeight;
+    area.style.height = '0';
+    area.offsetHeight;
+    area.style.height = height + 'px';
+  } else {
+    area.style.height = height + 'px';
+    area.offsetHeight;
+    area.style.height = '0';
+  }
+  setTimeout(function() {
+    area.classList.remove('sliding');
+    area.style.height = isOpen ? 'auto' : '0';
+    area.hidden = !isOpen;
+  }, 200);
+  $('advanced-settings-expander').textContent =
+      isOpen ? 'Hide advanced settings...' : 'Show advanced settings...';
+}
+
+// The field at the top: only the sections that have the words, and those are
+// marked.
+function initSearchField() {
+  var isSearching = false;
+  function unmark() {
+    document.querySelectorAll('.search-highlighted').forEach(function(mark) {
+      var parent = mark.parentNode;
+      parent.replaceChild(document.createTextNode(mark.textContent), mark);
+      parent.normalize();
+    });
+  }
+  function mark(section, words) {
+    var walker = document.createTreeWalker(section, NodeFilter.SHOW_TEXT);
+    var texts = [];
+    while (walker.nextNode())
+      texts.push(walker.currentNode);
+    var found = false;
+    texts.forEach(function(text) {
+      var at = text.data.toLowerCase().indexOf(words);
+      if (at < 0)
+        return;
+      found = true;
+      if (text.parentNode.closest('option, button'))
+        return;
+      var match = text.splitText(at);
+      match.splitText(words.length);
+      var span = document.createElement('span');
+      span.className = 'search-highlighted';
+      match.parentNode.replaceChild(span, match);
+      span.appendChild(match);
+    });
+    return found;
+  }
+  function search() {
+    var words = $('search-field').value.trim().toLowerCase();
+    unmark();
+    var area = $('advanced-settings');
+    if (words && !isSearching) {
+      area.dataset.wasHidden = area.hidden;
+      area.hidden = false;
+      area.style.height = 'auto';
+    } else if (!words && isSearching) {
+      area.hidden = area.dataset.wasHidden == 'true';
+      area.style.height = area.hidden ? '0' : 'auto';
+    }
+    isSearching = !!words;
+    var any = false;
+    document.querySelectorAll('#settings section').forEach(function(section) {
+      var found = !words || mark(section, words);
+      section.classList.toggle('search-hidden', !found);
+      any = any || found;
+    });
+    $('searchPage').hidden = !words;
+    $('searchPageNoMatches').hidden = any;
+    document.querySelector('#settings > header').hidden = isSearching;
+    document.querySelector('#settings > footer').hidden = isSearching;
+  }
+  $('search-field').addEventListener('input', search);
+}
+
+function init() {
+  document.querySelectorAll('[pref]').forEach(function(control) {
+    control.addEventListener('change', function() {
+      change(control);
+      var name = control.getAttribute('pref');
+      if (/^classic\./.test(name) ||
+          name == 'hardware_acceleration_mode.enabled')
+        offerRestart();
+      // Addresses and cards are two settings today.
+      if (name == 'autofill.profile_enabled')
+        save('autofill.credit_card_enabled', control.checked);
+    });
+  });
+  document.querySelectorAll('[data-page]').forEach(function(button) {
+    button.addEventListener('click', function() {
+      var page = button.dataset.page;
+      location.href =
+          /^chrome:/.test(page) ? page : 'chrome://settings/' + page;
+    });
+  });
+  document.querySelectorAll('.close-button').forEach(function(button) {
+    button.addEventListener('click', closeBox);
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key == 'Escape')
+      closeBox();
+  });
+
+  initStartup();
+  initHomePage();
+  initDefaultBrowser();
+  initZoom();
+  initDownloads();
+  initSearchField();
+  $('themes-gallery').onclick = function() {
+    window.open('https://chromewebstore.google.com/category/themes');
+  };
+  $('themes-reset').onclick = function() {
+    chrome.send('useDefaultTheme');
+  };
+  $('proxiesConfigureButton').onclick = function() {
+    chrome.send('showProxySettings');
+  };
+  $('advanced-settings-expander').onclick = function() {
+    toggleAdvanced($('advanced-settings').hidden);
+  };
+
+  chrome.settingsPrivate.onPrefsChanged.addListener(function(changed) {
+    changed.forEach(function(pref) {
+      prefs[pref.key] = pref;
+    });
+    showAll();
+  });
+  chrome.settingsPrivate.getAllPrefs(function(all) {
+    all.forEach(function(pref) {
+      prefs[pref.key] = pref;
+    });
+    showAll();
+    initSearch();
+  });
+}
+
+init();

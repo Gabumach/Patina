@@ -1369,6 +1369,7 @@ source_set("tab_helpers_impl") {
     "//chrome/browser/ui/safety_hub",
     "//chrome/browser/ui/search_engines",
     "//chrome/browser/ui/tab_contents",
+    "//chrome/browser/ui/webui/classic_ntp",
     "//chrome/browser/v8_compile_hints",
     "//chrome/browser/vr",
     "//chrome/common",
@@ -1836,6 +1837,7 @@ static_library("ui") {
     "//ui/base/accelerators/global_accelerator_listener",
     "//ui/base/clipboard",
     "//ui/base/unowned_user_data",
+    "//ui/classic",
     "//ui/content_accelerators",
     "//ui/gfx",
     "//ui/message_center",
@@ -3530,6 +3532,18 @@ static_library("ui") {
 
   if (toolkit_views) {
     sources += [
+      "views/classic_about_box.cc",
+      "views/classic_about_box.h",
+      "views/classic_options/options_basics_page.cc",
+      "views/classic_options/options_controls.cc",
+      "views/classic_options/options_controls.h",
+      "views/classic_options/options_hood_page.cc",
+      "views/classic_options/options_pages.h",
+      "views/classic_options/options_personal_page.cc",
+      "views/classic_options/options_settings.cc",
+      "views/classic_options/options_settings.h",
+      "views/classic_options/options_window.cc",
+      "views/classic_options/options_window.h",
       "views/frame/base_tab_strip_region_view.cc",
       "views/frame/base_tab_strip_region_view.h",
       "views/frame/browser_view.cc",
@@ -3733,6 +3747,7 @@ static_library("ui") {
       "//chrome/browser/ui/views/frame:browser_desktop_window_tree_host",
       "//chrome/browser/ui/views/frame:browser_frame_view",
       "//chrome/browser/ui/views/frame:browser_frame_view_impl",
+      "//chrome/browser/ui/views/frame:classic_avatar_impl",
       "//chrome/browser/ui/views/frame:browser_native_widget",
       "//chrome/browser/ui/views/frame:browser_native_widget_factory",
       "//chrome/browser/ui/views/frame:browser_root_view",
@@ -4072,6 +4087,7 @@ static_library("ui") {
       # browser_frame_view_impl includes browser_view.h and
       # app_browser_controller.h from //chrome/browser/ui:ui.
       "//chrome/browser/ui/views/frame:browser_frame_view_impl",
+      "//chrome/browser/ui/views/frame:classic_avatar_impl",
 
       # browser_view_layout_core_impl includes multi_contents_view.h,
       # exclusive_access_bubble_views.h, and app_browser_controller.h
@@ -4790,6 +4806,7 @@ source_set("layout_constants") {
     "//components/omnibox/common",
     "//ui/base",
     "//ui/base:features",
+    "//ui/classic",
   ]
 
   if (!is_android) {

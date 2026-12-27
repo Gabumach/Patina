@@ -1,0 +1,17 @@
+# Copyright 2026 The Chromium Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+static_library("classic_error_pages") {
+  sources = [
+    "error_pages.cc",
+    "error_pages.h",
+  ]
+  deps = [
+    "//base",
+    "//components/resources:components_resources",
+    "//components/version_info",
+    "//ui/base",
+    "//ui/classic",
+  ]
+}

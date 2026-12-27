@@ -1,0 +1,120 @@
+/* Chrome 5's new_tab_theme.css. Chrome 5's C++ put a theme's values into it
+   (dom_ui/ntp_resource_cache.cc). Now they come as variables from
+   chrome://theme/css/classic_theme.css, and what's written here is for whatever
+   the theme doesn't have. */
+
+:root {
+  --header: var(--theme-ntp-header, rgb(75, 140, 220));
+  --header-light: hsl(from var(--header) h s calc(l + (100 - l) * 0.33) / alpha);
+  --section: var(--theme-ntp-section, rgb(229, 239, 254));
+  --section-link: var(--theme-ntp-section-link, rgb(6, 55, 116));
+  --text: var(--theme-ntp-text, black);
+  --link: var(--theme-ntp-link, rgb(0, 102, 204));
+}
+
+html {
+  background-color: var(--theme-ntp-background, white);
+  background-image: var(--theme-ntp-background-image, none);
+  background-position: var(--theme-ntp-background-position, 0 0);
+  background-repeat: var(--theme-ntp-background-repeat, no-repeat);
+  overflow: hidden;
+}
+
+body {
+  color: var(--text);
+  height: 100%;
+  overflow: auto;
+}
+
+.thumbnail {
+  border-color: var(--section);
+}
+
+.thumbnail-container,
+.thumbnail-container > .title {
+  color: var(--text);
+}
+
+.list > .thumbnail-container > .title {
+  color: rgb(from var(--link) r g b / calc(alpha / 3));
+}
+
+.list > .thumbnail-container > .title > div,
+.list .title > div {
+  color: var(--link);
+}
+
+.thumbnail-container:focus .thumbnail,
+.thumbnail-container:hover .thumbnail {
+  border-color: var(--header);
+}
+
+.thumbnail-container:focus .edit-bar,
+.thumbnail-container:hover .edit-bar {
+  background-color: var(--header);
+  background-image: -webkit-gradient(linear, left top, left bottom,
+                                     from(var(--header-light)),
+                                     to(var(--header)));
+}
+.thumbnail-container:hover > .edit-mode-border {
+  background-color: var(--header);
+}
+
+#view-toolbar > input {
+  background-color: var(--header-light);
+  -webkit-mask-image: url(images/ntp_menu_mask.png);
+}
+
+#option-menu > [selected] {
+  background-color: var(--header-light);
+  color: white;
+}
+
+#recently-closed {
+  border-color: rgb(from var(--header) r g b / 0.31);
+  background-color: var(--section);
+  color: var(--theme-ntp-section-text, black);
+}
+
+#recently-closed > span {
+  color: rgb(from var(--section-link) r g b / calc(alpha / 3));
+  text-decoration: underline;
+}
+
+#recently-closed > span > .item {
+  color: var(--section-link);
+  text-decoration: none;
+}
+
+#attribution {
+  display: var(--theme-ntp-attribution-display, none);
+  color: var(--link);
+  text-align: right;
+}
+
+#tip-line {
+  color: var(--text);
+}
+
+.link-color {
+  color: var(--link);
+}
+
+:link,
+:visited,
+.link,
+.list > .thumbnail-container {
+  color: rgb(from var(--link) r g b / calc(alpha / 3));
+}
+
+#promo-line {
+  display: inline-block;
+}
+
+#bottom-right-promo {
+  display: block;
+}
+
+#recently-closed > * {
+  vertical-align: middle;
+}

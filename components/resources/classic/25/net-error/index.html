@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<!-- Chrome 25's neterror.html. -->
+<html>
+<head>
+<meta charset="utf-8">
+<title></title>
+<style>
+body {
+  background-color: white;
+  font-family: Helvetica, Arial, sans-serif;
+  margin: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html[main-frame] body {
+  background: linear-gradient(#ccc, #aaa) fixed;
+}
+
+html[main-frame] #cell {
+  padding: 40px;
+}
+
+#box {
+  background-color: white;
+  color: black;
+  font-size: 10pt;
+  line-height: 18px;
+  margin: auto;
+  max-width: 750px;
+  min-width: 200px;
+  padding: 5px;
+}
+
+html[main-frame] #box {
+  border-radius: 5px;
+  box-shadow: 2px 5px 12px #555;
+  padding: 20px;
+  width: 80%;
+}
+
+ul {
+  margin: 0;
+  padding-bottom: 0;
+}
+
+li {
+  padding-top: 2px;
+}
+
+h1 {
+  font-size: 12pt;
+  line-height: 20px;
+  margin: 0;
+}
+
+html[main-frame] h1 {
+  font-size: 18pt;
+  line-height: 30px;
+}
+
+h1 img {
+  border: 0;
+  float: right;
+  margin-inline-start: 20px;
+  margin-top: -4px;
+}
+
+html[dir=rtl] h1 img {
+  float: left;
+}
+
+h2 {
+  font-size: 10pt;
+  font-weight: bold;
+  margin: 0;
+  padding: 0;
+}
+
+a {
+  color: #00c;
+}
+
+a:active {
+  color: #f00;
+}
+
+#errorSummary, #suggestions {
+  margin-inline-start: 3px;
+  margin-top: 15px;
+}
+
+#errorDetails {
+  color: #777;
+  margin-inline-start: 3px;
+  margin-top: 30px;
+}
+
+strong {
+  overflow-wrap: break-word;
+}
+</style>
+<script src="texts.js"></script>
+<script>
+// What Chrome 25 knew: title, heading, summary, details, suggestions. One name
+// for all of them if they're the same.
+const CONNECTION = ['RELOAD', 'CHECK_CONNECTION', 'FIREWALL_CONFIG', 'PROXY_CONFIG'];
+const all = (title, name, ...suggestions) => [title, name, name, name, ...suggestions];
+const NO = 'NOT_AVAILABLE';
+const FAILED = 'LOAD_FAILED';
+const ERRORS = {
+  ERR_TIMED_OUT: [NO, NO, 'TIMED_OUT', 'TIMED_OUT', ...CONNECTION],
+  ERR_CONNECTION_TIMED_OUT: [NO, NO, 'TIMED_OUT', 'TIMED_OUT', ...CONNECTION],
+  ERR_CONNECTION_CLOSED: [NO, NO, NO, 'CONNECTION_CLOSED', 'RELOAD'],
+  ERR_CONNECTION_RESET:
+      [NO, NO, 'CONNECTION_RESET', 'CONNECTION_RESET', ...CONNECTION],
+  ERR_CONNECTION_REFUSED:
+      [NO, NO, 'CONNECTION_REFUSED', 'CONNECTION_REFUSED', ...CONNECTION],
+  ERR_CONNECTION_FAILED: [NO, NO, NO, 'CONNECTION_FAILED', 'RELOAD'],
+  ERR_NAME_NOT_RESOLVED: [
+    NO, NO, 'NAME_NOT_RESOLVED', 'NAME_NOT_RESOLVED', 'RELOAD',
+    'CHECK_CONNECTION', 'DNS_CONFIG', 'NETWORK_PREDICTION', 'FIREWALL_CONFIG',
+    'PROXY_CONFIG',
+  ],
+  ERR_ADDRESS_UNREACHABLE: [
+    NO, NO, 'ADDRESS_UNREACHABLE', 'ADDRESS_UNREACHABLE', 'RELOAD',
+    'FIREWALL_CONFIG', 'PROXY_CONFIG',
+  ],
+  ERR_NETWORK_ACCESS_DENIED: all(NO, 'NETWORK_ACCESS_DENIED', 'FIREWALL_CONFIG'),
+  ERR_PROXY_CONNECTION_FAILED: all(NO, 'PROXY_CONNECTION_FAILED', 'PROXY_CONFIG'),
+  ERR_INTERNET_DISCONNECTED: all(NO, 'INTERNET_DISCONNECTED'),
+  ERR_FILE_NOT_FOUND: ['NOT_FOUND', 'NOT_FOUND', 'NOT_FOUND', 'FILE_NOT_FOUND'],
+  ERR_CACHE_MISS: all(FAILED, 'CACHE_MISS', 'RELOAD'),
+  ERR_CACHE_READ_FAILURE: all(FAILED, 'CACHE_READ_FAILURE', 'RELOAD'),
+  ERR_NETWORK_IO_SUSPENDED: all(FAILED, 'NETWORK_IO_SUSPENDED', 'RELOAD'),
+  ERR_TOO_MANY_REDIRECTS: all(FAILED, 'TOO_MANY_REDIRECTS', 'RELOAD', 'LEARNMORE'),
+  ERR_EMPTY_RESPONSE: all(FAILED, 'EMPTY_RESPONSE', 'RELOAD'),
+  ERR_CONTENT_LENGTH_MISMATCH: [NO, NO, NO, 'CONNECTION_CLOSED', 'RELOAD'],
+  ERR_INCOMPLETE_CHUNKED_ENCODING: [NO, NO, NO, 'CONNECTION_CLOSED', 'RELOAD'],
+  ERR_SSL_PROTOCOL_ERROR: all(FAILED, 'SSL_PROTOCOL_ERROR'),
+  ERR_SSL_UNSAFE_NEGOTIATION: [
+    FAILED, 'SSL_PROTOCOL_ERROR', 'SSL_PROTOCOL_ERROR', 'SSL_UNSAFE_NEGOTIATION',
+  ],
+  ERR_BAD_SSL_CLIENT_AUTH_CERT: all(FAILED, 'BAD_SSL_CLIENT_AUTH_CERT'),
+  ERR_SSL_PINNED_KEY_NOT_IN_CERT_CHAIN: all(FAILED, 'PINNING_FAILURE'),
+  ERR_BLOCKED_BY_CLIENT: all('BLOCKED', 'BLOCKED', 'DISABLE_EXTENSION'),
+  403: ['ACCESS_DENIED', 'ACCESS_DENIED', 'FORBIDDEN', 'FORBIDDEN'],
+  410: ['NOT_FOUND', 'NOT_FOUND', 'GONE', 'GONE'],
+  500: [FAILED, 'HTTP_SERVER_ERROR', 'INTERNAL_SERVER_ERROR',
+        'INTERNAL_SERVER_ERROR', 'RELOAD'],
+  501: [FAILED, 'HTTP_SERVER_ERROR', 'WEBSITE_CANNOT_HANDLE', 'NOT_IMPLEMENTED'],
+  502: [FAILED, 'HTTP_SERVER_ERROR', 'BAD_GATEWAY', 'BAD_GATEWAY', 'RELOAD'],
+  503: [FAILED, 'HTTP_SERVER_ERROR', 'SERVICE_UNAVAILABLE',
+        'SERVICE_UNAVAILABLE', 'RELOAD'],
+  504: [FAILED, 'HTTP_SERVER_ERROR', 'GATEWAY_TIMEOUT', 'GATEWAY_TIMEOUT',
+        'RELOAD'],
+  505: [FAILED, 'HTTP_SERVER_ERROR', 'WEBSITE_CANNOT_HANDLE',
+        'HTTP_VERSION_NOT_SUPPORTED'],
+};
+for (const name of ['CONTENT_LENGTH', 'CONTENT_DISPOSITION', 'LOCATION']) {
+  const id = `RESPONSE_HEADERS_MULTIPLE_${name}`;
+  ERRORS[`ERR_${id}`] = [FAILED, 'DUPLICATE_HEADERS', 'DUPLICATE_HEADERS', id];
+}
+// It had these too, but nothing special to say about them.
+for (const name of ['FAILED', 'ACCESS_DENIED', 'ABORTED', 'INVALID_URL',
+                    'UNSAFE_PORT', 'CONNECTION_ABORTED', 'ADDRESS_INVALID',
+                    'TUNNEL_CONNECTION_FAILED', 'INVALID_RESPONSE']) {
+  ERRORS[`ERR_${name}`] = [NO, NO, NO, 'UNKNOWN'];
+}
+
+classic.onNetworkError((error) => {
+  const {url, isPost} = error;
+  document.documentElement.dir = classic.data.textdirection ?? 'ltr';
+  document.documentElement.toggleAttribute('main-frame', window.top === window);
+  // The way through the settings, as today's menus call it.
+  const names = {
+    learnMoreUrl: 'https://support.google.com/chrome/?p=rl_error',
+    settingsTitle: 'Settings',
+    advancedTitle: 'Performance',
+    noNetworkPredictionTitle: 'Preload pages',
+    systemTitle: 'System',
+    proxyTitle: 'Open your computer\'s proxy settings',
+  };
+  const text = (id) => classic.text(TEXTS[id], [], names);
+
+  let old = ERRORS[error.http ? error.number : error.name];
+  if (error.name === 'ERR_ACCESS_DENIED' && url.startsWith('file:')) {
+    old = ['ACCESS_DENIED', 'FILE_ACCESS_DENIED', 'FILE_ACCESS_DENIED',
+           'FILE_ACCESS_DENIED'];
+  }
+  let page = {};
+  if (isPost) {
+    page.title = TEXTS.TITLE_NOT_AVAILABLE;
+    page.heading = TEXTS.HTTP_POST_WARNING_TITLE;
+    page.summary = TEXTS.HTTP_POST_WARNING;
+  } else if (old) {
+    const [title, heading, summary, details, ...suggestions] = old;
+    page.title = TEXTS[`TITLE_${title}`];
+    page.heading = TEXTS[`HEADING_${heading}`];
+    page.summary = text(`SUMMARY_${summary}`);
+    if (summary === 'INTERNET_DISCONNECTED') {
+      page.summary =
+          TEXTS.SUMMARY_INTERNET_DISCONNECTED_INSTRUCTIONS_TEMPLATE
+              .replace('$1', page.summary)
+              .replace('$2', TEXTS.SUMMARY_INTERNET_DISCONNECTED_PLATFORM);
+    }
+    page.suggestions = suggestions.map(
+        (id) => text(`SUGGESTION_${id}`)
+                    .concat(id === 'PROXY_CONFIG' ?
+                                text('SUGGESTION_PROXY_DISABLE_PLATFORM') :
+                                ''));
+    page.details = TEXTS[`DETAILS_${details}`];
+  } else {
+    // An error that's newer than Chrome 25: today's texts.
+    page = {...error.today, title: TEXTS.TITLE_NOT_AVAILABLE,
+            details: TEXTS.DETAILS_UNKNOWN};
+  }
+  page.title = page.title.replace('$1', url);
+  if (page.details) {
+    const template = error.http ? 'HTTP_DETAILS_TEMPLATE' : 'DETAILS_TEMPLATE';
+    page.details = error.number ?
+        TEXTS[template].replace('$1', error.number)
+            .replace('$2', error.http ? HTTP[error.number] ?? '' :
+                                        `net::${error.name}`)
+            .replace('$3', page.details) :
+        error.name;
+  }
+  if (page.suggestions?.length) {
+    page.suggestionsHeading = TEXTS.SUGGESTION_HEADING;
+    page.suggestions = page.suggestions.map((s) => `<li>${s}</li>`).join('');
+  }
+  classic.fill(page);
+});
+
+const HTTP = {
+  403: 'Forbidden',
+  410: 'Gone',
+  500: 'Internal Server Error',
+  501: 'Not Implemented',
+  502: 'Bad Gateway',
+  503: 'Service Unavailable',
+  504: 'Gateway Timeout',
+  505: 'HTTP Version Not Supported',
+};
+</script>
+</head>
+<body>
+<div id="cell">
+ <div id="box">
+  <h1>
+   <img src="logo.png" alt="">
+   <span data-html="heading"></span>
+  </h1>
+
+  <div id="errorSummary" data-html="summary"></div>
+
+  <div id="suggestions" data-if="suggestions">
+   <h2 data-text="suggestionsHeading"></h2>
+   <ul data-html="suggestions"></ul>
+  </div>
+
+  <div id="errorDetails" data-if="details" data-text="details"></div>
+ </div>
+</div>
+</body>
+</html>

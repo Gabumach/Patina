@@ -1,0 +1,48 @@
+<!DOCTYPE HTML>
+<!-- Chrome 25's page. -->
+<html>
+<head>
+<meta charset="utf-8">
+<title>chrome://flags</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="flags.css">
+<script src="flags.js"></script>
+</head>
+<body>
+<div id="body-container" style="visibility:hidden">
+
+  <div id="header"><h1>Careful, these experiments may bite</h1></div>
+
+  <div id="blurb-container">
+    <span id="blurb-warning">WARNING</span>
+    <span>These experimental features may change, break, or disappear at any
+    time. We make absolutely no guarantees about what may happen if you turn one
+    of these experiments on, and your browser may even spontaneously combust.
+    Jokes aside, your browser may delete all your data, or your security and
+    privacy could be compromised in unexpected ways. Any experiments you enable
+    will be enabled for all users of this browser. Please proceed with
+    caution.</span>
+  </div>
+
+  <div class="section-header">
+    <span class="section-header-title">Experiments</span>
+    <!-- 156: the old page had a dozen experiments and didn't need these. -->
+    <span id="tools">
+      <input id="search" type="search" placeholder="Search experiments"
+          autofocus>
+      <button id="reset">Reset all to default</button>
+    </span>
+  </div>
+
+  <div class="content">
+    <div class="experiment-name no-experiments" hidden>Aww, it looks like there
+      are currently no experiments available.</div>
+    <div id="experiments"></div>
+    <div class="needs-restart" hidden>
+      <div>Your changes will take effect the next time you relaunch $brand{long}.</div>
+      <button class="experiment-restart-button">Relaunch Now</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

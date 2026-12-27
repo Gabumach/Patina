@@ -1,0 +1,71 @@
+/* Copyright 2026 The Chromium Authors
+ * Use of this source code is governed by a BSD-style license that can be
+ * found in the LICENSE file. */
+
+/* The list on the left: uber_frame.css of Chrome 25, where it was a frame of
+ * its own. */
+
+#navigation {
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  position: fixed;
+  top: 0;
+  width: 155px;
+  z-index: 3;
+}
+
+html[dir='rtl'] #navigation {
+  left: auto;
+  right: 0;
+}
+
+#navigation h1 {
+  -webkit-margin-after: 1em;
+  /* This value must match the top padding of the page's header. */
+  -webkit-margin-before: 21px;
+  -webkit-margin-start: 23px;
+  color: rgb(92, 97, 102);
+}
+
+#navigation ul {
+  list-style-type: none;
+  padding: 0;
+}
+
+#navigation li {
+  -webkit-border-start: 6px solid transparent;
+  -webkit-padding-start: 18px;
+  -webkit-user-select: none;
+  cursor: pointer;
+}
+
+#navigation li.selected {
+  -webkit-border-start-color: rgb(78, 87, 100);
+  cursor: default;
+  pointer-events: none;
+}
+
+#navigation .help {
+  margin-top: 27px;
+}
+
+#navigation button {
+  -webkit-appearance: none;
+  background: white;
+  border: 0;
+  box-shadow: none;
+  color: #999;
+  cursor: pointer;
+  font: inherit;
+  line-height: 17px;
+  margin: 6px 0;
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  text-shadow: none;
+}
+
+#navigation .selected > button {
+  color: rgb(70, 78, 90);
+}

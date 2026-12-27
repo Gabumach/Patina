@@ -68,6 +68,7 @@ static_library("security_interstitial_page") {
     "//base",
     "//build:branding_buildflags",
     "//components/captive_portal/core",
+    "//components/classic_error_pages",
     "//components/content_settings/core/browser",
     "//components/content_settings/core/common",
     "//components/guest_view/buildflags",

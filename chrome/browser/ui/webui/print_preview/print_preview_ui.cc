@@ -365,9 +365,8 @@ void SetupPrintPreviewPlugin(content::WebUIDataSource* source) {
       "object-src chrome-untrusted://print;");
 }
 
-void CreateAndAddPrintPreviewUISource(Profile* profile) {
-  content::WebUIDataSource* source = content::WebUIDataSource::CreateAndAdd(
-      profile, chrome::kChromeUIPrintHost);
+void SetUpPrintPreviewUISource(content::WebUIDataSource* source,
+                               Profile* profile) {
   webui::SetupWebUIDataSource(source, kPrintPreviewResources,
                               IDR_PRINT_PREVIEW_PRINT_PREVIEW_HTML);
   // Add TrustedTypes policy for creating the PDF plugin.
@@ -380,6 +379,12 @@ void CreateAndAddPrintPreviewUISource(Profile* profile) {
       pdf_extension_util::PdfViewerContext::kPrintPreview));
   SetupPrintPreviewPlugin(source);
   AddPrintPreviewFlags(source, profile);
+}
+
+void CreateAndAddPrintPreviewUISource(Profile* profile) {
+  SetUpPrintPreviewUISource(content::WebUIDataSource::CreateAndAdd(
+                                profile, chrome::kChromeUIPrintHost),
+                            profile);
 }
 
 PrintPreviewHandler* CreatePrintPreviewHandlers(content::WebUI* web_ui) {
@@ -433,6 +438,11 @@ bool IsValidMetafile(bool compositor_active,
 }
 
 }  // namespace
+
+void SetUpSourceForClassicPrintPage(content::WebUIDataSource* source,
+                                    Profile* profile) {
+  SetUpPrintPreviewUISource(source, profile);
+}
 
 PrintPreviewUIConfig::PrintPreviewUIConfig()
     : DefaultWebUIConfig(content::kChromeUIScheme, chrome::kChromeUIPrintHost) {

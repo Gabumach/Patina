@@ -19,6 +19,8 @@
 #include "chrome/browser/ui/webui/autofill_and_password_manager_internals/password_manager_internals_ui.h"
 #include "chrome/browser/ui/webui/bluetooth_internals/bluetooth_internals_ui.h"
 #include "chrome/browser/ui/webui/chrome_urls/chrome_urls_ui.h"
+#include "chrome/browser/ui/webui/classic_ntp/classic_ntp_ui.h"
+#include "chrome/browser/ui/webui/classic_pages/classic_pages.h"
 #include "chrome/browser/ui/webui/commerce/commerce_internals_ui_config.h"
 #include "chrome/browser/ui/webui/components/components_ui.h"
 #include "chrome/browser/ui/webui/connectors_internals/connectors_internals_ui.h"
@@ -67,6 +69,7 @@
 #include "content/public/browser/webui_config_map.h"
 #include "extensions/buildflags/buildflags.h"
 #include "printing/buildflags/buildflags.h"
+#include "ui/classic/era_files.h"
 #include "ui/webui/buildflags.h"
 
 #if BUILDFLAG(ENABLE_WEBUI_NTP)
@@ -245,6 +248,22 @@
 #endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX) || \
         // BUILDFLAG(IS_CHROMEOS)
 
+namespace {
+
+// Chrome 25's settings page is one of the files in classic/eras. This gives it
+// what 156's settings have in the browser, like the answers to chrome.send().
+// Without such a page, nothing leads here: see
+// ChromeContentBrowserClient::HandleWebUI().
+class ClassicSettingsUIConfig
+    : public content::DefaultWebUIConfig<settings::SettingsUI> {
+ public:
+  ClassicSettingsUIConfig()
+      : DefaultWebUIConfig(content::kChromeUIScheme,
+                           classic::kClassicSettingsHost) {}
+};
+
+}  // namespace
+
 void RegisterChromeWebUIConfigs() {
   // Don't add calls to `AddWebUIConfig()` for Ash-specific WebUIs here. Add
   // them to `AshWebUIConfigManager::RegisterWebUIConfigs()` in
@@ -270,6 +289,7 @@ void RegisterChromeWebUIConfigs() {
       std::make_unique<browser_actuator::BrowserActuatorInternalsUIConfig>());
   map.AddWebUIConfig(std::make_unique<chrome_urls::ChromeUrlsUIConfig>());
   map.AddWebUIConfig(std::make_unique<chromeos::DeviceLogUIConfig>());
+  map.AddWebUIConfig(std::make_unique<ClassicNtpUIConfig>());  // Chrome 5
   map.AddWebUIConfig(std::make_unique<CrashesUIConfig>());
   map.AddWebUIConfig(std::make_unique<commerce::CommerceInternalsUIConfig>());
   map.AddWebUIConfig(std::make_unique<ActorInternalsUIConfig>());
@@ -517,4 +537,7 @@ void RegisterChromeWebUIConfigs() {
   map.AddWebUIConfig(std::make_unique<skills::SkillsUIConfig>());
 #endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX) || \
         // BUILDFLAG(IS_CHROMEOS)
+
+  map.AddWebUIConfig(std::make_unique<ClassicSettingsUIConfig>());
+  classic::RegisterClassicPages();  // Has to stay last.
 }

@@ -134,6 +134,12 @@ class PrintRenderFrameHelper
     virtual bool OverridePrint(blink::WebLocalFrame* frame) = 0;
   };
 
+#if BUILDFLAG(ENABLE_PRINT_PREVIEW)
+  // If printing from now on shows a preview, or the system's print dialog. For
+  // all frames of this process.
+  static void SetPreviewEnabled(bool enabled);
+#endif
+
   PrintRenderFrameHelper(content::RenderFrame* render_frame,
                          std::unique_ptr<Delegate> delegate);
   PrintRenderFrameHelper(const PrintRenderFrameHelper&) = delete;

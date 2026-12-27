@@ -11,6 +11,7 @@
 #include "base/metrics/histogram_functions.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
+#include "build/build_config.h"
 #include "chrome/browser/favicon/favicon_service_factory.h"
 #include "chrome/browser/favicon/favicon_utils.h"
 #include "chrome/browser/favicon/history_ui_favicon_request_handler_factory.h"
@@ -19,6 +20,7 @@
 #include "chrome/browser/search_engines/template_url_service_factory.h"
 #include "chrome/common/url_constants.h"
 #include "chrome/common/webui_url_constants.h"
+#include "chrome/grit/theme_resources.h"
 #include "components/favicon/core/history_ui_favicon_request_handler.h"
 #include "components/favicon_base/favicon_url_parser.h"
 #include "components/google/core/common/google_util.h"
@@ -340,7 +342,13 @@ void FaviconSource::SendDefaultResponse(
       break;
 #endif
     default:
+#if BUILDFLAG(IS_ANDROID)
       resource_id = dark_mode ? IDR_DEFAULT_FAVICON_DARK : IDR_DEFAULT_FAVICON;
+#else
+      // Chrome 5: a sheet of paper, as in tabs. 156 originally: a globe.
+      resource_id =
+          dark_mode ? IDR_DEFAULT_FAVICON_DARK : IDR_CLASSIC_DEFAULT_FAVICON;
+#endif
       break;
   }
   std::move(callback).Run(LoadIconBytes(scale_factor, resource_id));

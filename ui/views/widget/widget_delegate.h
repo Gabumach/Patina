@@ -24,6 +24,8 @@
 #include "ui/views/widget/widget.h"
 
 class AutoPipSettingView;
+class ClassicAboutBox;
+class ClassicOptionsWindow;
 class DesktopMediaPickerDialogView;
 class DigitalIdentityMultiStepDialogDelegate;
 class ExtensionsMenuCoordinator;
@@ -47,6 +49,7 @@ class SSLClientCertificateSelector;
 class ScheduledRebootDialog;
 class ScreenCaptureNotificationUIViews;
 class SearchEngineChoiceDialog;
+class SecurityInformationWindow;
 class ShareThisTabDialogView;
 class SigninViewControllerDelegateViews;
 class SimpleWebViewDialog;
@@ -360,6 +363,9 @@ class VIEWS_EXPORT WidgetDelegate {
     // These existing cases are "grandfathered in", but there shouldn't be more.
     // See comments atop `SetOwnedByWidget()`.
     friend class ::AutoPipSettingView;
+    friend class ::ClassicAboutBox;
+    friend class ::ClassicOptionsWindow;
+    friend class ::SecurityInformationWindow;
     friend class ::DigitalIdentityMultiStepDialogDelegate;
 #if !BUILDFLAG(IS_CHROMEOS)
     friend class ::DownloadBubbleContentsViewTest;
