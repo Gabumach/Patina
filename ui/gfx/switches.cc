@@ -44,6 +44,13 @@ const char kX11Display[] = "display";
 const char kNoXshm[] = "no-xshm";
 #endif  // BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_CHROMEOS)
 
+#if BUILDFLAG(IS_WIN)
+// Draws UI text through GDI instead of DirectWrite. Same switch as
+// sandbox::policy::switches::kDisableDirectWrite, which does it for web
+// content.
+const char kDisableDirectWrite[] = "disable-direct-write";
+#endif  // BUILDFLAG(IS_WIN)
+
 }  // namespace switches
 
 namespace features {

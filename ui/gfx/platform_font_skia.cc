@@ -16,6 +16,7 @@
 #include "skia/ext/font_utils.h"
 #include "third_party/skia/include/core/SkFont.h"
 #include "third_party/skia/include/core/SkFontMetrics.h"
+#include "third_party/skia/include/core/SkFontMgr.h"
 #include "third_party/skia/include/core/SkFontStyle.h"
 #include "third_party/skia/include/core/SkString.h"
 #include "third_party/skia/include/core/SkTypeface.h"
@@ -23,10 +24,12 @@
 #include "ui/gfx/font.h"
 #include "ui/gfx/font_list.h"
 #include "ui/gfx/font_render_params.h"
+#include "ui/gfx/font_util.h"
 #include "ui/gfx/text_utils.h"
 
 #if BUILDFLAG(IS_WIN)
 #include "ui/gfx/system_fonts_win.h"
+#include "ui/gfx/win/direct_write.h"
 #endif
 
 #if BUILDFLAG(IS_LINUX)
@@ -73,7 +76,7 @@ sk_sp<SkTypeface> CreateSkTypeface(bool italic,
   {
     TRACE_EVENT1(TRACE_DISABLED_BY_DEFAULT("fonts"),
                  "skia::MakeTypefaceFromName", "family", *family);
-    typeface = skia::MakeTypefaceFromName(family->c_str(), sk_style);
+    typeface = GetUIFontMgr()->legacyMakeTypeface(family->c_str(), sk_style);
   }
   if (!typeface) {
     TRACE_EVENT1(TRACE_DISABLED_BY_DEFAULT("fonts"),
@@ -81,7 +84,8 @@ sk_sp<SkTypeface> CreateSkTypeface(bool italic,
                  kFallbackFontFamilyName);
     // A non-scalable font such as .pcf is specified. Fall back to a default
     // scalable font.
-    typeface = skia::MakeTypefaceFromName(kFallbackFontFamilyName, sk_style);
+    typeface =
+        GetUIFontMgr()->legacyMakeTypeface(kFallbackFontFamilyName, sk_style);
     if (!typeface) {
       *out_success = false;
       return nullptr;
@@ -90,6 +94,17 @@ sk_sp<SkTypeface> CreateSkTypeface(bool italic,
   }
   *out_success = true;
   return typeface;
+}
+
+// Skia's GDI glyph images ignore subpixel offsets, so UI text drawn through GDI
+// (--disable-direct-write) is laid out on whole pixels, as GDI programs do.
+FontRenderParams AdjustRenderParamsForUIFontMgr(FontRenderParams params) {
+#if BUILDFLAG(IS_WIN)
+  if (win::GetGdiUIFontMgr()) {
+    params.subpixel_positioning = false;
+  }
+#endif
+  return params;
 }
 
 }  // namespace
@@ -344,7 +359,8 @@ const FontRenderParams& PlatformFontSkia::GetFontRenderParams() {
     query.style = style_;
     query.weight = weight_;
     query.device_scale_factor = current_scale_factor;
-    font_render_params_ = gfx::GetFontRenderParams(query, nullptr);
+    font_render_params_ = AdjustRenderParamsForUIFontMgr(
+        gfx::GetFontRenderParams(query, nullptr));
     device_scale_factor_ = current_scale_factor;
 #if BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_CHROMEOS)
     subpixel_rendering_enabled_ = current_subpixel_rendering_enabled;
@@ -403,7 +419,7 @@ void PlatformFontSkia::InitFromDetails(sk_sp<SkTypeface> typeface,
   subpixel_rendering_enabled_ =
       gfx::GetFontRenderParamsSubpixelRenderingEnabled();
 #endif
-  font_render_params_ = render_params;
+  font_render_params_ = AdjustRenderParamsForUIFontMgr(render_params);
 }
 
 void PlatformFontSkia::InitFromPlatformFont(const PlatformFontSkia* other) {

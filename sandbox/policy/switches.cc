@@ -58,6 +58,12 @@ const char kAllowThirdPartyModules[] = "allow-third-party-modules";
 // compositing.
 const char kAddXrAppContainerCaps[] = "add-xr-appcontainer-caps";
 
+// Renders web content text with GDI instead of DirectWrite, so that GDI text
+// renderers such as MacType apply. GDI does not work under win32k lockdown, so
+// this also relaxes the sandbox of renderers other than PDF ones: no win32k
+// lockdown, non-system fonts and non-Microsoft DLLs may load.
+const char kDisableDirectWrite[] = "disable-direct-write";
+
 #endif
 
 #if BUILDFLAG(IS_MAC)

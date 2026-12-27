@@ -53,4 +53,9 @@ void WebFontRendering::SetLCDTextEnabled(bool enabled) {
   FontCache::SetLCDTextEnabled(enabled);
 }
 
+// static
+void WebFontRendering::SetGdiFontRendering(bool enabled) {
+  FontCache::SetGdiFontRendering(enabled);
+}
+
 }  // namespace blink

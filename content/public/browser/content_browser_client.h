@@ -1651,6 +1651,9 @@ class CONTENT_EXPORT ContentBrowserClient {
   // Defines flags that can be passed to PreSpawnChild.
   enum ChildSpawnFlags {
     kChildSpawnFlagNone = 0,
+    // The renderer draws text with GDI (--disable-direct-write), so GDI hooks
+    // such as MacType, which are not Microsoft-signed, must be able to load.
+    kChildSpawnFlagGdiFonts = 1 << 0,
   };
 
   // Defines flags that can be passed to GetAppContainerSidForSandboxType.

@@ -8500,6 +8500,12 @@ const FeatureEntry kFeatureEntries[] = {
      flag_descriptions::kForceHighPerformanceGPUDescription, kOsWin,
      SINGLE_VALUE_TYPE(switches::kForceHighPerformanceGPU)},
 
+#if BUILDFLAG(IS_WIN)
+    {"force-gdi", flag_descriptions::kForceGdiName,
+     flag_descriptions::kForceGdiDescription, kOsWin,
+     SINGLE_VALUE_TYPE(sandbox::policy::switches::kDisableDirectWrite)},
+#endif  // BUILDFLAG(IS_WIN)
+
     {"enable-webgpu-developer-features",
      flag_descriptions::kWebGpuDeveloperFeaturesName,
      flag_descriptions::kWebGpuDeveloperFeaturesDescription, kOsAll,

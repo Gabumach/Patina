@@ -447,6 +447,13 @@ component("skia") {
     # See SK_TYPEFACE_FACTORY_DIRECTWRITE
     sources += skia_ports_windows_fonts_sources
     sources += skia_ports_windows_sources
+
+    # GDI font manager, used by renderers with --disable-direct-write.
+    sources += [ "//third_party/skia/src/ports/SkFontHost_win.cpp" ]
+    libs += [ "usp10.lib" ]
+
+    # With the line heights of GDI, like Chrome until 37 and 360Chrome.
+    defines += [ "SK_GDI_ALWAYS_USE_TEXTMETRICS_FOR_FONT_METRICS" ]
   } else {
     sources += [ "//third_party/skia/src/ports/SkOSFile_posix.cpp" ]
   }

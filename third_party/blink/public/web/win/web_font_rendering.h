@@ -31,6 +31,8 @@ class BLINK_EXPORT WebFontRendering {
                                    int32_t font_height);
   static void SetAntialiasedTextEnabled(bool);
   static void SetLCDTextEnabled(bool);
+  // The default font manager draws through GDI (--disable-direct-write).
+  static void SetGdiFontRendering(bool);
 };
 
 }  // namespace blink

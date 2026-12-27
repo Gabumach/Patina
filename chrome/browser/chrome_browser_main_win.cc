@@ -409,9 +409,15 @@ void MaybeBlockDynamicCodeForBrowserProcess() {
 
   bool block_dynamic_code =
       base::FeatureList::IsEnabled(features::kBrowserDynamicCodeDisabled);
+  // In GDI font mode, font hookers such as MacType patch code in the browser
+  // process to inject themselves into child processes.
+  if (base::CommandLine::ForCurrentProcess()->HasSwitch(
+          sandbox::policy::switches::kDisableDirectWrite)) {
+    block_dynamic_code = false;
+  }
 
   PrefService* local_state = g_browser_process->local_state();
-  // Policy intentionally takes precedence over the feature.
+  // Policy intentionally takes precedence over the feature and GDI font mode.
   if (local_state->IsManagedPreference(prefs::kDynamicCodeSettings) &&
       local_state->GetInteger(prefs::kDynamicCodeSettings) ==
           /*EnabledForBrowser=*/1) {

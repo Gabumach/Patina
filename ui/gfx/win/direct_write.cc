@@ -13,6 +13,7 @@
 #include <string>
 #include <string_view>
 
+#include "base/command_line.h"
 #include "base/debug/alias.h"
 #include "base/notreached.h"
 #include "base/strings/utf_string_conversions.h"
@@ -20,6 +21,8 @@
 #include "skia/ext/font_utils.h"
 #include "third_party/skia/include/core/SkFontMgr.h"
 #include "third_party/skia/include/ports/SkTypeface_win.h"
+#include "ui/gfx/switches.h"
+#include "ui/gfx/win/gdi_font_manager.h"
 
 namespace gfx {
 namespace win {
@@ -28,6 +31,10 @@ namespace {
 
 // Pointer to the global IDWriteFactory interface.
 IDWriteFactory* g_direct_write_factory = nullptr;
+
+// GDI font manager for UI text, set with --disable-direct-write. Leaked at
+// shutdown.
+SkFontMgr* g_gdi_ui_font_mgr = nullptr;
 
 // Used in tests to allow a known font to masquerade as a locally installed
 // font. Usually this is the Ahem.ttf font. Leaked at shutdown.
@@ -167,6 +174,15 @@ void InitializeDirectWrite() {
       factory.Get(), should_use_collection ? collection.Get() : nullptr);
   CHECK(!!direct_write_font_mgr);
 
+  // UI text goes through GDI so font hookers such as MacType apply to it.
+  // DirectWrite stays the default font manager for everything else, such as
+  // serving font data to renderers and printing.
+  if (base::CommandLine::InitializedForCurrentProcess() &&
+      base::CommandLine::ForCurrentProcess()->HasSwitch(
+          switches::kDisableDirectWrite)) {
+    g_gdi_ui_font_mgr = CreateGdiFontManager(direct_write_font_mgr).release();
+  }
+
   // Override the default skia font manager. This must be called before any
   // use of the skia font manager is done (e.g. before any call to
   // skia::DefaultFontMgr()).
@@ -180,6 +196,10 @@ IDWriteFactory* GetDirectWriteFactory() {
   if (!g_direct_write_factory)
     InitializeDirectWrite();
   return g_direct_write_factory;
+}
+
+sk_sp<SkFontMgr> GetGdiUIFontMgr() {
+  return sk_ref_sp(g_gdi_ui_font_mgr);
 }
 
 std::optional<std::string> RetrieveLocalizedString(

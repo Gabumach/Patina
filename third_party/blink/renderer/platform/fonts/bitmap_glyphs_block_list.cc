@@ -4,6 +4,8 @@
 
 #include "third_party/blink/renderer/platform/fonts/bitmap_glyphs_block_list.h"
 
+#include <string_view>
+
 #include "third_party/skia/include/core/SkTypeface.h"
 
 namespace blink {
@@ -23,8 +25,11 @@ bool BitmapGlyphsBlockList::ShouldAvoidEmbeddedBitmapsForTypeface(
     const SkTypeface& typeface) {
   SkString font_family_name;
   typeface.getFamilyName(&font_family_name);
-  return font_family_name.equals(kBitmapGlyphsBlockList[0]) ||
-         font_family_name.equals(kBitmapGlyphsBlockList[1]);
+  // Compare up to the first null: Skia's GDI port (--disable-direct-write)
+  // includes the terminating null in family names.
+  const std::string_view family(font_family_name.c_str());
+  return family == kBitmapGlyphsBlockList[0] ||
+         family == kBitmapGlyphsBlockList[1];
 }
 
 }  // namespace blink

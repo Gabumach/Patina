@@ -15,11 +15,11 @@
 #include "base/i18n/icubridge/icu_bridge.h"
 #include "base/i18n/icubridge/normalizer.h"
 #include "base/strings/utf_string_conversion_utils.h"
-#include "skia/ext/font_utils.h"
 #include "third_party/icu/source/common/unicode/uchar.h"
 #include "third_party/icu/source/common/unicode/utf16.h"
 #include "third_party/skia/include/core/SkFontMgr.h"
 #include "third_party/skia/include/core/SkTypeface.h"
+#include "ui/gfx/font_util.h"
 
 namespace gfx {
 
@@ -128,7 +128,7 @@ sk_sp<SkTypeface> GetSkiaFallbackTypeface(const Font& template_font,
   if (text.empty())
     return nullptr;
 
-  sk_sp<SkFontMgr> font_mgr(skia::DefaultFontMgr());
+  sk_sp<SkFontMgr> font_mgr(GetUIFontMgr());
 
   const char* bcp47_locales[] = {locale.c_str()};
   int num_locales = locale.empty() ? 0 : 1;

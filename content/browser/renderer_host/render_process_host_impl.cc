@@ -3809,6 +3809,16 @@ void RenderProcessHostImpl::AppendRendererCommandLine(
       *base::CommandLine::ForCurrentProcess();
   PropagateBrowserCommandLineToRenderer(browser_command_line, command_line);
 
+#if BUILDFLAG(IS_WIN)
+  // GDI text rendering, and the sandbox relaxations it needs, exist for GDI
+  // hooks such as MacType. PDFium rasterizes its own glyphs, so PDF renderers
+  // keep DirectWrite and the full sandbox.
+  if (!IsPdf() && browser_command_line.HasSwitch(
+                      sandbox::policy::switches::kDisableDirectWrite)) {
+    command_line->AppendSwitch(sandbox::policy::switches::kDisableDirectWrite);
+  }
+#endif
+
   // Pass on the browser locale.
   const std::string locale =
       GetContentClient()->browser()->GetApplicationLocale();

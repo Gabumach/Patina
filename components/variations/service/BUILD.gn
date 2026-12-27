@@ -11,7 +11,10 @@ declare_args() {
   # Note: For Chrome-branded Android builds, this is always considered as set to
   # true (see below). This is done to avoid the binary size impact (~40 KiB) on
   # Android.
-  disable_fieldtrial_testing_config = false
+  # On here: these are Google's experiments, which Chrome itself doesn't have on.
+  # WinSboxCsrssLockdown crashes pages with GDI text after half a minute, and
+  # another one the network service when it starts.
+  disable_fieldtrial_testing_config = true
 
   # Set to true to make a build that force enables activation of field trial
   # tests specified in testing/variations/fieldtrial_testing_config.json.

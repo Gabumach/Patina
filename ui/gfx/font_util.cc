@@ -6,6 +6,7 @@
 
 #include "build/build_config.h"
 #include "skia/ext/font_utils.h"
+#include "third_party/skia/include/core/SkFontMgr.h"
 
 #if BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_CHROMEOS)
 #include <fontconfig/fontconfig.h>
@@ -37,6 +38,15 @@ void InitializeFonts() {
   gfx::win::InitializeDirectWrite();
 #endif  // BUILDFLAG(IS_WIN)
   skia::InitializeFontRendering();
+}
+
+sk_sp<SkFontMgr> GetUIFontMgr() {
+#if BUILDFLAG(IS_WIN)
+  if (sk_sp<SkFontMgr> gdi = win::GetGdiUIFontMgr()) {
+    return gdi;
+  }
+#endif  // BUILDFLAG(IS_WIN)
+  return skia::DefaultFontMgr();
 }
 
 }  // namespace gfx

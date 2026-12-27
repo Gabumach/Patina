@@ -209,6 +209,14 @@ ResultCode AddGenericConfig(sandbox::TargetConfig* config) {
   return SBOX_ALL_OK;
 }
 
+// Renderers that draw text with GDI (--disable-direct-write) need win32k and
+// must be allowed to load non-system fonts (web fonts, per-user fonts).
+bool IsGdiFontRenderer(const base::CommandLine& cmd_line,
+                       Sandbox sandbox_type) {
+  return sandbox_type == Sandbox::kRenderer &&
+         cmd_line.HasSwitch(switches::kDisableDirectWrite);
+}
+
 ResultCode AddDefaultConfigForSandboxedProcess(TargetConfig* config) {
   // Prevents the renderers from manipulating low-integrity processes.
   config->SetDelayedIntegrityLevel(INTEGRITY_LEVEL_UNTRUSTED);
@@ -484,6 +492,10 @@ ResultCode GenerateConfigForSandboxedProcess(const base::CommandLine& cmd_line,
         MITIGATION_RESTRICT_INDIRECT_BRANCH_PREDICTION |
         MITIGATION_KTM_COMPONENT | MITIGATION_FSCTL_DISABLED;
 
+    if (IsGdiFontRenderer(cmd_line, sandbox_type)) {
+      mitigations &= ~MITIGATION_NONSYSTEM_FONT_DISABLE;
+    }
+
     // CET is enabled with the CETCOMPAT bit on chrome.exe so must be
     // disabled for processes we know are not compatible.
     if (!delegate->CetCompatible()) {
@@ -546,9 +558,11 @@ ResultCode GenerateConfigForSandboxedProcess(const base::CommandLine& cmd_line,
     // TODO(crbug.com/40088338) Remove if we can reliably not load
     // cryptbase.dll.
     config->AddKernelObjectToClose(HandleToClose::kKsecDD);
-    if (const auto result = SandboxWin::AddWin32kLockdownPolicy(config);
-        result != SBOX_ALL_OK) {
-      return result;
+    if (!IsGdiFontRenderer(cmd_line, sandbox_type)) {
+      if (const auto result = SandboxWin::AddWin32kLockdownPolicy(config);
+          result != SBOX_ALL_OK) {
+        return result;
+      }
     }
   }
 

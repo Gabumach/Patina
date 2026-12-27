@@ -53,6 +53,8 @@ class CONTENT_EXPORT RendererSandboxedProcessLauncherDelegateWin
  private:
   const bool renderer_app_container_disabled_;
   const bool is_pdf_renderer_ = false;
+  // Draws text with GDI (--disable-direct-write on the renderer command line).
+  const bool uses_gdi_fonts_ = false;
   const bool restrict_core_sharing_ = false;
   bool dynamic_code_can_be_disabled_ = false;
 };

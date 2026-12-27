@@ -119,6 +119,8 @@
 
 #if BUILDFLAG(IS_WIN)
 #include "content/child/child_process_sandbox_support_impl_win.h"
+#include "content/renderer/gdi_font_manager_win.h"
+#include "sandbox/policy/switches.h"
 #include "third_party/blink/public/web/win/web_font_rendering.h"
 #endif
 
@@ -217,10 +219,21 @@ RendererBlinkPlatformImpl::RendererBlinkPlatformImpl(
 #endif
 
 #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_CHROMEOS)
+    bool use_gdi_fonts = false;
+#if BUILDFLAG(IS_WIN)
+    use_gdi_fonts = sandboxEnabled() &&
+                    base::CommandLine::ForCurrentProcess()->HasSwitch(
+                        sandbox::policy::switches::kDisableDirectWrite);
+    if (use_gdi_fonts) {
+      InstallGdiFontManager();
+      blink::WebFontRendering::SetGdiFontRendering(true);
+    }
+#endif
     // Create a FontDataManager if it's enabled, and if we're not in a
     // single-process environment. In single process, the SkFontMgr is already
     // installed by browser process code at this point.
-    if (features::IsFontDataServiceEnabled() && sandboxEnabled()) {
+    if (!use_gdi_fonts && features::IsFontDataServiceEnabled() &&
+        sandboxEnabled()) {
       font_data_service::FontDataManager::CreateAndInitialize();
     }
 #endif

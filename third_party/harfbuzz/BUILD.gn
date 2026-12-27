@@ -485,8 +485,8 @@ if (use_system_harfbuzz) {
       # Size reductions by disabling parts that we do not currently require:
 
       # SkPDF needs subsetting but does not require subsetting of layout or CFF
-      # tables.
-      "HB_NO_SUBSET_LAYOUT",
+      # tables. Layout subsetting stays on: Skia's GDI port makes static
+      # instances of variable web fonts, which need their GSUB/GPOS/GDEF.
       "HB_NO_SUBSET_CFF",
 
       # Fallback shaper not required, we only use the HarfBuzz internal OT

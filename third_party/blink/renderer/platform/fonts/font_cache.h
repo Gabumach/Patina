@@ -181,6 +181,12 @@ class PLATFORM_EXPORT FontCache final {
     antialiased_text_enabled_ = enabled;
   }
   static void SetLCDTextEnabled(bool enabled) { lcd_text_enabled_ = enabled; }
+  // Whether the default font manager draws through GDI
+  // (--disable-direct-write).
+  static bool GdiFontRendering() { return gdi_font_rendering_; }
+  static void SetGdiFontRendering(bool enabled) {
+    gdi_font_rendering_ = enabled;
+  }
   // Functions to cache and retrieve the system font metrics.
   static void SetMenuFontMetrics(const AtomicString& family_name,
                                  int32_t font_height);
@@ -319,6 +325,7 @@ class PLATFORM_EXPORT FontCache final {
 #if BUILDFLAG(IS_WIN)
   static bool antialiased_text_enabled_;
   static bool lcd_text_enabled_;
+  static bool gdi_font_rendering_;
   // The system font metrics cache.
   static AtomicString* menu_font_family_name_;
   static int32_t menu_font_height_;

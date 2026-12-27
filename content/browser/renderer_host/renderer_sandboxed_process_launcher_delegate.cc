@@ -20,6 +20,7 @@
 #include "base/time/time.h"
 #include "base/win/nt_status.h"
 #include "sandbox/policy/features.h"
+#include "sandbox/policy/switches.h"
 #include "sandbox/policy/win/sandbox_win.h"
 #include "sandbox/win/src/sandbox_policy_base.h"
 #include "sandbox/win/src/security_level.h"
@@ -66,6 +67,8 @@ RendererSandboxedProcessLauncherDelegateWin::
           GetContentClient()->browser()->IsAppContainerDisabled(
               sandbox::mojom::Sandbox::kRenderer)),
       is_pdf_renderer_(is_pdf_renderer),
+      uses_gdi_fonts_(
+          cmd_line.HasSwitch(sandbox::policy::switches::kDisableDirectWrite)),
       restrict_core_sharing_(GetContentClient()
                                  ->browser()
                                  ->ShouldRestrictCoreSharingOnRenderer()) {
@@ -97,10 +100,15 @@ std::string RendererSandboxedProcessLauncherDelegateWin::GetSandboxTag() {
     return sandbox::policy::SandboxWin::GetSandboxTagForDelegate(
         "renderer-pdfium", GetSandboxType());
   } else {
-    // Some renderers can be jitless so need different tags.
+    // Some renderers can be jitless so need different tags. So do the ones that
+    // draw text with GDI, their sandbox is a different one.
+    std::string tag =
+        dynamic_code_can_be_disabled_ ? "renderer-jitless" : "renderer";
+    if (uses_gdi_fonts_) {
+      tag += "-gdi";
+    }
     return sandbox::policy::SandboxWin::GetSandboxTagForDelegate(
-        dynamic_code_can_be_disabled_ ? "renderer-jitless" : "renderer",
-        GetSandboxType());
+        tag, GetSandboxType());
   }
 }
 
@@ -136,7 +144,9 @@ bool RendererSandboxedProcessLauncherDelegateWin::InitializeConfig(
   config->SetFilterEnvironment(/*filter=*/true);
 
   ContentBrowserClient::ChildSpawnFlags flags(
-      ContentBrowserClient::ChildSpawnFlags::kChildSpawnFlagNone);
+      uses_gdi_fonts_
+          ? ContentBrowserClient::ChildSpawnFlags::kChildSpawnFlagGdiFonts
+          : ContentBrowserClient::ChildSpawnFlags::kChildSpawnFlagNone);
   return GetContentClient()->browser()->PreSpawnChild(
       config, sandbox::mojom::Sandbox::kRenderer, flags);
 }

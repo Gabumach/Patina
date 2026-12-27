@@ -4852,6 +4852,12 @@ inline constexpr char kForceHighPerformanceGPUDescription[] =
     "Forces use of high performance GPU if available. Warning: this flag may "
     "increase power consumption leading to shorter battery time.";
 
+inline constexpr char kForceGdiName[] = "Force GDI font rendering";
+inline constexpr char kForceGdiDescription[] =
+    "Draws text in pages and in the browser with GDI, like Chrome did until "
+    "version 37. Programs like MacType work with it. Pages need more access to "
+    "Windows for it, so a page that breaks out of Chromium can do more harm.";
+
 inline constexpr char kUiPartialSwapName[] = "Partial swap";
 inline constexpr char kUiPartialSwapDescription[] =
     "Sets partial swap behavior.";

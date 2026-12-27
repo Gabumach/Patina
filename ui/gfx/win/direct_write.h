@@ -13,6 +13,9 @@
 
 #include "base/component_export.h"
 #include "base/files/file_path.h"
+#include "third_party/skia/include/core/SkRefCnt.h"
+
+class SkFontMgr;
 
 namespace gfx {
 namespace win {
@@ -29,6 +32,10 @@ COMPONENT_EXPORT(GFX) void CreateDWriteFactory(IDWriteFactory** factory);
 
 // Returns the global DirectWrite factory.
 COMPONENT_EXPORT(GFX) IDWriteFactory* GetDirectWriteFactory();
+
+// Returns the GDI font manager for UI text, or null unless
+// --disable-direct-write was passed to InitializeDirectWrite()'s process.
+COMPONENT_EXPORT(GFX) sk_sp<SkFontMgr> GetGdiUIFontMgr();
 
 // Retrieves the localized string for a given locale. If locale is empty,
 // retrieves the first element of |names|.

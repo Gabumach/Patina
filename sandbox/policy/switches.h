@@ -31,6 +31,7 @@ SANDBOX_POLICY_EXPORT extern const char kNoZygoteSandbox[];
 #if BUILDFLAG(IS_WIN)
 SANDBOX_POLICY_EXPORT extern const char kAllowThirdPartyModules[];
 SANDBOX_POLICY_EXPORT extern const char kAddXrAppContainerCaps[];
+SANDBOX_POLICY_EXPORT extern const char kDisableDirectWrite[];
 #endif
 #if BUILDFLAG(IS_MAC)
 SANDBOX_POLICY_EXPORT extern const char kEnableSandboxLogging[];

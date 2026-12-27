@@ -55,6 +55,13 @@ void RendererMainPlatformDelegate::PlatformInitialize() {
     // cached and there's no more need to access the registry. If the sandbox
     // is disabled, we don't have to make this dummy call.
     std::unique_ptr<icu::TimeZone> zone(icu::TimeZone::createDefault());
+
+    // Skia's GDI typefaces use usp10.dll, which is delay-loaded and can't be
+    // loaded once the token is lowered.
+    if (command_line.HasSwitch(
+            sandbox::policy::switches::kDisableDirectWrite)) {
+      ::LoadLibraryW(L"usp10.dll");
+    }
   }
 
   // Fallback to only DWrite if running in single process mode, since there can

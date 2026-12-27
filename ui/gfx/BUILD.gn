@@ -329,6 +329,8 @@ component("gfx") {
       "win/d3d_shared_fence.h",
       "win/direct_write.cc",
       "win/direct_write.h",
+      "win/gdi_font_manager.cc",
+      "win/gdi_font_manager.h",
       "win/gdi_util.cc",
       "win/gdi_util.h",
       "win/get_elevation_icon.cc",

@@ -12,10 +12,10 @@
 #include "base/strings/string_split.h"
 #include "base/strings/string_util.h"
 #include "build/build_config.h"
-#include "skia/ext/font_utils.h"
 #include "third_party/skia/include/core/SkFontMgr.h"
 #include "third_party/skia/include/core/SkTypeface.h"
 #include "ui/gfx/font_list_impl.h"
+#include "ui/gfx/font_util.h"
 
 #if BUILDFLAG(IS_MAC)
 #include "third_party/abseil-cpp/absl/container/flat_hash_set.h"
@@ -250,7 +250,7 @@ std::string FontList::FirstAvailableOrFirst(std::string_view font_name_list) {
     return std::string();
   if (families.size() == 1)
     return std::string(families[0]);
-  sk_sp<SkFontMgr> fm(skia::DefaultFontMgr());
+  sk_sp<SkFontMgr> fm(GetUIFontMgr());
 #if BUILDFLAG(IS_MAC)
   // We'd like to avoid SkFontMgr::matchFamilyStyle(), which opens a font
   // download dialog for available-but-not-installed fonts.

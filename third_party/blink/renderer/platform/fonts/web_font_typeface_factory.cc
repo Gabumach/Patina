@@ -74,9 +74,16 @@ sk_sp<SkTypeface> MakeVariationsTypeface(
 #if BUILDFLAG(IS_WIN)
   if (DWriteVersionSupportsVariations()) {
     return instantiator.make_system(data);
-  } else {
-    return instantiator.make_fallback(data);
   }
+  // In GDI mode (--disable-direct-write) the system font manager draws through
+  // GDI, so GDI hooks such as MacType apply. GDI only draws a font's default
+  // instance, so Skia's GDI port hands it a static copy of each instance.
+  if (FontCache::GdiFontRendering()) {
+    if (sk_sp<SkTypeface> typeface = instantiator.make_system(data)) {
+      return typeface;
+    }
+  }
+  return instantiator.make_fallback(data);
 #else
   return instantiator.make_system(data);
 #endif
@@ -98,11 +105,13 @@ sk_sp<SkTypeface> MakeSbixTypeface(
 sk_sp<SkTypeface> MakeColrV0Typeface(
     sk_sp<SkData> data,
     const WebFontTypefaceFactory::FontInstantiator& instantiator) {
-  if (IsWin()) {
-    // On Windows Skia's DirectWrite
-    // backend handles COLRv0.
+#if BUILDFLAG(IS_WIN)
+  // On Windows Skia's DirectWrite backend handles COLRv0. GDI draws color
+  // glyphs as their plain (often empty) outlines, so GDI mode uses Fontations.
+  if (!FontCache::GdiFontRendering()) {
     return instantiator.make_system(data);
   }
+#endif
   return instantiator.make_fontations(data);
 }
 

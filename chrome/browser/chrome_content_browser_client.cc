@@ -5449,7 +5449,10 @@ bool ChromeContentBrowserClient::PreSpawnChild(
 
   switch (sandbox_type) {
     case sandbox::mojom::Sandbox::kRenderer:
-      enforce_code_integrity = true;
+      // GDI text rendering exists so that GDI hooks such as MacType can draw
+      // web content; their DLLs are not Microsoft-signed.
+      enforce_code_integrity =
+          !(flags & ChildSpawnFlags::kChildSpawnFlagGdiFonts);
       break;
     case sandbox::mojom::Sandbox::kNetwork:
       enforce_code_integrity = base::FeatureList::IsEnabled(

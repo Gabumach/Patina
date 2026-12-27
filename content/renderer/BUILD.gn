@@ -207,7 +207,11 @@ target(link_target_type, "renderer") {
   }
 
   if (is_win) {
-    sources += [ "renderer_main_platform_delegate_win.cc" ]
+    sources += [
+      "gdi_font_manager_win.cc",
+      "gdi_font_manager_win.h",
+      "renderer_main_platform_delegate_win.cc",
+    ]
   }
 
   if (enable_cast_renderer) {
