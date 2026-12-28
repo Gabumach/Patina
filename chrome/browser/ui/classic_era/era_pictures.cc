@@ -83,6 +83,26 @@ void LoadPictureFiles(EraData& era) {
       }
     }
   }
+  // Its own logos. The other files in there are for pages.
+  if (era.own_brand) {
+    constexpr std::pair<const char*, int> kLogos[] = {
+        {"product_logo.png", IDR_PRODUCT_LOGO},
+        {"product_logo_16.png", IDR_PRODUCT_LOGO_16},
+        {"product_logo_32.png", IDR_PRODUCT_LOGO_32},
+        {"product_logo_48.png", IDR_BRAND_CHROMIUM5_PRODUCT_LOGO_48},
+        {"product_logo_48.png", IDR_PRODUCT_LOGO_64},
+        {"product_logo_256.png", IDR_PRODUCT_LOGO_128},
+        {"product_logo_256.png", IDR_PRODUCT_LOGO_256},
+        {"product_logo_name_22.png", IDR_PRODUCT_LOGO_NAME_22},
+        {"product_logo_name_22_white.png", IDR_PRODUCT_LOGO_NAME_22_WHITE}};
+    for (const auto& [file, id] : kLogos) {
+      std::string png;
+      if (base::ReadFileToString(era.own_brand->folder.AppendASCII(file),
+                                 &png)) {
+        era.picture_files[id] = std::move(png);
+      }
+    }
+  }
 }
 
 // The logos, for the brand and the era. The files are in

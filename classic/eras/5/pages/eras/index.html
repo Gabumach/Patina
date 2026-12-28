@@ -1,0 +1,29 @@
+<!DOCTYPE HTML>
+<!-- Not an old page: ours, in the style of Chrome 5's. The browser's half is
+     chrome/browser/ui/webui/classic_pages/classic_eras.cc. -->
+<html>
+<head>
+<meta charset="utf-8">
+<title>Eras</title>
+<link rel="stylesheet" href="eras.css">
+<script src="shared/translations.js"></script>
+<script src="eras.js"></script>
+</head>
+<body>
+<div id="header">
+  <h1>Eras</h1>
+  <p>Click one and the whole browser changes, right away.</p>
+</div>
+
+<div class="section-header">
+  <span class="section-title">Looks</span>
+  <button id="import">Import...</button>
+</div>
+<div id="message" hidden></div>
+<div id="eras"></div>
+
+<div class="section-header"><span class="section-title">Details</span></div>
+<table id="looks"></table>
+<p id="more"><a href="chrome://flags/#classic-era">More in chrome://flags</a></p>
+</body>
+</html>

@@ -6,9 +6,12 @@
 
 #include <algorithm>
 #include <atomic>
+#include <optional>
 
+#include "base/command_line.h"
 #include "base/containers/span.h"
 #include "base/files/file_util.h"
+#include "base/no_destructor.h"
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "ui/classic/look.h"
@@ -36,6 +39,7 @@ constexpr std::u16string_view kKeepChrome[] = {
 // Set by LoadEra(). The other processes have no era, only the switch.
 constexpr int kNotSet = -1;
 std::atomic<int> g_brand = kNotSet;
+std::atomic<const OwnBrand*> g_own_brand = nullptr;
 
 // Written once, before there are any windows.
 std::atomic<const int*> g_long_name = nullptr;
@@ -100,15 +104,45 @@ Brand GetBrand() {
   return from_switch;
 }
 
-void SetBrand(Brand brand) {
+const OwnBrand* GetOwnBrand() {
+  if (g_brand != kNotSet) {
+    return g_own_brand;
+  }
+  // Not the browser process.
+  static const base::NoDestructor<std::optional<OwnBrand>> from_switch([] {
+    const std::u16string names = base::CommandLine::ForCurrentProcess()
+                                     ->GetSwitchValuePath(kBrandNameSwitch)
+                                     .AsUTF16Unsafe();
+    const size_t line = names.find(u'|');
+    return line == std::u16string::npos
+               ? std::nullopt
+               : std::make_optional(
+                     OwnBrand{.long_name = names.substr(line + 1),
+                              .short_name = names.substr(0, line)});
+  }());
+  return from_switch->has_value() ? &**from_switch : nullptr;
+}
+
+void SetBrand(Brand brand, const OwnBrand* own) {
   g_brand = static_cast<int>(brand);
+  const OwnBrand* const old = g_own_brand;
+  if (own ? !old || *old != *own : old != nullptr) {
+    // The old one can still be in use on another thread.
+    g_own_brand = own ? new OwnBrand(*own) : nullptr;
+  }
 }
 
 std::u16string_view LongName() {
+  if (const OwnBrand* const own = GetOwnBrand()) {
+    return own->long_name;
+  }
   return GetBrand() == Brand::kChrome ? kGoogleChrome : kChromium;
 }
 
 std::u16string_view ShortName() {
+  if (const OwnBrand* const own = GetOwnBrand()) {
+    return own->short_name;
+  }
   return GetBrand() == Brand::kChrome ? kChrome : kChromium;
 }
 
@@ -141,6 +175,12 @@ std::u16string PutBrandInText(int resource_id, std::u16string text) {
     ReplaceName(text, u"Google Chrome help", u"Chromium help", {},
                 /*whole_word=*/false);
     ReplaceName(text, kChrome, kChromium, kKeepChrome, /*whole_word=*/true);
+    if (GetOwnBrand()) {
+      const bool long_name = has_lists && std::ranges::binary_search(
+                                              g_long_name_texts, resource_id);
+      ReplaceName(text, kChromium, long_name ? LongName() : ShortName(),
+                  kKeepChromium, /*whole_word=*/false);
+    }
   }
   return text;
 }
@@ -154,6 +194,10 @@ std::string PutBrandInPage(std::string text) {
 }
 
 base::FilePath FileForBrand(const base::FilePath& file) {
+  if (const OwnBrand* const own = GetOwnBrand()) {
+    const base::FilePath logo = own->folder.Append(file.BaseName());
+    return base::PathExists(logo) ? logo : file;
+  }
   const base::FilePath branded =
       file.InsertBeforeExtensionASCII(std::string(".").append(BrandFileName()));
   return base::PathExists(branded) ? branded : file;

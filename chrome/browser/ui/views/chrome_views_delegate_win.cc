@@ -8,6 +8,7 @@
 #include <shellapi.h>
 
 #include <map>
+#include <tuple>
 #include <utility>
 
 #include "base/functional/bind.h"
@@ -115,10 +116,11 @@ int GetAppbarAutohideEdgesOnWorkerThread(HMONITOR monitor) {
   return edges;
 }
 
-using LookOfIcon = std::pair<classic::Era, classic::Brand>;
+using LookOfIcon =
+    std::tuple<classic::Era, classic::Brand, const classic::OwnBrand*>;
 
 LookOfIcon CurrentLookOfIcon() {
-  return {classic::GetEra(), classic::GetBrand()};
+  return {classic::GetEra(), classic::GetBrand(), classic::GetOwnBrand()};
 }
 
 }  // namespace

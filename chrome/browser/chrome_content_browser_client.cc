@@ -2949,6 +2949,11 @@ void ChromeContentBrowserClient::AppendExtraCommandLineSwitches(
   // For the name in error pages.
   if (classic::GetBrand() == classic::Brand::kChrome) {
     command_line->AppendSwitchASCII(classic::kBrandSwitch, "chrome");
+  } else if (const classic::OwnBrand* own = classic::GetOwnBrand()) {
+    command_line->AppendSwitchPath(
+        classic::kBrandNameSwitch,
+        base::FilePath::FromUTF16Unsafe(
+            base::StrCat({own->short_name, u"|", own->long_name})));
   }
 #if BUILDFLAG(IS_MAC)
   std::unique_ptr<metrics::ClientInfo> client_info =

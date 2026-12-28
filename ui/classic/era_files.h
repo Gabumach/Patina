@@ -47,6 +47,7 @@ struct COMPONENT_EXPORT(UI_CLASSIC) EraData {
   EraNumbers numbers;
   // "brand" in era.json, unless there's a switch.
   Brand brand = Brand::kChromium;
+  std::optional<OwnBrand> own_brand;
   // Not from a file: only from the switches and flags.
   WindowFrame frame = WindowFrame::kWindows10;
   AvatarChoice avatar = AvatarChoice::kAsInEra;

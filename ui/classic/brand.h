@@ -25,8 +25,25 @@ enum class Brand {
 inline constexpr char kBrandSwitch[] = "classic-brand";
 
 COMPONENT_EXPORT(UI_CLASSIC) Brand GetBrand();
+// A name of the era's own, instead of those two:
+//   "brand": {"name": "Lagoon", "long_name": "Lagoon Browser"}
+// GetBrand() is kChromium then.
+struct COMPONENT_EXPORT(UI_CLASSIC) OwnBrand {
+  std::u16string long_name;
+  std::u16string short_name;
+  // classic/eras/<era>/brand. A picture in here replaces the one with the same
+  // name in every page, and product_logo_16.png and so on in the browser.
+  base::FilePath folder;
+
+  friend bool operator==(const OwnBrand&, const OwnBrand&) = default;
+};
+// Null for Chromium and Chrome. Stays in memory.
+COMPONENT_EXPORT(UI_CLASSIC) const OwnBrand* GetOwnBrand();
+// Tells the names to other processes: "Lagoon|Lagoon Browser".
+inline constexpr char kBrandNameSwitch[] = "classic-brand-name";
+
 // For LoadEra().
-void SetBrand(Brand brand);
+void SetBrand(Brand brand, const OwnBrand* own);
 // "chrome" or "chromium" -> `brand`. False for something else.
 bool ParseBrand(std::string_view name, Brand& brand);
 

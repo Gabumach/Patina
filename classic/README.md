@@ -77,6 +77,23 @@ When an era needs something no number or picture can do: add a yes/no to
 `era_numbers.h`, give it a value in `era_chrome5.cc` and `era_chrome25.cc`, and use
 it in the drawing code. Every `era.json` can set it right away.
 
+## Choosing and sharing eras: chrome://eras
+
+All looks with a picture: a click changes the whole browser. Below them the name and logo,
+window frame, menus and so on, the same settings as in `chrome://flags`. It's a page like any
+other, `classic/eras/5/pages/eras`; the browser's half is `classic_pages/classic_eras.cc`.
+
+- **In `era.json`**: `"title"` and `"about"` are the texts of the card. `preview.png` next to it is
+  the picture, 480x320.
+- **A name and logo of its own**: `"brand": {"name": "Opera", "long_name": "Opera Browser"}`.
+  Pictures in the era's `brand` folder replace those with the same name in every page.
+  `product_logo_16.png`, `32`, `48`, `256`, `product_logo.png` and `product_logo_name_22.png` are
+  also the window's icon and the logos in the browser. `#classic-brand` in the flags wins.
+- **Import...** takes a `.zip` with an era's folder and puts it in `classic/eras`, never over one
+  that's there. An era's pages can do what the browser's own pages can, so it asks first.
+- **An example with everything**: `classic/eras/opera12`. A joke, and only files. Its pictures are
+  drawn by us, none is Opera's.
+
 ## Translations
 
     classic/translations/de.json              for all eras

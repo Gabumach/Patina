@@ -24,6 +24,7 @@
 #include "base/no_destructor.h"
 #include "base/path_service.h"
 #include "base/strings/string_number_conversions.h"
+#include "base/strings/utf_string_conversions.h"
 #include "base/values.h"
 #include "ui/classic/era_files.h"
 #include "ui/classic/look.h"
@@ -260,14 +261,35 @@ std::unique_ptr<EraData> LoadEra() {
   era.numbers = BuiltInNumbers(era.built_in);
   for (auto file = files.rbegin(); file != files.rend(); ++file) {
     for (const auto [key, value] : file->second) {
-      if (key == "based_on") {
+      // For chrome://eras.
+      if (key == "based_on" || key == "title" || key == "about") {
+        continue;
+      }
+      if (key == "brand" && value.is_dict()) {
+        const std::string* const short_name =
+            value.GetDict().FindString("name");
+        const std::string* const long_name =
+            value.GetDict().FindString("long_name");
+        if (!short_name || short_name->empty()) {
+          era.problems.push_back(
+              file->first.AppendASCII("era.json").AsUTF8Unsafe() +
+              ": brand needs a \"name\"");
+          continue;
+        }
+        era.brand = Brand::kChromium;
+        era.own_brand = OwnBrand{.long_name = base::UTF8ToUTF16(
+                                     long_name ? *long_name : *short_name),
+                                 .short_name = base::UTF8ToUTF16(*short_name),
+                                 .folder = file->first.AppendASCII("brand")};
         continue;
       }
       if (key == "brand") {
+        era.own_brand.reset();
         if (!value.is_string() || !ParseBrand(value.GetString(), era.brand)) {
           era.problems.push_back(
               file->first.AppendASCII("era.json").AsUTF8Unsafe() +
-              ": brand has to be \"chrome\" or \"chromium\"");
+              ": brand has to be \"chrome\", \"chromium\" or "
+              "{\"name\": \"...\"}");
         }
         continue;
       }
@@ -285,8 +307,11 @@ std::unique_ptr<EraData> LoadEra() {
     era.problems.push_back("There's no brand \"" + brand +
                            "\", only chrome and chromium.");
   }
+  if (!brand.empty()) {
+    era.own_brand.reset();
+  }
   // The pages below already need it.
-  SetBrand(era.brand);
+  SetBrand(era.brand, era.own_brand ? &*era.own_brand : nullptr);
 
   // The developer tools. Without a folder for this version: Chrome 66's.
   const int devtools_version = era.numbers.devtools_version;

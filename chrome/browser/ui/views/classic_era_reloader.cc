@@ -311,7 +311,8 @@ class EraReloader {
     shown_problems_.clear();
 
     const EraData& old = CurrentEra();
-    const bool brand_changed = old.brand != era->brand;
+    const bool brand_changed =
+        old.brand != era->brand || old.own_brand != era->own_brand;
     const bool frame_changed = old.frame != era->frame;
     const bool look_changed =
         brand_changed || frame_changed || old.avatar != era->avatar ||

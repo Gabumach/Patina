@@ -1,0 +1,134 @@
+/* chrome://eras */
+body {
+  background: white;
+  color: black;
+  font: 13px 'Segoe UI', Tahoma, Arial, sans-serif;
+  margin: 10px 20px 30px;
+  min-width: 520px;
+}
+
+#header {
+  padding: 12px 0 14px;
+}
+
+h1 {
+  font-size: 22px;
+  font-weight: bold;
+  margin: 0 0 4px;
+}
+
+#header p {
+  color: #555;
+  margin: 0;
+}
+
+.section-header {
+  align-items: center;
+  background: #ebeff9;
+  border-top: 1px solid #b5c7de;
+  display: flex;
+  justify-content: space-between;
+  min-height: 24px;
+  padding: 3px 5px;
+}
+
+.section-title {
+  font-weight: bold;
+}
+
+#message {
+  background: #ffffcc;
+  border: 1px solid #dddd99;
+  margin-top: 10px;
+  padding: 6px 10px;
+}
+
+#message.error {
+  background: #fce5e1;
+  border-color: #e0a69c;
+}
+
+#eras {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  margin: 14px 0 24px;
+}
+
+.era {
+  appearance: none;
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  font: inherit;
+  padding: 7px;
+  text-align: start;
+}
+
+.era:hover {
+  border-color: #8aa7d4;
+  box-shadow: 0 1px 5px rgba(60, 90, 150, .3);
+}
+
+.era.current {
+  background: #ebeff9;
+  border-color: #4d79c7;
+  box-shadow: 0 0 0 1px #4d79c7;
+}
+
+.picture {
+  align-items: center;
+  aspect-ratio: 3 / 2;
+  background: linear-gradient(#d9e5f7, #b3c9ea);
+  border: 1px solid #c5cfdf;
+  color: #4d6c9e;
+  display: flex;
+  font-size: 34px;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.picture img {
+  height: 100%;
+  object-fit: cover;
+  object-position: left top;
+  width: 100%;
+}
+
+.name {
+  display: block;
+  font-weight: bold;
+  margin-top: 7px;
+}
+
+.current .name::after {
+  color: #4d79c7;
+  content: ' \2713';
+}
+
+.about {
+  color: #666;
+  display: block;
+  font-size: 12px;
+}
+
+#looks {
+  border-spacing: 0 6px;
+  margin-top: 8px;
+}
+
+#looks td:first-child {
+  min-width: 130px;
+}
+
+select {
+  min-width: 200px;
+}
+
+a {
+  color: blue;
+}

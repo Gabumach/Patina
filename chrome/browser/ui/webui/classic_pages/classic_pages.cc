@@ -24,6 +24,7 @@
 #include "base/strings/utf_string_conversions.h"
 #include "base/task/thread_pool.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/ui/webui/classic_pages/classic_eras.h"
 #include "chrome/browser/ui/webui/classic_pages/classic_memory.h"
 #include "chrome/browser/ui/webui/favicon_source.h"
 #include "chrome/browser/ui/webui/fileicon_source.h"
@@ -70,6 +71,16 @@ scoped_refptr<base::RefCountedMemory> ReadPageFile(const base::FilePath& folder,
   // Not a file, see ui/classic/translations.h.
   if (path == "shared/translations.js") {
     return base::MakeRefCounted<base::RefCountedString>(TranslationsScript());
+  }
+
+  // The pictures of the eras in chrome://eras: the era's own, or else the one
+  // that comes with the page.
+  if (folder.BaseName().MaybeAsASCII() == "eras") {
+    std::string png;
+    const base::FilePath preview = EraPreviewFile(path);
+    if (!preview.empty() && base::ReadFileToString(preview, &png)) {
+      return base::MakeRefCounted<base::RefCountedString>(std::move(png));
+    }
   }
 
   // What several pages of an era use: classic/eras/<era>/shared/, next to
@@ -154,6 +165,8 @@ class ClassicPageConfig : public content::WebUIConfig {
 
     if (host() == "memory") {
       web_ui->AddMessageHandler(MakeMemoryHandler());
+    } else if (host() == "eras") {
+      web_ui->AddMessageHandler(MakeErasHandler());
     }
 
     Profile* profile = Profile::FromWebUI(web_ui);
