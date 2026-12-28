@@ -4852,6 +4852,15 @@ inline constexpr char kForceHighPerformanceGPUDescription[] =
     "Forces use of high performance GPU if available. Warning: this flag may "
     "increase power consumption leading to shorter battery time.";
 
+inline constexpr char kSaveMemoryName[] = "360EE optimizations";
+inline constexpr char kSaveMemoryDescription[] =
+    "Saves memory and CPU. Tabs in the background stop until you go back to "
+    "them, except the last "
+    "few "
+    "ones and those that play or call. After a few hours they are unloaded, "
+    "see "
+    "Performance in the settings. A new tab may take a moment longer to open.";
+
 inline constexpr char kForceGdiName[] = "Force GDI font rendering";
 inline constexpr char kForceGdiDescription[] =
     "Draws text in pages and in the browser with GDI, like Chrome did until "

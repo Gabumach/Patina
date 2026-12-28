@@ -21,6 +21,10 @@
 #include "third_party/blink/public/common/features.h"
 #include "third_party/blink/public/platform/platform.h"
 
+#if BUILDFLAG(IS_WIN)
+#include <windows.h>
+#endif
+
 namespace blink {
 
 namespace {
@@ -82,6 +86,12 @@ void MemoryPurgeManager::OnPageFrozen(
     if (called_from == base::MemoryReductionTaskContext::kProactive) {
       PerformMemoryPurge();
     } else {
+#if BUILDFLAG(IS_WIN)
+      // Don't wait for the purge minutes after going to the background.
+      if (base::FeatureList::IsEnabled(features::kMemoryPurgeOnFreeze)) {
+        purge_timer_.Stop();
+      }
+#endif
       RequestMemoryPurgeWithDelay(kFreezePurgeDelay);
     }
   }
@@ -188,6 +198,13 @@ void MemoryPurgeManager::PerformMemoryPurge() {
     memory_pressure_suppression_token_.emplace();
 #if BUILDFLAG(IS_ANDROID)
     base::android::SelfCompactionManager::OnRunningCompact();
+#elif BUILDFLAG(IS_WIN)
+    // Nothing runs here for a while, so Windows can have the memory. Every
+    // time, as pages wake up now and then.
+    if (base::FeatureList::IsEnabled(features::kMemoryPurgeOnFreeze)) {
+      ::SetProcessWorkingSetSize(::GetCurrentProcess(), static_cast<SIZE_T>(-1),
+                                 static_cast<SIZE_T>(-1));
+    }
 #endif
   }
 

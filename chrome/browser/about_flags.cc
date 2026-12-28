@@ -38,6 +38,7 @@
 #include "chrome/browser/apps/app_discovery_service/app_discovery_service.h"
 #include "chrome/browser/browser_features.h"
 #include "chrome/browser/browser_process.h"
+#include "chrome/browser/classic_save_memory.h"
 #include "chrome/browser/contextual_cueing/features.h"
 #include "chrome/browser/default_browser/default_browser_features.h"
 #include "chrome/browser/devtools/features.h"
@@ -8575,6 +8576,9 @@ const FeatureEntry kFeatureEntries[] = {
     {"classic-flash", flag_descriptions::kClassicFlashName,
      flag_descriptions::kClassicFlashDescription, kOsWin,
      MULTI_VALUE_TYPE(kClassicFlashChoices)},
+    {"360ee-optimizations", flag_descriptions::kSaveMemoryName,
+     flag_descriptions::kSaveMemoryDescription, kOsDesktop,
+     SINGLE_VALUE_TYPE(classic::kSaveMemorySwitch)},
 
 #if BUILDFLAG(IS_WIN)
     {"force-gdi", flag_descriptions::kForceGdiName,

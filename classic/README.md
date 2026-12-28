@@ -269,6 +269,20 @@ The wrench then opens 156's menu too. In the code: `HasOldMenus()` is the look,
   `SyncMessage::EnableMessagePumping()` keeps Flash awake meanwhile.
 - Not there: printing, and Adobe's page for Global Settings.
 
+## 360EE optimizations
+
+`chrome://flags/#360ee-optimizations`, off by default, needs a restart. What 360 does to look
+small, with Chromium's own parts (`chrome/browser/classic_save_memory.cc`):
+
+- Background tabs stop, except the last 5 and those that play, call or may notify. Once a
+  minute they run for a few seconds. (Chromium's "infinite tabs freezing".)
+- A stopped tab cleans up and gives its memory back to Windows. That's what 360's "clean
+  memory" button does; the change is in Blink's `memory_purge_manager.cc`.
+- Memory Saver is on unless the settings say otherwise: unloads tabs after hours.
+- No empty process waits for the next tab.
+
+Ten busy tabs, right after loading: 4.2 GB to 2.9 GB in RAM, 1.65 to 1.44 GB private (test build).
+
 ## GDI text
 
 - "Force GDI font rendering" in chrome://flags, `--disable-direct-write` as a switch, off by

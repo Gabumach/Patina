@@ -16,6 +16,7 @@
 #include "base/time/time.h"
 #include "base/trace_event/trace_event.h"
 #include "chrome/browser/about_flags.h"
+#include "chrome/browser/classic_save_memory.h"
 #include "chrome/browser/devtools/features.h"
 #include "chrome/browser/enterprise/browser_management/management_service_factory.h"
 #include "chrome/browser/first_run/first_run.h"
@@ -238,11 +239,12 @@ void ChromeFeatureListCreator::SetUpFieldTrials() {
 
   variations::VariationsService* variations_service =
       metrics_services_manager_->GetVariationsService();
-  variations_service->SetUpFieldTrials(
-      variation_ids,
-      content::GetSwitchDependentFeatureOverrides(
-          *base::CommandLine::ForCurrentProcess()),
-      std::move(feature_list), browser_field_trials_.get());
+  auto overrides = content::GetSwitchDependentFeatureOverrides(
+      *base::CommandLine::ForCurrentProcess());
+  classic::SetUpSaveMemory(local_state_.get(), overrides);
+  variations_service->SetUpFieldTrials(variation_ids, overrides,
+                                       std::move(feature_list),
+                                       browser_field_trials_.get());
   variations::InitCrashKeys();
 }
 

@@ -28,6 +28,11 @@
 
 [
   {
+    "name": "360ee-optimizations",
+    "owners": [ "//chrome/browser/performance_manager/OWNERS" ],
+    "expiry_milestone": -1
+  },
+  {
     "name": "aaudio-per-stream-device-selection",
     "owners": [ "mjel@google.com", "lt-web-apps-team@google.com" ],
     "expiry_milestone": 155

@@ -15,7 +15,7 @@ var TEXT = {
 // The ones that belong to the old looks come first.
 var FIRST = ['classic-era', 'classic-brand', 'window-frame', 'classic-avatar',
              'classic-menus', 'classic-zoom', 'classic-devtools', 'classic-flash',
-             'force-gdi'];
+             'force-gdi', '360ee-optimizations'];
 
 var rows = {};  // By internal name: {element, data as text}.
 

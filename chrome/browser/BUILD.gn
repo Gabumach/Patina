@@ -841,6 +841,8 @@ source_set("core") {
     "chrome_browser_interface_binders_webui.h",
     "chrome_browser_interface_binders_webui_parts_features.cc",
     "chrome_browser_main.cc",
+    "classic_save_memory.cc",
+    "classic_save_memory.h",
     "chrome_content_browser_client.cc",
     "chrome_content_browser_client_binder_policies.cc",
     "chrome_content_browser_client_binder_policies.h",
