@@ -85,6 +85,13 @@ function link(title, page, about) {
   return line;
 }
 
+// Does something on this page.
+function action(title, run, about) {
+  var line = link(title, run, about);
+  line.lastElementChild.replaceWith(md.icon('right'));
+  return line;
+}
+
 // `values`: [on, off] for a setting that is a number. `parentOff`: it belongs to
 // the row above, and this is the number with which that one is off.
 function toggle(title, pref, about, values, parentOff) {
@@ -376,13 +383,112 @@ function autoOpen() {
   return line;
 }
 
+// ---- Dialogs. Both also have an address, see openDialogFromAddress().
+
+function showClearData() {
+  var period = md.make('select', 'field');
+  [T('Last hour'), T('Last 24 hours'), T('Last 7 days'), T('Last 4 weeks'),
+   T('All time')].forEach(function(text) { period.add(new Option(text)); });
+  var last = valueOf('browser.clear_data.time_period');
+  // Today there are more than Chrome 66 had.
+  period.selectedIndex = last <= 4 ? last : 0;
+  var range = md.make('label', 'clear-range', T('Time range'));
+  range.appendChild(period);
+
+  var checks = [
+    [T('Browsing history'), 'browsing_history'],
+    [T('Download history'), 'download_history'],
+    [T('Cookies and other site data'), 'cookies'],
+    [T('Cached images and files'), 'cache'],
+    [T('Passwords'), 'passwords'],
+    [T('Autofill form data'), 'form_data'],
+    [T('Content settings'), 'site_settings'],
+    [T('Hosted app data'), 'hosted_apps_data'],
+  ].map(function(entry) {
+    var pref = 'browser.clear_data.' + entry[1];
+    var line = md.make('div', 'clear-item');
+    var check = md.check('checkbox', !!valueOf(pref), update);
+    check.setAttribute('aria-label', entry[0]);
+    line.append(check, md.make('span', '', entry[0]));
+    return {line: line, check: check, pref: pref};
+  });
+  function chosen() {
+    return checks.filter(function(one) { return one.check.checked; });
+  }
+  function update() {
+    commit.disabled = !chosen().length;
+  }
+
+  var commit = document.createElement('button');  // Until there's the real one.
+  var close = md.dialog(T('Clear browsing data'),
+      [range].concat(checks.map(function(one) { return one.line; })), [
+        [T('Cancel')],
+        [T('Clear data'), function() {
+          save('browser.clear_data.time_period', period.selectedIndex);
+          checks.forEach(function(one) { save(one.pref, one.check.checked); });
+          commit.disabled = true;
+          ask('clearData', chosen().map(function(one) { return one.pref; }),
+              period.selectedIndex).then(function() { close(); });
+          return false;
+        }, 'main'],
+      ]);
+  commit = document.querySelector('.dialog .buttons .main');
+  update();
+}
+
+var OLD_PICTURES = 26;
+function showPerson() {
+  ask('getUsers').then(function(users) {
+    var user = users.users.find(function(one) { return one.isCurrent; });
+    if (!user)
+      return;
+    var name = md.field(T('Name'), user.name);
+    var pictures = md.make('div', 'pictures');
+    var index = user.index;
+    for (var i = 0; i < OLD_PICTURES; i++) {
+      var one = pictures.appendChild(md.make('button', i == index ? 'on' : ''));
+      one.appendChild(md.make('img')).src =
+          'chrome://theme/IDR_PROFILE_AVATAR_' + i;
+      one.onclick = function(i) {
+        index = i;
+        Array.from(pictures.children).forEach(function(other, at) {
+          other.className = at == i ? 'on' : '';
+        });
+      }.bind(null, i);
+    }
+    md.dialog(T('Edit person'), [name, pictures], [
+      [T('Cancel')],
+      [T('Save'), function() {
+        var text = name.input.value.trim();
+        if (!text)
+          return false;
+        if (text != user.name)
+          chrome.send('setProfileName', [text]);
+        if (index >= 0 && index != user.index)
+          chrome.send('setProfileIconToDefaultAvatar', [index]);
+      }, 'main'],
+    ]);
+  });
+}
+
+// chrome://settings/clearBrowserData and chrome://settings/manageProfile are
+// dialogs on this page. The browser puts the name behind the #.
+function openDialogFromAddress() {
+  if (document.querySelector('.dialog'))
+    return;
+  if (location.hash == '#clearBrowserData')
+    showClearData();
+  else if (location.hash == '#manageProfile')
+    showPerson();
+}
+
 // ---- The page. The first five are what you see at once in Chrome 66.
 
 var SECTIONS = [
   [T('People'), function() { return [
     person(),
     link(T('Sync and Google services'), 'syncSetup'),
-    link(T('$brand{short} name and picture'), 'manageProfile'),
+    action(T('$brand{short} name and picture'), showPerson),
     link(T('Import bookmarks and settings'), 'importData'),
   ]; }],
   [T('Autofill'), function() { return [
@@ -451,8 +557,8 @@ var SECTIONS = [
          T('Control what information websites can use and what content they can ' +
          'show you')),
     link(T('Security'), 'security'),
-    link(T('Clear browsing data'), 'clearBrowserData',
-         T('Clear history, cookies, cache, and more')),
+    action(T('Clear browsing data'), showClearData,
+           T('Clear history, cookies, cache, and more')),
   ]; }],
   [T('Languages'), function() { return [
     link(T('Language'), 'languages'),
@@ -604,7 +710,9 @@ chrome.settingsPrivate.onPrefsChanged.addListener(function(changed) {
 chrome.settingsPrivate.getAllPrefs(function(all) {
   all.forEach(function(pref) { prefs[pref.key] = pref; });
   updateAll();
+  openDialogFromAddress();
 });
+window.addEventListener('hashchange', openDialogFromAddress);
 var asked = new URLSearchParams(location.search).get('search') || '';
 md.searchField.value = asked;
 search(asked);

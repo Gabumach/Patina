@@ -3534,6 +3534,8 @@ static_library("ui") {
     sources += [
       "views/classic_about_box.cc",
       "views/classic_about_box.h",
+      "views/classic_options/clear_data_window.cc",
+      "views/classic_options/clear_data_window.h",
       "views/classic_options/options_basics_page.cc",
       "views/classic_options/options_controls.cc",
       "views/classic_options/options_controls.h",

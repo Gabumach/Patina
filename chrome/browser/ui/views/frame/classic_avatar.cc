@@ -11,11 +11,11 @@
 
 #include "base/functional/bind.h"
 #include "base/memory/raw_ptr.h"
-#include "base/strings/string_number_conversions.h"
 #include "base/strings/string_util.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/avatar_menu.h"
 #include "chrome/browser/profiles/avatar_menu_observer.h"
+#include "chrome/browser/profiles/classic_user_picture.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/profiles/profile_attributes_entry.h"
 #include "chrome/browser/profiles/profile_avatar_icon_util.h"
@@ -82,39 +82,6 @@ constexpr base::TimeDelta kReopenTime = base::Milliseconds(200);
 ProfileAttributesStorage* GetUsers() {
   ProfileManager* const manager = g_browser_process->profile_manager();
   return manager ? &manager->GetProfileAttributesStorage() : nullptr;
-}
-
-// Which of the 26 old pictures a user has who never chose one. Today that's a
-// round figure in the colors of the theme. Chrome 25 gave the first user the
-// first picture, the next one the second and so on. The folder's name keeps it
-// the same: "Default", "Profile 1".
-size_t GetDefaultPictureIndex(const base::FilePath& profile_path) {
-  const std::string name = profile_path.BaseName().MaybeAsASCII();
-  const size_t digits = name.find_first_of("0123456789");
-  int number = 0;
-  if (digits != std::string::npos) {
-    base::StringToInt(name.substr(digits), &number);
-  }
-  return static_cast<size_t>(std::max(number, 0)) %
-         profiles::GetPlaceholderAvatarIndex();
-}
-
-// The user's picture as it is. `is_photo` if it's not one of the old ones.
-gfx::ImageSkia GetPicture(const ProfileAttributesEntry& user, bool& is_photo) {
-  is_photo = user.IsUsingGAIAPicture() && user.GetGAIAPicture();
-  if (is_photo) {
-    return user.GetGAIAPicture()->AsImageSkia();
-  }
-  size_t index = user.GetAvatarIconIndex();
-  if (profiles::IsModernAvatarIconIndex(index)) {
-    is_photo = true;
-    return user.GetAvatarIcon(kPhotoSize).AsImageSkia();
-  }
-  if (index == profiles::GetPlaceholderAvatarIndex()) {
-    index = GetDefaultPictureIndex(user.GetPath());
-  }
-  return *ui::ResourceBundle::GetSharedInstance().GetImageSkiaNamed(
-      profiles::GetDefaultAvatarIconResourceIDAtIndex(index));
 }
 
 // Chrome 25's GetAvatarIconForMenu(): a photo with a thin border.
@@ -416,7 +383,7 @@ class AvatarMenuView : public views::View, public AvatarMenuObserver {
         continue;
       }
       bool is_photo = false;
-      gfx::ImageSkia picture = GetPicture(*user, is_photo);
+      gfx::ImageSkia picture = GetUserPicture(*user, kPhotoSize, is_photo);
       if (is_photo) {
         picture = gfx::CanvasImageSource::MakeImageSkia<PhotoForMenu>(picture);
       }
@@ -661,7 +628,7 @@ void AvatarButton::UpdatePicture() {
   if (!user) {
     return;
   }
-  picture_ = GetPicture(*user, is_photo_);
+  picture_ = GetUserPicture(*user, kPhotoSize, is_photo_);
   if (const std::u16string name = user->GetName(); !name.empty()) {
     GetViewAccessibility().SetName(name);
   }

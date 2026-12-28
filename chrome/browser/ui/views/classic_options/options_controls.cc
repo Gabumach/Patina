@@ -14,8 +14,10 @@
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/chrome_pages.h"
 #include "chrome/browser/ui/simple_message_box.h"
+#include "chrome/browser/ui/views/classic_options/clear_data_window.h"
 #include "chrome/browser/ui/views/classic_options/options_settings.h"
 #include "chrome/browser/ui/views/classic_options/options_window.h"
+#include "chrome/common/webui_url_constants.h"
 #include "chrome/grit/generated_resources.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
@@ -224,6 +226,18 @@ std::unique_ptr<views::MdTextButton> CreatePageButton(
     int text_id,
     BrowserWindowInterface* browser,
     std::string_view sub_page) {
+  if (sub_page == chrome::kClearBrowserDataSubPage) {
+    // Has its own window, over this one.
+    std::unique_ptr<views::MdTextButton> button =
+        CreateButton(text_id, base::RepeatingClosure());
+    button->SetCallback(base::BindRepeating(
+        [](BrowserWindowInterface* browser, views::View* button) {
+          ShowClearDataWindowOver(browser,
+                                  button->GetWidget()->GetNativeWindow());
+        },
+        base::Unretained(browser), base::Unretained(button.get())));
+    return button;
+  }
   return CreateButton(text_id,
                       base::BindRepeating(&OpenPage, base::Unretained(browser),
                                           std::string(sub_page)));

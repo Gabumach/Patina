@@ -686,3 +686,120 @@ input[type='range'] {
   max-height: 224px;
   overflow: auto;
 }
+
+/* Users: browser_options.css and manage_profile_overlay.css of Chrome 25. */
+
+#profiles-list {
+  margin-bottom: 10px;
+  min-height: 0;
+}
+
+#profiles-list > * {
+  height: 40px;
+}
+
+#profiles-list:focus {
+  border-color: rgb(77, 144, 254);
+}
+
+.profile-img {
+  height: 31px;
+  padding: 3px;
+  vertical-align: middle;
+  width: 38px;
+}
+
+.profile-item-current {
+  font-weight: bold;
+}
+
+.profile-overlay {
+  width: 512px;
+}
+
+.profile-icon-grid {
+  background-color: rgba(255, 255, 255, 0.75);
+  margin: 10px 0;
+  padding: 2px;
+}
+
+.profile-icon-grid > * {
+  height: 31px;
+  margin: 2px 4px;
+  padding: 4px;
+  width: 38px;
+}
+
+.profile-icon {
+  height: 31px;
+  width: 38px;
+}
+
+.profile-name-row {
+  margin: 5px auto;
+  text-align: center;
+  width: 50%;
+}
+
+.profile-name-row > input:invalid {
+  background-color: pink;
+}
+
+.profile-error-bubble {
+  background-color: rgb(238, 185, 57);
+  border-radius: 4px;
+  font-weight: bold;
+  margin: 10px auto 0;
+  max-height: 50px;
+  overflow: hidden;
+  padding: 1px 10px;
+  text-align: center;
+  transition: max-height 200ms, padding 200ms;
+  width: 80%;
+}
+
+.profile-error-bubble[hidden] {
+  display: block !important;
+  max-height: 0;
+  padding: 0 10px;
+}
+
+#manage-profile-overlay > .content-area::after,
+#create-profile-overlay > .content-area::after {
+  background: #c0c0c0;
+  content: '';
+  display: block;
+  height: 1px;
+  margin-top: 25px;
+}
+
+#delete-profile-message {
+  -webkit-padding-start: 48px;
+  background-repeat: no-repeat;
+  min-height: 32px;
+}
+
+html[dir='rtl'] #delete-profile-message {
+  background-position: right;
+}
+
+/* Clearing data: clear_browser_data_overlay.css. */
+
+#clear-browser-data-overlay {
+  min-width: 500px;
+}
+
+#clear-data-checkboxes {
+  -webkit-padding-start: 8px;
+  margin: 5px 0;
+}
+
+#cbd-throbber {
+  margin: 4px 10px;
+  vertical-align: middle;
+  visibility: hidden;
+}
+
+#clear-browser-data-overlay.clearing #cbd-throbber {
+  visibility: visible;
+}

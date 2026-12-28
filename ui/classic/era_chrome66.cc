@@ -112,6 +112,7 @@ const EraNumbers kChrome66Numbers = {
 
     // Form controls in pages
     .windows_controls = false,
+    .old_chrome_controls = true,
     .text_field_whole_pixels = false,
 
     // Players in pages

@@ -5,18 +5,31 @@
 import("//printing/buildflags/buildflags.gni")
 
 source_set("classic_pages") {
-  public = [ "classic_pages.h" ]
+  public = [
+    "classic_pages.h",
+    "classic_settings.h",
+  ]
   sources = [
     "classic_eras.cc",
     "classic_eras.h",
     "classic_memory.cc",
     "classic_memory.h",
     "classic_pages.cc",
+    "classic_settings.cc",
   ]
   deps = [
     "//base",
     "//chrome/browser:browser_public_dependencies",
+    "//chrome/browser:browser_process",
+    "//chrome/browser/browsing_data",
+    "//chrome/browser/profiles",
     "//chrome/browser/profiles:profile",
+    "//chrome/browser/profiles:profile_manager",
+    "//chrome/browser/profiles:profile_util",
+    "//chrome/common:constants",
+    "//components/prefs",
+    "//ui/base",
+    "//ui/gfx",
     "//chrome/browser/ui/webui:favicon_source",
     "//chrome/browser/ui/webui:fileicon_source",
     "//chrome/browser/ui/webui:theme_source",

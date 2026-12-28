@@ -26,6 +26,7 @@
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/webui/classic_pages/classic_eras.h"
 #include "chrome/browser/ui/webui/classic_pages/classic_memory.h"
+#include "chrome/browser/ui/webui/classic_pages/classic_settings.h"
 #include "chrome/browser/ui/webui/favicon_source.h"
 #include "chrome/browser/ui/webui/fileicon_source.h"
 #include "chrome/browser/ui/webui/theme_source.h"
@@ -167,6 +168,8 @@ class ClassicPageConfig : public content::WebUIConfig {
       web_ui->AddMessageHandler(MakeMemoryHandler());
     } else if (host() == "eras") {
       web_ui->AddMessageHandler(MakeErasHandler());
+    } else if (host() == kClassicSettingsHost) {
+      web_ui->AddMessageHandler(MakeSettingsHandler());
     }
 
     Profile* profile = Profile::FromWebUI(web_ui);

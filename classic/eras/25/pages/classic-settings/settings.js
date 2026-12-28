@@ -146,6 +146,8 @@ function openBox(id) {
 }
 
 function closeBox() {
+  if (isClearing)
+    return;
   $('overlay-container-1').hidden = true;
 }
 
@@ -410,6 +412,276 @@ function initSearchField() {
   $('search-field').addEventListener('input', search);
 }
 
+// ---- "Clear browsing data"
+
+function showClearData() {
+  var period = valueOf('browser.clear_data.time_period');
+  // Today there are more than Chrome 25 had.
+  $('clear-browser-data-time-period').value = period <= 4 ? period : 0;
+  updateClearData();
+  openBox('clear-browser-data-overlay');
+}
+
+function clearDataBoxes() {
+  return Array.from(document.querySelectorAll('#clear-data-checkboxes input'));
+}
+
+function updateClearData() {
+  $('clear-browser-data-commit').disabled = isClearing ||
+      !clearDataBoxes().some(function(box) { return box.checked; });
+}
+
+var isClearing = false;
+function setClearing(clearing) {
+  isClearing = clearing;
+  $('clear-browser-data-overlay').classList.toggle('clearing', clearing);
+  $('clear-browser-data-dismiss').disabled = clearing;
+  $('clear-browser-data-time-period').disabled = clearing;
+  if (clearing)
+    clearDataBoxes().forEach(function(box) { box.disabled = true; });
+  else
+    showAll();
+  updateClearData();
+}
+
+function initClearData() {
+  $('privacyClearDataButton').onclick = showClearData;
+  $('clear-browser-data-dismiss').onclick = closeBox;
+  $('clear-data-checkboxes').addEventListener('change', updateClearData);
+  $('clear-browser-data-time-period').onchange = function() {
+    save('browser.clear_data.time_period', Number(this.value));
+  };
+  $('clear-browser-data-commit').onclick = function() {
+    var items = clearDataBoxes().filter(function(box) {
+      return box.checked;
+    }).map(function(box) { return box.getAttribute('pref'); });
+    var period = Number($('clear-browser-data-time-period').value);
+    setClearing(true);
+    ask('clearData', items, period).then(function() {
+      setClearing(false);
+      closeBox();
+    });
+  };
+}
+
+// ---- Users
+
+var OLD_PICTURES = 26;
+var users = {users: [], next: {name: '', index: 0}};
+
+function currentUser() {
+  return users.users.find(function(user) { return user.isCurrent; });
+}
+
+function showUsers(now) {
+  users = now;
+  var many = users.users.length > 1;
+  var list = $('profiles-list');
+  var selected = list.querySelector('[selected]');
+  var folder = selected && selected.dataset.folder;
+  list.hidden = !many;
+  $('profiles-single-message').hidden = many;
+  $('profiles-delete').textContent =
+      T(many ? 'Delete...' : 'Delete this user');
+  $('profiles-create').disabled = !users.canAdd;
+  list.textContent = '';
+  users.users.forEach(function(user) {
+    var row = document.createElement('div');
+    row.className = 'deletable-item';
+    row.dataset.folder = user.folder;
+    if (user.folder == folder)
+      row.setAttribute('selected', '');
+    var content = row.appendChild(document.createElement('div'));
+    var picture = content.appendChild(document.createElement('img'));
+    picture.className = 'profile-img';
+    picture.src = user.picture;
+    var name = content.appendChild(document.createElement('div'));
+    name.className = user.isCurrent ? 'profile-item-current' : '';
+    name.textContent = user.isCurrent ?
+        T('$1 (current)').replace('$1', function() { return user.name; }) :
+        user.name;
+    var remove = row.appendChild(document.createElement('button'));
+    remove.className = 'raw-button row-delete-button custom-appearance';
+    remove.tabIndex = -1;
+    remove.disabled = !users.canDelete;
+    remove.onclick = function(e) {
+      e.stopPropagation();
+      showDeleteUser(user);
+    };
+    row.onclick = function() { selectUser(row); };
+    row.ondblclick = function() {
+      // Chrome 25: only the one who's using this window.
+      if (user.isCurrent)
+        showManageUser();
+    };
+    list.appendChild(row);
+  });
+  updateUserButtons();
+}
+
+function selectedUser() {
+  var row = $('profiles-list').querySelector('[selected]');
+  return row && users.users.find(function(user) {
+    return user.folder == row.dataset.folder;
+  });
+}
+
+function selectUser(row) {
+  $('profiles-list').querySelectorAll('[selected]').forEach(function(old) {
+    old.removeAttribute('selected');
+  });
+  if (row)
+    row.setAttribute('selected', '');
+  updateUserButtons();
+}
+
+function updateUserButtons() {
+  var many = users.users.length > 1;
+  var user = selectedUser();
+  $('profiles-manage').disabled = many && !(user && user.isCurrent);
+  $('profiles-delete').disabled = !users.canDelete || many && !user;
+}
+
+// The arrow keys, in the list and in the pictures.
+function moveWithKeys(box, select) {
+  box.addEventListener('keydown', function(e) {
+    var all = Array.from(box.children);
+    var at = all.findIndex(function(one) {
+      return one.hasAttribute('selected');
+    });
+    var line = all.filter(function(one) {
+      return one.offsetTop == all[0].offsetTop;
+    }).length;
+    var by = {ArrowLeft: -1, ArrowRight: 1, ArrowUp: -line, ArrowDown: line};
+    if (!(e.key in by))
+      return;
+    e.preventDefault();
+    var next = all[at + by[e.key]] || at < 0 && all[0];
+    if (next)
+      select(next);
+  });
+}
+
+function selectPicture(picture) {
+  picture.parentNode.querySelectorAll('[selected]').forEach(function(old) {
+    old.removeAttribute('selected');
+  });
+  picture.setAttribute('selected', '');
+}
+
+function fillPictures(grid) {
+  for (var i = 0; i < OLD_PICTURES; i++) {
+    var item = grid.appendChild(document.createElement('span'));
+    var picture = item.appendChild(document.createElement('img'));
+    picture.className = 'profile-icon';
+    picture.src = 'chrome://theme/IDR_PROFILE_AVATAR_' + i;
+    item.onclick = function() { selectPicture(this); };
+  }
+  moveWithKeys(grid, selectPicture);
+}
+
+function prepareUserBox(kind, name, index) {
+  var grid = $(kind + '-profile-icon-grid');
+  if (!grid.firstChild)
+    fillPictures(grid);
+  grid.querySelectorAll('[selected]').forEach(function(old) {
+    old.removeAttribute('selected');
+  });
+  if (grid.children[index])
+    selectPicture(grid.children[index]);
+  $(kind + '-profile-name').value = name;
+  checkUserName(kind, name);
+  openBox(kind + '-profile-overlay');
+  $(kind + '-profile-name').select();
+}
+
+function checkUserName(kind, own) {
+  var name = $(kind + '-profile-name').value.trim();
+  var isTaken = name != own &&
+      users.users.some(function(user) { return user.name == name; });
+  var error = $(kind + '-profile-error-bubble');
+  error.hidden = !isTaken;
+  if (isTaken)
+    error.textContent = T('Whoops, this name is already in use!');
+  $(kind + '-profile-ok').disabled = !name || isTaken;
+}
+
+function pictureIndex(kind) {
+  return Array.from($(kind + '-profile-icon-grid').children)
+      .findIndex(function(item) { return item.hasAttribute('selected'); });
+}
+
+function showManageUser() {
+  var user = currentUser();
+  if (user)
+    prepareUserBox('manage', user.name, user.index);
+}
+
+function showDeleteUser(user) {
+  $('delete-profile-message').textContent =
+      T('Are you sure you want to delete "$1" and all the data associated ' +
+        'with it from this computer? This cannot be undone!')
+          .replace('$1', function() { return user.name; });
+  $('delete-profile-message').style.backgroundImage =
+      'url("' + user.picture + '")';
+  $('delete-profile-ok').onclick = function() {
+    closeBox();
+    chrome.send('deleteUser', [user.folder]);
+  };
+  openBox('delete-profile-overlay');
+}
+
+function initUsers() {
+  listeners['users-changed'] = showUsers;
+  $('profiles-create').onclick = function() {
+    prepareUserBox('create', users.next.name, users.next.index);
+  };
+  $('profiles-manage').onclick = showManageUser;
+  $('profiles-delete').onclick = function() {
+    var user = users.users.length > 1 ? selectedUser() : currentUser();
+    if (user)
+      showDeleteUser(user);
+  };
+  ['manage', 'create', 'delete'].forEach(function(kind) {
+    $(kind + '-profile-cancel').onclick = closeBox;
+  });
+  $('manage-profile-name').oninput = function() {
+    checkUserName('manage', currentUser().name);
+  };
+  $('create-profile-name').oninput = function() {
+    checkUserName('create', '');
+  };
+  $('manage-profile-ok').onclick = function() {
+    var user = currentUser();
+    var name = $('manage-profile-name').value.trim();
+    var index = pictureIndex('manage');
+    closeBox();
+    if (name != user.name)
+      chrome.send('setProfileName', [name]);
+    if (index >= 0 && index != user.index)
+      chrome.send('setProfileIconToDefaultAvatar', [index]);
+  };
+  $('create-profile-ok').onclick = function() {
+    closeBox();
+    chrome.send('createUser', [
+      $('create-profile-name').value.trim(),
+      Math.max(pictureIndex('create'), 0),
+    ]);
+  };
+  var list = $('profiles-list');
+  moveWithKeys(list, selectUser);
+  return ask('getUsers').then(showUsers);
+}
+
+// chrome://settings/clearBrowserData and chrome://settings/manageProfile are
+// boxes on this page. The browser puts the name behind the #.
+function openBoxFromAddress() {
+  if (location.hash == '#clearBrowserData')
+    showClearData();
+  else if (location.hash == '#manageProfile')
+    showManageUser();
+}
+
 function init() {
   document.querySelectorAll('[pref]').forEach(function(control) {
     control.addEventListener('change', function() {
@@ -444,6 +716,8 @@ function init() {
   initZoom();
   initDownloads();
   initSearchField();
+  initClearData();
+  var usersReady = initUsers();
   $('themes-gallery').onclick = function() {
     window.open('https://chromewebstore.google.com/category/themes');
   };
@@ -469,7 +743,9 @@ function init() {
     });
     showAll();
     initSearch();
+    usersReady.then(openBoxFromAddress);
   });
+  window.addEventListener('hashchange', openBoxFromAddress);
 }
 
 init();

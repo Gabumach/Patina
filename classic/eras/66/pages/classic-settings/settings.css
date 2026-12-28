@@ -33,3 +33,19 @@ button.row:hover, button.row:focus-visible { background: rgba(0, 0, 0, .04);
 #advanced .icon { margin-inline-start: 4px; }
 #advanced.open .icon { transform: rotate(180deg); }
 mark { background: #fbe08a; color: inherit; }
+.dialog .clear-range { align-items: center; display: flex; gap: 16px; }
+.dialog .clear-range .field { width: auto; }
+input[type=checkbox], input[type=radio] { appearance: none; border: 2px solid #5a5a5a; box-sizing: border-box; flex: none; height: 16px; margin: 0 2px; position: relative; width: 16px; }
+input[type=checkbox] { border-radius: 2px; }
+input[type=radio] { border-radius: 50%; }
+input[type=checkbox]:checked { background: #4285f4; border-color: #4285f4; }
+input[type=checkbox]:checked::after { border: solid #fff; border-width: 0 2px 2px 0; content: ''; height: 8px; left: 3px; position: absolute; top: -1px; transform: rotate(45deg); width: 4px; }
+input[type=radio]:checked { border-color: #4285f4; }
+input[type=radio]:checked::after { background: #4285f4; border-radius: 50%; content: ''; inset: 2px; position: absolute; }
+input[type=checkbox]:disabled, input[type=radio]:disabled { opacity: .4; }
+.clear-item { align-items: center; display: flex; gap: 16px; min-height: 40px; }
+.pictures { display: flex; flex-wrap: wrap; gap: 4px; }
+.pictures button { background: none; border: 2px solid transparent;
+  border-radius: 2px; cursor: pointer; padding: 4px; }
+.pictures button.on { border-color: var(--blue); }
+.pictures img { display: block; height: 31px; width: 38px; }

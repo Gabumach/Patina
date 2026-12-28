@@ -43,6 +43,7 @@
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/user_education/show_promo_in_page.h"
 #include "chrome/browser/ui/views/classic_about_box.h"
+#include "chrome/browser/ui/views/classic_options/clear_data_window.h"
 #include "chrome/browser/ui/views/classic_options/options_window.h"
 #include "chrome/browser/ui/webui/bookmarks/bookmarks_ui.h"
 #include "chrome/browser/ui/webui/settings/site_settings_helper.h"
@@ -559,6 +560,11 @@ void ShowContentSettings(BrowserWindowInterface* browser,
 
 void ShowClearBrowsingDataDialog(BrowserWindowInterface* browser) {
   base::RecordAction(UserMetricsAction("ClearBrowsingData_ShowDlg"));
+#if defined(TOOLKIT_VIEWS)
+  if (classic_options::ShowClearDataWindow(browser)) {  // Chrome 5
+    return;
+  }
+#endif
   ShowSettingsSubPage(browser, kClearBrowserDataSubPage);
 }
 

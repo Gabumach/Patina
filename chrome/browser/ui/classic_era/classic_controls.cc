@@ -15,6 +15,7 @@
 #include "mojo/public/cpp/bindings/associated_remote.h"
 #include "ui/base/resource/resource_bundle.h"
 #include "ui/classic/classic_era.h"
+#include "ui/classic/look.h"
 #include "ui/native_theme/native_theme.h"
 #include "ui/native_theme/native_theme_observer.h"
 
@@ -24,15 +25,28 @@ namespace {
 
 chrome::mojom::ClassicControlsPtr MakeControls() {
   auto controls = chrome::mojom::ClassicControls::New();
-  if (!Numbers().windows_controls) {
-    return controls;  // Chromium's own.
+  const ControlsStyle style = GetControlsStyle();
+  if (style == ControlsStyle::kModern) {
+    return controls;
+  }
+  if (style == ControlsStyle::kChrome) {
+    controls->old_chrome = true;
+    // The era's own file is about the controls that the era has.
+    const std::string* const file =
+        Numbers().windows_controls ? nullptr : ControlsFile();
+    controls->css =
+        file ? *file
+             : ui::ResourceBundle::GetSharedInstance().LoadDataResourceString(
+                   IDR_OLD_CHROME_CONTROLS_CSS);
+    return controls;
   }
   controls->text_field_whole_pixels = Numbers().text_field_whole_pixels;
   AddWindowsControls(*controls);
   if (controls->pictures.empty()) {
     return controls;
   }
-  if (const std::string* const file = ControlsFile()) {
+  if (const std::string* const file =
+          Numbers().windows_controls ? ControlsFile() : nullptr) {
     controls->css = *file;
   } else {
     // Chrome 5's. Another era's is swapped in like a picture.

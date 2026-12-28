@@ -48,7 +48,10 @@ Makes Chromium look like an old Chrome, and moves that look to newer Chromiums.
   look that Windows has. Sizes, colors and everything around that are CSS:
   `new.py page controls --era 47` copies the built-in one into `pages/controls`. Pages see
   it as the browser's own style, so whatever they say themselves wins.
-  `"windows_controls": false` in `era.json`: Chromium's own controls.
+  `"windows_controls": false` in `era.json`: Chromium's own controls. With
+  `"old_chrome_controls": true` too: the gray ones that Chrome drew itself until 2020,
+  like Chrome 66 (`third_party/blink/renderer/platform/theme/old_chrome_controls.cc`).
+  `#classic-controls` in chrome://flags wins.
 - Any other name works. One that Chromium doesn't have makes a new `chrome://` page.
 - Pages can use `chrome.history`, `downloads`, `bookmarks`, `tabs`, `windows`,
   `sessions`, `topSites` and `management` like an extension, plus `chrome.send()`
@@ -154,6 +157,11 @@ The figure left of the tabs, and its menu to switch users
 - The 26 old pictures can be chosen in `chrome://settings/manageProfile`. Chromium still
   has them, but turned 24 of them around later. `common/profile_avatar_*.png` are Chrome
   25's again; if an update brings the turned ones back, take ours.
+- An era that has `pages/classic-settings` gets that address there, and
+  `chrome://settings/clearBrowserData` too: the page opens the box that `location.hash`
+  names. What it can ask for is in `chrome/browser/ui/webui/classic_pages/classic_settings.cc`
+  (`getUsers`, `createUser`, `deleteUser`, `clearData`). Chrome 5 has a window for that:
+  `chrome/browser/ui/views/classic_options/clear_data_window.cc`.
 
 ## Browser themes
 
@@ -233,6 +241,7 @@ windows right away and stay after a restart. All other flags count from the next
 | `#classic-avatar` (User picture) | `--classic-avatar=always` or `never` |
 | `#classic-menus` (Menus) | `--classic-menus=old`, `native` or `modern` |
 | `#classic-zoom` (Zoom) | `--classic-zoom=icon`, `bubble` or `none` |
+| `#classic-controls` (Controls in pages) | `--classic-controls=windows`, `chrome` or `modern` |
 | `#classic-flash` (Flash) | `--classic-flash=ask`, `always` or `off` |
 
 - The switches win from the flags, until you choose something else on the page.

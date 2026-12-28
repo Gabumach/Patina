@@ -25,6 +25,7 @@
 
 class AutoPipSettingView;
 class ClassicAboutBox;
+class ClassicClearDataWindow;
 class ClassicOptionsWindow;
 class DesktopMediaPickerDialogView;
 class DigitalIdentityMultiStepDialogDelegate;
@@ -364,6 +365,7 @@ class VIEWS_EXPORT WidgetDelegate {
     // See comments atop `SetOwnedByWidget()`.
     friend class ::AutoPipSettingView;
     friend class ::ClassicAboutBox;
+    friend class ::ClassicClearDataWindow;
     friend class ::ClassicOptionsWindow;
     friend class ::SecurityInformationWindow;
     friend class ::DigitalIdentityMultiStepDialogDelegate;

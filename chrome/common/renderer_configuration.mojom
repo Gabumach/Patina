@@ -109,6 +109,8 @@ struct ClassicControls {
   array<ClassicControl> pictures;
   int32 scrollbar_size;
   bool text_field_whole_pixels;
+  // Gray ones that the renderer draws like Chrome 66, without pictures.
+  bool old_chrome;
 };
 
 // Configures the renderer.

@@ -326,7 +326,7 @@ class EraReloader {
         kErrorPages, [&](const char* name) { return pages.contains(name); });
     // Not a page with an address, and open pages don't need a reload for it.
     const bool player_changed = pages.erase(kPlayerPage) > 0;
-    const bool controls_changed = pages.erase(kControlsPage) > 0;
+    pages.erase(kControlsPage);
     if (old.built_in != era->built_in) {
       error_pages_changed = true;
       // The incognito page isn't a file, but every built-in era has its own.
@@ -356,9 +356,8 @@ class EraReloader {
     if (look_changed || player_changed) {
       UpdateClassicPlayers();
     }
-    if (look_changed || controls_changed) {
-      UpdateClassicControls();
-    }
+    // Does nothing if they are the same. #classic-controls isn't in the era.
+    UpdateClassicControls();
     if (look_changed) {
       UpdateDarkMode();
       if (frame_changed) {

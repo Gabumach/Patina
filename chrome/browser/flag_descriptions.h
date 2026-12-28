@@ -4869,8 +4869,9 @@ inline constexpr char kForceGdiDescription[] =
 
 inline constexpr char kClassicEraName[] = "Look";
 inline constexpr char kClassicEraDescription[] =
-    "Which Chrome this browser looks like: 5, 25, or the name of a folder in "
-    "classic/eras. Default is Chrome 5.";
+    "Which Chrome this browser looks like: 5, 25, 66, or the name of a folder "
+    "in classic/eras. Default is Chrome 5. chrome://eras shows pictures of "
+    "them.";
 
 inline constexpr char kClassicBrandName[] = "Name and logo";
 inline constexpr char kClassicBrandDescription[] =
@@ -4910,6 +4911,16 @@ inline constexpr char kClassicDevToolsDescription[] =
     "Close and open them again to see the change.";
 inline constexpr char kClassicDevToolsOld[] = "Old";
 inline constexpr char kClassicDevToolsModern[] = "Today's";
+
+inline constexpr char kClassicControlsName[] = "Controls in pages";
+inline constexpr char kClassicControlsDescription[] =
+    "Buttons, checkboxes, lists and text fields. Windows draws them in Chrome "
+    "5 "
+    "and 25. Later Chrome drew gray ones itself, until 2020. Default is what "
+    "the look says.";
+inline constexpr char kClassicControlsWindows[] = "Windows'";
+inline constexpr char kClassicControlsChrome[] = "Old Chrome's own";
+inline constexpr char kClassicControlsModern[] = "Today's";
 
 inline constexpr char kClassicFlashName[] = "Flash";
 inline constexpr char kClassicFlashDescription[] =

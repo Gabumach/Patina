@@ -249,6 +249,7 @@ void ChromeRenderThreadObserver::SetClassicControls(
   web_controls.css = blink::WebString::FromUtf8(controls->css);
   web_controls.scrollbar_size = controls->scrollbar_size;
   web_controls.text_field_whole_pixels = controls->text_field_whole_pixels;
+  web_controls.old_chrome = controls->old_chrome;
   for (const chrome::mojom::ClassicControlPtr& control : controls->pictures) {
     SkBitmap picture;
     const SkImageInfo info =

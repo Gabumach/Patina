@@ -10,6 +10,7 @@
   <include name="IDR_ERA25_PLAYER_CSS" file="classic/25/player/player.css" flattenhtml="true" type="BINDATA" />
   <include name="IDR_CLASSIC_CONTROLS_CSS" file="classic/5/controls/controls.css" flattenhtml="true" type="BINDATA" />
   <include name="IDR_ERA25_CONTROLS_CSS" file="classic/25/controls/controls.css" flattenhtml="true" type="BINDATA" />
+  <include name="IDR_OLD_CHROME_CONTROLS_CSS" file="classic/66/controls/controls.css" flattenhtml="true" type="BINDATA" />
   <include name="IDR_ERA25_SSL_ERROR_HTML" file="classic/25/ssl-error/index.html" flattenhtml="true" type="BINDATA" />
   <include name="IDR_ERA25_MALWARE_HTML" file="classic/25/malware/index.html" flattenhtml="true" type="BINDATA" />
   <include name="IDR_ERA25_NET_ERROR_HTML" file="classic/25/net-error/index.html" flattenhtml="true" type="BINDATA" />

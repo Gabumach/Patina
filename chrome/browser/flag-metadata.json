@@ -1980,6 +1980,11 @@
     "expiry_milestone": -1
   },
   {
+    "name": "classic-controls",
+    "owners": [ "//chrome/browser/ui/OWNERS" ],
+    "expiry_milestone": -1
+  },
+  {
     "name": "classic-devtools",
     "owners": [ "//chrome/browser/ui/OWNERS" ],
     "expiry_milestone": -1

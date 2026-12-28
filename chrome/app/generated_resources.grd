@@ -7854,6 +7854,54 @@ Keep your key file in a safe place. You will need it to create new versions of y
       <message name="IDS_CLASSIC_PAGE_INFO_COOKIES" desc="Chrome 5 or 25: page info" translateable="false">
         Cookies and site data
       </message>
+      <message name="IDS_CLASSIC_CLEAR_DATA_TITLE" desc="Chrome 5: the window for clearing browsing data" translateable="false">
+        Clear Browsing Data
+      </message>
+      <message name="IDS_CLASSIC_CLEAR_DATA_LABEL" desc="Chrome 5: the window for clearing browsing data" translateable="false">
+        Obliterate the following items:
+      </message>
+      <message name="IDS_CLASSIC_CLEAR_DATA_HISTORY" desc="Chrome 5: the window for clearing browsing data" translateable="false">
+        Clear browsing history
+      </message>
+      <message name="IDS_CLASSIC_CLEAR_DATA_DOWNLOADS" desc="Chrome 5: the window for clearing browsing data" translateable="false">
+        Clear download history
+      </message>
+      <message name="IDS_CLASSIC_CLEAR_DATA_CACHE" desc="Chrome 5: the window for clearing browsing data" translateable="false">
+        Empty the cache
+      </message>
+      <message name="IDS_CLASSIC_CLEAR_DATA_COOKIES" desc="Chrome 5: the window for clearing browsing data" translateable="false">
+        Delete cookies and other site data
+      </message>
+      <message name="IDS_CLASSIC_CLEAR_DATA_PASSWORDS" desc="Chrome 5: the window for clearing browsing data" translateable="false">
+        Clear saved passwords
+      </message>
+      <message name="IDS_CLASSIC_CLEAR_DATA_FORMS" desc="Chrome 5: the window for clearing browsing data" translateable="false">
+        Clear saved form data
+      </message>
+      <message name="IDS_CLASSIC_CLEAR_DATA_PERIOD" desc="Chrome 5: the window for clearing browsing data" translateable="false">
+        Clear data from this period:
+      </message>
+      <message name="IDS_CLASSIC_CLEAR_DATA_HOUR" desc="Chrome 5: the window for clearing browsing data" translateable="false">
+        Last hour
+      </message>
+      <message name="IDS_CLASSIC_CLEAR_DATA_DAY" desc="Chrome 5: the window for clearing browsing data" translateable="false">
+        Last day
+      </message>
+      <message name="IDS_CLASSIC_CLEAR_DATA_WEEK" desc="Chrome 5: the window for clearing browsing data" translateable="false">
+        Last week
+      </message>
+      <message name="IDS_CLASSIC_CLEAR_DATA_4WEEKS" desc="Chrome 5: the window for clearing browsing data" translateable="false">
+        Last 4 weeks
+      </message>
+      <message name="IDS_CLASSIC_CLEAR_DATA_EVERYTHING" desc="Chrome 5: the window for clearing browsing data" translateable="false">
+        Everything
+      </message>
+      <message name="IDS_CLASSIC_CLEAR_DATA_DELETING" desc="Chrome 5: the window for clearing browsing data" translateable="false">
+        Clearing...
+      </message>
+      <message name="IDS_CLASSIC_CLEAR_DATA_COMMIT" desc="Chrome 5: the window for clearing browsing data" translateable="false">
+        Clear browsing data
+      </message>
       <message name="IDS_CLASSIC_OPTIONS_TITLE" desc="Chrome 5: the options window" translateable="false">
         Google Chromium Options
       </message>

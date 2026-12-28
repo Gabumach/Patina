@@ -7,6 +7,7 @@
 #include "third_party/blink/renderer/core/css/css_default_style_sheets.h"
 #include "third_party/blink/renderer/core/page/page.h"
 #include "third_party/blink/renderer/platform/theme/classic_controls.h"
+#include "third_party/blink/renderer/platform/theme/old_chrome_controls.h"
 
 namespace blink {
 
@@ -17,6 +18,7 @@ void SetClassicControls(const WebClassicControls& controls) {
   }
   SetClassicScrollbarSize(controls.scrollbar_size);
   SetClassicTextFieldWholePixels(controls.text_field_whole_pixels);
+  SetOldChromeControls(controls.old_chrome);
   CSSDefaultStyleSheets::SetClassicStyle(controls.css);
   Page::PlatformColorsChanged();
 }

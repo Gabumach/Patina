@@ -212,9 +212,11 @@ struct EraNumbers {
 
   // ---- Form controls in pages
   // Colors and sizes are in the era's pages/controls/controls.css.
-  // Buttons, checkboxes, scrollbars and so on like Windows draws them. If not:
-  // Chromium's own.
+  // Buttons, checkboxes, scrollbars and so on like Windows draws them.
   bool windows_controls;
+  // Or gray ones that Chrome drew itself, like Chrome 66. If neither: today's.
+  // #classic-controls in chrome://flags wins.
+  bool old_chrome_controls;
   // The width of a text field is so many characters. If yes: of whole pixels.
   bool text_field_whole_pixels;
 

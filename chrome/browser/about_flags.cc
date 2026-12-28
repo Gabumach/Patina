@@ -491,8 +491,17 @@ const FeatureEntry::Choice kClassicFlashChoices[] = {
     {flag_descriptions::kClassicFlashAlways, classic::kFlashFlagSwitch,
      "always"}};
 
+const FeatureEntry::Choice kClassicControlsChoices[] = {
+    {flags_ui::kGenericExperimentChoiceDefault, "", ""},
+    {flag_descriptions::kClassicControlsWindows, classic::kControlsFlagSwitch,
+     "windows"},
+    {flag_descriptions::kClassicControlsChrome, classic::kControlsFlagSwitch,
+     "chrome"},
+    {flag_descriptions::kClassicControlsModern, classic::kControlsFlagSwitch,
+     "modern"}};
+
 #if BUILDFLAG(IS_WIN)
-// These eight don't need a restart: see ui/webui/flags/look_flags.cc, which
+// These nine don't need a restart: see ui/webui/flags/look_flags.cc, which
 // knows their choices too.
 const FeatureEntry::Choice kWindowFrameChoices[] = {
     {flags_ui::kGenericExperimentChoiceDefault, "", ""},
@@ -8576,6 +8585,9 @@ const FeatureEntry kFeatureEntries[] = {
     {"classic-flash", flag_descriptions::kClassicFlashName,
      flag_descriptions::kClassicFlashDescription, kOsWin,
      MULTI_VALUE_TYPE(kClassicFlashChoices)},
+    {"classic-controls", flag_descriptions::kClassicControlsName,
+     flag_descriptions::kClassicControlsDescription, kOsWin,
+     MULTI_VALUE_TYPE(kClassicControlsChoices)},
     {"360ee-optimizations", flag_descriptions::kSaveMemoryName,
      flag_descriptions::kSaveMemoryDescription, kOsDesktop,
      SINGLE_VALUE_TYPE(classic::kSaveMemorySwitch)},

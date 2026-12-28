@@ -77,6 +77,124 @@
     </div>
   </div>
 </div>
+<div id="clear-browser-data-overlay" class="page" hidden>
+  <div class="close-button"></div>
+  <h1>Clear browsing data</h1>
+  <div class="content-area">
+    <span>Obliterate the following items from:</span>
+    <select id="clear-browser-data-time-period">
+      <option value="0">the past hour</option>
+      <option value="1">the past day</option>
+      <option value="2">the past week</option>
+      <option value="3">the last 4 weeks</option>
+      <option value="4">the beginning of time</option>
+    </select>
+    <div id="clear-data-checkboxes">
+      <div class="checkbox">
+        <label>
+          <input id="delete-browsing-history" type="checkbox" pref="browser.clear_data.browsing_history">
+          <span>Clear browsing history</span>
+        </label>
+      </div>
+      <div class="checkbox">
+        <label>
+          <input id="delete-download-history" type="checkbox" pref="browser.clear_data.download_history">
+          <span>Clear download history</span>
+        </label>
+      </div>
+      <div class="checkbox">
+        <label>
+          <input id="delete-cache" type="checkbox" pref="browser.clear_data.cache">
+          <span>Empty the cache</span>
+        </label>
+      </div>
+      <div class="checkbox">
+        <label>
+          <input id="delete-cookies" type="checkbox" pref="browser.clear_data.cookies">
+          <span>Delete cookies and other site data</span>
+        </label>
+      </div>
+      <div class="checkbox">
+        <label>
+          <input id="delete-passwords" type="checkbox" pref="browser.clear_data.passwords">
+          <span>Clear saved passwords</span>
+        </label>
+      </div>
+      <div class="checkbox">
+        <label>
+          <input id="delete-form-data" type="checkbox" pref="browser.clear_data.form_data">
+          <span>Clear saved Autofill form data</span>
+        </label>
+      </div>
+      <div class="checkbox">
+        <label>
+          <input id="delete-hosted-apps-data" type="checkbox" pref="browser.clear_data.hosted_apps_data">
+          <span>Clear data from hosted apps</span>
+        </label>
+      </div>
+    </div>
+  </div>
+  <div class="action-area">
+    <div class="action-area-right">
+      <div id="cbd-throbber" class="throbber"></div>
+      <div class="button-strip">
+        <button id="clear-browser-data-dismiss">Cancel</button>
+        <button id="clear-browser-data-commit">Clear browsing data</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="manage-profile-overlay" class="page profile-overlay" hidden>
+  <div class="close-button"></div>
+  <h1>Edit user</h1>
+  <div class="content-area">
+    <div>Choose a picture and name</div>
+    <grid id="manage-profile-icon-grid" class="profile-icon-grid" tabindex="0"></grid>
+    <div class="profile-name-row">Name:</div>
+    <div class="profile-name-row">
+      <input id="manage-profile-name" type="text" required>
+    </div>
+    <div id="manage-profile-error-bubble" class="profile-error-bubble" hidden></div>
+  </div>
+  <div class="action-area">
+    <div class="button-strip">
+      <button id="manage-profile-cancel">Cancel</button>
+      <button id="manage-profile-ok">OK</button>
+    </div>
+  </div>
+</div>
+<div id="create-profile-overlay" class="page profile-overlay" hidden>
+  <div class="close-button"></div>
+  <h1>Create user</h1>
+  <div class="content-area">
+    <div>Choose a picture and name</div>
+    <grid id="create-profile-icon-grid" class="profile-icon-grid" tabindex="0"></grid>
+    <div class="profile-name-row">Name:</div>
+    <div class="profile-name-row">
+      <input id="create-profile-name" type="text" required>
+    </div>
+    <div id="create-profile-error-bubble" class="profile-error-bubble" hidden></div>
+  </div>
+  <div class="action-area">
+    <div class="button-strip">
+      <button id="create-profile-cancel">Cancel</button>
+      <button id="create-profile-ok">Create</button>
+    </div>
+  </div>
+</div>
+<div id="delete-profile-overlay" class="page profile-overlay" hidden>
+  <div class="close-button"></div>
+  <h1>Delete user</h1>
+  <div class="content-area">
+    <div id="delete-profile-message"></div>
+  </div>
+  <div class="action-area">
+    <div class="button-strip">
+      <button id="delete-profile-cancel">Cancel</button>
+      <button id="delete-profile-ok">Delete</button>
+    </div>
+  </div>
+</div>
 </div>
 
 <div id="main-content">
@@ -250,9 +368,12 @@
   <section id="sync-users-section">
     <h3>Users</h3>
     <div id="profiles-section">
+      <list id="profiles-list" class="settings-list" tabindex="0" hidden></list>
       <div id="profiles-single-message" class="settings-row">You are currently the only $brand{short} user.</div>
       <div id="profiles-buttons">
-        <button data-page="manageProfile">Name and picture...</button>
+        <button id="profiles-create">Add new user</button>
+        <button id="profiles-manage">Edit...</button>
+        <button id="profiles-delete">Delete this user</button>
         <button data-page="importData">Import bookmarks and settings...</button>
       </div>
     </div>
@@ -273,7 +394,7 @@
     <div>
       <div class="settings-row">
         <button id="privacyContentSettingsButton" data-page="content">Content settings...</button>
-        <button id="privacyClearDataButton" data-page="clearBrowserData">Clear browsing data...</button>
+        <button id="privacyClearDataButton" id="privacyClearDataButton">Clear browsing data...</button>
       </div>
       <div class="settings-row">
         <button data-page="cookies">Third-party cookies...</button>

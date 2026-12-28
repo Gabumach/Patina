@@ -7585,6 +7585,15 @@ bool ChromeContentBrowserClient::HandleWebUI(
       classic::CurrentEra().pages.contains(classic::kClassicSettingsHost)) {
     *url = GURL(base::StrCat({"chrome://", classic::kClassicSettingsHost}));
   }
+  // These are boxes on that page.
+  if (url->SchemeIs(content::kChromeUIScheme) &&
+      url->host() == chrome::kChromeUISettingsHost &&
+      (url->path() == base::StrCat({"/", chrome::kClearBrowserDataSubPage}) ||
+       url->path() == base::StrCat({"/", chrome::kManageProfileSubPage})) &&
+      classic::CurrentEra().pages.contains(classic::kClassicSettingsHost)) {
+    *url = GURL(base::StrCat({"chrome://", classic::kClassicSettingsHost, "/#",
+                              url->path().substr(1)}));
+  }
 
 #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX) || \
     BUILDFLAG(IS_CHROMEOS)

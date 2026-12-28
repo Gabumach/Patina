@@ -1568,6 +1568,8 @@ component("platform") {
     "text/writing_mode_utils.h",
     "theme/classic_controls.cc",
     "theme/classic_controls.h",
+    "theme/old_chrome_controls.cc",
+    "theme/old_chrome_controls.h",
     "theme/web_theme_engine_conversions.cc",
     "theme/web_theme_engine_conversions.h",
     "theme/web_theme_engine_default.cc",

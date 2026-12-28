@@ -37,11 +37,13 @@ struct Look {
   std::string zoom;    // "icon", "bubble", "none"
   std::string devtools;  // "old", "modern"
   std::string flash;     // "ask", "always"
+  std::string controls;  // "windows", "chrome", "modern"
 };
 
 // What chrome://flags sets for the next start: #classic-era, #classic-brand,
 // #window-frame, #classic-avatar, #classic-menus, #classic-zoom,
-// #classic-devtools and #classic-flash. The switches without "-flag" win:
+// #classic-devtools, #classic-flash and #classic-controls. The switches without
+// "-flag" win:
 // --classic-era=25
 // --classic-brand=chrome
 // --disable-windows10-custom-titlebar (Supermium's) or
@@ -51,6 +53,7 @@ struct Look {
 // --classic-zoom=icon, bubble or none
 // --classic-devtools=old or modern
 // --classic-flash=ask or always
+// --classic-controls=windows, chrome or modern
 inline constexpr char kEraFlagSwitch[] = "classic-era-flag";
 inline constexpr char kBrandFlagSwitch[] = "classic-brand-flag";
 inline constexpr char kFrameFlagSwitch[] = "classic-frame-flag";
@@ -64,6 +67,8 @@ inline constexpr char kDevToolsFlagSwitch[] = "classic-devtools-flag";
 inline constexpr char kDevToolsSwitch[] = "classic-devtools";
 inline constexpr char kFlashFlagSwitch[] = "classic-flash-flag";
 inline constexpr char kFlashSwitch[] = "classic-flash";
+inline constexpr char kControlsFlagSwitch[] = "classic-controls-flag";
+inline constexpr char kControlsSwitch[] = "classic-controls";
 
 // The look for the next LoadEra(). On any thread.
 COMPONENT_EXPORT(UI_CLASSIC) Look GetLook();
@@ -113,6 +118,15 @@ enum class FlashChoice {
   kAlways,
 };
 COMPONENT_EXPORT(UI_CLASSIC) FlashChoice GetFlashChoice();
+
+// Who draws the buttons, checkboxes, lists and so on in pages. It can change
+// while running.
+enum class ControlsStyle {
+  kWindows,  // Windows, like in Chrome 5.
+  kChrome,   // Chrome itself: gray with a light edge, from about 2013 to 2020.
+  kModern,   // Today's.
+};
+COMPONENT_EXPORT(UI_CLASSIC) ControlsStyle GetControlsStyle();
 
 }  // namespace classic
 

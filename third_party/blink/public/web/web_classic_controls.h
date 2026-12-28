@@ -32,6 +32,8 @@ struct WebClassicControls {
   int scrollbar_size = 0;
   // Text fields: count with characters of whole pixels.
   bool text_field_whole_pixels = false;
+  // Instead of pictures: gray ones like in Chrome 66.
+  bool old_chrome = false;
 };
 
 // How the controls in pages look. For all pages in this process.

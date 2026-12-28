@@ -15,6 +15,7 @@
 #include "base/thread_annotations.h"
 #include "ui/classic/brand.h"
 #include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 
 namespace classic {
 
@@ -39,6 +40,7 @@ struct State {
     flags.zoom = command_line.GetSwitchValueASCII(kZoomFlagSwitch);
     flags.devtools = command_line.GetSwitchValueASCII(kDevToolsFlagSwitch);
     flags.flash = command_line.GetSwitchValueASCII(kFlashFlagSwitch);
+    flags.controls = command_line.GetSwitchValueASCII(kControlsFlagSwitch);
 
     look = flags;
     if (command_line.HasSwitch(kEraSwitch)) {
@@ -61,6 +63,9 @@ struct State {
     }
     if (command_line.HasSwitch(kFlashSwitch)) {
       look.flash = command_line.GetSwitchValueASCII(kFlashSwitch);
+    }
+    if (command_line.HasSwitch(kControlsSwitch)) {
+      look.controls = command_line.GetSwitchValueASCII(kControlsSwitch);
     }
     if (command_line.HasSwitch(kWindowsFrameSwitch) ||
         command_line.HasSwitch(kMicaSwitch)) {
@@ -85,6 +90,7 @@ struct State {
   bool zoom_changed GUARDED_BY(lock) = false;
   bool devtools_changed GUARDED_BY(lock) = false;
   bool flash_changed GUARDED_BY(lock) = false;
+  bool controls_changed GUARDED_BY(lock) = false;
   // Only on the UI thread.
   base::RepeatingClosure callback;
 };
@@ -128,6 +134,8 @@ void SetLookFlags(const Look& flags) {
            state.devtools_changed);
     update(flags.flash, state.flags.flash, state.look.flash,
            state.flash_changed);
+    update(flags.controls, state.flags.controls, state.look.controls,
+           state.controls_changed);
   }
   if (changed && state.callback) {
     state.callback.Run();
@@ -162,6 +170,9 @@ void RemoveOldLookSwitches(base::CommandLine::SwitchMap& switches) {
   if (state.flash_changed) {
     switches.erase(kFlashSwitch);
   }
+  if (state.controls_changed) {
+    switches.erase(kControlsSwitch);
+  }
   if (state.frame_changed) {
     switches.erase(kWindowsFrameSwitch);
     switches.erase(kMicaSwitch);
@@ -186,6 +197,16 @@ FlashChoice GetFlashChoice() {
   return flash == "ask"      ? FlashChoice::kAsk
          : flash == "always" ? FlashChoice::kAlways
                              : FlashChoice::kOff;
+}
+
+ControlsStyle GetControlsStyle() {
+  const std::string controls = GetLook().controls;
+  return controls == "windows"           ? ControlsStyle::kWindows
+         : controls == "chrome"          ? ControlsStyle::kChrome
+         : controls == "modern"          ? ControlsStyle::kModern
+         : Numbers().windows_controls    ? ControlsStyle::kWindows
+         : Numbers().old_chrome_controls ? ControlsStyle::kChrome
+                                         : ControlsStyle::kModern;
 }
 
 WindowFrame ParseWindowFrame(const std::string& frame) {
