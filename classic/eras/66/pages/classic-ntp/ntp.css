@@ -38,25 +38,25 @@ body { color: var(--theme-ntp-text, black); font: 13px arial, sans-serif;
 .site:hover, .site:focus-visible {
   box-shadow: 0 0 2px rgba(0, 0, 0, .12), 0 6px 8px rgba(0, 0, 0, .28); }
 .site .title { background: no-repeat 9px center / 16px; display: block;
-  height: 32px; line-height: 32px; overflow: hidden; padding: 0 8px 0 32px;
+  height: 32px; line-height: 32px; overflow: hidden; padding-block: 0; padding-inline: 32px 8px;
   text-overflow: ellipsis; white-space: nowrap; }
 .site .picture { background: #f1f1f1; border-radius: 0 0 2px 2px;
-  display: block; height: 94px; left: 4px; overflow: hidden;
-  position: absolute; right: 4px; top: 32px; }
+  display: block; height: 94px; inset-inline-start: 4px; overflow: hidden;
+  position: absolute; inset-inline-end: 4px; top: 32px; }
 .site .picture img { display: block; height: 100%; object-fit: cover;
   object-position: top; width: 100%; }
 /* No picture of this site yet: its icon on gray. */
 .site .picture .icon { background: no-repeat center / 32px; height: 100%; }
 .site button { background: linear-gradient(to left, white 60%, transparent);
-  border: 0; height: 28px; opacity: 0; position: absolute; right: 0;
+  border: 0; height: 28px; opacity: 0; position: absolute; inset-inline-end: 0;
   top: 2px; transition: opacity 150ms; width: 40px; }
 .site:hover button, .site button:focus-visible { opacity: 1; }
 .site button::before, #close::before { background:
   linear-gradient(45deg, transparent 45%, #757575 45% 55%, transparent 55%),
   linear-gradient(-45deg, transparent 45%, #757575 45% 55%, transparent 55%);
-  content: ''; display: block; height: 10px; margin-left: auto; width: 10px; }
-#notice { bottom: 0; font-size: 12px; left: 0; padding: 14px;
-  position: fixed; right: 0; text-align: center; }
+  content: ''; display: block; height: 10px; margin-inline-start: auto; width: 10px; }
+#notice { bottom: 0; font-size: 12px; inset-inline-start: 0; padding: 14px;
+  position: fixed; inset-inline-end: 0; text-align: center; }
 #notice button { background: none; border: 0; color: rgb(17, 85, 204);
   cursor: pointer; font: inherit; padding: 0 8px; }
 #notice #close::before { display: inline-block; }

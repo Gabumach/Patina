@@ -1,5 +1,5 @@
 // The words on this page.
-loadTimeData.data = {
+loadTimeData.data = T.all({
   "title": "New Tab",
   "mostvisited": "Most visited",
   "suggestions": "Suggested",
@@ -57,7 +57,7 @@ loadTimeData.data = {
   "fontfamily": "'Segoe UI', Tahoma, sans-serif",
   "fontsize": "75%",
   "textdirection": "ltr"
-};
+});
 
 // The page that was open the last time.
 if (saved.shown) {

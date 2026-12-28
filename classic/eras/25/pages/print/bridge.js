@@ -7,7 +7,7 @@
 
 (function() {
 
-var SAVE_AS_PDF = 'Save as PDF';
+var SAVE_AS_PDF = T('Save as PDF');
 var PrinterType = {PDF: 1, LOCAL: 2};
 var ScalingType = {DEFAULT: 0, FIT_TO_PAGE: 1};
 

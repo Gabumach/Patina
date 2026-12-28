@@ -17,22 +17,22 @@ try {
 } catch (e) {
 }
 
-var organize = md.iconButton('more', 'Organize', function() {
+var organize = md.iconButton('more', T('Organize'), function() {
   var folder = byId[openFolder];
   var may = !term && canChange(folder, true);
   md.menu(organize, [
-    ['Sort by name', may && function() { api.sortChildren(openFolder); }],
+    [T('Sort by name'), may && function() { api.sortChildren(openFolder); }],
     null,
-    ['Add new bookmark', may && function() { edit(null, false); }],
-    ['Add new folder', may && function() { edit(null, true); }],
+    [T('Add new bookmark'), may && function() { edit(null, false); }],
+    [T('Add new folder'), may && function() { edit(null, true); }],
     null,
-    ['Import bookmarks', function() { api.import(md.quiet); }],
-    ['Export bookmarks', function() { api.export(md.quiet); }],
+    [T('Import bookmarks'), function() { api.import(md.quiet); }],
+    [T('Export bookmarks'), function() { api.export(md.quiet); }],
   ]);
 });
 md.toolbar({
-  title: 'Bookmarks',
-  search: 'Search bookmarks',
+  title: T('Bookmarks'),
+  search: T('Search bookmarks'),
   onsearch: function(text) {
     term = text;
     selected.clear();
@@ -141,8 +141,8 @@ function remove(ids) {
     return;
   api.removeTrees(ids, function() {
     md.quiet();
-    md.message(ids.length == 1 ? 'Bookmark deleted' :
-        ids.length + ' bookmarks deleted', 'Undo', function() {
+    md.message(ids.length == 1 ? T('Bookmark deleted') :
+        T('$1 bookmarks deleted').replace('$1', ids.length), T('Undo'), function() {
       api.undo();
     });
   });
@@ -150,11 +150,11 @@ function remove(ids) {
 
 // `node`: null for a new one.
 function edit(node, isFolder) {
-  var name = md.field('Name', node && node.title);
+  var name = md.field(T('Name'), node && node.title);
   var url = md.field('URL', node && node.url);
-  md.dialog((node ? isFolder ? 'Rename' : 'Edit' : 'Add') +
-      (isFolder ? ' folder' : ' bookmark'), isFolder ? [name] : [name, url],
-      [['Cancel'], ['Save', function() {
+  md.dialog(node ? isFolder ? T('Rename folder') : T('Edit bookmark') :
+                   isFolder ? T('Add folder') : T('Add bookmark'), isFolder ? [name] : [name, url],
+      [[T('Cancel')], [T('Save'), function() {
         var data = {title: name.input.value};
         if (!isFolder) {
           var text = url.input.value.trim();
@@ -187,26 +187,26 @@ function showMenu(at, node) {
   var may = nodes.every(function(one) { return canChange(one); });
   var many = !single || !node.url;
   md.menu(at, [
-    [node.url ? 'Edit' : 'Rename', single && may && function() {
+    [node.url ? T('Edit') : T('Rename'), single && may && function() {
       edit(node, !node.url);
     }],
-    ['Delete', may && function() { remove(ids); }],
+    [T('Delete'), may && function() { remove(ids); }],
     null,
-    ['Cut', may && function() { api.cut(ids, md.quiet); }],
-    [single && node.url ? 'Copy URL' : 'Copy', function() {
+    [T('Cut'), may && function() { api.cut(ids, md.quiet); }],
+    [single && node.url ? T('Copy URL') : T('Copy'), function() {
       api.copy(ids, md.quiet);
     }],
-    ['Paste', !term && canChange(byId[openFolder], true) && function() {
+    [T('Paste'), !term && canChange(byId[openFolder], true) && function() {
       paste(ids);
     }],
     null,
-    [many ? 'Open all bookmarks' : 'Open in new tab', function() {
+    [many ? T('Open all bookmarks') : T('Open in new tab'), function() {
       open(nodes, 'tabs');
     }],
-    [many ? 'Open all in new window' : 'Open in new window', function() {
+    [many ? T('Open all in new window') : T('Open in new window'), function() {
       open(nodes, 'window');
     }],
-    [many ? 'Open all in incognito window' : 'Open in incognito window',
+    [many ? T('Open all in incognito window') : T('Open in incognito window'),
      function() { open(nodes, 'incognito'); }],
   ]);
 }
@@ -262,7 +262,7 @@ function item(node) {
   row.append(md.make('span', 'name', node.title || node.url),
              md.make('span', 'url', node.url || ''),
              md.make('span', 'space'));
-  var more = row.appendChild(md.iconButton('more', 'More actions', function(e) {
+  var more = row.appendChild(md.iconButton('more', T('More actions'), function(e) {
     e.stopPropagation();
     showMenu(more, node);
   }));
@@ -321,8 +321,8 @@ function show() {
   list.textContent = '';
   var nodes = shown();
   if (!nodes.length) {
-    list.appendChild(md.make('div', 'empty', term ? 'No search results found' :
-        'This folder is empty'));
+    list.appendChild(md.make('div', 'empty', term ? T('No search results found') :
+        T('This folder is empty')));
     return;
   }
   var card = list.appendChild(md.make('div', 'card'));

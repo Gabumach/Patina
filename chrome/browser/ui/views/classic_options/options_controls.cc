@@ -5,6 +5,7 @@
 #include "chrome/browser/ui/views/classic_options/options_controls.h"
 
 #include <algorithm>
+#include <map>
 #include <utility>
 
 #include "base/command_line.h"
@@ -28,6 +29,7 @@
 #include "ui/views/controls/label.h"
 #include "ui/views/controls/link.h"
 #include "ui/views/layout/box_layout_view.h"
+#include "ui/views/view_utils.h"
 #include "ui/views/widget/widget.h"
 
 namespace classic_options {
@@ -35,6 +37,11 @@ namespace classic_options {
 namespace {
 
 constexpr SkColor kLineColor = SkColorSetRGB(160, 160, 160);
+// In English. Other languages can get a wider window, see GetExtraWidth().
+constexpr int kPageWidth = 574;
+constexpr int kTitleSpace = 8;
+// What ends here or further right goes along with the right edge.
+constexpr int kRightColumnX = 460;
 constexpr int kLineMargin = 8;
 
 bool SameValue(const base::Value& a, const base::Value& b) {
@@ -258,17 +265,119 @@ void OfferRestart(views::View* from) {
 FixedPage::FixedPage() = default;
 FixedPage::~FixedPage() = default;
 
+int FixedPage::GetExtraWidth() const {
+  int right = 0;
+  for (const gfx::Rect& bounds : GetAllBounds(0)) {
+    right = std::max(right, bounds.right());
+  }
+  return right > kPageWidth ? right + kLineMargin - kPageWidth : 0;
+}
+
 void FixedPage::Layout(PassKey) {
+  const std::vector<gfx::Rect> all =
+      GetAllBounds(std::max(0, width() - kPageWidth));
+  for (size_t i = 0; i < places_.size(); ++i) {
+    places_[i].view->SetBoundsRect(all[i]);
+  }
+}
+
+std::vector<gfx::Rect> FixedPage::GetAllBounds(int extra) const {
+  // The titles on the left, and where the rest starts. "Under the Hood" has
+  // none: there, the list with a width of its own is what's on the left.
+  int title_x = kPageWidth;
   for (const Place& place : places_) {
-    gfx::Rect bounds = place.bounds;
+    title_x = std::min(title_x, place.bounds.x());
+  }
+  const bool has_titles =
+      std::ranges::any_of(places_, [title_x](const Place& place) {
+        return place.bounds.x() == title_x && place.bounds.width() == 0;
+      });
+  int controls_x = kPageWidth;
+  int titles_right = 0;
+  for (const Place& place : places_) {
+    if (place.bounds.x() == title_x) {
+      titles_right = std::max(
+          titles_right, title_x + place.view->GetPreferredSize({}).width());
+    } else {
+      controls_x = std::min(controls_x, place.bounds.x());
+    }
+  }
+  const int move =
+      has_titles ? std::max(0, titles_right + kTitleSpace - controls_x) : 0;
+
+  std::vector<gfx::Rect> all;
+  for (const Place& place : places_) {
+    gfx::Rect& bounds = all.emplace_back(place.bounds);
     if (bounds.width() == 0) {
       bounds.set_width(place.view->GetPreferredSize({}).width());
+      if (has_titles) {
+        bounds.Offset(bounds.x() == title_x ? 0 : move, 0);
+      } else if (bounds.right() >= kRightColumnX) {
+        bounds.Offset(extra, 0);
+      }
+    } else if (bounds.x() >= kRightColumnX ||
+               (bounds.right() >= kRightColumnX &&
+                views::IsViewClass<views::MdTextButton>(place.view))) {
+      bounds.Offset(std::max(move, extra), 0);
+    } else {
+      bounds.Offset(move, 0);
+      if (bounds.right() - move >= kRightColumnX) {
+        bounds.set_width(bounds.width() + std::max(0, extra - move));
+      }
     }
     if (bounds.height() == 0) {
       bounds.set_height(place.view->GetHeightForWidth(bounds.width()));
       bounds.Offset(0, -bounds.height() / 2);
     }
-    place.view->SetBoundsRect(bounds);
+  }
+  MakeRoomForLongTexts(all);
+  return all;
+}
+
+// The numbers are for English. Other languages often need more.
+void FixedPage::MakeRoomForLongTexts(std::vector<gfx::Rect>& all) const {
+  // Buttons that are in one column get wider together, to the left.
+  std::map<int, int> missing;  // By x.
+  const auto is_fixed_button = [&](size_t i) {
+    return places_[i].bounds.width() != 0 &&
+           views::IsViewClass<views::MdTextButton>(places_[i].view);
+  };
+  for (size_t i = 0; i < all.size(); ++i) {
+    if (is_fixed_button(i)) {
+      int& extra = missing[places_[i].bounds.x()];
+      extra = std::max(extra, places_[i].view->GetPreferredSize({}).width() -
+                                  all[i].width());
+    }
+  }
+  for (size_t i = 0; i < all.size(); ++i) {
+    if (is_fixed_button(i)) {
+      const int extra = missing[places_[i].bounds.x()];
+      all[i].Offset(-extra, 0);
+      all[i].set_width(all[i].width() + extra);
+    }
+  }
+
+  // What was next to each other stays next to each other: the one with a width
+  // of its own, like a text field, gets smaller.
+  constexpr int kSpace = 6;
+  for (size_t i = 0; i < all.size(); ++i) {
+    const gfx::Rect& before = places_[i].bounds;
+    if (before.width() == 0 || is_fixed_button(i)) {
+      continue;
+    }
+    for (size_t j = 0; j < all.size(); ++j) {
+      if (i == j || all[i].y() >= all[j].bottom() ||
+          all[j].y() >= all[i].bottom()) {
+        continue;
+      }
+      if (places_[j].bounds.x() < before.x()) {
+        const int x = std::max(all[i].x(), all[j].right() + kSpace);
+        all[i].SetHorizontalBounds(x, std::max(x, all[i].right()));
+      } else if (places_[j].bounds.x() >= before.right()) {
+        const int right = std::min(all[i].right(), all[j].x() - kSpace);
+        all[i].SetHorizontalBounds(all[i].x(), std::max(all[i].x(), right));
+      }
+    }
   }
 }
 

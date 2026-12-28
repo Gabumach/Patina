@@ -56,6 +56,7 @@
 #include "ui/base/webui/resource_path.h"
 #include "ui/base/window_open_disposition.h"
 #include "ui/classic/brand.h"
+#include "ui/classic/translations.h"
 #include "url/gurl.h"
 
 namespace {
@@ -579,6 +580,17 @@ void AddStrings(content::WebUIDataSource* source) {
        u"Over time, the area below will show your eight most visited sites."},
       {"closefirstrunnotification", u"Close"},
       {"tips", u"Tips"},
+      {"tip0",
+       u"Tip: Type a search into the address bar and press Enter to search the "
+       u"web."},
+      {"tip1",
+       u"Tip: Drag a tab out of the window to open it in a new window."},
+      {"tip2",
+       u"Tip: Press <b>Ctrl+Shift+T</b> to reopen the last tab you closed."},
+      {"tip3", u"Tip: Press <b>Ctrl+Shift+N</b> to open an incognito window."},
+      {"tip4", u"Tip: Drag a link onto the tab strip to open it in a new tab."},
+      {"tip5", u"Tip: Press <b>Ctrl+L</b> to jump to the address bar."},
+      {"tip6", u"Tip: Press <b>Ctrl+D</b> to bookmark the current page."},
       {"close", u"Close"},
       {"promonew", u"New!"},
       {"promomessage",
@@ -589,8 +601,10 @@ void AddStrings(content::WebUIDataSource* source) {
   };
   for (const auto& string : kStrings) {
     // "Google Chromium" becomes the name of the brand.
-    source->AddString(string.name,
-                      classic::PutBrandInText(0, std::u16string(string.text)));
+    source->AddString(
+        string.name,
+        classic::PutBrandInText(0, base::UTF8ToUTF16(classic::TranslatePageText(
+                                       base::UTF16ToUTF8(string.text)))));
   }
 
   // Not texts, but the page reads them the same way.

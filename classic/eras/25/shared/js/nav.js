@@ -7,10 +7,10 @@
 // a page of its own.
 (function() {
   var pages = [
-    ['history', 'History'],
-    ['extensions', 'Extensions'],
-    ['settings', 'Settings'],
-    ['help', 'Help'],
+    ['history', T('History')],
+    ['extensions', T('Extensions')],
+    ['settings', T('Settings')],
+    ['help', T('Help')],
   ];
   var list = document.createElement('ul');
   pages.forEach(function(page) {

@@ -89,7 +89,11 @@ std::u16string DialogTitle(const GURL& main_frame_url,
 }
 
 bool UseClassicWords() {
-  return base::StartsWith(base::i18n::GetConfiguredLocale(), "en");
+  // The words of Chrome 5 and 25 are in classic/translations for many
+  // languages, but not for all of Chromium's.
+  return base::StartsWith(base::i18n::GetConfiguredLocale(), "en") ||
+         l10n_util::GetStringUTF16(IDS_CLASSIC_BEFOREUNLOAD_MESSAGEBOX_TITLE) !=
+             u"Confirm Navigation";
 }
 
 }  // namespace javascript_dialogs::util

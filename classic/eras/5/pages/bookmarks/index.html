@@ -17,6 +17,7 @@ found in the LICENSE file.
 <link rel="stylesheet" href="css/menu.css">
 <link rel="stylesheet" href="css/bmm.css">
 
+<script src="shared/translations.js"></script>
 <script src="shared/bridge.js"></script>
 <script src="bridge.js"></script>
 <script src="strings.js"></script>
@@ -169,14 +170,14 @@ splitPane.addEventListener('resize', function(e) {
 BookmarkList.decorate(list);
 
 var searchTreeItem = new TreeItem({
-  label: 'Search',
+  label: T('Search'),
   icon: 'images/bookmark_manager_search.png',
   bookmarkId: 'q='
 });
 bmm.treeLookup[searchTreeItem.bookmarkId] = searchTreeItem;
 
 var recentTreeItem = new TreeItem({
-  label: 'Recent',
+  label: T('Recent'),
   icon: 'images/bookmark_manager_recent.png',
   bookmarkId: 'recent'
 });

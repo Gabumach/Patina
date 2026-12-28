@@ -11,11 +11,11 @@ var changed;
 var developerSwitch = md.check('switch', false, function(on) {
   api.updateProfileConfiguration({inDeveloperMode: on}).catch(md.quiet);
 });
-var label = md.make('label', '', 'Developer mode');
+var label = md.make('label', '', T('Developer mode'));
 label.appendChild(developerSwitch);
 md.toolbar({
-  title: 'Extensions',
-  search: 'Search extensions',
+  title: T('Extensions'),
+  search: T('Search extensions'),
   onsearch: function(text) {
     term = text.toLowerCase();
     if (location.search || location.pathname != '/')
@@ -24,14 +24,14 @@ md.toolbar({
       show();
   },
   menu: function() {
-    md.drawer('Extensions', [
-      {text: 'My extensions', icon: 'folder', selected: location.pathname == '/',
+    md.drawer(T('Extensions'), [
+      {text: T('My extensions'), icon: 'folder', selected: location.pathname == '/',
         action: function() { go('/'); }},
-      {text: 'Keyboard shortcuts', icon: 'menu',
+      {text: T('Keyboard shortcuts'), icon: 'menu',
         selected: location.pathname == '/shortcuts',
         action: function() { go('/shortcuts'); }},
       null,
-      {text: 'Get more extensions', icon: 'open', action: function() {
+      {text: T('Get more extensions'), icon: 'open', action: function() {
         md.open('https://chromewebstore.google.com/category/extensions');
       }},
     ]);
@@ -145,10 +145,10 @@ function problems(info) {
 }
 
 function showProblems(info) {
-  md.dialog('Errors', problems(info).map(function(text) {
+  md.dialog(T('Errors'), problems(info).map(function(text) {
     return md.make('p', '', text);
   }), [
-    ['Clear all', function() {
+    [T('Clear all'), function() {
       api.deleteExtensionErrors({extensionId: info.id}).then(reload, wrong);
     }],
     ['OK', null, 'main'],
@@ -160,13 +160,13 @@ function enableSwitch(info) {
     setEnabled(info, on);
   });
   control.disabled = !info.userMayModify;
-  control.setAttribute('aria-label', 'Enable ' + info.name);
+  control.setAttribute('aria-label', T('Enable') + ' ' + info.name);
   return control;
 }
 
 function reloadExtension(info) {
   api.reload(info.id, {failQuietly: true}).then(function() {
-    md.message('Reloaded');
+    md.message(T('Reloaded'));
   }, wrong);
 }
 
@@ -181,7 +181,7 @@ function card(info) {
   image.alt = '';
   if (info.location == 'UNPACKED') {
     var sign = picture.appendChild(md.make('div', 'unpacked'));
-    sign.title = 'Loaded from: ' + info.prettifiedPath;
+    sign.title = T('Loaded from:') + ' ' + info.prettifiedPath;
     sign.appendChild(md.icon('folder'));
   }
   var content = top.appendChild(md.make('div', 'content'));
@@ -191,30 +191,30 @@ function card(info) {
     name.appendChild(md.make('span', '', info.version));
   var stopped = info.state == 'TERMINATED';
   content.appendChild(md.make('div', 'about' + (stopped ? ' bad' : ''),
-      stopped ? 'This extension has crashed. Reload it to use it again.' :
+      stopped ? T('This extension has crashed. Reload it to use it again.') :
                 info.description));
   if (profile.inDeveloperMode) {
     content.appendChild(md.make('div', 'id', 'ID: ' + info.id));
     var views = content.appendChild(md.make('div', 'views'));
     if (info.views.length) {
-      views.append('Inspect views ', viewLink(info, info.views[0]));
+      views.append(T('Inspect views') + ' ', viewLink(info, info.views[0]));
       if (info.views.length > 1)
         views.append(', ' + (info.views.length - 1) + ' more...');
     }
   }
   var bottom = box.appendChild(md.make('div', 'bottom'));
   bottom.append(
-      md.button('Details', function() { go('/?id=' + info.id); }, 'blue'),
-      md.button('Remove', function() { uninstall(info); }, 'blue'));
+      md.button(T('Details'), function() { go('/?id=' + info.id); }, 'blue'),
+      md.button(T('Remove'), function() { uninstall(info); }, 'blue'));
   bottom.lastChild.disabled = !info.userMayModify;
   if (problems(info).length) {
     bottom.appendChild(
-        md.button('Errors', function() { showProblems(info); }, 'bad'));
+        md.button(T('Errors'), function() { showProblems(info); }, 'bad'));
   }
   bottom.appendChild(md.make('span', 'space'));
   if (stopped || info.location == 'UNPACKED' && info.state == 'ENABLED' &&
       profile.inDeveloperMode) {
-    bottom.appendChild(md.iconButton('refresh', 'Reload', function() {
+    bottom.appendChild(md.iconButton('refresh', T('Reload'), function() {
       reloadExtension(info);
     }));
   }
@@ -228,18 +228,18 @@ function showCards() {
     var row = md.main.appendChild(md.make('div'));
     row.id = 'developer';
     row.append(
-        md.button('Load unpacked', function() {
+        md.button(T('Load unpacked'), function() {
           api.loadUnpacked({failQuietly: true, populateError: true})
               .then(function(error) {
                 if (error)
                   wrong({message: error.error});
               }, md.quiet);
         }),
-        md.button('Pack extension', packDialog),
+        md.button(T('Pack extension'), packDialog),
         md.make('span', 'space'),
-        md.button('Update', function() {
+        md.button(T('Update'), function() {
           api.autoUpdate().then(function() {
-            md.message('Extensions updated');
+            md.message(T('Extensions updated'));
             reload();
           }, wrong);
         }));
@@ -250,9 +250,9 @@ function showCards() {
   });
   if (!found.length) {
     var empty = md.main.appendChild(md.make('div', 'empty', term ?
-        'No search results found' : 'Find extensions and themes in the '));
+        T('No search results found') : T('Find extensions and themes in the') + ' '));
     if (!term) {
-      var link = empty.appendChild(md.make('a', '', 'Chrome Web Store'));
+      var link = empty.appendChild(md.make('a', '', T('Chrome Web Store')));
       link.href = 'https://chromewebstore.google.com/category/extensions';
       link.target = '_blank';
     }
@@ -260,7 +260,7 @@ function showCards() {
   }
   var all = md.main.appendChild(md.make('div'));
   all.id = 'cards';
-  [['Extensions', false], ['Chrome Apps', true]].forEach(function(kind) {
+  [[T('Extensions'), false], [T('Chrome Apps'), true]].forEach(function(kind) {
     var its = found.filter(function(info) {
       return (info.type != 'EXTENSION') == kind[1];
     });
@@ -301,16 +301,16 @@ function showOne(info) {
   }
 
   var title = box.appendChild(md.make('div', 'row title'));
-  title.appendChild(md.iconButton('close', 'Back', function() { go('/'); }));
+  title.appendChild(md.iconButton('close', T('Back'), function() { go('/'); }));
   title.appendChild(md.make('img')).src = info.iconUrl;
   title.appendChild(md.make('span', '', info.name));
-  row(info.state == 'ENABLED' ? 'On' : 'Off', '', enableSwitch(info));
-  row('Description', info.description || 'No description provided');
-  row('Version', info.version);
+  row(info.state == 'ENABLED' ? T('On') : T('Off'), '', enableSwitch(info));
+  row(T('Description'), info.description || T('No description provided'));
+  row(T('Version'), info.version);
   if (profile.inDeveloperMode)
     row('ID', info.id);
   if (info.views.length) {
-    var views = row('Inspect views').appendChild(md.make('ul'));
+    var views = row(T('Inspect views')).appendChild(md.make('ul'));
     info.views.forEach(function(view) {
       views.appendChild(md.make('li')).appendChild(viewLink(info, view));
     });
@@ -318,54 +318,54 @@ function showOne(info) {
   var may = (info.permissions.simplePermissions || []).map(function(one) {
     return '\u2022 ' + one.message;
   });
-  row('Permissions', may.join('\n') ||
-      'This extension requires no special permissions');
+  row(T('Permissions'), may.join('\n') ||
+      T('This extension requires no special permissions'));
   var sites = info.permissions.runtimeHostPermissions;
   if (sites) {
     var select = md.make('select', 'field');
-    [['ON_CLICK', 'On click'], ['ON_SPECIFIC_SITES', 'On specific sites'],
-     ['ON_ALL_SITES', 'On all sites']].forEach(function(one) {
+    [['ON_CLICK', T('On click')], ['ON_SPECIFIC_SITES', T('On specific sites')],
+     ['ON_ALL_SITES', T('On all sites')]].forEach(function(one) {
       if (one[0] != 'ON_SPECIFIC_SITES' || sites.hostAccess == one[0])
         select.add(new Option(one[1], one[0], false, sites.hostAccess == one[0]));
     });
     select.onchange = function() {
       setAccess(info, 'hostAccess', select.value);
     };
-    row('Site access', 'Which sites this extension can read and change', select);
+    row(T('Site access'), T('Which sites this extension can read and change'), select);
   }
   if (info.pinnedToToolbar !== undefined) {
-    access('Show in toolbar', '', 'pinnedToToolbar', info.pinnedToToolbar);
+    access(T('Show in toolbar'), '', 'pinnedToToolbar', info.pinnedToToolbar);
   }
   if (info.incognitoAccess.isEnabled) {
-    access('Allow in incognito', 'Warning: $brand{long} cannot prevent ' +
+    access(T('Allow in incognito'), T('Warning: $brand{long} cannot prevent ' +
         'extensions from recording your browsing history. To disable this ' +
-        'extension in incognito mode, unselect this option.',
+        'extension in incognito mode, unselect this option.'),
         'incognitoAccess', info.incognitoAccess.isActive);
   }
   if (info.fileAccess.isEnabled) {
-    access('Allow access to file URLs', '', 'fileAccess',
+    access(T('Allow access to file URLs'), '', 'fileAccess',
         info.fileAccess.isActive);
   }
-  row('Source', info.location == 'UNPACKED' ?
-      'Unpacked extension\nLoaded from: ' + info.prettifiedPath :
+  row(T('Source'), info.location == 'UNPACKED' ?
+      T('Unpacked extension') + '\n' + T('Loaded from:') + ' ' + info.prettifiedPath :
       info.locationText || (info.location == 'FROM_STORE' ?
-          'Chrome Web Store' : 'Added by a third party'));
+          T('Chrome Web Store') : T('Added by a third party')));
   if (problems(info).length)
-    button('Errors', function() { showProblems(info); }, 'warning');
+    button(T('Errors'), function() { showProblems(info); }, 'warning');
   if (info.optionsPage) {
-    button('Extension options', function() {
+    button(T('Extension options'), function() {
       api.showOptions(info.id).catch(wrong);
     });
   }
   if (info.homePage.specified) {
-    button('Extension website', function() { md.open(info.homePage.url); });
+    button(T('Extension website'), function() { md.open(info.homePage.url); });
   } else if (info.webStoreUrl) {
-    button('View in Chrome Web Store', function() {
+    button(T('View in Chrome Web Store'), function() {
       md.open(info.webStoreUrl);
     });
   }
   if (info.userMayModify)
-    button('Remove extension', function() { uninstall(info); }, 'right');
+    button(T('Remove extension'), function() { uninstall(info); }, 'right');
 }
 
 // ---- Keyboard shortcuts
@@ -394,7 +394,7 @@ function showShortcuts() {
   page.id = 'shortcuts';
   var its = infos.filter(function(info) { return info.commands.length; });
   if (!its.length)
-    page.appendChild(md.make('div', 'empty', 'No extension has shortcuts'));
+    page.appendChild(md.make('div', 'empty', T('No extension has shortcuts')));
   its.forEach(function(info) {
     var card = page.appendChild(md.make('div', 'card'));
     var title = card.appendChild(md.make('div', 'row title'));
@@ -406,7 +406,7 @@ function showShortcuts() {
       var field = row.appendChild(md.make('input', 'field shortcut'));
       field.readOnly = true;
       field.value = command.keybinding;
-      field.placeholder = 'Not set';
+      field.placeholder = T('Not set');
       field.setAttribute('aria-label', command.description);
       function save(keys) {
         api.updateExtensionCommand({extensionId: info.id,
@@ -416,12 +416,12 @@ function showShortcuts() {
         // The keys belong to this field now, not to the browser.
         api.setShortcutHandlingSuspended(true);
         field.value = '';
-        field.placeholder = 'Type a shortcut';
+        field.placeholder = T('Type a shortcut');
       };
       field.onblur = function() {
         api.setShortcutHandlingSuspended(false);
         field.value = command.keybinding;
-        field.placeholder = 'Not set';
+        field.placeholder = T('Not set');
       };
       field.onkeydown = function(e) {
         if (e.key == 'Tab')
@@ -439,7 +439,7 @@ function showShortcuts() {
           field.blur();
         }
       };
-      row.appendChild(md.iconButton('close', 'Clear', function() {
+      row.appendChild(md.iconButton('close', T('Clear'), function() {
         command.keybinding = field.value = '';
         save('');
       }));
@@ -450,10 +450,10 @@ function showShortcuts() {
 // ---- "Pack extension"
 
 function packDialog() {
-  var folder = md.field('Extension root directory');
-  var key = md.field('Private key file (optional)');
+  var folder = md.field(T('Extension root directory'));
+  var key = md.field(T('Private key file (optional)'));
   function browse(label, type, operation) {
-    var button = md.button('Browse', function(e) {
+    var button = md.button(T('Browse'), function(e) {
       e.preventDefault();
       api.choosePath(type, operation).then(function(path) {
         label.input.value = path;
@@ -469,20 +469,20 @@ function packDialog() {
           var text = md.make('p', '', answer.message);
           text.style.whiteSpace = 'pre-line';
           if (answer.status == 'WARNING') {
-            md.dialog('Pack extension warning', [text],
-                [['Cancel'], ['Proceed anyway', function() {
+            md.dialog(T('Pack extension warning'), [text],
+                [[T('Cancel')], [T('Proceed anyway'), function() {
                   pack(answer.overrideFlags || 0);
                 }, 'main']]);
           } else {
-            md.dialog(answer.status == 'SUCCESS' ? 'Pack extension' :
-                          'Pack extension error', [text], [['OK', null, 'main']]);
+            md.dialog(answer.status == 'SUCCESS' ? T('Pack extension') :
+                          T('Pack extension error'), [text], [['OK', null, 'main']]);
           }
         }, wrong);
   }
-  md.dialog('Pack extension', [md.make('p', '', 'Select the root directory ' +
+  md.dialog(T('Pack extension'), [md.make('p', '', T('Select the root directory ' +
       'of the extension to pack. To update an extension, also select the ' +
-      'private key file to reuse.'), folder, key],
-      [['Cancel'], ['Pack extension', function() {
+      'private key file to reuse.')), folder, key],
+      [[T('Cancel')], [T('Pack extension'), function() {
         // After this dialog has closed.
         setTimeout(pack, 0, 0);
       }, 'main']]);

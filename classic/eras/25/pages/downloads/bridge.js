@@ -76,9 +76,9 @@ function state(item) {
 function since(date) {
   var day = new Date();
   if (date.toDateString() == day.toDateString())
-    return 'Today';
+    return T('Today');
   day.setDate(day.getDate() - 1);
-  return date.toDateString() == day.toDateString() ? 'Yesterday' : '';
+  return date.toDateString() == day.toDateString() ? T('Yesterday') : '';
 }
 
 function oldItem(item) {

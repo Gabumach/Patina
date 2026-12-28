@@ -9,9 +9,10 @@ Makes Chromium look like an old Chrome, and moves that look to newer Chromiums.
 | What | Where |
 |---|---|
 | Which era is running | `ui/classic/classic_era.cc`, ask with `classic::GetEra()` |
-| Numbers, yes/no choices and colors | `ui/classic/era_chrome5.cc`, `era_chrome25.cc`, use with `classic::Numbers().name` |
+| Numbers, yes/no choices and colors | `ui/classic/era_chrome5.cc`, `era_chrome25.cc`, `era_chrome66.cc` (Material Design 1), use with `classic::Numbers().name` |
 | Pictures | `chrome/app/theme/default_100_percent/classic/<era>/` + a line in `chrome/app/theme/theme_resources.grd` |
 | Which picture replaces which | `chrome/browser/ui/classic_era/era_pictures.cc` |
+| Texts in other languages | `classic/translations`, code in `ui/classic/translations.cc` |
 | Parts that aren't ours | `classic/origins.json` |
 
 ## Your own era or page: just files, no build
@@ -75,6 +76,34 @@ pages can use which API: `chrome://*/*` in the two `_api_features.json`.
 When an era needs something no number or picture can do: add a yes/no to
 `era_numbers.h`, give it a value in `era_chrome5.cc` and `era_chrome25.cc`, and use
 it in the drawing code. Every `era.json` can set it right away.
+
+## Translations
+
+    classic/translations/de.json              for all eras
+    classic/eras/47/translations/de.json      only for this one, on top of that
+
+    {
+      "IDS_CLASSIC_CREATE_SHORTCUTS": "&Verknüpfungen erstellen...",
+      "Search history": "Verlauf durchsuchen"
+    }
+
+- **Just save the file**, like everything else here. The name is the browser's language
+  (`--lang=de`); English is `en-US.json`, which doesn't exist until you make it.
+- **`IDS_...`** is any text of the browser itself, also Chromium's own: search the English
+  text in `chrome/app/generated_resources.grd` or `components/*_strings.grdp` to find its
+  name. `&` is in front of the letter to press, `$1` is what gets filled in. What a grd
+  calls `<ph name="X">$1</ph>` is just `$1` here.
+- **Everything else** is the English text of an old page, exactly as it is in the page's
+  files, with `$brand{short}` and all.
+- What isn't in the file stays English on the old pages, and Chromium's own elsewhere.
+  A name that Chromium doesn't have is only a line in the log.
+- `"ltr": "rtl"` makes the pages go from right to left.
+- **Your own page**: `<script src="shared/translations.js"></script>` first. Then
+  `T('Search history')` for one text, `T.all({...})` for a list and
+  `T.page(document.body)` for what's in the HTML already. Never put names of bookmarks
+  or websites through it.
+- Most of it is Google's own, from Chrome 5, 25, 66 and 156. What we wrote ourselves, like
+  the newer settings in Chrome 5's window, is still English everywhere.
 
 ## Name and logo
 
@@ -144,15 +173,20 @@ install after the download. This is only for themes, they have no code:
 download shelf asks first, then the install window with the permissions. They have to be
 signed in the current format (CRX3), and be Manifest V2 or V3.
 
-## Old developer tools: bring your own
+## Old developer tools
 
-    chrome.exe --custom-devtools-frontend=file:///D:/old-devtools/front_end
+Every era opens its own: `"devtools_version"` in `era.json` is 25, 66 (also what's used if
+there's no such folder) or 0 for today's. `#classic-devtools` in chrome://flags or
+`--classic-devtools=modern` brings back today's everywhere. They're in
+`classic/devtools/<version>`, just files: a change shows up the next time they're opened.
 
-The folder has to have a `devtools_app.html`, and it isn't part of this project. The switch
-is Chromium's own and works with every era. Tried with one from about 2022: it opens, and
-Elements shows the page and its styles. The older it is, the more is missing, because it
-talks to today's browser. Developer tools can see and do everything on a page, so only use
-a folder you trust.
+The old ones expect an old browser. `bridge.js` in each folder sits in between and
+translates what they say into what 156 understands, and back. What 156 can't do anymore
+stays empty.
+
+Any other old one: `chrome.exe --custom-devtools-frontend=file:///D:/old-devtools/front_end`.
+The folder has to have a `devtools_app.html`. The switch is Chromium's own. Developer tools
+can see and do everything on a page, so only use a folder you trust.
 
 ## Preferences
 

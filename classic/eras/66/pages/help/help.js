@@ -3,29 +3,29 @@
 // found in the LICENSE file.
 
 md.toolbar({
-  title: 'Settings',
-  search: 'Search settings',
+  title: T('Settings'),
+  search: T('Search settings'),
   onsearch: function(text) {
     if (text)
       location.href = 'chrome://settings/?search=' + encodeURIComponent(text);
   },
   menu: function() {
-    md.drawer('Settings', [
-      {text: 'Settings', action: function() {
+    md.drawer(T('Settings'), [
+      {text: T('Settings'), action: function() {
         location.href = 'chrome://settings/';
       }},
-      {text: 'Extensions', icon: 'open', action: function() {
+      {text: T('Extensions'), icon: 'open', action: function() {
         md.open('chrome://extensions/');
       }},
       null,
-      {text: 'About $brand{short}', selected: true, action: function() {}},
+      {text: T('About $brand{short}'), selected: true, action: function() {}},
     ]);
   },
 });
 
 var page = md.main.appendChild(md.make('div'));
 page.id = 'page';
-page.appendChild(md.make('h2', '', 'About $brand{short}'));
+page.appendChild(md.make('h2', '', T('About $brand{short}')));
 
 var card = page.appendChild(md.make('div', 'card'));
 var title = card.appendChild(md.make('div', 'row name'));
@@ -33,10 +33,10 @@ var logo = title.appendChild(md.make('img'));
 logo.src = 'logo.png';
 logo.alt = '';
 title.append('$brand{long}');
-var version = card.appendChild(md.make('div', 'row', 'Version'));
+var version = card.appendChild(md.make('div', 'row', T('Version')));
 navigator.userAgentData.getHighEntropyValues(['uaFullVersion', 'bitness'])
     .then(function(values) {
-      version.textContent = 'Version ' + values.uaFullVersion +
+      version.textContent = T('Version') + ' ' + values.uaFullVersion +
           ' (' + values.bitness + '-bit)';
     });
 
@@ -45,13 +45,13 @@ function link(text, url) {
   row.append(md.make('span', '', text), md.icon('open'));
   row.onclick = function() { md.open(url); };
 }
-link('Get help with $brand{short}', 'https://support.google.com/chrome/');
-link('Report an issue', 'https://crbug.com/new');
+link(T('Get help with $brand{short}'), 'https://support.google.com/chrome/');
+link(T('Report an issue'), 'https://crbug.com/new');
 
 var legal = page.appendChild(md.make('div', 'card legal'));
 legal.append(
     md.make('p', '', '$brand{long}'),
-    md.make('p', '', 'Copyright ' + new Date().getFullYear() +
+    md.make('p', '', T('Copyright') + ' ' + new Date().getFullYear() +
         ' The Chromium Authors. All rights reserved.'));
 var made = legal.appendChild(md.make('p', '', '$brand{short} is made possible by the '));
 function part(text, url, after) {
@@ -60,5 +60,5 @@ function part(text, url, after) {
   a.target = '_blank';
   made.append(after);
 }
-part('Chromium', 'https://www.chromium.org/', ' open source project and other ');
+part(T('Chromium'), 'https://www.chromium.org/', ' open source project and other ');
 part('open source software', 'chrome://credits/', '.');

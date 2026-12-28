@@ -10,6 +10,7 @@
 #include "components/version_info/version_info.h"
 #include "ui/base/resource/resource_bundle.h"
 #include "ui/classic/classic_era.h"
+#include "ui/classic/translations.h"
 
 namespace classic {
 
@@ -52,10 +53,10 @@ std::string ErrorPage(std::string_view name) {
     start = lower.starts_with("<!doctype") ? lower.find('>') + 1 : 0;
   }
   html.insert(
-      start, base::StrCat({"<script>",
-                           resources.LoadDataResourceString(
-                               IDR_CLASSIC_ERROR_PAGE_JS),
-                           "</script>"}));
+      start,
+      base::StrCat({"<script>", TranslationsScript(),
+                    resources.LoadDataResourceString(IDR_CLASSIC_ERROR_PAGE_JS),
+                    "</script>"}));
   return html;
 }
 

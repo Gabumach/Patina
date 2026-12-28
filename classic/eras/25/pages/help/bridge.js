@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', function() {
   navigator.userAgentData.getHighEntropyValues(['uaFullVersion'])
       .then(function(values) {
         document.querySelector('[i18n-content=browserVersion]').textContent =
-            'Version ' + values.uaFullVersion;
+            T('Version') + ' ' + values.uaFullVersion;
       });
   var copyright = document.querySelector('[i18n-content=productCopyright]');
   copyright.textContent = loadTimeData.getStringF(

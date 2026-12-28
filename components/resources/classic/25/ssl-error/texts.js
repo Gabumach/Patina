@@ -91,3 +91,4 @@ const TEXTS = {
   SSL_ERROR_PAGE_TITLE:
       "Security Error",
 };
+T.all(TEXTS);

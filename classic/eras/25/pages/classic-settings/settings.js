@@ -76,8 +76,8 @@ function show(control) {
       control.setAttribute(
           'controlled-by', by == 'EXTENSION' ? 'extension' : 'policy');
       control.title = by == 'EXTENSION' ?
-          'This setting is controlled by an extension.' :
-          'This setting is enforced by your administrator.';
+          T('This setting is controlled by an extension.') :
+          T('This setting is enforced by your administrator.');
       control.appendChild(document.createElement('div'));
     }
     return;
@@ -171,7 +171,7 @@ function addPageRow(url) {
   var field = document.createElement('input');
   field.type = 'text';
   field.value = url;
-  field.placeholder = 'Add a new page';
+  field.placeholder = T('Add a new page');
   field.addEventListener('input', function() {
     // There's always an empty one at the end.
     if (row == row.parentNode.lastElementChild && field.value)
@@ -278,7 +278,7 @@ function initDefaultBrowser() {
     $('set-as-default-browser').hidden =
         state.isDefault || !state.canBeDefault || state.isDisabledByPolicy;
     $('default-browser-state').textContent =
-        state.isDefault ? 'The default browser is currently $brand{long}.' :
+        state.isDefault ? T('The default browser is currently $brand{long}.') :
         state.canBeDefault && !state.isUnknownError ?
                           '$brand{long} is not currently your default browser.' :
                           '$brand{long} cannot determine or set the default browser.';
@@ -347,7 +347,7 @@ function toggleAdvanced(isOpen) {
     area.hidden = !isOpen;
   }, 200);
   $('advanced-settings-expander').textContent =
-      isOpen ? 'Hide advanced settings...' : 'Show advanced settings...';
+      isOpen ? T('Hide advanced settings...') : T('Show advanced settings...');
 }
 
 // The field at the top: only the sections that have the words, and those are

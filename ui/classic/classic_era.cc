@@ -28,6 +28,7 @@
 #include "ui/classic/era_files.h"
 #include "ui/classic/look.h"
 #include "ui/classic/one_file_page.h"
+#include "ui/classic/translations.h"
 
 namespace classic {
 
@@ -303,6 +304,8 @@ std::unique_ptr<EraData> LoadEra() {
     }
   }
 
+  LoadTranslations(FilesFolder(), era);
+
   // Pages. What an era doesn't have comes from the one below, and in the end
   // from Chrome 5. A folder without an index.html means: Chromium's own page.
   std::vector<base::FilePath> page_folders = era.folders;
@@ -378,6 +381,14 @@ const EraData& CurrentEra() {
 
 base::FilePath ErasFolder() {
   return FilesFolder().AppendASCII("eras");
+}
+
+base::FilePath TranslationsFolder() {
+  return FilesFolder().AppendASCII("translations");
+}
+
+const EraData* CurrentEraIfAny() {
+  return g_era;
 }
 
 WindowFrame GetWindowFrame() {

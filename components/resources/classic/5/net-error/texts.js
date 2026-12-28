@@ -63,3 +63,4 @@ const TEXTS = {
   TITLE_NOT_FOUND:
       "$1 is not found",
 };
+T.all(TEXTS);

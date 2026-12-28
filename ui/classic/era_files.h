@@ -78,6 +78,12 @@ struct COMPONENT_EXPORT(UI_CLASSIC) EraData {
   std::map<int, std::string> picture_files;
   // Filled in by UseEra(), see PictureCacheKey().
   std::map<int, int> picture_file_keys;
+  // See translations.h. The texts of the browser by name, as they're in the
+  // file, and by number. The second list comes from LoadEraWithPictures().
+  std::map<std::string, std::u16string> named_texts;
+  std::map<int, std::u16string> texts;
+  // The texts of the old pages: English -> the browser's language.
+  std::map<std::string, std::string> page_texts;
   // Mistakes in the files.
   std::vector<std::string> problems;
 };
@@ -109,6 +115,12 @@ COMPONENT_EXPORT(UI_CLASSIC) const EraData& CurrentEra();
 
 // The folder with all eras, to watch for changes.
 COMPONENT_EXPORT(UI_CLASSIC) base::FilePath ErasFolder();
+
+// classic/translations, see translations.h.
+COMPONENT_EXPORT(UI_CLASSIC) base::FilePath TranslationsFolder();
+
+// Null in other processes, and before the first UseEra().
+const EraData* CurrentEraIfAny();
 
 }  // namespace classic
 

@@ -1,5 +1,5 @@
 // The words on this page.
-var templateData = {
+var templateData = T.all({
   "title": "Downloads",
   "searchbutton": "Search downloads",
   "no_results": "Search downloads",
@@ -19,4 +19,4 @@ var templateData = {
   "fontfamily": "Arial",
   "fontsize": "84%",
   "textdirection": "ltr"
-};
+});

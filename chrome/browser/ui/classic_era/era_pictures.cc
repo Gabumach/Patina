@@ -8,6 +8,7 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -15,6 +16,7 @@
 #include "base/files/file_enumerator.h"
 #include "base/files/file_path.h"
 #include "base/files/file_util.h"
+#include "base/logging.h"
 #include "base/no_destructor.h"
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
@@ -167,6 +169,28 @@ void SetTexts() {
   // A folder in the Start menu. A real Chrome can have one of its own there.
   static constexpr int kNever[] = {IDS_APP_SHORTCUTS_SUBDIR_NAME};
   SetBrandTexts(*long_name, kNever);
+}
+
+// "IDS_NEW_TAB_TITLE" -> its number. The list is sorted by name.
+struct TextId {
+  std::string_view name;
+  int id;
+};
+constexpr TextId kTextIds[] = {
+#include "chrome/browser/ui/classic_era/text_ids.inc"
+};
+
+void FindTexts(EraData& era) {
+  for (const auto& [name, text] : era.named_texts) {
+    const auto it = std::ranges::lower_bound(kTextIds, std::string_view(name),
+                                             {}, &TextId::name);
+    if (it != std::end(kTextIds) && it->name == name) {
+      era.texts[it->id] = text;
+    } else {
+      // Not a problem to stop for: Chromium renames and removes texts.
+      LOG(ERROR) << "Classic: there's no text " << name;
+    }
+  }
 }
 
 void AddBuiltInPictures(EraData& era) {
@@ -448,6 +472,7 @@ std::unique_ptr<EraData> LoadEraWithPictures() {
   AddLogos(*era);
   AddBuiltInPictures(*era);
   LoadPictureFiles(*era);
+  FindTexts(*era);
   return era;
 }
 

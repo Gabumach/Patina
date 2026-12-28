@@ -24,8 +24,13 @@ component("classic") {
     "look.h",
     "one_file_page.cc",
     "one_file_page.h",
+    "translations.cc",
+    "translations.h",
   ]
   defines = [ "IS_UI_CLASSIC_IMPL" ]
   public_deps = [ "//base" ]
-  deps = [ ":era_numbers_table" ]
+  deps = [
+    ":era_numbers_table",
+    "//base:i18n",
+  ]
 }

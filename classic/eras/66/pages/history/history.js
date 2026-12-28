@@ -11,20 +11,20 @@ var loading = false;
 var selected = new Set();
 
 var bar = md.toolbar({
-  title: 'History',
-  search: 'Search history',
+  title: T('History'),
+  search: T('Search history'),
   onsearch: function(text) {
     term = text;
     query();
   },
   menu: function() {
-    md.drawer('History', [
-      {text: 'Chromium history', selected: true, action: function() {}},
-      {text: 'Tabs from other devices', action: function() {
+    md.drawer(T('History'), [
+      {text: T('Chromium history'), selected: true, action: function() {}},
+      {text: T('Tabs from other devices'), action: function() {
         location.href = 'chrome://history/syncedTabs';
       }},
       null,
-      {text: 'Clear browsing data', icon: 'open', action: function() {
+      {text: T('Clear browsing data'), icon: 'open', action: function() {
         handler.openClearBrowsingDataDialog();
       }},
     ]);
@@ -106,7 +106,7 @@ function row(entry) {
           entry.dateTimeOfDay.replace('\u202f', ' ')),
       title, md.make('span', 'site', entry.domain));
   if (entry.starred) {
-    var star = md.iconButton('star', 'Remove bookmark', function() {
+    var star = md.iconButton('star', T('Remove bookmark'), function() {
       handler.removeBookmark(entry.url);
       entry.starred = false;
       star.remove();
@@ -115,13 +115,13 @@ function row(entry) {
     visit.appendChild(star);
   }
   visit.appendChild(md.make('span', 'space'));
-  var more = md.iconButton('more', 'Actions', function() {
+  var more = md.iconButton('more', T('Actions'), function() {
     md.menu(more, [
-      ['More from this site', function() {
+      [T('More from this site'), function() {
         md.searchField.value = term = entry.domain;
         query();
       }],
-      ['Remove from history', function() { remove([entry]); }],
+      [T('Remove from history'), function() { remove([entry]); }],
     ]);
   });
   visit.appendChild(more);
@@ -131,8 +131,8 @@ function row(entry) {
 function show() {
   days.textContent = '';
   if (!results.length) {
-    days.appendChild(md.make('div', 'empty', term ? 'No search results found' :
-        'Your browsing history appears here'));
+    days.appendChild(md.make('div', 'empty', term ? T('No search results found') :
+        T('Your browsing history appears here')));
   }
   var card, day, last;
   results.forEach(function(entry) {
@@ -142,8 +142,10 @@ function show() {
       last = null;
       card = days.appendChild(md.make('div', 'card'));
       card.appendChild(md.make('h2', '', term ?
-          'Found ' + results.length + (finished ? '' : '+') + ' search result' +
-              (results.length == 1 ? '' : 's') + ' for \'' + term + '\'' :
+          T('Found $1 $2 for \'$3\'')
+              .replace('$1', results.length + (finished ? '' : '+'))
+              .replace('$2', results.length == 1 ? T('search result') : T('search results'))
+              .replace('$3', function() { return term; }) :
           its));
     }
     // More than 20 minutes between two visits.
@@ -165,19 +167,19 @@ function showSelection() {
   var box = md.make('div');
   box.id = 'selection';
   box.append(
-      md.iconButton('close', 'Cancel', function() {
+      md.iconButton('close', T('Cancel'), function() {
         selected.clear();
         show();
       }),
       md.make('span', '', selected.size + ' selected'),
-      md.button('Cancel', function() {
+      md.button(T('Cancel'), function() {
         selected.clear();
         show();
       }),
-      md.button('Delete', function() {
-        md.dialog('Remove selected items', [md.make('div', '',
-            'Are you sure you want to delete these pages from your history?')],
-            [['Cancel'], ['Remove', function() {
+      md.button(T('Delete'), function() {
+        md.dialog(T('Remove selected items'), [md.make('div', '',
+            T('Are you sure you want to delete these pages from your history?'))],
+            [[T('Cancel')], [T('Remove'), function() {
               remove(Array.from(selected));
             }, 'main']]);
       }));

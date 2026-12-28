@@ -58,26 +58,26 @@ svg.icon { display: block; fill: currentColor; flex: none; height: 20px;
   color: white;
   display: flex;
   height: 56px;
-  left: 0;
+  inset-inline-start: 0;
   position: fixed;
-  right: 0;
+  inset-inline-end: 0;
   top: 0;
   z-index: 2;
 }
 #toolbar .left { align-items: center; display: flex; flex: 1 1 0;
-  padding-left: 18px; }
-#toolbar h1 { font-size: 16px; font-weight: 400; margin: 0 12px 0 6px;
+  padding-inline-start: 18px; }
+#toolbar h1 { font-size: 16px; font-weight: 400; margin-block: 0; margin-inline: 6px 12px;
   white-space: nowrap; }
 #toolbar .right { align-items: center; display: flex; flex: 1 1 0;
-  justify-content: flex-end; min-width: 0; padding-right: 15px;
+  justify-content: flex-end; min-width: 0; padding-inline-end: 15px;
   white-space: nowrap; }
 #toolbar .icon-button { color: white; }
 #search { align-items: center; background: rgba(0, 0, 0, .22);
   border-radius: 2px; display: flex; flex: 0 1 680px; height: 40px;
-  padding-left: 12px; }
+  padding-inline-start: 12px; }
 #search .icon { opacity: .7; }
 #search input { background: none; border: 0; color: white; flex: 1;
-  font: inherit; height: 100%; margin-left: 10px; min-width: 0; outline: 0;
+  font: inherit; height: 100%; margin-inline-start: 10px; min-width: 0; outline: 0;
   padding: 0 6px; }
 #search input::placeholder { color: rgba(255, 255, 255, .7); }
 #search input::-webkit-search-cancel-button { display: none; }
@@ -125,7 +125,7 @@ svg.icon { display: block; fill: currentColor; flex: none; height: 20px;
   position: relative; width: 16px; }
 .box:checked { background: var(--blue); border-color: var(--blue); }
 .box:checked::after { border: solid white; border-width: 0 2px 2px 0;
-  content: ''; height: 9px; left: 3.5px; position: absolute; top: 0;
+  content: ''; height: 9px; inset-inline-start: 3.5px; position: absolute; top: 0;
   transform: rotate(45deg); width: 5px; }
 .radio { appearance: none; border: 2px solid #5a5a5a; border-radius: 50%;
   cursor: pointer; flex: none; height: 16px; margin: 0; outline: 0;
@@ -135,13 +135,13 @@ svg.icon { display: block; fill: currentColor; flex: none; height: 20px;
   cursor: pointer; flex: none; height: 16px; margin: 0; outline: 0;
   position: relative; width: 34px; }
 .switch::before { background: #000; border-radius: 6px; content: '';
-  height: 12px; left: 3px; opacity: .4; position: absolute; top: 2px;
+  height: 12px; inset-inline-start: 3px; opacity: .4; position: absolute; top: 2px;
   transition: background 80ms; width: 28px; }
 .switch::after { background: #f1f1f1; border-radius: 50%;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, .4); content: ''; height: 16px; left: 0;
-  position: absolute; top: 0; transition: left 80ms; width: 16px; }
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .4); content: ''; height: 16px; inset-inline-start: 0;
+  position: absolute; top: 0; transition: inset-inline-start 80ms; width: 16px; }
 .switch:checked::before { background: var(--blue); opacity: .5; }
-.switch:checked::after { background: var(--blue); left: 18px; }
+.switch:checked::after { background: var(--blue); inset-inline-start: 18px; }
 #toolbar .switch:checked::before { background: white; }
 #toolbar .switch::after { background: white; }
 .box:focus-visible, .radio:focus-visible, .switch:focus-visible {
@@ -156,7 +156,7 @@ svg.icon { display: block; fill: currentColor; flex: none; height: 20px;
   box-shadow: 0 1px var(--blue); }
 select.field { appearance: none; background: no-repeat right 4px center / 10px
   url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 5"><path fill="%23757575" d="M0 0l5 5 5-5z"/></svg>');
-  padding-right: 24px; }
+  padding-inline-end: 24px; }
 select.field option { background: white; color: var(--text); }
 
 /* Menus, the drawer on the left, dialogs, messages at the bottom. */
@@ -167,22 +167,22 @@ select.field option { background: white; color: var(--text); }
   min-width: 128px; outline: 0; padding: 8px 0; position: fixed; z-index: 4; }
 .menu button { background: none; border: 0; color: var(--text);
   display: block; font: inherit; outline: 0; padding: 6px 24px;
-  text-align: left; white-space: nowrap; width: 100%; }
+  text-align: start; white-space: nowrap; width: 100%; }
 .menu button:disabled { color: #a8a8a8; }
 .menu button:not(:disabled):hover, .menu button:focus { background: #eaeaea; }
 .menu hr { border: 0; border-top: var(--line); margin: 8px 0; }
-#drawer { background: white; bottom: 0; box-shadow: var(--shadow); left: 0;
+#drawer { background: white; bottom: 0; box-shadow: var(--shadow); inset-inline-start: 0;
   overflow: auto; position: fixed; top: 0; width: 256px; z-index: 4; }
 #drawer h2 { border-bottom: var(--line); font-size: 16px; font-weight: 400;
   height: 56px; margin: 0; padding: 18px 24px; }
 #drawer a, #drawer button { align-items: center; background: none; border: 0;
   color: #5a5a5a; cursor: pointer; display: flex; font: inherit;
-  font-weight: 500; outline: 0; padding: 10px 24px; text-align: left;
+  font-weight: 500; outline: 0; padding: 10px 24px; text-align: start;
   width: 100%; }
 #drawer a:hover, #drawer button:hover, #drawer :focus-visible {
   background: #f1f1f1; }
 #drawer .selected { color: var(--dark-blue); }
-#drawer .icon { margin-right: 24px; }
+#drawer .icon { margin-inline-end: 24px; }
 #drawer hr { border: 0; border-top: var(--line); margin: 8px 0; }
 .dialog { background: white; border-radius: 2px;
   box-shadow: 0 16px 24px 2px rgba(0, 0, 0, .14),
@@ -199,9 +199,9 @@ select.field option { background: white; color: var(--text); }
 .dialog label .field { display: block; width: 100%; }
 #message { align-items: center; background: #323232; border-radius: 2px;
   bottom: 24px; box-shadow: var(--shadow); color: white; display: flex;
-  left: 24px; min-height: 48px; padding: 6px 24px; position: fixed;
+  inset-inline-start: 24px; min-height: 48px; padding: 6px 24px; position: fixed;
   z-index: 5; }
-#message .button { color: #8ab4f8; margin: 0 -16px 0 24px; }
+#message .button { color: #8ab4f8; margin-block: 0; margin-inline: 24px -16px; }
 
 /* A thin bar for "loading". */
 .progress { background: #dfdedf; height: 4px; overflow: hidden; }
@@ -212,3 +212,6 @@ select.field option { background: white; color: var(--text); }
   from { transform: translateX(-100%); }
   to { transform: translateX(250%); }
 }
+
+/* Arabic, Farsi, Hebrew, Urdu. */
+[dir=rtl] select.field { background-position: left 4px center; }

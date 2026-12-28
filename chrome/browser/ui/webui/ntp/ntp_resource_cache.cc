@@ -49,6 +49,7 @@
 #include "ui/base/webui/jstemplate_builder.h"
 #include "ui/base/webui/web_ui_util.h"
 #include "ui/classic/classic_era.h"
+#include "ui/classic/translations.h"
 #include "ui/color/color_provider.h"
 #include "ui/gfx/color_utils.h"
 #include "ui/native_theme/native_theme.h"
@@ -305,8 +306,11 @@ void NTPResourceCache::CreateNewTabIncognitoHTML(
           classic::PictureForEra(IDR_CLASSIC_INCOGNITO_TAB_HTML));
   CHECK(incognito_tab_html);
   ui::TemplateReplacementsFromDictionaryValue(localized_strings, &replacements);
-  new_tab_incognito_html_ = base::MakeRefCounted<base::RefCountedString>(
-      ReplaceTemplateExpressions(incognito_tab_html, replacements));
+  new_tab_incognito_html_ =
+      base::MakeRefCounted<base::RefCountedString>(ReplaceTemplateExpressions(
+          base::MakeRefCounted<base::RefCountedString>(classic::TranslateHtml(
+              base::as_string_view(*incognito_tab_html))),
+          replacements));
 }
 
 void NTPResourceCache::CreateNewTabIsolatedHTML(

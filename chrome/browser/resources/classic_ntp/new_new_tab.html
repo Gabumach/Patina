@@ -33,19 +33,11 @@
         return;
       case 'getTips':
         // Chrome 5 got its tips from a Google server that is long gone. These
-        // are stand-ins; each new tab shows the next one.
-        var all = [
-          'Tip: Type a search into the address bar and press Enter to search the web.',
-          'Tip: Drag a tab out of the window to open it in a new window.',
-          'Tip: Press <b>Ctrl+Shift+T</b> to reopen the last tab you closed.',
-          'Tip: Press <b>Ctrl+Shift+N</b> to open an incognito window.',
-          'Tip: Drag a link onto the tab strip to open it in a new tab.',
-          'Tip: Press <b>Ctrl+L</b> to jump to the address bar.',
-          'Tip: Press <b>Ctrl+D</b> to bookmark the current page.'
-        ];
-        var i = Number(localStorage.getItem('tip') || 0) % all.length;
+        // are stand-ins; each new tab shows the next one. They're in
+        // classic_ntp_ui.cc with the other texts.
+        var i = Number(localStorage.getItem('tip') || 0) % 7;
         localStorage.setItem('tip', String(i + 1));
-        window.tips([{tip_html_text: all[i]}]);
+        window.tips([{tip_html_text: localStrings.getString('tip' + i)}]);
         return;
     }
     realSend.call(chrome, name, args || []);

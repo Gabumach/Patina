@@ -42,7 +42,7 @@ function site(data) {
   };
   image.src = 'chrome://thumb/' + data.url;
   var remove = tile.appendChild(document.createElement('button'));
-  remove.title = 'Don\'t show on this page';
+  remove.title = T('Don\'t show on this page');
   remove.onclick = function(e) {
     e.preventDefault();
     removed = data.url;

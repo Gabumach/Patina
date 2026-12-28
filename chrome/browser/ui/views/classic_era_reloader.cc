@@ -263,7 +263,13 @@ class EraReloader {
                  ErasFolder(),
                  base::BindPostTaskToCurrentDefault(
                      base::BindRepeating(&EraReloader::OnFilesChanged,
-                                         base::Unretained(this)))) {
+                                         base::Unretained(this)))),
+        translations_watcher_(
+            background_,
+            TranslationsFolder(),
+            base::BindPostTaskToCurrentDefault(
+                base::BindRepeating(&EraReloader::OnFilesChanged,
+                                    base::Unretained(this)))) {
     // chrome://flags.
     SetLookChangedCallback(base::BindRepeating(&EraReloader::OnFilesChanged,
                                                base::Unretained(this)));
@@ -310,7 +316,7 @@ class EraReloader {
     const bool look_changed =
         brand_changed || frame_changed || old.avatar != era->avatar ||
         old.menus != era->menus || old.zoom != era->zoom ||
-        old.numbers != era->numbers ||
+        old.numbers != era->numbers || old.texts != era->texts ||
         old.picture_files != era->picture_files ||
         old.pictures != era->pictures;
     std::set<std::string> pages =
@@ -326,7 +332,7 @@ class EraReloader {
       pages.insert(chrome::kChromeUINewTabHost);
     }
 
-    if (brand_changed) {
+    if (brand_changed || old.page_texts != era->page_texts) {
       error_pages_changed = true;
       pages.insert(chrome::kChromeUINewTabHost);
       for (const auto& [host, folder] : era->pages) {
@@ -374,6 +380,7 @@ class EraReloader {
   bool second_chance_used_ = false;
   std::vector<std::string> shown_problems_;
   base::SequenceBound<FolderWatcher> watcher_;
+  base::SequenceBound<FolderWatcher> translations_watcher_;
 };
 
 }  // namespace

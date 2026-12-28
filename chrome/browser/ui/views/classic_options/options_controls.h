@@ -111,11 +111,18 @@ class FixedPage : public views::View {
   // The line between two groups.
   void AddLine(int y) { lines_.push_back(y); }
 
+  // How much wider than in English the page has to be for its texts.
+  int GetExtraWidth() const;
+
   // views::View:
   void Layout(PassKey) override;
   void OnPaint(gfx::Canvas* canvas) override;
 
  private:
+  // Where everything goes if the page is `extra` wider than in English.
+  std::vector<gfx::Rect> GetAllBounds(int extra) const;
+  void MakeRoomForLongTexts(std::vector<gfx::Rect>& all) const;
+
   struct Place {
     raw_ptr<views::View> view;
     gfx::Rect bounds;

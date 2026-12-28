@@ -3,10 +3,10 @@
 // found in the LICENSE file.
 
 var DANGER = {
-  file: 'This type of file can harm your computer.',
-  url: 'This file is dangerous, so $brand{short} has blocked it.',
-  host: 'This file is dangerous, so $brand{short} has blocked it.',
-  uncommon: 'This file is not commonly downloaded and may be dangerous.',
+  file: T('This type of file can harm your computer.'),
+  url: T('This file is dangerous, so $brand{short} has blocked it.'),
+  host: T('This file is dangerous, so $brand{short} has blocked it.'),
+  uncommon: T('This file is not commonly downloaded and may be dangerous.'),
 };
 var term = '';
 var lastSeen = {};  // {id: {time, bytes, speed}}
@@ -20,17 +20,17 @@ function clearAll() {
   });
 }
 
-var more = md.iconButton('more', 'More actions', function() {
+var more = md.iconButton('more', T('More actions'), function() {
   md.menu(more, [
-    ['Clear all', clearAll],
-    ['Open downloads folder', function() {
+    [T('Clear all'), clearAll],
+    [T('Open downloads folder'), function() {
       chrome.downloads.showDefaultFolder();
     }],
   ]);
 });
 md.toolbar({
-  title: 'Downloads',
-  search: 'Search downloads',
+  title: T('Downloads'),
+  search: T('Search downloads'),
   onsearch: function(text) {
     term = text;
     refresh();
@@ -126,8 +126,8 @@ function row(item) {
   }
   if (gone) {
     details.appendChild(md.make('span', 'tag',
-        item.state == 'complete' ? 'Removed' :
-        item.error == 'USER_CANCELED' ? 'Canceled' : 'Failed'));
+        item.state == 'complete' ? T('Removed') :
+        item.error == 'USER_CANCELED' ? T('Canceled') : T('Failed')));
   }
   var link = details.appendChild(md.make('a', 'url', url));
   link.href = url;
@@ -139,15 +139,15 @@ function row(item) {
   }
   if (dangerous) {
     details.appendChild(md.make('div', 'about',
-        DANGER[item.danger] || 'This file may be dangerous.'));
-    control('Discard', function() {
+        DANGER[item.danger] || T('This file may be dangerous.')));
+    control(T('Discard'), function() {
       chrome.downloads.cancel(item.id, function() {
         md.quiet();
         chrome.downloads.erase({id: item.id}, md.quiet);
       });
     });
     // Today's Chrome asks once more.
-    control('Keep', function() {
+    control(T('Keep'), function() {
       chrome.downloads.acceptDanger(item.id, md.quiet);
     });
   } else if (going) {
@@ -157,31 +157,31 @@ function row(item) {
     var done = bar.appendChild(md.make('div'));
     if (item.totalBytes > 0)
       done.style.width = item.bytesReceived * 100 / item.totalBytes + '%';
-    control(item.paused ? 'Resume' : 'Pause', function() {
+    control(item.paused ? T('Resume') : T('Pause'), function() {
       chrome.downloads[item.paused ? 'resume' : 'pause'](item.id, md.quiet);
     }, 'blue');
-    control('Cancel', function() {
+    control(T('Cancel'), function() {
       chrome.downloads.cancel(item.id, md.quiet);
     });
   } else if (item.state == 'interrupted') {
     if (item.canResume) {
-      control('Resume', function() {
+      control(T('Resume'), function() {
         chrome.downloads.resume(item.id, md.quiet);
       }, 'blue');
     } else if (/^https?:/.test(url)) {
-      control('Retry', function() {
+      control(T('Retry'), function() {
         chrome.downloads.download({url: url}, md.quiet);
       }, 'blue');
     }
   } else if (!gone) {
-    control('Show in folder', function() {
+    control(T('Show in folder'), function() {
       chrome.downloads.show(item.id);
     }, 'blue');
   }
   if (controls.firstChild)
     details.appendChild(controls);
   if (!going) {
-    box.appendChild(md.iconButton('close', 'Remove from list', function() {
+    box.appendChild(md.iconButton('close', T('Remove from list'), function() {
       chrome.downloads.erase({id: item.id}, md.quiet);
     }));
   }
@@ -192,9 +192,9 @@ function dayOf(item) {
   var date = new Date(item.startTime);
   var day = new Date();
   if (date.toDateString() == day.toDateString())
-    return 'Today';
+    return T('Today');
   day.setDate(day.getDate() - 1);
-  return date.toDateString() == day.toDateString() ? 'Yesterday' :
+  return date.toDateString() == day.toDateString() ? T('Yesterday') :
       date.toLocaleDateString(
           'en-US', {month: 'short', day: 'numeric', year: 'numeric'});
 }
@@ -225,8 +225,8 @@ function refresh() {
       parts.push(rows[item.id].element);
     });
     if (!items.length) {
-      parts.push(md.make('div', 'empty', term ? 'No search results found' :
-          'Files you download appear here'));
+      parts.push(md.make('div', 'empty', term ? T('No search results found') :
+          T('Files you download appear here')));
     }
     var holdsMouse = list.querySelector('.button:active');
     if (!holdsMouse)

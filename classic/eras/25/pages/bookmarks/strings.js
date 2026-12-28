@@ -1,5 +1,5 @@
 // The words on this page.
-classic.strings = {
+classic.strings = T.all({
   "title": "Bookmark Manager",
   "search_button": "Search bookmarks",
   "show_in_folder": "Show in folder",
@@ -37,4 +37,4 @@ classic.strings = {
   "fontfamily": "'Segoe UI', Tahoma, sans-serif",
   "fontsize": "75%",
   "textdirection": "ltr"
-};
+});

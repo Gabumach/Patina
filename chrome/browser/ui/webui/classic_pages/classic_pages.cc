@@ -43,6 +43,7 @@
 #include "services/network/public/mojom/content_security_policy.mojom.h"
 #include "ui/classic/brand.h"
 #include "ui/classic/era_files.h"
+#include "ui/classic/translations.h"
 #include "url/gurl.h"
 
 #if BUILDFLAG(ENABLE_PRINT_PREVIEW)
@@ -64,6 +65,11 @@ scoped_refptr<base::RefCountedMemory> ReadPageFile(const base::FilePath& folder,
       path.rfind('/') == std::string::npos ? 0 : path.rfind('/') + 1;
   if (path.find('.', name) == std::string::npos) {
     path = "index.html";
+  }
+
+  // Not a file, see ui/classic/translations.h.
+  if (path == "shared/translations.js") {
+    return base::MakeRefCounted<base::RefCountedString>(TranslationsScript());
   }
 
   // What several pages of an era use: classic/eras/<era>/shared/, next to

@@ -1,5 +1,5 @@
 // The words on this page.
-var templateData = {
+var templateData = T.all({
   "title": "Extensions",
   "devModeLink": "Developer mode",
   "devModePrefix": "Developer mode:",
@@ -31,4 +31,4 @@ var templateData = {
   "fontfamily": "Arial",
   "fontsize": "84%",
   "textdirection": "ltr"
-};
+});

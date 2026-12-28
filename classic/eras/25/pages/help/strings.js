@@ -1,5 +1,5 @@
 // The words on this page.
-loadTimeData.data = {
+loadTimeData.data = T.all({
   "helpTitle": "Help",
   "aboutTitle": "About",
   "aboutProductTitle": "$brand{long}",
@@ -13,4 +13,4 @@ loadTimeData.data = {
   "fontfamily": "'Segoe UI', Tahoma, sans-serif",
   "fontsize": "75%",
   "textdirection": "ltr"
-};
+});

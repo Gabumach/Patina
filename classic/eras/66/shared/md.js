@@ -135,7 +135,8 @@ var md = (function() {
     var rect = at.getBoundingClientRect ? at.getBoundingClientRect() :
         {left: at.clientX, right: at.clientX + box.offsetWidth, top: at.clientY};
     box.style.left = Math.max(0, Math.min(
-        rect.right - box.offsetWidth, innerWidth - box.offsetWidth)) + 'px';
+        document.dir == 'rtl' ? rect.left : rect.right - box.offsetWidth,
+        innerWidth - box.offsetWidth)) + 'px';
     box.style.top =
         Math.max(0, Math.min(rect.top, innerHeight - box.offsetHeight)) + 'px';
     box.onkeydown = function(e) {

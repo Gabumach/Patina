@@ -6,28 +6,28 @@
 #tree { flex: none; overflow: auto; padding: 16px 0; width: 256px; }
 .folder { align-items: center; border-radius: 0 2px 2px 0; color: #5a5a5a;
   cursor: pointer; display: flex; font-weight: 500; height: 40px;
-  outline: 0; padding-right: 8px; white-space: nowrap; }
+  outline: 0; padding-inline-end: 8px; white-space: nowrap; }
 .folder:hover, .folder:focus-visible { background: rgba(0, 0, 0, .05); }
 .folder.selected { color: var(--dark-blue); }
-.folder .arrow { height: 20px; margin: 0 4px 0 8px; width: 20px; }
+.folder .arrow { height: 20px; margin-block: 0; margin-inline: 8px 4px; width: 20px; }
 .folder .arrow .icon { transform: rotate(0); transition: transform 150ms; }
 .folder.open .arrow .icon { transform: rotate(90deg); }
-.folder .arrow + .icon { margin-right: 12px; }
+.folder .arrow + .icon { margin-inline-end: 12px; }
 .folder span { overflow: hidden; text-overflow: ellipsis; }
-#list { flex: 1; margin: 0; overflow: auto; padding: 24px 24px 40px 0; }
+#list { flex: 1; margin: 0; overflow: auto; padding-block: 24px 40px; padding-inline: 0 24px; }
 #list .card { margin: 0 auto; max-width: 960px; padding: 8px 0; }
 .item { align-items: center; cursor: default; display: flex; height: 40px;
-  outline: 0; padding: 0 12px 0 24px; }
+  outline: 0; padding-block: 0; padding-inline: 24px 12px; }
 .item:hover { background: rgba(0, 0, 0, .03); }
 .item.selected { background: #e1ebfe; }
 .item:focus-visible { box-shadow: inset 0 0 0 1px var(--blue); }
 .item .icon { color: #757575; }
-.item > .icon, .item .picture { height: 20px; margin-right: 24px;
+.item > .icon, .item .picture { height: 20px; margin-inline-end: 24px;
   width: 20px; }
 .item .picture { background: no-repeat center / 16px; flex: none; }
 .item .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .item .url { color: var(--gray-text); display: none; flex: 1;
-  margin: 0 24px; overflow: hidden; text-align: right;
+  margin: 0 24px; overflow: hidden; text-align: end;
   text-overflow: ellipsis; white-space: nowrap; }
 .item:hover .url, .item.selected .url { display: block; }
 .item .space { flex: 1; }

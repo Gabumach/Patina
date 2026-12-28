@@ -14,17 +14,17 @@
   margin: 0 24px; width: 32px; }
 .item > .icon { color: #c53929; }
 .gone > img { filter: grayscale(1); opacity: .5; }
-.details { border-left: 1px solid #d8d8d8; flex: 1; min-width: 0;
-  padding: 16px 40px 12px 24px; }
+.details { border-inline-start: 1px solid #d8d8d8; flex: 1; min-width: 0;
+  padding-block: 16px 12px; padding-inline: 24px 40px; }
 .name { color: var(--dark-blue); cursor: pointer; font-weight: 500;
   word-break: break-all; }
 .gone .name { color: rgba(27, 27, 27, .6); cursor: default;
   text-decoration: line-through; }
-.tag { color: #5a5a5a; font-weight: 500; margin-left: 12px; }
+.tag { color: #5a5a5a; font-weight: 500; margin-inline-start: 12px; }
 .url { color: var(--gray-text); display: block; margin-top: 6px;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .about { color: #616161; margin-top: 16px; }
 .dangerous .about { color: #c53929; }
 .progress { margin-top: 16px; }
-.controls { margin: 8px 0 0 -8px; }
-.item > .icon-button { position: absolute; right: 4px; top: 4px; }
+.controls { margin-block: 8px 0; margin-inline: -8px 0; }
+.item > .icon-button { position: absolute; inset-inline-end: 4px; top: 4px; }

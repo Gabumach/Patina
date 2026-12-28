@@ -10,9 +10,9 @@
   min-height: 48px; padding: 0 20px; }
 .row:first-child { border-top: 0; }
 .row.name { font-size: 16px; min-height: 64px; }
-.row img { height: 32px; margin-right: 16px; width: 32px; }
+.row img { height: 32px; margin-inline-end: 16px; width: 32px; }
 button.row { background: none; border-width: 1px 0 0; color: inherit;
-  cursor: pointer; font: inherit; text-align: left; width: 100%; }
+  cursor: pointer; font: inherit; text-align: start; width: 100%; }
 button.row:hover, button.row:focus-visible { background: rgba(0, 0, 0, .04);
   outline: 0; }
 button.row span { flex: 1; }

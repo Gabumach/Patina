@@ -12,6 +12,7 @@
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "ui/classic/look.h"
+#include "ui/classic/translations.h"
 
 namespace classic {
 
@@ -119,6 +120,9 @@ void SetBrandTexts(base::span<const int> long_name,
 }
 
 std::u16string PutBrandInText(int resource_id, std::u16string text) {
+  if (const std::u16string* const translation = TextForEra(resource_id)) {
+    text = *translation;
+  }
   if (text.find(u"Chrom") == std::u16string::npos) {
     return text;
   }

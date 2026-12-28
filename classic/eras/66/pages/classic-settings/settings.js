@@ -146,8 +146,8 @@ function radio(title, pref, value) {
 }
 
 function offerRestart() {
-  md.message('This change needs a restart. Your tabs will open again.',
-      'Relaunch', function() { location.href = 'chrome://restart/'; });
+  md.message(T('This change needs a restart. Your tabs will open again.'),
+      T('Relaunch'), function() { location.href = 'chrome://restart/'; });
 }
 
 // ---- The rows that are special
@@ -165,29 +165,29 @@ function toUrl(text) {
 }
 
 function person() {
-  var line = row('Person 1');
+  var line = row(T('Person 1'));
   line.classList.add('person');
   line.prepend(md.icon('person'));
   var name = line.querySelector('.text');
   function show(info) { name.textContent = info.name; }
   listeners['profile-info-changed'] = show;
   ask('getProfileInfo').then(show);
-  line.appendChild(md.button('Sign in to $brand{short}', function() {
+  line.appendChild(md.button(T('Sign in to $brand{short}'), function() {
     location.href = 'chrome://settings/people';
   }, 'blue'));
   return line;
 }
 
 function themes() {
-  var line = link('Themes',
+  var line = link(T('Themes'),
       'https://chromewebstore.google.com/category/themes',
-      'Open Chrome Web Store');
+      T('Open Chrome Web Store'));
   return line;
 }
 
 function resetTheme() {
-  var line = row('Reset to default theme');
-  line.appendChild(md.button('Reset', function() {
+  var line = row(T('Reset to default theme'));
+  line.appendChild(md.button(T('Reset'), function() {
     chrome.send('useDefaultTheme');
   }, 'blue'));
   return line;
@@ -205,11 +205,11 @@ function homePage() {
     line.appendChild(md.make('label', '', title)).htmlFor = button.id;
     return button;
   }
-  var ntp = choice('New Tab page', true);
+  var ntp = choice(T('New Tab page'), true);
   var other = choice('', false);
   other.nextSibling.remove();
   var field = other.parentNode.appendChild(md.make('input', 'field'));
-  field.placeholder = 'Enter custom web address';
+  field.placeholder = T('Enter custom web address');
   field.style.maxWidth = 'none';
   field.onchange = function() {
     var url = toUrl(field.value);
@@ -230,9 +230,9 @@ function homePage() {
 }
 
 function zoom() {
-  var line = row('Page zoom');
+  var line = row(T('Page zoom'));
   var select = line.appendChild(md.make('select', 'field'));
-  select.setAttribute('aria-label', 'Page zoom');
+  select.setAttribute('aria-label', T('Page zoom'));
   var steps = [25, 33, 50, 67, 75, 80, 90, 100, 110, 125, 150, 175, 200, 250,
                300, 400, 500];
   chrome.settingsPrivate.getDefaultZoom(function(now) {
@@ -248,9 +248,9 @@ function zoom() {
 }
 
 function searchEngine() {
-  var line = row('Search engine used in the address bar');
+  var line = row(T('Search engine used in the address bar'));
   var select = line.appendChild(md.make('select', 'field'));
-  select.setAttribute('aria-label', 'Search engine');
+  select.setAttribute('aria-label', T('Search engine'));
   function show(lists) {
     select.textContent = '';
     (lists.defaults || []).forEach(function(engine) {
@@ -270,8 +270,8 @@ function searchEngine() {
 }
 
 function defaultBrowser() {
-  var line = row('Default browser', '');
-  var button = line.appendChild(md.button('Make default', function() {
+  var line = row(T('Default browser'), '');
+  var button = line.appendChild(md.button(T('Make default'), function() {
     chrome.send('setAsDefaultBrowser');
   }, 'blue'));
   function show(state) {
@@ -280,7 +280,7 @@ function defaultBrowser() {
     line.about.textContent = state.isDefault ?
         '$brand{short} is your default browser' :
         state.canBeDefault && !state.isUnknownError ?
-        'Make $brand{short} the default browser' :
+        T('Make $brand{short} the default browser') :
         '$brand{short} cannot determine or set the default browser';
   }
   listeners['browser-default-state-changed'] = show;
@@ -294,9 +294,9 @@ function startupPages() {
   function saveAll(urls) { save('session.startup_urls', urls); }
   function change(at) {
     var urls = (valueOf('session.startup_urls') || []).slice();
-    var field = md.field('Site URL', urls[at]);
-    md.dialog(at < urls.length ? 'Edit page' : 'Add a new page', [field],
-        [['Cancel'], [at < urls.length ? 'Save' : 'Add', function() {
+    var field = md.field(T('Site URL'), urls[at]);
+    md.dialog(at < urls.length ? T('Edit page') : T('Add a new page'), [field],
+        [[T('Cancel')], [at < urls.length ? T('Save') : T('Add'), function() {
           var url = toUrl(field.input.value);
           if (!url)
             return false;
@@ -317,10 +317,10 @@ function startupPages() {
     urls.forEach(function(url, n) {
       var line = box.appendChild(md.make('div', 'row inner'));
       line.appendChild(md.make('div', 'text', url));
-      var more = md.iconButton('more', 'More actions', function() {
+      var more = md.iconButton('more', T('More actions'), function() {
         md.menu(more, [
-          ['Edit', function() { change(n); }],
-          ['Remove', function() {
+          [T('Edit'), function() { change(n); }],
+          [T('Remove'), function() {
             saveAll(urls.filter(function(one, at) { return at != n; }));
           }],
         ]);
@@ -330,8 +330,8 @@ function startupPages() {
     });
     if (locked)
       return;
-    [['Add a new page', function() { change(urls.length); }],
-     ['Use current pages', function() {
+    [[T('Add a new page'), function() { change(urls.length); }],
+     [T('Use current pages'), function() {
        chrome.tabs.query({currentWindow: true}, function(tabs) {
          saveAll(tabs.map(function(tab) { return tab.url; })
                      .filter(function(url) {
@@ -352,8 +352,8 @@ function startupPages() {
 }
 
 function downloadFolder() {
-  var line = row('Location', '');
-  var button = line.appendChild(md.button('Change', function() {
+  var line = row(T('Location'), '');
+  var button = line.appendChild(md.button(T('Change'), function() {
     chrome.send('selectDownloadLocation');
   }, 'blue'));
   updates.push(function() {
@@ -364,9 +364,9 @@ function downloadFolder() {
 }
 
 function autoOpen() {
-  var line = row('Open certain file types automatically after downloading');
+  var line = row(T('Open certain file types automatically after downloading'));
   line.hidden = true;
-  line.appendChild(md.button('Clear', function() {
+  line.appendChild(md.button(T('Clear'), function() {
     chrome.send('resetAutoOpenFileTypes');
   }, 'blue'));
   listeners['auto-open-downloads-changed'] = function(isUsed) {
@@ -379,142 +379,141 @@ function autoOpen() {
 // ---- The page. The first five are what you see at once in Chrome 66.
 
 var SECTIONS = [
-  ['People', function() { return [
+  [T('People'), function() { return [
     person(),
-    link('Sync and Google services', 'syncSetup'),
-    link('$brand{short} name and picture',
-         'manageProfile'),
-    link('Import bookmarks and settings', 'importData'),
+    link(T('Sync and Google services'), 'syncSetup'),
+    link(T('$brand{short} name and picture'), 'manageProfile'),
+    link(T('Import bookmarks and settings'), 'importData'),
   ]; }],
-  ['Autofill', function() { return [
-    toggle('Autofill forms', 'autofill.profile_enabled',
-           'Fill out forms in a single click'),
-    link('Addresses and payment methods', 'autofill'),
-    toggle('Offer to save passwords', 'credentials_enable_service'),
-    toggle('Warn you if a password was found in a data breach',
+  [T('Autofill'), function() { return [
+    toggle(T('Autofill forms'), 'autofill.profile_enabled',
+           T('Fill out forms in a single click')),
+    link(T('Addresses and payment methods'), 'autofill'),
+    toggle(T('Offer to save passwords'), 'credentials_enable_service'),
+    toggle(T('Warn you if a password was found in a data breach'),
            'generated.password_leak_detection'),
-    link('Manage passwords', 'chrome://password-manager/'),
+    link(T('Manage passwords'), 'chrome://password-manager/'),
   ]; }],
-  ['Appearance', function() { return [
+  [T('Appearance'), function() { return [
     themes(),
     resetTheme(),
-    toggle('Show home button', 'browser.show_home_button'),
+    toggle(T('Show home button'), 'browser.show_home_button'),
     homePage(),
-    toggle('Show bookmarks bar', 'bookmark_bar.show_on_all_tabs'),
-    toggle('Show tab groups in bookmarks bar', 'bookmark_bar.show_tab_groups'),
-    toggle('Show tab search button', 'tab_search.pinned_to_tabstrip'),
-    toggle('Show tab preview images', 'browser.hovercard.image_previews_enabled'),
-    toggle('Show tab memory usage', 'browser.hovercard.memory_usage_enabled'),
-    choose('Font size', 'webkit.webprefs.default_font_size', [
-      [9, 'Very small'], [12, 'Small'], [16, 'Medium (Recommended)'],
-      [20, 'Large'], [24, 'Very large']]),
-    link('Customize fonts', 'fonts'),
+    toggle(T('Show bookmarks bar'), 'bookmark_bar.show_on_all_tabs'),
+    toggle(T('Show tab groups in bookmarks bar'), 'bookmark_bar.show_tab_groups'),
+    toggle(T('Show tab search button'), 'tab_search.pinned_to_tabstrip'),
+    toggle(T('Show tab preview images'), 'browser.hovercard.image_previews_enabled'),
+    toggle(T('Show tab memory usage'), 'browser.hovercard.memory_usage_enabled'),
+    choose(T('Font size'), 'webkit.webprefs.default_font_size', [
+      [9, T('Very small')], [12, T('Small')], [16, T('Medium (Recommended)')],
+      [20, T('Large')], [24, T('Very large')]]),
+    link(T('Customize fonts'), 'fonts'),
     zoom(),
-    link('Eras, name and logo', 'chrome://flags/#classic-era',
-         'Now: $era{name}'),
+    link(T('Eras, name and logo'), 'chrome://flags/#classic-era',
+         T('Now: $era{name}')),
   ]; }],
-  ['Search engine', function() { return [
+  [T('Search engine'), function() { return [
     searchEngine(),
-    link('Manage search engines', 'searchEngines'),
+    link(T('Manage search engines'), 'searchEngines'),
   ]; }],
-  ['Default browser', function() { return [defaultBrowser()]; }],
-  ['On startup', function() { return [
-    radio('Open the New Tab page', 'session.restore_on_startup', 5),
-    radio('Continue where you left off', 'session.restore_on_startup', 1),
-    radio('Open a specific page or set of pages',
+  [T('Default browser'), function() { return [defaultBrowser()]; }],
+  [T('On startup'), function() { return [
+    radio(T('Open the New Tab page'), 'session.restore_on_startup', 5),
+    radio(T('Continue where you left off'), 'session.restore_on_startup', 1),
+    radio(T('Open a specific page or set of pages'),
           'session.restore_on_startup', 4),
     startupPages(),
   ]; }],
-  'Advanced',
-  ['Privacy and security', function() { return [
-    toggle('Use a prediction service to help complete searches and URLs typed ' +
-           'in the address bar', 'search.suggest_enabled'),
-    toggle('Use a prediction service to load pages more quickly',
+  T('Advanced'),
+  [T('Privacy and security'), function() { return [
+    toggle(T('Use a prediction service to help complete searches and URLs typed ' +
+           'in the address bar'), 'search.suggest_enabled'),
+    toggle(T('Use a prediction service to load pages more quickly'),
            'net.network_prediction_options', undefined, [0, 2]),
-    toggle('Extended preloading', 'net.network_prediction_options', undefined,
+    toggle(T('Extended preloading'), 'net.network_prediction_options', undefined,
            [3, 0], 2),
-    toggle('Protect you and your device from dangerous sites',
+    toggle(T('Protect you and your device from dangerous sites'),
            'generated.safe_browsing', undefined, [1, 0]),
-    toggle('Enhanced protection', 'generated.safe_browsing', undefined,
+    toggle(T('Enhanced protection'), 'generated.safe_browsing', undefined,
            [2, 1], 0),
-    toggle('Send a "Do Not Track" request with your browsing traffic',
+    toggle(T('Send a "Do Not Track" request with your browsing traffic'),
            'enable_do_not_track'),
-    toggle('Block third-party cookies',
+    toggle(T('Block third-party cookies'),
            'generated.third_party_cookie_blocking_setting', undefined, [0, 1]),
-    toggle('Always use secure connections',
+    toggle(T('Always use secure connections'),
            'generated.https_first_mode_enabled', undefined, [3, 0]),
-    toggle('Make searches and browsing better',
+    toggle(T('Make searches and browsing better'),
            'url_keyed_anonymized_data_collection.enabled',
-           'Sends URLs of pages you visit to Google'),
-    link('Manage certificates', 'chrome://certificate-manager/',
-         'Manage HTTPS/SSL certificates and settings'),
-    link('Content settings', 'content',
-         'Control what information websites can use and what content they can ' +
-         'show you'),
-    link('Security', 'security'),
-    link('Clear browsing data', 'clearBrowserData',
-         'Clear history, cookies, cache, and more'),
+           T('Sends URLs of pages you visit to Google')),
+    link(T('Manage certificates'), 'chrome://certificate-manager/',
+         T('Manage HTTPS/SSL certificates and settings')),
+    link(T('Content settings'), 'content',
+         T('Control what information websites can use and what content they can ' +
+         'show you')),
+    link(T('Security'), 'security'),
+    link(T('Clear browsing data'), 'clearBrowserData',
+         T('Clear history, cookies, cache, and more')),
   ]; }],
-  ['Languages', function() { return [
-    link('Language', 'languages'),
-    toggle('Offer to translate pages that aren\'t in a language you read',
+  [T('Languages'), function() { return [
+    link(T('Language'), 'languages'),
+    toggle(T('Offer to translate pages that aren\'t in a language you read'),
            'translate.enabled'),
-    toggle('Spell check', 'browser.enable_spellchecking'),
+    toggle(T('Spell check'), 'browser.enable_spellchecking'),
   ]; }],
-  ['Downloads', function() { return [
+  [T('Downloads'), function() { return [
     downloadFolder(),
-    toggle('Ask where to save each file before downloading',
+    toggle(T('Ask where to save each file before downloading'),
            'download.prompt_for_download'),
-    toggle('Show downloads when they\'re done',
+    toggle(T('Show downloads when they\'re done'),
            'download_bubble.partial_view_enabled'),
     autoOpen(),
   ]; }],
-  ['Performance', function() { return [
-    toggle('Free up memory from tabs that aren\'t used',
+  [T('Performance'), function() { return [
+    toggle(T('Free up memory from tabs that aren\'t used'),
            'performance_tuning.high_efficiency_mode.state', undefined, [2, 0]),
-    choose('How soon tabs are freed',
+    choose(T('How soon tabs are freed'),
            'performance_tuning.high_efficiency_mode.aggressiveness',
-           [[0, 'Moderate'], [1, 'Balanced (recommended)'], [2, 'Maximum']]),
-    link('Sites that always stay active', 'performance'),
+           [[0, T('Moderate')], [1, T('Balanced (recommended)')], [2, T('Maximum')]]),
+    link(T('Sites that always stay active'), 'performance'),
   ]; }],
-  ['Accessibility', function() { return [
-    toggle('Show a quick highlight on the focused object',
+  [T('Accessibility'), function() { return [
+    toggle(T('Show a quick highlight on the focused object'),
            'settings.a11y.focus_highlight'),
-    toggle('Navigate pages with a text cursor',
+    toggle(T('Navigate pages with a text cursor'),
            'settings.a11y.caretbrowsing.enabled'),
-    link('Add accessibility features',
+    link(T('Add accessibility features'),
          'https://chromewebstore.google.com/category/extensions/make_chrome_yours/accessibility'),
-    link('More accessibility settings', 'accessibility'),
+    link(T('More accessibility settings'), 'accessibility'),
   ]; }],
-  ['System', function() { return [
-    toggle('Continue running background apps when $brand{long} is closed',
+  [T('System'), function() { return [
+    toggle(T('Continue running background apps when $brand{long} is closed'),
            'background_mode.enabled'),
-    toggle('Use hardware acceleration when available',
+    toggle(T('Use hardware acceleration when available'),
            'hardware_acceleration_mode.enabled'),
-    link('All settings of today', 'people'),
-    link('Open proxy settings', function() { chrome.send('showProxySettings'); }),
+    link(T('All settings of today'), 'people'),
+    link(T('Open proxy settings'), function() { chrome.send('showProxySettings'); }),
   ]; }],
-  ['Reset and clean up', function() { return [
-    link('Restore settings to their original defaults', 'resetProfileSettings'),
+  [T('Reset and clean up'), function() { return [
+    link(T('Restore settings to their original defaults'), 'resetProfileSettings'),
   ]; }],
 ];
 
 // ---- Drawing it
 
 var bar = md.toolbar({
-  title: 'Settings',
-  search: 'Search settings',
+  title: T('Settings'),
+  search: T('Search settings'),
   onsearch: search,
   menu: function() {
     var entries = SECTIONS.map(function(section) {
       return section == 'Advanced' ? null : {text: section[0],
         action: function() { goTo(section[0]); }};
     });
-    md.drawer('Settings', entries.concat([null,
-      {text: 'Extensions', icon: 'open', action: function() {
+    md.drawer(T('Settings'), entries.concat([null,
+      {text: T('Extensions'), icon: 'open', action: function() {
         md.open('chrome://extensions/');
       }},
-      {text: 'About $brand{short}', action: function() {
+      {text: T('About $brand{short}'), action: function() {
         location.href = 'chrome://help/';
       }}]));
   },
@@ -539,15 +538,15 @@ SECTIONS.forEach(function(section) {
   parts[section[0]] = part;
 });
 
-var advanced = md.make('button', 'button', 'Advanced');
+var advanced = md.make('button', 'button', T('Advanced'));
 advanced.id = 'advanced';
 advanced.appendChild(md.icon('down'));
 advanced.onclick = function() {
   isOpen = !isOpen;
   showParts();
 };
-var nothing = page.appendChild(md.make('div', 'empty', 'No search results found'));
-page.insertBefore(advanced, parts['Privacy and security']);
+var nothing = page.appendChild(md.make('div', 'empty', T('No search results found')));
+page.insertBefore(advanced, parts[T('Privacy and security')]);
 
 function showParts() {
   var any = false;

@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 // The texts of Chrome 25's print window.
-var templateData = {
+var templateData = T.all({
   'textdirection': 'ltr',
   'fontfamily': '\'Segoe UI\', Tahoma, sans-serif',
   'fontsize': '75%',
@@ -84,4 +84,4 @@ var templateData = {
   'noDestsPromoGcpDesc': 'Adding your printers to Google Cloud Print allows you to print from anywhere, to anywhere. Share your printers with whoever you choose and print to them from Chrome, your phone, tablet, PC, or any other web-connected device. $1Learn more$2',
   'noDestsPromoAddPrinterButtonLabel': 'Add a printer',
   'noDestsPromoNotNowButtonLabel': 'Not now',
-};
+});

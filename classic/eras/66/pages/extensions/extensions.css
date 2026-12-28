@@ -4,7 +4,7 @@
 
 #developer { background: var(--dark-blue); box-shadow: inset 0 1px 0
   rgba(0, 0, 0, .2); display: flex; padding: 8px 16px; }
-#developer .button { color: white; margin-right: 8px; }
+#developer .button { color: white; margin-inline-end: 8px; }
 #developer .space { flex: 1; }
 #toolbar .right label { align-items: center; display: flex; font-weight: 500;
   gap: 16px; }
@@ -24,13 +24,13 @@
 .off .picture > img { filter: grayscale(1); opacity: .6; }
 .unpacked { align-items: center; background: #f1592b; border-radius: 50%;
   color: white; display: flex; height: 22px; justify-content: center;
-  left: 24px; position: absolute; top: 24px; width: 22px; }
+  inset-inline-start: 24px; position: absolute; top: 24px; width: 22px; }
 .unpacked .icon { height: 16px; width: 16px; }
-.content { display: flex; flex: 1; flex-direction: column; margin-left: 24px;
+.content { display: flex; flex: 1; flex-direction: column; margin-inline-start: 24px;
   min-width: 0; }
 .name { margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis;
   white-space: nowrap; }
-.name span { color: var(--gray-text); margin-left: 8px; }
+.name span { color: var(--gray-text); margin-inline-start: 8px; }
 .about { -webkit-box-orient: vertical; -webkit-line-clamp: 3;
   color: var(--gray-text); display: -webkit-box; overflow: hidden; }
 .about.bad { color: #c53929; }
@@ -39,11 +39,11 @@
 .views { color: var(--gray-text); margin-bottom: 8px; overflow: hidden;
   text-overflow: ellipsis; white-space: nowrap; }
 .bottom { align-items: center; border-top: var(--line); display: flex;
-  flex: none; height: 49px; margin-right: 0; padding: 0 20px 0 8px; }
+  flex: none; height: 49px; margin-inline-end: 0; padding-block: 0; padding-inline: 8px 20px; }
 .bottom .space { flex: 1; }
 .bottom .button { min-width: 0; padding: 8px; }
 .bottom .button.bad { color: #c53929; }
-.bottom .icon-button { margin-right: 12px; }
+.bottom .icon-button { margin-inline-end: 12px; }
 /* One extension. */
 #one { background: white; box-shadow: var(--shadow); margin: 0 auto;
   min-height: 100%; width: 680px; }
@@ -57,7 +57,7 @@
 .row small { color: var(--gray-text); display: block; font-size: 13px;
   white-space: pre-line; }
 button.row { background: none; border-width: 1px 0 0; color: inherit;
-  cursor: pointer; font: inherit; text-align: left; width: 100%; }
+  cursor: pointer; font: inherit; text-align: start; width: 100%; }
 button.row:hover, button.row:focus-visible { background: rgba(0, 0, 0, .04);
   outline: 0; }
 .row ul { list-style: none; margin: 4px 0; padding: 0; }

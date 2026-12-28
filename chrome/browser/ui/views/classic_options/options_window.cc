@@ -4,6 +4,7 @@
 
 #include "chrome/browser/ui/views/classic_options/options_window.h"
 
+#include <algorithm>
 #include <memory>
 #include <string>
 #include <utility>
@@ -14,6 +15,7 @@
 #include "base/observer_list.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/views/classic_options/options_controls.h"
 #include "chrome/browser/ui/views/classic_options/options_pages.h"
 #include "chrome/browser/ui/views/classic_options/options_settings.h"
 #include "chrome/grit/generated_resources.h"
@@ -37,6 +39,7 @@
 #include "ui/views/controls/button/button.h"
 #include "ui/views/controls/focus_ring.h"
 #include "ui/views/view.h"
+#include "ui/views/view_utils.h"
 #include "ui/views/widget/widget.h"
 #include "ui/views/window/dialog_client_view.h"
 #include "ui/views/window/dialog_delegate.h"
@@ -174,6 +177,16 @@ class TabsView : public views::View {
     }
   }
 
+  int GetExtraWidth() const {
+    int extra = 0;
+    for (views::View* page : pages_) {
+      if (const auto* const fixed = views::AsViewClass<FixedPage>(page)) {
+        extra = std::max(extra, fixed->GetExtraWidth());
+      }
+    }
+    return extra;
+  }
+
   views::View* GetSelectedTab() { return tabs_[selected_]; }
 
   // views::View:
@@ -236,9 +249,14 @@ class ContentsView : public views::View {
   // views::View:
   gfx::Size CalculatePreferredSize(
       const views::SizeBounds& available_size) const override {
-    return kContentsSize;
+    return gfx::Size(kContentsSize.width() + tabs_->GetExtraWidth(),
+                     kContentsSize.height());
   }
-  void Layout(PassKey) override { tabs_->SetBoundsRect(kTabsBounds); }
+  void Layout(PassKey) override {
+    gfx::Rect bounds = kTabsBounds;
+    bounds.set_width(width() - (kContentsSize.width() - bounds.width()));
+    tabs_->SetBoundsRect(bounds);
+  }
 
  private:
   Settings settings_;

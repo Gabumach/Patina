@@ -14,6 +14,29 @@ action("brand_texts") {
   args = rebase_path(outputs + inputs, root_build_dir)
 }
 
+# The numbers of all texts, see ui/classic/translations.h.
+action("text_ids") {
+  script = "text_ids.py"
+  inputs = [
+    "$root_gen_dir/chrome/grit/branded_strings.h",
+    "$root_gen_dir/chrome/grit/generated_resources.h",
+    "$root_gen_dir/components/strings/grit/components_branded_strings.h",
+    "$root_gen_dir/components/strings/grit/components_strings.h",
+    "$root_gen_dir/extensions/strings/grit/extensions_strings.h",
+    "$root_gen_dir/ui/strings/grit/ui_strings.h",
+  ]
+  outputs = [ "$target_gen_dir/text_ids.inc" ]
+  args = rebase_path(outputs + inputs, root_build_dir)
+  deps = [
+    "//chrome/app:branded_strings",
+    "//chrome/app:generated_resources",
+    "//components/strings:components_branded_strings",
+    "//components/strings:components_strings",
+    "//extensions/strings",
+    "//ui/strings",
+  ]
+}
+
 # Pictures with the colors of the browser's theme.
 source_set("theme_pictures") {
   sources = [
@@ -51,6 +74,7 @@ source_set("classic_era") {
   public_deps = [ "//chrome/common:mojo_bindings" ]
   deps = [
     ":brand_texts",
+    ":text_ids",
     "//base",
     "//chrome/app:branded_strings",
     "//chrome/app/theme:chrome_unscaled_resources",
