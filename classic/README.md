@@ -178,8 +178,8 @@ signed in the current format (CRX3), and be Manifest V2 or V3.
 
 ## Old developer tools
 
-Every era opens its own: `"devtools_version"` in `era.json` is 25, 66 (also what's used if
-there's no such folder) or 0 for today's. `#classic-devtools` in chrome://flags or
+Every era opens its own: `"devtools_version"` in `era.json` is 5, 25, 66 (also what's used
+if there's no such folder) or 0 for today's. `#classic-devtools` in chrome://flags or
 `--classic-devtools=modern` brings back today's everywhere. They're in
 `classic/devtools/<version>`, just files: a change shows up the next time they're opened.
 

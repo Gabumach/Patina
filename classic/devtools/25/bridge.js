@@ -456,6 +456,8 @@ const rename = method => params => send(method, params);
 
 const HIGHLIGHT = config => config || {contentColor: {r: 111, g: 168, b: 220, a: .66}, showInfo: true};
 
+const pageScripts = [];
+
 const commands = {
   // What this browser can do.
   'Page.canOverrideDeviceMetrics': yes,
@@ -554,6 +556,17 @@ const commands = {
     if (parent && !result.some(property => property.name === '__proto__'))
       result.push({...parent, name: '__proto__', configurable: true, enumerable: false, writable: true, isOwn: true});
     return {result};
+  },
+  // Today's V8 looks for a place in the same function only, so a line that
+  // starts with a function would stop after it.
+  async 'Debugger.setBreakpointByUrl'(params) {
+    const {url, lineNumber, columnNumber} = params;
+    const script = url && !columnNumber && [...pageScripts].reverse().find(script => script.url === url &&
+        script.startLine <= lineNumber && script.endLine >= lineNumber);
+    const start = script && {scriptId: script.scriptId, lineNumber, columnNumber: lineNumber === script.startLine ? script.startColumn : 0};
+    const found = start && await tryTo('Debugger.getPossibleBreakpoints', {start, end: {...start, lineNumber: lineNumber + 1, columnNumber: 0}});
+    const place = found && found.locations[0];
+    return send('Debugger.setBreakpointByUrl', {...params, ...(place && place.lineNumber === lineNumber && {columnNumber: place.columnNumber})});
   },
   async 'Debugger.compileScript'({expression, sourceURL}) {
     const {scriptId, exceptionDetails} = await send('Runtime.compileScript', {expression, sourceURL, persistScript: true});
@@ -896,6 +909,7 @@ const events = {
   },
   'Runtime.executionContextsCleared'() {
     if (events.started) {
+      pageScripts.length = 0;
       emit('Debugger.globalObjectCleared');
       emit('Console.messagesCleared');
     }
@@ -970,6 +984,7 @@ const events = {
   },
 
   'Debugger.scriptParsed'(params) {
+    pageScripts.push(params);
     params.isContentScript = (params.executionContextAuxData || {}).type === 'isolated';
     params.sourceMapURL = params.sourceMapURL || undefined;
     emit('Debugger.scriptParsed', params);
