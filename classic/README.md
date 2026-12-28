@@ -88,7 +88,10 @@ it in the drawing code. Every `era.json` can set it right away.
     }
 
 - **Just save the file**, like everything else here. The name is the browser's language
-  (`--lang=de`); English is `en-US.json`, which doesn't exist until you make it.
+  (`--lang=de`); English is `en-US.json`.
+- **The real old words**: `eras/5`, `eras/25` and `eras/66` have what Chrome 5, 25 and 66 called
+  things that Chromium still has ("Close tab", not "Close"), in English and about 50 other
+  languages. Only what's different from today is in there; take a line out and today's text is back.
 - **`IDS_...`** is any text of the browser itself, also Chromium's own: search the English
   text in `chrome/app/generated_resources.grd` or `components/*_strings.grdp` to find its
   name. `&` is in front of the letter to press, `$1` is what gets filled in. What a grd
