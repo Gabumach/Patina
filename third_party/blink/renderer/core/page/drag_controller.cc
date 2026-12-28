@@ -568,8 +568,11 @@ DragOperation DragController::OperationForLoad(const DragData& drag_data,
   Document* doc = local_root.DocumentAtPoint(
       PhysicalOffset::FromPointFRound(drag_data.ClientPosition()));
 
-  if (doc &&
-      (did_initiate_drag_ || IsA<PluginDocument>(doc) || IsEditable(*doc))) {
+  // Files can be dropped on a Flash movie that fills the page, to open them.
+  const bool is_flash =
+      doc && doc->contentType() == "application/x-shockwave-flash";
+  if (doc && (did_initiate_drag_ || (IsA<PluginDocument>(doc) && !is_flash) ||
+              IsEditable(*doc))) {
     return DragOperation::kNone;
   }
   return GetDragOperation(drag_data);

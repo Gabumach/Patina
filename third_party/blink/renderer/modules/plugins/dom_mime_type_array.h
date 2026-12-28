@@ -48,7 +48,11 @@ class DOMMimeTypeArray final : public ScriptWrappable {
   void Trace(Visitor*) const override;
 
  private:
-  HeapVector<Member<DOMMimeType>> dom_mime_types_;
+  void EnsureMimeTypes() const;
+
+  Member<LocalDOMWindow> window_;
+  mutable HeapVector<Member<DOMMimeType>> dom_mime_types_;
+  mutable bool mime_types_initialized_ = false;
 };
 
 }  // namespace blink

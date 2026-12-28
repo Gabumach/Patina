@@ -155,6 +155,7 @@
 #include "content/browser/renderer_host/policy_container_host.h"
 #include "content/browser/renderer_host/randomized_confidence_utils.h"
 #include "content/browser/renderer_host/render_frame_host_delegate.h"
+#include "content/browser/renderer_host/render_frame_host_impl_ppapi_support.h"
 #include "content/browser/renderer_host/render_frame_host_owner.h"
 #include "content/browser/renderer_host/render_frame_proxy_host.h"
 #include "content/browser/renderer_host/render_process_host_impl.h"
@@ -2768,6 +2769,13 @@ RenderFrameHostImpl::RenderFrameHostImpl(
   }
 }
 
+// PPAPI revival: lazily created pepper support bundle.
+RenderFrameHostImplPpapiSupport& RenderFrameHostImpl::GetPpapiSupport() {
+  if (!ppapi_support_) {
+    ppapi_support_ = std::make_unique<RenderFrameHostImplPpapiSupport>(*this);
+  }
+  return *ppapi_support_;
+}
 RenderFrameHostImpl::~RenderFrameHostImpl() {
   base::trace_event::TraceSessionObserverList::RemoveObserver(this);
   TRACE_EVENT("navigation", "RenderFrameHostImpl::~RenderFrameHostImpl",

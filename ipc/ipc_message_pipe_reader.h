@@ -27,6 +27,10 @@
 #include "mojo/public/cpp/system/message_pipe.h"
 
 namespace IPC {
+
+class Message;
+class MessageView;
+
 namespace internal {
 
 // A helper class to handle bytestream directly over mojo::MessagePipe
@@ -50,6 +54,11 @@ class COMPONENT_EXPORT(IPC) MessagePipeReader : public mojom::Channel {
   class Delegate {
    public:
     virtual void OnPeerPidReceived(int32_t peer_pid) = 0;
+    // PPAPI revival: mirrors the 142 port (commit 3d64140). Upstream collapsed
+    // message delivery into mojo and dropped these callbacks; the legacy routed
+    // protocol still needs them to hand bytes to IPC::Listener.
+    virtual void OnMessageReceived(const Message& message) = 0;
+    virtual void OnBrokenDataReceived() = 0;
     virtual void OnPipeError() = 0;
     virtual void OnAssociatedInterfaceRequest(
         mojo::GenericPendingAssociatedReceiver receiver) = 0;
@@ -87,6 +96,11 @@ class COMPONENT_EXPORT(IPC) MessagePipeReader : public mojom::Channel {
   // Requests an associated interface from the other end of the pipe.
   void GetRemoteInterface(mojo::GenericPendingAssociatedReceiver receiver);
 
+  // PPAPI revival: the send direction, restored with mojom::Channel::Receive.
+  // Sends |message| to the peer. May be called from any thread. Returns false
+  // if the pipe is gone.
+  bool Send(std::unique_ptr<Message> message);
+
   mojo::AssociatedRemote<mojom::Channel>& sender() { return sender_; }
   mojom::Channel& thread_safe_sender() { return thread_safe_sender_->proxy(); }
 
@@ -97,6 +111,7 @@ class COMPONENT_EXPORT(IPC) MessagePipeReader : public mojom::Channel {
  private:
   // mojom::Channel:
   void SetPeerPid(int32_t peer_pid) override;
+  void Receive(MessageView message) override;
   void GetAssociatedInterface(
       mojo::GenericPendingAssociatedReceiver receiver) override;
 

@@ -10,4 +10,9 @@ std::optional<std::string> BrowserChildProcessHostDelegate::GetServiceName() {
   return std::nullopt;
 }
 
+// PPAPI revival: legacy IPC delivery to the delegate (140 removed this).
+bool BrowserChildProcessHostDelegate::OnMessageReceived(
+    const IPC::Message& message) {
+  return false;
+}
 }  // namespace content

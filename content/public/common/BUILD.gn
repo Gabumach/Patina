@@ -203,6 +203,8 @@ source_set("common_sources") {
     "content_features.cc",
     "content_features.h",
     "content_paths.h",
+    "content_plugin_info.cc",
+    "content_plugin_info.h",
     "content_switch_dependent_feature_overrides.cc",
     "content_switch_dependent_feature_overrides.h",
     "drop_data.cc",

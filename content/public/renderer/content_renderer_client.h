@@ -130,6 +130,19 @@ class CONTENT_EXPORT ContentRendererClient {
 
   // Returns true if the embedder renders the contents of the |plugin_element|,
   // using external handlers, in a cross-process frame.
+  // PPAPI revival: allows the embedder to replace a failed pepper plugin with a
+  // substitute (Chromium used this for the "plugin crashed" placeholder).
+  // This may return nullptr. However, if it does return a WebPlugin, it must
+  // never fail to initialize.
+  virtual blink::WebPlugin* CreatePluginReplacement(
+      RenderFrame* render_frame,
+      const base::FilePath& plugin_path);
+  // PPAPI revival: pepper camera access gate.
+  virtual bool IsPluginAllowedToUseCameraDeviceAPI(const GURL& url);
+
+  // PPAPI revival: whether an external (out-of-process) pepper plugin is used.
+  virtual bool IsExternalPepperPlugin(const std::string& module_name);
+
   virtual bool IsPluginHandledExternally(
       RenderFrame* embedder_frame,
       const blink::WebElement& plugin_element,

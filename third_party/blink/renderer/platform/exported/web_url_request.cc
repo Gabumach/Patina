@@ -511,4 +511,11 @@ std::optional<base::UnguessableToken> WebURLRequest::WebBundleToken() const {
 
 WebURLRequest::WebURLRequest(ResourceRequest& r) : resource_request_(&r) {}
 
+bool WebURLRequest::GetSkipOrb() const {
+  return resource_request_->GetSkipOrb();
+}
+
+void WebURLRequest::SetSkipOrb(bool skip_orb) {
+  resource_request_->SetSkipOrb(skip_orb);
+}
 }  // namespace blink

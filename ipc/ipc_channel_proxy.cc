@@ -7,6 +7,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include <algorithm>
 #include <utility>
 
 #include "base/compiler_specific.h"
@@ -17,6 +18,8 @@
 #include "base/task/single_thread_task_runner.h"
 #include "build/build_config.h"
 #include "ipc/ipc_listener.h"
+#include "ipc/ipc_message.h"
+#include "ipc/message_filter.h"
 #include "ipc/param_traits_macros.h"
 #include "mojo/public/cpp/bindings/pending_associated_receiver.h"
 
@@ -108,6 +111,93 @@ void ChannelProxy::Context::OnAssociatedInterfaceRequest(
   default_listener_task_runner_->PostTask(
       FROM_HERE, base::BindOnce(&Context::OnDispatchAssociatedInterfaceRequest,
                                 this, interface_name, std::move(handle)));
+}
+
+// PPAPI revival: the legacy send/filter path, restored with
+// ChannelProxy::Send. Mirrors the 142 port (commit 3d64140) and upstream
+// before M150.
+void ChannelProxy::Context::AddFilter(scoped_refptr<MessageFilter> filter) {
+  base::AutoLock filter_lock(pending_filters_lock_);
+  pending_filters_.push_back(filter);
+  ipc_task_runner_->PostTask(FROM_HERE,
+                             base::BindOnce(&Context::OnAddFilter, this));
+}
+
+void ChannelProxy::Context::RemoveFilter(scoped_refptr<MessageFilter> filter) {
+  filter->OnFilterRemoved();
+  base::AutoLock filter_lock(pending_filters_lock_);
+  filters_.erase(std::remove(filters_.begin(), filters_.end(), filter),
+                 filters_.end());
+}
+
+void ChannelProxy::Context::OnAddFilter() {
+  std::vector<scoped_refptr<MessageFilter>> pending_filters;
+  {
+    base::AutoLock filter_lock(pending_filters_lock_);
+    pending_filters.swap(pending_filters_);
+  }
+
+  for (auto& filter : pending_filters) {
+    filter->OnFilterAdded(channel_.get());
+    base::AutoLock filter_lock(pending_filters_lock_);
+    filters_.push_back(std::move(filter));
+  }
+}
+
+bool ChannelProxy::Context::TryFilters(const Message& message) {
+  DCHECK(channel_ != nullptr);
+  // Never calls out while holding the lock.
+  std::vector<scoped_refptr<MessageFilter>> filters;
+  {
+    base::AutoLock filter_lock(pending_filters_lock_);
+    filters = filters_;
+  }
+  for (auto& filter : filters) {
+    if (filter->OnMessageReceived(message)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// Called on the IPC::Channel thread
+bool ChannelProxy::Context::OnMessageReceived(const Message& message) {
+  // Give a chance to the filters first but if they don't handle the message
+  // then dispatch it on the listener's thread.
+  if (TryFilters(message)) {
+    return true;
+  }
+  default_listener_task_runner_->PostTask(
+      FROM_HERE, base::BindOnce(&Context::OnDispatchMessage, this, message));
+  return true;
+}
+
+bool ChannelProxy::Context::OnMessageReceivedNoFilter(const Message& message) {
+  default_listener_task_runner_->PostTask(
+      FROM_HERE, base::BindOnce(&Context::OnDispatchMessage, this, message));
+  return true;
+}
+
+// Called on the listener's thread
+void ChannelProxy::Context::OnDispatchMessage(const Message& message) {
+  if (listener_) {
+    listener_->OnMessageReceived(message);
+  }
+}
+
+// Called on the IPC::Channel thread
+void ChannelProxy::Context::OnSendMessage(std::unique_ptr<Message> message) {
+  if (!channel_) {
+    return;
+  }
+  channel_->Send(std::move(message));
+}
+
+// Called on the proxy thread
+void ChannelProxy::Context::Send(Message* message) {
+  ipc_task_runner_->PostTask(
+      FROM_HERE,
+      base::BindOnce(&Context::OnSendMessage, this, base::WrapUnique(message)));
 }
 
 // Called on the IPC::Channel thread
@@ -284,6 +374,26 @@ void ChannelProxy::Close() {
     context_->ipc_task_runner()->PostTask(
         FROM_HERE, base::BindOnce(&Context::OnChannelClosed, context_));
   }
+}
+
+// PPAPI revival: see ipc_channel_proxy.h.
+bool ChannelProxy::Send(Message* message) {
+  DCHECK(!message->is_sync()) << "Need to use IPC::SyncChannel";
+  SendInternal(message);
+  return true;
+}
+
+void ChannelProxy::SendInternal(Message* message) {
+  DCHECK(did_init_);
+  context_->Send(message);
+}
+
+void ChannelProxy::AddFilter(MessageFilter* filter) {
+  context_->AddFilter(base::WrapRefCounted(filter));
+}
+
+void ChannelProxy::RemoveFilter(MessageFilter* filter) {
+  context_->RemoveFilter(base::WrapRefCounted(filter));
 }
 
 void ChannelProxy::AddGenericAssociatedInterfaceForIOThread(

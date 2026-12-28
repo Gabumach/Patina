@@ -216,6 +216,7 @@ windows right away and stay after a restart. All other flags count from the next
 | `#classic-avatar` (User picture) | `--classic-avatar=always` or `never` |
 | `#classic-menus` (Menus) | `--classic-menus=old`, `native` or `modern` |
 | `#classic-zoom` (Zoom) | `--classic-zoom=icon`, `bubble` or `none` |
+| `#classic-flash` (Flash) | `--classic-flash=ask`, `always` or `off` |
 
 - The switches win from the flags, until you choose something else on the page.
 - What's chosen is in `ui/classic/look.h`. `look_flags.cc` (next to `flags_ui_handler.cc`)
@@ -253,6 +254,29 @@ The wrench then opens 156's menu too. In the code: `HasOldMenus()` is the look,
 - Icons for blocked things: `GetClassicBlockedIcon()` in `content_setting_image_model.cc`.
 - The full screen message is `ClassicFullscreenMessage` (`ui/views/exclusive_access/`). It
   comes back when the mouse is at the top edge. If a page did it, it always names the site.
+
+## Flash
+
+- Chromium 156 has no plugins any more, so PPAPI (Pepper) is back, from a port of it to new
+  versions. It's in `ppapi/`, `content/renderer/pepper/`, `content/ppapi_plugin/` and
+  `content/browser/renderer_host/pepper/`. `enable_ppapi` in GN leaves it out.
+- The player isn't part of the browser. `chrome/common/classic_flash.cc` finds the one for
+  Chrome that's installed in Windows, like Clean Flash. `--ppapi-flash-path=` and
+  `--ppapi-flash-version=` use another one.
+- `chrome/browser/plugins/flash_sites.h` decides where it may run: `#classic-flash` and
+  "Always run on" in the menu of the puzzle piece. Off by default.
+- It runs in a sandbox. Its menus wait in `ppb_flash_message_loop_impl.cc`, and
+  `SyncMessage::EnableMessagePumping()` keeps Flash awake meanwhile.
+- Not there: printing, and Adobe's page for Global Settings.
+
+## GDI text
+
+- "Force GDI font rendering" in chrome://flags, `--disable-direct-write` as a switch, off by
+  default. Like in 360Chrome, pages then draw text with Windows' GDI themselves
+  (`SkFontHost_win.cpp`). Letters and line heights are those of Chrome 25.
+- For that, pages get access to `win32k` and may load fonts from anywhere, so their sandbox is
+  weaker (`IsGdiFontRenderer()` in `sandbox_win.cc`).
+- Skia is a repository of its own: its part is in `classic/skia`.
 
 ## Printing
 

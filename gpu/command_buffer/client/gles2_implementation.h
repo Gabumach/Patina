@@ -156,10 +156,12 @@ class GLES2_IMPL_EXPORT GLES2Implementation : public GLES2Interface,
       SkAlphaType dst_alpha_type,
       GrSurfaceOrigin dst_origin) override;
 
-  // Include the auto-generated part of this class. We split this because
-  // it means we can easily edit the non-auto generated parts right here in
-  // this file instead of having to edit some template or the code generator.
-  #include "gpu/command_buffer/client/gles2_implementation_autogen.h"
+// gles2_implementation_autogen.h has SwapBuffers().
+
+// Include the auto-generated part of this class. We split this because
+// it means we can easily edit the non-auto generated parts right here in
+// this file instead of having to edit some template or the code generator.
+#include "gpu/command_buffer/client/gles2_implementation_autogen.h"
 
   // ContextSupport implementation.
   void SetAggressivelyFreeResources(bool aggressively_free_resources) override;

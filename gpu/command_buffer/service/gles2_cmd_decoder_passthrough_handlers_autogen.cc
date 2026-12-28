@@ -13,6 +13,59 @@
 namespace gpu {
 namespace gles2 {
 
+// PPAPI revival: restored (Flash Stage3D present path).
+error::Error GLES2DecoderPassthroughImpl::HandleSwapBuffers(
+    uint32_t immediate_data_size,
+    const volatile void* cmd_data) {
+  (void)immediate_data_size;
+  const volatile gles2::cmds::SwapBuffers& c =
+      *static_cast<const volatile gles2::cmds::SwapBuffers*>(cmd_data);
+  return DoSwapBuffers(c.swap_id(), static_cast<GLbitfield>(c.flags));
+}
+
+// PPAPI revival: restored from 142, with one deliberate deviation. 142 wrote
+// |*result = 1| ("supported") unconditionally, because its buffer_manager still
+// had the two Pepper3D knobs. 159 no longer has them, so claiming support would
+// push the caller onto a code path that then fails validation with
+// GL_INVALID_OPERATION. Answering 0 lets the caller take a fallback instead.
+error::Error GLES2DecoderPassthroughImpl::HandleEnableFeatureCHROMIUM(
+    uint32_t immediate_data_size,
+    const volatile void* cmd_data) {
+  (void)immediate_data_size;
+  const volatile gles2::cmds::EnableFeatureCHROMIUM& c =
+      *static_cast<const volatile gles2::cmds::EnableFeatureCHROMIUM*>(
+          cmd_data);
+  uint32_t bucket_id = c.bucket_id;
+  uint32_t result_shm_id = c.result_shm_id;
+  uint32_t result_shm_offset = c.result_shm_offset;
+
+  Bucket* bucket = GetBucket(bucket_id);
+  if (!bucket || bucket->size() == 0) {
+    return error::kInvalidArguments;
+  }
+  typedef cmds::EnableFeatureCHROMIUM::Result Result;
+  Result* result = GetSharedMemoryAs<Result*>(result_shm_id, result_shm_offset,
+                                              sizeof(*result));
+  if (!result) {
+    return error::kOutOfBounds;
+  }
+  // Check that the client initialized the result.
+  if (*result != 0) {
+    return error::kInvalidArguments;
+  }
+  std::string feature_str;
+  if (!bucket->GetAsString(&feature_str)) {
+    return error::kInvalidArguments;
+  }
+  error::Error error = DoEnableFeatureCHROMIUM(feature_str.c_str());
+  if (error != error::kNoError) {
+    return error;
+  }
+
+  *result = 0;  // false: no Pepper3D feature survives in 159.
+  return error::kNoError;
+}
+
 error::Error GLES2DecoderPassthroughImpl::HandleActiveTexture(
     uint32_t immediate_data_size,
     const volatile void* cmd_data) {

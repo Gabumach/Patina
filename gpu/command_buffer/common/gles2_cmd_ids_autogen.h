@@ -332,7 +332,9 @@
   OP(GetFramebufferPixelLocalStorageParameteruivANGLE)         /* 573 */ \
   OP(ClipControlEXT)                                           /* 574 */ \
   OP(PolygonModeANGLE)                                         /* 575 */ \
-  OP(PolygonOffsetClampEXT)                                    /* 576 */
+  OP(PolygonOffsetClampEXT)                                    /* 576 */ \
+  OP(SwapBuffers)                                              /* 577 */ \
+  OP(EnableFeatureCHROMIUM)                                    /* 578 */
 
 enum CommandId {
   kOneBeforeStartPoint =

@@ -22,6 +22,18 @@ error::Error GLES2DecoderImpl::HandleActiveTexture(
   return error::kNoError;
 }
 
+// PPAPI revival: restored (Flash Stage3D present path). The validating decoder
+// is not used by PPAPI 3D contexts in this build, so the swap only has to be
+// accepted without error; the frame is presented by
+// GLES2ExternalFramebuffer, not by this command.
+error::Error GLES2DecoderImpl::HandleSwapBuffers(
+    uint32_t immediate_data_size,
+    const volatile void* cmd_data) {
+  (void)immediate_data_size;
+  (void)cmd_data;
+  return error::kNoError;
+}
+
 error::Error GLES2DecoderImpl::HandleAttachShader(
     uint32_t immediate_data_size,
     const volatile void* cmd_data) {

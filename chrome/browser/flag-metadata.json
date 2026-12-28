@@ -1985,6 +1985,11 @@
     "expiry_milestone": -1
   },
   {
+    "name": "classic-flash",
+    "owners": [ "//chrome/browser/ui/OWNERS" ],
+    "expiry_milestone": -1
+  },
+  {
     "name": "classic-menus",
     "owners": [ "//chrome/browser/ui/OWNERS" ],
     "expiry_milestone": -1

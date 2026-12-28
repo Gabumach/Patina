@@ -22,9 +22,11 @@
 #include "content/browser/renderer_host/page_lifecycle_state_manager.h"
 #include "content/browser/renderer_host/render_frame_host_delegate.h"
 #include "content/browser/renderer_host/render_frame_host_impl.h"
+#include "content/browser/renderer_host/render_frame_host_impl_ppapi_support.h"
 #include "content/browser/renderer_host/render_view_host_impl.h"
 #include "content/common/dom_automation_controller.mojom.h"
 #include "content/common/frame.mojom.h"
+#include "content/common/pepper_plugin.mojom.h"
 #include "content/public/browser/active_url_message_filter.h"
 #include "content/public/browser/content_browser_client.h"
 #include "content/public/browser/render_process_host.h"
@@ -34,6 +36,7 @@
 #include "mojo/public/cpp/bindings/message.h"
 #include "mojo/public/cpp/bindings/pending_associated_receiver.h"
 #include "net/base/features.h"
+#include "ppapi/buildflags/buildflags.h"
 #include "services/device/public/mojom/screen_orientation.mojom.h"
 #include "services/network/public/cpp/features.h"
 #include "services/service_manager/public/cpp/interface_provider.h"
@@ -189,6 +192,16 @@ void RenderFrameHostImpl::SetUpMojoConnection() {
       };
   associated_registry_->AddInterface<mojom::FrameHost>(
       base::BindRepeating(bind_frame_host_receiver, base::Unretained(this)));
+#if BUILDFLAG(ENABLE_PPAPI)
+  // PPAPI revival: expose mojom::PepperHost on the frame's associated registry
+  // (Chromium 140 removed this together with PPAPI).
+  associated_registry_->AddInterface<mojom::PepperHost>(base::BindRepeating(
+      [](RenderFrameHostImpl* impl,
+         mojo::PendingAssociatedReceiver<mojom::PepperHost> receiver) {
+        impl->GetPpapiSupport().Bind(std::move(receiver));
+      },
+      base::Unretained(this)));
+#endif  // BUILDFLAG(ENABLE_PPAPI)
 
   associated_registry_->AddInterface<
       blink::mojom::BackForwardCacheControllerHost>(base::BindRepeating(

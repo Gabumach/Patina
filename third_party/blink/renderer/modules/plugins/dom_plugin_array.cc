@@ -54,6 +54,33 @@ DOMPlugin* MakeFakePlugin(String plugin_name, LocalDOMWindow* window) {
 }  // namespace
 
 DOMPluginArray::DOMPluginArray(LocalDOMWindow* window) : window_(window) {
+  // PPAPI revival: Chromium 156 hard-codes navigator.plugins
+  // to a fixed set of five PDF entries to reduce fingerprinting
+  // (crbug.com/1164635), and never consults PluginData. That is correct for a
+  // browser that cannot run PPAPI, but it hides a revived plugin from page
+  // script even though <object> still instantiates it — so
+  // swfobject.getFlashPlayerVersion() reports 0.0.0 and Flash sites refuse to
+  // start even though the plugin is registered and working.
+  //
+  // Real plugins therefore win when any are present; the anti-fingerprinting
+  // list is kept as the fallback so an ordinary build behaves exactly as
+  // upstream does.
+  bool has_real_plugins = false;
+  if (window_ && window_->GetFrame()) {
+    if (PluginData* data = window_->GetFrame()->GetPluginData()) {
+      for (const Member<PluginInfo>& info : data->Plugins()) {
+        if (info->Mimes().empty()) {
+          continue;
+        }
+        dom_plugins_.push_back(MakeGarbageCollected<DOMPlugin>(window, *info));
+        has_real_plugins = true;
+      }
+    }
+  }
+  if (has_real_plugins) {
+    return;
+  }
+
   if (IsPdfViewerAvailable()) {
     // See crbug.com/1164635 and https://github.com/whatwg/html/pull/6738.
     // To reduce fingerprinting and make plugins/mimetypes more

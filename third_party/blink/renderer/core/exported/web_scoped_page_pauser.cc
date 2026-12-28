@@ -12,6 +12,12 @@
 
 namespace blink {
 
+// static
+std::unique_ptr<WebScopedPagePauser> WebScopedPagePauser::Create(
+    WebLocalFrame& frame) {
+  return std::make_unique<WebScopedPagePauser>(To<WebLocalFrameImpl>(frame));
+}
+
 WebScopedPagePauser::WebScopedPagePauser(WebLocalFrameImpl& frame) {
   Page* page = WebFrame::ToCoreFrame(frame)->GetPage();
   CHECK(page);

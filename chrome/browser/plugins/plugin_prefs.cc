@@ -17,10 +17,12 @@
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/common/chrome_content_client.h"
 #include "chrome/common/chrome_paths.h"
+#include "chrome/common/classic_flash.h"
 #include "chrome/common/pref_names.h"
 #include "components/prefs/pref_change_registrar.h"
 #include "content/public/browser/plugin_service.h"
 #include "content/public/common/webplugininfo.h"
+#include "ui/classic/look.h"
 
 namespace {
 
@@ -50,6 +52,9 @@ scoped_refptr<PluginPrefs> PluginPrefs::GetForTestingProfile(
 }
 
 bool PluginPrefs::IsPluginEnabled(const content::WebPluginInfo& plugin) const {
+  if (classic::IsFlash(plugin)) {
+    return classic::GetFlashChoice() != classic::FlashChoice::kOff;
+  }
   return !IsPDFViewerPlugin(plugin) || !always_open_pdf_externally_;
 }
 

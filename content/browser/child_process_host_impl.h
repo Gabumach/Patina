@@ -86,6 +86,9 @@ class CONTENT_EXPORT ChildProcessHostImpl : public ChildProcessHost,
       std::vector<mojo::GenericPendingReceiver> receivers) override;
 
   // IPC::Listener methods:
+  // PPAPI revival: legacy IPC send + receive path.
+  bool Send(IPC::Message* message) override;
+  bool OnMessageReceived(const IPC::Message& message) override;
   void OnChannelConnected(int32_t peer_pid) override;
   void OnChannelError() override;
 

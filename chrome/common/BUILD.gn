@@ -16,6 +16,7 @@ import("//extensions/buildflags/buildflags.gni")
 import("//media/media_options.gni")
 import("//mojo/public/tools/bindings/mojom.gni")
 import("//pdf/features.gni")
+import("//ppapi/buildflags/buildflags.gni")
 import("//printing/buildflags/buildflags.gni")
 import("//testing/libfuzzer/fuzzer_test.gni")
 import("//third_party/widevine/cdm/widevine.gni")
@@ -146,6 +147,8 @@ static_library("common_lib") {
     "chrome_isolated_world_ids.h",
     "chrome_result_codes.cc",
     "chrome_result_codes.h",
+    "classic_flash.cc",
+    "classic_flash.h",
     "common_message_generator.cc",
     "common_message_generator.h",
     "content_restriction.h",
@@ -405,6 +408,10 @@ static_library("common_lib") {
 
   if (is_mac) {
     frameworks = [ "ServiceManagement.framework" ]
+  }
+
+  if (enable_ppapi) {
+    deps += [ "//ppapi/shared_impl" ]
   }
 
   if (enable_library_cdms) {

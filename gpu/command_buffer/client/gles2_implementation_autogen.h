@@ -1207,4 +1207,8 @@ void PolygonOffsetClampEXT(GLfloat factor,
                            GLfloat units,
                            GLfloat clamp) override;
 
+void SwapBuffers(GLuint64 swap_id, GLbitfield flags) override;
+
+GLboolean EnableFeatureCHROMIUM(const char* feature) override;
+
 #endif  // GPU_COMMAND_BUFFER_CLIENT_GLES2_IMPLEMENTATION_AUTOGEN_H_

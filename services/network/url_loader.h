@@ -643,6 +643,8 @@ class COMPONENT_EXPORT(NETWORK_SERVICE) URLLoader
   // body.
   const bool has_fetch_streaming_upload_body_;
 
+  const bool skip_orb_;
+
   // Whether DevToolsObserver::OnRaw{Request,Response} should be emitted
   // (i.e. the request being loaded is monitored by DevTools).
   bool enable_reporting_raw_headers_ = false;

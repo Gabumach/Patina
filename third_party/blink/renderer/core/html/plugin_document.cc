@@ -100,6 +100,8 @@ void PluginDocumentParser::CreateDocumentStructure() {
     return;
 
   auto* root_element = MakeGarbageCollected<HTMLHtmlElement>(*GetDocument());
+  root_element->SetInlineStyleProperty(
+      CSSPropertyID::kHeight, 100.0, CSSPrimitiveValue::UnitType::kPercentage);
   GetDocument()->AppendChild(root_element);
   root_element->InsertedByParser();
   if (IsStopped())

@@ -20,6 +20,7 @@
 #include "base/task/single_thread_task_runner.h"
 #include "build/build_config.h"
 #include "ipc/ipc_listener.h"
+#include "ipc/ipc_message.h"
 #include "ipc/ipc_message_attachment_set.h"
 #include "ipc/ipc_mojo_bootstrap.h"
 #include "ipc/ipc_mojo_handle_attachment.h"
@@ -235,6 +236,27 @@ Channel::CreateThreadSafeChannel() {
 
 void Channel::OnPeerPidReceived(int32_t peer_pid) {
   listener_->OnChannelConnected(peer_pid);
+}
+
+// PPAPI revival: see ipc_channel.h. Mirrors the 142 port's ChannelMojo
+// equivalent, wired into 159's concrete Channel.
+bool Channel::Send(std::unique_ptr<Message> message) {
+  if (!message_reader_) {
+    return false;
+  }
+  return message_reader_->Send(std::move(message));
+}
+
+bool Channel::Send(Message* message) {
+  return Send(base::WrapUnique(message));
+}
+
+void Channel::OnMessageReceived(const Message& message) {
+  listener_->OnMessageReceived(message);
+}
+
+void Channel::OnBrokenDataReceived() {
+  listener_->OnChannelError();
 }
 
 void Channel::AddGenericAssociatedInterface(

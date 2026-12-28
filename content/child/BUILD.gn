@@ -23,6 +23,7 @@ target(link_target_type, "child") {
   visibility = [
     ":*",
     "//content/gpu/*",
+    "//content/ppapi_plugin/*",
     "//content/renderer/*",
     "//content/utility/*",
   ]
@@ -37,6 +38,8 @@ target(link_target_type, "child") {
     "blink_platform_impl.h",
     "browser_exposed_child_interfaces.cc",
     "browser_exposed_child_interfaces.h",
+    "browser_font_resource_trusted.cc",
+    "browser_font_resource_trusted.h",
     "child_performance_coordinator.cc",
     "child_performance_coordinator.h",
     "child_process.cc",

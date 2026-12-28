@@ -1720,6 +1720,14 @@ void GL_APIENTRY GLES2PolygonOffsetClampEXT(GLfloat factor,
   gles2::GetGLContext()->PolygonOffsetClampEXT(factor, units, clamp);
 }
 
+void GL_APIENTRY GLES2SwapBuffers(GLuint64 swap_id, GLbitfield flags) {
+  gles2::GetGLContext()->SwapBuffers(swap_id, flags);
+}
+
+GLboolean GL_APIENTRY GLES2EnableFeatureCHROMIUM(const char* feature) {
+  return gles2::GetGLContext()->EnableFeatureCHROMIUM(feature);
+}
+
 namespace gles2 {
 
 extern const NameToFunc g_gles2_function_table[] = {
@@ -3087,6 +3095,14 @@ extern const NameToFunc g_gles2_function_table[] = {
     {
         "glPolygonOffsetClampEXT",
         reinterpret_cast<GLES2FunctionPointer>(glPolygonOffsetClampEXT),
+    },
+    {
+        "glSwapBuffers",
+        reinterpret_cast<GLES2FunctionPointer>(glSwapBuffers),
+    },
+    {
+        "glEnableFeatureCHROMIUM",
+        reinterpret_cast<GLES2FunctionPointer>(glEnableFeatureCHROMIUM),
     },
     {
         nullptr,

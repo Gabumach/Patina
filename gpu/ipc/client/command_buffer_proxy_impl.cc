@@ -325,6 +325,35 @@ void CommandBufferProxyImpl::OnConsoleMessage(const std::string& message) {
     gpu_control_client_->OnGpuControlErrorMessage(message.c_str(), /*id=*/0);
 }
 
+// PPAPI revival: routes the attach request to the GPU process. Deferred so it
+// is ordered with respect to the command stream.
+void CommandBufferProxyImpl::SetDefaultFramebufferSharedImage(
+    const gpu::Mailbox& mailbox,
+    const gpu::SyncToken& sync_token,
+    int samples_count,
+    bool preserve,
+    bool needs_depth,
+    bool needs_stencil) {
+  // 159 renamed the state lock and exposes the state through GetLastState().
+  base::AutoLockMaybe lock(lock_.get());
+  base::AutoLock shared_state_lock(shared_state_lock_);
+  // Not GetLastState(), which would take the lock that is already held.
+  if (last_state_.error != gpu::error::kNoError) {
+    return;
+  }
+
+  last_flush_id_ = channel_->EnqueueDeferredMessage(
+      mojom::DeferredRequestParams::NewCommandBufferRequest(
+          mojom::DeferredCommandBufferRequest::New(
+              route_id_,
+              mojom::DeferredCommandBufferRequestParams::
+                  NewSetDefaultFramebufferSharedImage(
+                      mojom::SetDefaultFramebufferSharedImageParams::New(
+                          mailbox, samples_count, preserve, needs_depth,
+                          needs_stencil)))),
+      {sync_token}, /*release_count=*/0);
+}
+
 void CommandBufferProxyImpl::AddDeletionObserver(DeletionObserver* observer) {
   base::AutoLockMaybe lock(lock_.get());
   deletion_observers_.AddObserver(observer);

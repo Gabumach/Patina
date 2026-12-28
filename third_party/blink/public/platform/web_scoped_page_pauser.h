@@ -13,6 +13,7 @@ namespace blink {
 
 class ScopedBrowsingContextGroupPauser;
 class ScopedPagePauser;
+class WebLocalFrame;
 class WebLocalFrameImpl;
 
 // WebScopedPagePauser implements the concept of 'pause' in HTML standard.
@@ -21,6 +22,10 @@ class WebLocalFrameImpl;
 // exists.
 class WebScopedPagePauser {
  public:
+  // For the menus and dialogs of Flash.
+  BLINK_EXPORT static std::unique_ptr<WebScopedPagePauser> Create(
+      WebLocalFrame&);
+
   explicit WebScopedPagePauser(WebLocalFrameImpl&);
 
   WebScopedPagePauser(const WebScopedPagePauser&) = delete;

@@ -1146,6 +1146,9 @@ WebPlugin* ChromeContentRendererClient::CreatePlugin(
               GetAdditionalPdfInternalPluginAllowedOrigins());
         }
 #endif  // BUILDFLAG(ENABLE_PDF)
+        if (info.is_pepper_plugin()) {
+          return render_frame->CreatePepperPlugin(info, params);
+        }
 
         return nullptr;
       }
@@ -1177,9 +1180,15 @@ WebPlugin* ChromeContentRendererClient::CreatePlugin(
         break;
       }
       case chrome::mojom::PluginStatus::kBlocked: {
-        placeholder = create_blocked_plugin(
-            IDR_BLOCKED_PLUGIN_HTML,
-            l10n_util::GetStringFUTF16(IDS_PLUGIN_BLOCKED, group_name));
+        placeholder =
+            info.is_pepper_plugin()
+                ? create_blocked_plugin(
+                      IDR_CLICK_TO_PLAY_HTML,
+                      l10n_util::GetStringFUTF16(IDS_CLASSIC_CLICK_TO_RUN,
+                                                 group_name))
+                : create_blocked_plugin(IDR_BLOCKED_PLUGIN_HTML,
+                                        l10n_util::GetStringFUTF16(
+                                            IDS_PLUGIN_BLOCKED, group_name));
         placeholder->AllowLoading();
         RenderThread::Get()->RecordAction(UserMetricsAction("Plugin_Blocked"));
         content_settings_agent->DidBlockContentType(content_type);

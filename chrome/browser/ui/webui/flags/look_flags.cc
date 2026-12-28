@@ -8,6 +8,7 @@
 #include <string>
 
 #include "components/webui/flags/flags_storage.h"
+#include "content/public/browser/plugin_service.h"
 #include "ui/classic/look.h"
 
 namespace classic {
@@ -21,6 +22,7 @@ constexpr char kAvatar[] = "classic-avatar";
 constexpr char kMenus[] = "classic-menus";
 constexpr char kZoom[] = "classic-zoom";
 constexpr char kDevTools[] = "classic-devtools";
+constexpr char kFlash[] = "classic-flash";
 
 }  // namespace
 
@@ -30,7 +32,8 @@ bool SetLookFlag(flags_ui::FlagsStorage& storage,
   // "window-frame@2": the third choice.
   const std::string_view entry = name.substr(0, name.find('@'));
   if (entry != kEra && entry != kBrand && entry != kFrame && entry != kAvatar &&
-      entry != kMenus && entry != kZoom && entry != kDevTools) {
+      entry != kMenus && entry != kZoom && entry != kDevTools &&
+      entry != kFlash) {
     return false;
   }
   std::set<std::string> flags = storage.GetFlags();
@@ -73,7 +76,14 @@ void ShowLookFlags(const flags_ui::FlagsStorage& storage) {
   look.devtools = has(kDevTools, "@1")   ? "old"
                   : has(kDevTools, "@2") ? "modern"
                                          : "";
+  look.flash = has(kFlash, "@1") ? "ask" : has(kFlash, "@2") ? "always" : "";
+
+  const FlashChoice old_flash = GetFlashChoice();
   SetLookFlags(look);
+  if (GetFlashChoice() != old_flash) {
+    // What pages see in navigator.plugins, and new puzzle pieces.
+    content::PluginService::GetInstance()->PurgePluginListCache(nullptr);
+  }
 }
 
 }  // namespace classic

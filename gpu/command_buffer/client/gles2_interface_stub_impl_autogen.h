@@ -1172,4 +1172,9 @@ void GLES2InterfaceStub::PolygonModeANGLE(GLenum /* face */,
 void GLES2InterfaceStub::PolygonOffsetClampEXT(GLfloat /* factor */,
                                                GLfloat /* units */,
                                                GLfloat /* clamp */) {}
+void GLES2InterfaceStub::SwapBuffers(GLuint64 /* swap_id */,
+                                     GLbitfield /* flags */) {}
+GLboolean GLES2InterfaceStub::EnableFeatureCHROMIUM(const char* /* feature */) {
+  return 0;
+}
 #endif  // GPU_COMMAND_BUFFER_CLIENT_GLES2_INTERFACE_STUB_IMPL_AUTOGEN_H_

@@ -10,6 +10,7 @@
 #include "base/logging.h"
 #include "base/notreached.h"
 #include "build/build_config.h"
+#include "ppapi/buildflags/buildflags.h"
 #include "sandbox/policy/mojom/sandbox.mojom.h"
 #include "sandbox/policy/switches.h"
 
@@ -217,6 +218,17 @@ sandbox::mojom::Sandbox SandboxTypeFromCommandLine(
       return Sandbox::kNoSandbox;
     return Sandbox::kGpu;
   }
+
+#if BUILDFLAG(ENABLE_PPAPI)
+  if (process_type == switches::kPpapiPluginProcess) {
+#if BUILDFLAG(IS_WIN)
+    // Windows uses the utility sandbox as the base policy for Pepper.
+    return Sandbox::kUtility;
+#else
+    return Sandbox::kPpapi;
+#endif
+  }
+#endif
 
 #if BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_CHROMEOS)
   // Intermediate process gains a sandbox later.

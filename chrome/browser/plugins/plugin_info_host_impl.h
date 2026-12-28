@@ -59,7 +59,7 @@ class PluginInfoHostImpl : public chrome::mojom::PluginInfoHost {
         std::string* actual_mime_type,
         std::unique_ptr<PluginMetadata>* plugin_metadata) const;
     void MaybeGrantAccess(chrome::mojom::PluginStatus status,
-                          const base::FilePath& path) const;
+                          const content::WebPluginInfo& plugin) const;
 
     const content::GlobalRenderFrameHostToken& rfh_token() const {
       return rfh_token_;

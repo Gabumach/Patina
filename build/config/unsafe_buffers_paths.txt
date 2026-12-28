@@ -24,6 +24,11 @@ $../../
 -net/third_party/
 -services/shape_detection/internal/barhopper/
 -testing/iossim/
+# Chromium removed Pepper before it cleaned up its buffer arithmetic.
+-ppapi/
+-content/ppapi_plugin/
+-content/renderer/pepper/
+-content/browser/renderer_host/pepper/
 -third_party/
 +third_party/blink/
 +third_party/jni_zero/

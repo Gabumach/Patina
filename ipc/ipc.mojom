@@ -19,6 +19,15 @@ interface Channel {
   // before any calls to Receive() below.
   SetPeerPid(int32 pid);
 
+  // PPAPI revival: upstream removed this method at M150+, leaving ipc.mojom
+  // receive-less (only SetPeerPid/GetAssociatedInterface). The vendored PPAPI
+  // code drives the legacy routed/sync message protocol, so the peer->this
+  // message channel is restored here, matching the 142 port
+  // (commit 3d64140, ipc/ipc.mojom +9).
+  //
+  // Transmits a classical Chrome IPC message.
+  [UnlimitedSize] Receive(Message message);
+
   // Requests a Channel-associated interface.
   GetAssociatedInterface(
       mojo_base.mojom.GenericPendingAssociatedReceiver receiver);

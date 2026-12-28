@@ -114,6 +114,10 @@ memory_instrumentation::mojom::ProcessType GetCoordinatorClientProcessType(
       return memory_instrumentation::mojom::ProcessType::UTILITY;
     case PROCESS_TYPE_GPU:
       return memory_instrumentation::mojom::ProcessType::GPU;
+    // PPAPI revival: the plugin (and broker) processes map to PLUGIN.
+    case PROCESS_TYPE_PPAPI_PLUGIN_DEPRECATED:
+    case PROCESS_TYPE_PPAPI_BROKER_DEPRECATED:
+      return memory_instrumentation::mojom::ProcessType::PLUGIN;
     default:
       NOTREACHED();
   }
@@ -393,6 +397,8 @@ void BrowserChildProcessHostImpl::OnChannelConnected(int32_t peer_pid) {
 
   CHECK(has_legacy_ipc_channel_, base::NotFatalUntil::M159);
   is_channel_connected_ = true;
+  // The Flash process gets its plugin and its waiting pages only after this.
+  delegate_->OnChannelConnected(peer_pid);
   OnProcessConnected();
 }
 
@@ -442,6 +448,13 @@ void BrowserChildProcessHostImpl::OnChannelInitialized(IPC::Channel* channel) {
   // When using a legacy IPC Channel, we defer any notifications until the
   // Channel handshake is complete. See OnChannelConnected().
   is_channel_connected_ = false;
+}
+
+// PPAPI revival: forward legacy IPC messages from the child to our delegate
+// (Chromium 140 stopped overriding this, so pepper messages were dropped).
+bool BrowserChildProcessHostImpl::OnMessageReceived(
+    const IPC::Message& message) {
+  return delegate_->OnMessageReceived(message);
 }
 
 void BrowserChildProcessHostImpl::OnChildDisconnected() {

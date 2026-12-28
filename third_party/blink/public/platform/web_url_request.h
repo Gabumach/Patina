@@ -186,6 +186,10 @@ class BLINK_PLATFORM_EXPORT WebURLRequest {
   bool GetSkipServiceWorker() const;
   void SetSkipServiceWorker(bool);
 
+  // See skip_orb in url_request.mojom.
+  bool GetSkipOrb() const;
+  void SetSkipOrb(bool);
+
   // True if corresponding AppCache group should be resetted.
   bool ShouldResetAppCache() const;
   void SetShouldResetAppCache(bool);

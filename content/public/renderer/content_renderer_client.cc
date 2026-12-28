@@ -327,5 +327,9 @@ ContentRendererClient::CreateCastStreamingResourceProvider() {
 }
 #endif
 
-
+blink::WebPlugin* ContentRendererClient::CreatePluginReplacement(
+    RenderFrame* render_frame,
+    const base::FilePath& plugin_path) {
+  return nullptr;
+}
 }  // namespace content

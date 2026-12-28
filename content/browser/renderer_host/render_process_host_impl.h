@@ -151,6 +151,7 @@ class GpuClient;
 }  // namespace viz
 
 namespace content {
+class PepperRendererConnection;
 class AgentSchedulingGroupHost;
 class BucketContext;
 class EmbeddedFrameSinkProviderImpl;
@@ -212,7 +213,13 @@ class CONTENT_EXPORT RenderProcessHostImpl
       public media::mojom::VideoDecoderTracker,
 #endif  // BUILDFLAG(ENABLE_OOP_VIDEO_DECODER)
       public base::MemoryPressureListener {
+
  public:
+  // PPAPI revival: legacy pepper message filter for this process.
+  PepperRendererConnection* pepper_renderer_connection() {
+    return pepper_renderer_connection_.get();
+  }
+
   // Special depth used when there are no RenderProcessHostPriorityClients.
   static const unsigned int kMaxFrameDepthForPriority;
 
@@ -387,6 +394,10 @@ class CONTENT_EXPORT RenderProcessHostImpl
   void OnAssociatedInterfaceRequest(
       const std::string& interface_name,
       mojo::ScopedInterfaceEndpointHandle handle) override;
+  // PPAPI revival: legacy IPC send/receive path (156 dropped IPC::Sender from
+  // RenderProcessHost, so Send is a plain method rather than an override).
+  bool Send(IPC::Message* msg);
+  bool OnMessageReceived(const IPC::Message& msg) override;
   void OnChannelConnected(int32_t peer_pid) override;
   void OnChannelError() override;
 
@@ -1702,6 +1713,9 @@ class CONTENT_EXPORT RenderProcessHostImpl
       memory_pressure_listener_registration_;
 
   mojo::ScopedMessagePipeHandle initial_gpu_channel_;
+
+  // PPAPI revival: legacy pepper message filter for this process.
+  scoped_refptr<PepperRendererConnection> pepper_renderer_connection_;
 
   // A WeakPtrFactory which is reset every time ResetIPC() or Cleanup() is run.
   // Used to vend WeakPtrs which are invalidated any time the RenderProcessHost

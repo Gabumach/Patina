@@ -364,6 +364,11 @@ struct URLRequest {
   // about this.
   bool skip_service_worker;
 
+  // Lets the response of this request through Opaque Response Blocking. Only
+  // set for what Flash itself asks for: it reads data files from other sites and
+  // checks their crossdomain.xml. Requests of pages never have it.
+  bool skip_orb = false;
+
   // https://fetch.spec.whatwg.org/#concept-request-mode
   // Used mainly by CORS handling (out-of-blink CORS), ORB, Service Worker.
   // CORS handling needs a proper origin (including a unique opaque origin).

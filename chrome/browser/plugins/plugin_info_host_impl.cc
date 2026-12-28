@@ -18,11 +18,13 @@
 #include "build/build_config.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/plugins/chrome_plugin_service_filter.h"
+#include "chrome/browser/plugins/flash_sites.h"
 #include "chrome/browser/plugins/plugin_metadata.h"
 #include "chrome/browser/plugins/plugin_utils.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/common/buildflags.h"
 #include "chrome/common/chrome_content_client.h"
+#include "chrome/common/classic_flash.h"
 #include "chrome/common/plugin.mojom.h"
 #include "components/component_updater/component_updater_service.h"
 #include "components/content_settings/core/browser/content_settings_utils.h"
@@ -100,6 +102,11 @@ std::unique_ptr<PluginMetadata> GetPluginMetadata(const WebPluginInfo& plugin) {
   // Treat plugins as requiring authorization by default.
   PluginMetadata::SecurityStatus security_status =
       PluginMetadata::SECURITY_STATUS_REQUIRES_AUTHORIZATION;
+
+  if (classic::IsFlash(plugin)) {
+    return std::make_unique<PluginMetadata>(
+        classic::kFlashIdentifier, u"Adobe Flash Player", security_status);
+  }
 
   // Handle the PDF plugins specially.
   if (plugin.path.value() == ChromeContentClient::kPDFExtensionPluginPath) {
@@ -219,7 +226,7 @@ void PluginInfoHostImpl::GetPluginInfo(const GURL& url,
     output->group_name = plugin_metadata->name();
   }
 
-  context_.MaybeGrantAccess(output->status, output->plugin.path);
+  context_.MaybeGrantAccess(output->status, output->plugin);
 
   std::move(callback).Run(std::move(output));
 }
@@ -233,6 +240,22 @@ void PluginInfoHostImpl::Context::DecidePluginStatus(
     chrome::mojom::PluginStatus* status) const {
   if (security_status == PluginMetadata::SECURITY_STATUS_FULLY_TRUSTED) {
     *status = chrome::mojom::PluginStatus::kAllowed;
+    return;
+  }
+
+  if (classic::IsFlash(plugin)) {
+    auto* rfh = content::RenderFrameHost::FromFrameToken(rfh_token_);
+    const auto access =
+        rfh ? classic::GetFlashAccess(
+                  *Profile::FromBrowserContext(rfh->GetBrowserContext())
+                       ->GetPrefs(),
+                  main_frame_origin)
+            : classic::FlashAccess::kOff;
+    *status = access == classic::FlashAccess::kRun
+                  ? chrome::mojom::PluginStatus::kAllowed
+              : access == classic::FlashAccess::kClick
+                  ? chrome::mojom::PluginStatus::kBlocked
+                  : chrome::mojom::PluginStatus::kDisabled;
     return;
   }
 
@@ -341,9 +364,13 @@ void PluginInfoHostImpl::EnsureFactoryBuilt() {
 
 void PluginInfoHostImpl::Context::MaybeGrantAccess(
     chrome::mojom::PluginStatus status,
-    const base::FilePath& path) const {
-  if (status == chrome::mojom::PluginStatus::kAllowed) {
+    const content::WebPluginInfo& plugin) const {
+  // Flash that waits for a click has to be able to start then. The click itself
+  // is only checked in the page's process, as it always was.
+  if (status == chrome::mojom::PluginStatus::kAllowed ||
+      (status == chrome::mojom::PluginStatus::kBlocked &&
+       classic::IsFlash(plugin))) {
     ChromePluginServiceFilter::GetInstance()->AuthorizePlugin(
-        rfh_token_.child_id, path);
+        rfh_token_.child_id, plugin.path);
   }
 }

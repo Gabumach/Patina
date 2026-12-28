@@ -2495,4 +2495,14 @@ void GLES2TraceImplementation::PolygonOffsetClampEXT(GLfloat factor,
   gl_->PolygonOffsetClampEXT(factor, units, clamp);
 }
 
+void GLES2TraceImplementation::SwapBuffers(GLuint64 swap_id, GLbitfield flags) {
+  TRACE_EVENT_BINARY_EFFICIENT0("gpu", "GLES2Trace::SwapBuffers");
+  gl_->SwapBuffers(swap_id, flags);
+}
+
+GLboolean GLES2TraceImplementation::EnableFeatureCHROMIUM(const char* feature) {
+  TRACE_EVENT_BINARY_EFFICIENT0("gpu", "GLES2Trace::EnableFeatureCHROMIUM");
+  return gl_->EnableFeatureCHROMIUM(feature);
+}
+
 #endif  // GPU_COMMAND_BUFFER_CLIENT_GLES2_TRACE_IMPLEMENTATION_IMPL_AUTOGEN_H_

@@ -57,8 +57,12 @@ class DOMPluginArray final : public ScriptWrappable {
  private:
   PluginData* GetPluginData() const;
 
+  // The real plugins if there are any, otherwise the fixed list of PDF ones.
+  void EnsurePlugins() const;
+
   Member<LocalDOMWindow> window_;
-  HeapVector<Member<DOMPlugin>> dom_plugins_;
+  mutable HeapVector<Member<DOMPlugin>> dom_plugins_;
+  mutable bool plugins_initialized_ = false;
 };
 
 }  // namespace blink

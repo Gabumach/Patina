@@ -4006,4 +4006,12 @@ void GLES2Implementation::PolygonOffsetClampEXT(GLfloat factor,
   CheckGLError();
 }
 
+void GLES2Implementation::SwapBuffers(GLuint64 swap_id, GLbitfield flags) {
+  GPU_CLIENT_SINGLE_THREAD_CHECK();
+  GPU_CLIENT_LOG("[" << GetLogPrefix() << "] glSwapBuffers(" << swap_id << ", "
+                     << flags << ")");
+  helper_->SwapBuffers(swap_id, flags);
+  CheckGLError();
+}
+
 #endif  // GPU_COMMAND_BUFFER_CLIENT_GLES2_IMPLEMENTATION_IMPL_AUTOGEN_H_

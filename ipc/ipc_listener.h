@@ -15,9 +15,20 @@
 
 namespace IPC {
 
+class Message;
+
 // Implemented by consumers of a Channel to receive messages.
 class COMPONENT_EXPORT(IPC) Listener {
  public:
+  // PPAPI revival: upstream removed this at M150+ because the only remaining
+  // IPC layer is mojo (messages are dispatched by the mojom::Channel banding
+  // instead of a listener callback). The vendored PPAPI code and the restored
+  // legacy-IPC headers still implement and override it.
+  //
+  // Called when a message is received.  Returns true iff the message was
+  // handled. Default implementation rejects all messages.
+  virtual bool OnMessageReceived(const Message& message);
+
   // Called when the channel is connected and we have received the internal
   // Hello message from the peer.
   virtual void OnChannelConnected(int32_t peer_pid) {}

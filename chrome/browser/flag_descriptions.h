@@ -4902,6 +4902,14 @@ inline constexpr char kClassicDevToolsDescription[] =
 inline constexpr char kClassicDevToolsOld[] = "Old";
 inline constexpr char kClassicDevToolsModern[] = "Today's";
 
+inline constexpr char kClassicFlashName[] = "Flash";
+inline constexpr char kClassicFlashDescription[] =
+    "Plays Flash with the Flash Player for Chrome (PPAPI) that's installed in "
+    "Windows, like Clean Flash. It hasn't been repaired for years, so only run "
+    "it on sites that you trust. Default is off.";
+inline constexpr char kClassicFlashAsk[] = "Click to run";
+inline constexpr char kClassicFlashAlways[] = "Always run";
+
 inline constexpr char kWindowFrameName[] = "Window frame";
 inline constexpr char kWindowFrameDescription[] =
     "What the old looks have around their tabs. Default is the flat title bar "

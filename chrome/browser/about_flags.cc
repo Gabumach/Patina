@@ -484,8 +484,14 @@ const FeatureEntry::Choice kClassicDevToolsChoices[] = {
     {flag_descriptions::kClassicDevToolsModern, classic::kDevToolsFlagSwitch,
      "modern"}};
 
+const FeatureEntry::Choice kClassicFlashChoices[] = {
+    {flags_ui::kGenericExperimentChoiceDefault, "", ""},
+    {flag_descriptions::kClassicFlashAsk, classic::kFlashFlagSwitch, "ask"},
+    {flag_descriptions::kClassicFlashAlways, classic::kFlashFlagSwitch,
+     "always"}};
+
 #if BUILDFLAG(IS_WIN)
-// These seven don't need a restart: see ui/webui/flags/look_flags.cc, which
+// These eight don't need a restart: see ui/webui/flags/look_flags.cc, which
 // knows their choices too.
 const FeatureEntry::Choice kWindowFrameChoices[] = {
     {flags_ui::kGenericExperimentChoiceDefault, "", ""},
@@ -8566,6 +8572,9 @@ const FeatureEntry kFeatureEntries[] = {
     {"classic-devtools", flag_descriptions::kClassicDevToolsName,
      flag_descriptions::kClassicDevToolsDescription, kOsDesktop,
      MULTI_VALUE_TYPE(kClassicDevToolsChoices)},
+    {"classic-flash", flag_descriptions::kClassicFlashName,
+     flag_descriptions::kClassicFlashDescription, kOsWin,
+     MULTI_VALUE_TYPE(kClassicFlashChoices)},
 
 #if BUILDFLAG(IS_WIN)
     {"force-gdi", flag_descriptions::kForceGdiName,

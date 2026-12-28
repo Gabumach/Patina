@@ -226,6 +226,8 @@ namespace content {
 extern int GpuMain(MainFunctionParams);
 extern int RendererMain(MainFunctionParams);
 extern int UtilityMain(MainFunctionParams);
+// The Flash process: content/ppapi_plugin/ppapi_plugin_main.cc.
+extern int PpapiPluginMain(MainFunctionParams);
 }  // namespace content
 
 namespace content {
@@ -603,9 +605,11 @@ struct MainFunction {
 // return, see the --change-stack-guard-on-fork command line flag.
 NO_STACK_PROTECTOR int RunZygote(ContentMainDelegate* delegate) {
   static const MainFunction kMainFunctions[] = {
-    {switches::kGpuProcess, GpuMain},
-    {switches::kRendererProcess, RendererMain},
-    {switches::kUtilityProcess, UtilityMain},
+      {switches::kGpuProcess, GpuMain},
+      {switches::kRendererProcess, RendererMain},
+      {switches::kUtilityProcess, UtilityMain},
+      // PPAPI revival: --type=ppapi
+      {switches::kPpapiPluginProcess, PpapiPluginMain},
   };
 
   std::vector<std::unique_ptr<ZygoteForkDelegate>> zygote_fork_delegates;
@@ -775,6 +779,8 @@ NO_STACK_PROTECTOR int RunOtherNamedProcessTypeMain(
       {switches::kUtilityProcess, UtilityMain},
       {switches::kRendererProcess, RendererMain},
       {switches::kGpuProcess, GpuMain},
+      // PPAPI revival: --type=ppapi
+      {switches::kPpapiPluginProcess, PpapiPluginMain},
   });
 
   // TODO(406578344): Remove `memory_pressure_listener_registry` when the

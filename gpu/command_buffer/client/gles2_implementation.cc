@@ -30,6 +30,7 @@
 #include "base/containers/span.h"
 #include "base/feature_list.h"
 #include "base/functional/bind.h"
+#include "base/logging.h"
 #include "base/memory/raw_ptr.h"
 #include "base/numerics/ostream_operators.h"
 #include "base/numerics/safe_math.h"
@@ -610,6 +611,37 @@ void GLES2Implementation::OnGpuControlReturnData(
     default:
       NOTREACHED();
   }
+}
+
+// PPAPI revival: restored verbatim from 142. The wire command is generated, but
+// the body cannot be: 159's generator template for 'result:' commands still
+// references result_shm_id_/result_shm_offset_, which no longer exist. This is
+// the only hand-written piece of the EnableFeatureCHROMIUM client path.
+//
+// NOTE (open item, see the stage 3.5 report): 159's decoder no longer has the
+// BufferManager knobs this command used to toggle, so today the decoder answers
+// "not supported" (result stays 0). Flash's shipped build never passes either
+// feature string, so that is currently harmless.
+GLboolean GLES2Implementation::EnableFeatureCHROMIUM(const char* feature) {
+  GPU_CLIENT_SINGLE_THREAD_CHECK();
+  GPU_CLIENT_LOG("[" << GetLogPrefix() << "] glEnableFeatureCHROMIUM("
+                     << feature << ")");
+  TRACE_EVENT0("gpu", "GLES2::EnableFeatureCHROMIUM");
+  typedef cmds::EnableFeatureCHROMIUM::Result Result;
+  SetBucketAsCString(kResultBucketId, feature);
+  auto result = GetResultAs<Result>();
+  if (!result) {
+    return false;
+  }
+  *result = 0;
+  helper_->EnableFeatureCHROMIUM(kResultBucketId, GetResultShmId(),
+                                 result.offset());
+  if (!WaitForCmd()) {
+    return false;
+  }
+  helper_->SetBucketSize(kResultBucketId, 0);
+  GPU_CLIENT_LOG("   returned " << GLES2Util::GetStringBool(*result));
+  return *result != 0;
 }
 
 void GLES2Implementation::FreeSharedMemory(void* mem) {

@@ -23,6 +23,7 @@
 #include "build/build_config.h"
 #include "ipc/ipc.mojom.h"
 #include "ipc/ipc_message_pipe_reader.h"
+#include "ipc/ipc_sender.h"
 #include "mojo/public/cpp/bindings/generic_pending_associated_receiver.h"
 #include "mojo/public/cpp/bindings/scoped_interface_endpoint_handle.h"
 #include "mojo/public/cpp/bindings/shared_remote.h"
@@ -45,8 +46,9 @@ class UrgentMessageObserver;
 
 // Channels are implemented using mojo message pipes.
 
-class COMPONENT_EXPORT(IPC) Channel final
-    : public internal::MessagePipeReader::Delegate {
+class COMPONENT_EXPORT(IPC) Channel
+    : public Sender,
+      public internal::MessagePipeReader::Delegate {
   // Security tests need access to the pipe handle.
   friend class ChannelTest;
 
@@ -92,7 +94,7 @@ class COMPONENT_EXPORT(IPC) Channel final
       const scoped_refptr<base::SingleThreadTaskRunner>& ipc_task_runner,
       const scoped_refptr<base::SingleThreadTaskRunner>& proxy_task_runner);
 
-  ~Channel();
+  ~Channel() override;
 
   // Connect the pipe.  On the server side, this will initiate
   // waiting for connections.  On the client, it attempts to
@@ -102,7 +104,7 @@ class COMPONENT_EXPORT(IPC) Channel final
   //
   // The subclass implementation must call WillConnect() at the beginning of its
   // implementation.
-  [[nodiscard]] bool Connect();
+  [[nodiscard]] virtual bool Connect();
 
   // Pause the channel. Subsequent sends will be queued internally until
   // Unpause() is called and the channel is flushed either by Unpause() or a
@@ -132,7 +134,7 @@ class COMPONENT_EXPORT(IPC) Channel final
   // listening for new connections. If you just want to close the currently
   // accepted connection and listen for new ones, use
   // ResetToAcceptingConnectionState.
-  void Close();
+  virtual void Close();
 
   // Channel support for associated Mojo interfaces.
   using GenericAssociatedInterfaceFactory =
@@ -159,8 +161,21 @@ class COMPONENT_EXPORT(IPC) Channel final
   // Only channel associated mojo interfaces support urgent messages.
   void SetUrgentMessageObserver(UrgentMessageObserver* observer);
 
+  // PPAPI revival: the legacy send direction. Upstream made IPC::Channel a
+  // final mojo-only class with no Send(); the vendored PPAPI code sends routed
+  // and sync messages over it. Mirrors the 142 port plus the 159-side wiring.
+  //
+  // Sends the given message, taking ownership. Returns true on success.
+  bool Send(std::unique_ptr<Message> message);
+
+  // IPC::Sender implementation. Same as Send(unique_ptr) but with the legacy
+  // raw-pointer ownership convention.
+  bool Send(Message* message) override;
+
   // MessagePipeReader::Delegate
   void OnPeerPidReceived(int32_t peer_pid) override;
+  void OnMessageReceived(const Message& message) override;
+  void OnBrokenDataReceived() override;
   void OnPipeError() override;
   void OnAssociatedInterfaceRequest(
       mojo::GenericPendingAssociatedReceiver receiver) override;

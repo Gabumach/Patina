@@ -47,7 +47,9 @@ class AssociatedInterfaceRegistry;
 class BrowserInterfaceBrokerProxy;
 class WebFrame;
 class WebLocalFrame;
+class WebPlugin;
 class WebView;
+struct WebPluginParams;
 }  // namespace blink
 
 namespace gfx {
@@ -60,6 +62,7 @@ namespace content {
 class RenderAccessibility;
 struct RenderFrameMediaPlaybackOptions;
 class RenderFrameVisitor;
+struct WebPluginInfo;
 
 // A class that takes a snapshot of the accessibility tree. Accessibility
 // support in Blink is enabled for the lifetime of this object, which can
@@ -101,6 +104,15 @@ class CONTENT_EXPORT RenderFrame :
   // Returns the RenderFrame associated with the main frame of the WebView.
   // See `blink::WebView::MainFrame()`. Note that this will be null when
   // the main frame in this process is a remote frame.
+  // Makes a Pepper plugin, without asking the embedder like
+  // blink::WebLocalFrameClient::CreatePlugin() does. Null if that fails.
+  virtual blink::WebPlugin* CreatePepperPlugin(
+      const WebPluginInfo& info,
+      const blink::WebPluginParams& params) = 0;
+
+  // PPAPI revival: routing id accessor.
+  virtual int GetRoutingID() = 0;
+
   virtual RenderFrame* GetMainRenderFrame() = 0;
 
   // Return the RenderAccessibility associated with this frame.

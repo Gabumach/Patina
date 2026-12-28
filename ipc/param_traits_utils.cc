@@ -1073,29 +1073,29 @@ void ParamTraits<Message>::Write(base::Pickle* m, const Message& p) {
   DCHECK(!p.HasAttachments());
 #endif
 
-  // Don't just write out the message. This used to send messages between
-  // NaCl (Posix environment) and the browser (could be on Windows). The message
-  // header formats differ between these systems (so does handle sharing, but
-  // we already asserted we don't have any handles). So just write out the
-  // parts of the header we use.
-  //
-  // Be careful also to use only explicitly-sized types. The NaCl environment
-  // could be 64-bit and the host browser could be 32-bits. The nested message
-  // may or may not be safe to send between 32-bit and 64-bit systems, but we
-  // leave that up to the code sending the message to ensure.
-  // TODO(crbug.com/40511454): remove this code.
+  // Writes the parts of the header that matter, then the payload: Pepper sorts
+  // nested messages by their type.
+  m->WriteInt(p.routing_id());
+  m->WriteUInt32(p.type());
+  m->WriteUInt32(p.flags());
   m->WriteData(p.payload_bytes());
 }
 
 bool ParamTraits<Message>::Read(const base::Pickle* m,
                                 base::PickleIterator* iter,
                                 Message* r) {
+  int32_t routing_id = 0;
+  uint32_t type = 0;
+  uint32_t flags = 0;
   std::string_view payload;
-  if (!iter->ReadStringPiece(&payload)) {
+  if (!iter->ReadInt(&routing_id) || !iter->ReadUInt32(&type) ||
+      !iter->ReadUInt32(&flags) || !iter->ReadStringPiece(&payload)) {
     return false;
   }
 
-  r->WriteData(payload);
+  r->SetHeaderValues(routing_id, type, flags);
+  // Not WriteData(), which would put the length in front.
+  r->WriteBytes(base::as_byte_span(payload));
   return true;
 }
 

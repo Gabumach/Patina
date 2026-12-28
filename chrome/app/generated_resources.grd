@@ -7510,6 +7510,15 @@ Keep your key file in a safe place. You will need it to create new versions of y
       </message>
       <!-- Chrome 5's page and wrench menus. The letter after an ampersand is
            underlined, and can be pressed to choose the item. -->
+      <message name="IDS_CLASSIC_CLICK_TO_RUN" desc="Chrome 25: over Flash that waits for a click" translateable="false">
+        Click to run <ph name="PLUGIN_NAME">$1<ex>Adobe Flash Player</ex></ph>
+      </message>
+      <message name="IDS_CLASSIC_ALWAYS_RUN_ON_SITE" desc="Menu item of Flash that waits for a click" translateable="false">
+        Always run on <ph name="SITE">$1<ex>example.com</ex></ph>
+      </message>
+      <message name="IDS_CLASSIC_ALWAYS_RUN_ON_FILES" desc="The same for Flash in files on this computer" translateable="false">
+        Always run in my own files
+      </message>
       <message name="IDS_CLASSIC_CREATE_SHORTCUTS" desc="Chrome 5: menu item" translateable="false">
         Create application &amp;shortcuts...
       </message>

@@ -23,6 +23,7 @@
 #include "ipc/ipc.mojom.h"
 #include "ipc/ipc_channel.h"
 #include "ipc/ipc_listener.h"
+#include "ipc/ipc_sender.h"
 #include "mojo/public/cpp/bindings/associated_remote.h"
 #include "mojo/public/cpp/bindings/generic_pending_associated_receiver.h"
 #include "mojo/public/cpp/bindings/pending_associated_receiver.h"
@@ -35,6 +36,7 @@ class SingleThreadTaskRunner;
 
 namespace IPC {
 
+class MessageFilter;
 class UrgentMessageObserver;
 
 //-----------------------------------------------------------------------------
@@ -66,7 +68,7 @@ class UrgentMessageObserver;
 // |channel_lifetime_lock_| is used to protect it. The locking overhead is only
 // paid if the underlying channel supports thread-safe |Send|.
 //
-class COMPONENT_EXPORT(IPC) ChannelProxy {
+class COMPONENT_EXPORT(IPC) ChannelProxy : public Sender {
  public:
   // Initializes a channel proxy.  The channel_handle and mode parameters are
   // passed directly to the underlying IPC::Channel.  The listener is called on
@@ -89,7 +91,7 @@ class COMPONENT_EXPORT(IPC) ChannelProxy {
       const scoped_refptr<base::SingleThreadTaskRunner>& ipc_task_runner,
       const scoped_refptr<base::SingleThreadTaskRunner>& listener_task_runner);
 
-  virtual ~ChannelProxy();
+  ~ChannelProxy() override;
 
   // Initializes the channel proxy. Only call this once to initialize a channel
   // proxy that was not initialized in its constructor. If |create_pipe_now| is
@@ -117,6 +119,23 @@ class COMPONENT_EXPORT(IPC) ChannelProxy {
   // background thread processes the command to close the channel.  It is ok to
   // call this method multiple times.  Redundant calls are ignored.
   void Close();
+
+  // PPAPI revival: the legacy send path, restored with IPC::Sender.
+  //
+  // Send a message asynchronously.  The message is routed to the background
+  // thread where it is passed to the IPC::Channel's Send method.
+  bool Send(Message* message) override;
+
+ protected:
+  // Sends without checking that sync messages go through SyncChannel, which
+  // is what calls this.
+  void SendInternal(Message* message);
+
+ public:
+  // Adds |filter| to the proxy. Filters are called on the IPC thread before
+  // the listener sees a message.
+  void AddFilter(MessageFilter* filter);
+  void RemoveFilter(MessageFilter* filter);
 
   // Set the `UrgentMessageObserver` for the channel. Must be called on the
   // proxy thread before initialization.
@@ -186,11 +205,16 @@ class COMPONENT_EXPORT(IPC) ChannelProxy {
     ~Context() override;
 
     // IPC::Listener methods:
+    bool OnMessageReceived(const Message& message) override;
     void OnChannelConnected(int32_t peer_pid) override;
     void OnChannelError() override;
     void OnAssociatedInterfaceRequest(
         const std::string& interface_name,
         mojo::ScopedInterfaceEndpointHandle handle) override;
+
+    // PPAPI revival: called on the proxy thread to enqueue |message| for the
+    // IPC thread. Restored with ChannelProxy::Send.
+    void Send(Message* message);
 
     void PauseChannel();
     void UnpauseChannel(bool flush);
@@ -207,6 +231,7 @@ class COMPONENT_EXPORT(IPC) ChannelProxy {
 
    private:
     friend class ChannelProxy;
+    friend class SyncChannel;
 
     // Create the Channel
     void CreateChannel(mojo::ScopedMessagePipeHandle handle,
@@ -218,6 +243,16 @@ class COMPONENT_EXPORT(IPC) ChannelProxy {
     void OnDispatchAssociatedInterfaceRequest(
         const std::string& interface_name,
         mojo::ScopedInterfaceEndpointHandle handle);
+    // PPAPI revival: runs on the IPC thread; hands |message| to the filters and
+    // then the listener. Restored with ChannelProxy::Send.
+    void OnSendMessage(std::unique_ptr<Message> message_ptr);
+    void OnDispatchMessage(const Message& message);
+    bool TryFilters(const Message& message);
+    // Like OnMessageReceived(), but the filters don't see the message.
+    bool OnMessageReceivedNoFilter(const Message& message);
+    void AddFilter(scoped_refptr<MessageFilter> filter);
+    void RemoveFilter(scoped_refptr<MessageFilter> filter);
+    void OnAddFilter();
     void SetUrgentMessageObserver(UrgentMessageObserver* observer);
 
     void ClearChannel();
@@ -248,6 +283,12 @@ class COMPONENT_EXPORT(IPC) ChannelProxy {
 
     // Lock for pending_io_thread_interfaces_ (formerly for pending_filters_)
     base::Lock pending_filters_lock_;
+
+    // PPAPI revival: restored with ChannelProxy::AddFilter/RemoveFilter.
+    std::vector<scoped_refptr<MessageFilter>> filters_
+        GUARDED_BY(pending_filters_lock_);
+    std::vector<scoped_refptr<MessageFilter>> pending_filters_
+        GUARDED_BY(pending_filters_lock_);
 
     // Cached copy of the peer process ID. Set on IPC but read on both IPC and
     // listener threads.

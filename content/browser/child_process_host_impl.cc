@@ -182,6 +182,25 @@ ChildProcessHostImpl::GetMojoInvitation() {
   return mojo_invitation_;
 }
 
+// PPAPI revival: legacy IPC send path.
+bool ChildProcessHostImpl::Send(IPC::Message* message) {
+  if (!channel_) {
+    return false;
+  }
+  // channel_->Send() takes ownership of |message|.
+  return channel_->Send(message);
+}
+
+// PPAPI revival: forward legacy IPC messages to the delegate again.
+bool ChildProcessHostImpl::OnMessageReceived(const IPC::Message& message) {
+  return delegate_->OnMessageReceived(message);
+}
+
+// PPAPI revival: keep the delegate informed about the channel handshake.
+bool ChildProcessHostDelegate::OnMessageReceived(const IPC::Message& message) {
+  return false;
+}
+
 void ChildProcessHostImpl::CreateChannel() {
   CHECK(!channel_, base::NotFatalUntil::M160);
   CHECK(child_process_, base::NotFatalUntil::M160);

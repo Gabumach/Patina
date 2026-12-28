@@ -117,12 +117,14 @@
 #include "content/browser/notifications/platform_notification_context_impl.h"
 #include "content/browser/payments/payment_app_context_impl.h"
 #include "content/browser/permissions/permission_service_context.h"
+#include "content/browser/plugin_service_impl.h"
 #include "content/browser/process_lock.h"
 #include "content/browser/process_reuse_policy.h"
 #include "content/browser/push_messaging/push_messaging_manager.h"
 #include "content/browser/quota/quota_context.h"
 #include "content/browser/renderer_host/embedded_frame_sink_provider_impl.h"
 #include "content/browser/renderer_host/media/media_stream_track_metrics_host.h"
+#include "content/browser/renderer_host/pepper/pepper_renderer_connection.h"
 #include "content/browser/renderer_host/recently_destroyed_hosts.h"
 #include "content/browser/renderer_host/render_frame_host_delegate.h"
 #include "content/browser/renderer_host/render_frame_host_impl.h"
@@ -178,6 +180,7 @@
 #include "gpu/config/gpu_switches.h"
 #include "ipc/constants.mojom.h"
 #include "ipc/ipc_channel_proxy.h"
+#include "ipc/ipc_sync_message.h"
 #include "media/base/media_switches.h"
 #include "media/capture/capture_switches.h"
 #include "media/media_buildflags.h"
@@ -1746,6 +1749,11 @@ RenderProcessHostImpl::RenderProcessHostImpl(
                                             GetChildProcessTracingTrack(id_))) {
 
   CHECK(!browser_context->ShutdownStarted());
+  // PPAPI revival: per-renderer pepper message connection (legacy IPC path for
+  // Flash). Registers the plugin instances belonging to this renderer.
+  pepper_renderer_connection_ = base::MakeRefCounted<PepperRendererConnection>(
+      GetID().GetUnsafeValue(), PluginServiceImpl::GetInstance(),
+      GetBrowserContext(), GetStoragePartition());
   TRACE_EVENT("shutdown", "RenderProcessHostImpl",
               ChromeTrackEvent::kRenderProcessHost, *this);
   TRACE_EVENT_BEGIN("shutdown", "Browser.RenderProcessHostImpl", tracing_track_,
@@ -3893,6 +3901,8 @@ void RenderProcessHostImpl::PropagateBrowserCommandLineToRenderer(
       sandbox::policy::switches::kEnableSandboxLogging,
 #endif
       switches::kAllowCommandLinePlugins,
+      // The page's process finds out here which plugins there are.
+      switches::kRegisterPepperPlugins,
       switches::kAllowFileAccessFromFiles,
       switches::kAllowLoopbackInPeerConnection,
       switches::kAudioBufferSize,
@@ -6548,6 +6558,54 @@ void RenderProcessHostImpl::GetBoundInterfacesForTesting(
 bool RenderProcessHostImpl::IsOnlyHostingPrerenderedFramesOrEmpty() {
   return prerendering_frame_host_id_set_.size() ==
          render_frame_host_id_set_.size();
+}
+
+// PPAPI revival: legacy IPC send path for RenderProcessHostImpl. 156 dropped
+// IPC::Sender from RenderProcessHost, so this is a plain method used by the
+// restored pepper code (PpapiPluginProcessHost / PluginServiceImpl).
+bool RenderProcessHostImpl::Send(IPC::Message* msg) {
+  std::unique_ptr<IPC::Message> message(msg);
+
+  // |channel_| is only null after Cleanup(), at which point we don't care
+  // about delivering any messages.
+  if (!channel_) {
+    return false;
+  }
+
+  CHECK(!message->is_sync());
+  return channel_->Send(message.release());
+}
+
+// PPAPI revival: give the pepper connection a chance to handle the message
+// before dispatching it to the regular in-process listeners.
+bool RenderProcessHostImpl::OnMessageReceived(const IPC::Message& msg) {
+  // If we're about to be deleted, or have initiated the fast shutdown
+  // sequence, we ignore incoming messages.
+  if (deleting_soon_ || fast_shutdown_started_) {
+    return false;
+  }
+
+  // PPAPI revival: give the pepper connection a chance to handle the message.
+  if (pepper_renderer_connection_ &&
+      pepper_renderer_connection_->OnMessageReceived(msg)) {
+    return true;
+  }
+
+  mark_child_process_activity_time();
+
+  // Dispatch incoming messages to the appropriate IPC::Listener.
+  IPC::Listener* listener = listeners_.Lookup(msg.routing_id());
+  if (!listener) {
+    if (msg.is_sync()) {
+      // The listener has gone away, so we must respond or else the caller
+      // will hang waiting for a reply.
+      IPC::Message* reply = IPC::SyncMessage::GenerateReply(&msg);
+      reply->set_reply_error();
+      Send(reply);
+    }
+    return true;
+  }
+  return listener->OnMessageReceived(msg);
 }
 
 }  // namespace content

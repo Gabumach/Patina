@@ -18,6 +18,7 @@
 #include "base/strings/utf_string_conversions.h"
 #include "base/values.h"
 #include "chrome/common/buildflags.h"
+#include "chrome/common/classic_flash.h"
 #include "chrome/grit/generated_resources.h"
 #include "chrome/grit/renderer_resources.h"
 #include "chrome/renderer/chrome_content_renderer_client.h"
@@ -268,6 +269,23 @@ void ChromePluginPlaceholder::ShowContextMenu(
     params.custom_items.push_back(std::move(run_item));
   }
 
+  if (GetPluginInfo().is_pepper_plugin() && LoadingAllowed()) {
+    auto always_item = blink::mojom::CustomContextMenuItem::New();
+    always_item->action = classic::kAlwaysRunFlashCommand;
+    always_item->enabled = true;
+    const std::u16string site = render_frame()
+                                    ->GetWebFrame()
+                                    ->Top()
+                                    ->GetSecurityOrigin()
+                                    .Host()
+                                    .Utf16();
+    always_item->label =
+        site.empty()
+            ? l10n_util::GetStringUTF16(IDS_CLASSIC_ALWAYS_RUN_ON_FILES)
+            : l10n_util::GetStringFUTF16(IDS_CLASSIC_ALWAYS_RUN_ON_SITE, site);
+    params.custom_items.push_back(std::move(always_item));
+  }
+
   auto hide_item = blink::mojom::CustomContextMenuItem::New();
   hide_item->action = MENU_COMMAND_PLUGIN_HIDE;
   bool is_main_frame_plugin_document =
@@ -309,6 +327,11 @@ void ChromePluginPlaceholder::CustomContextMenuAction(uint32_t action) {
       LoadPlugin();
       break;
     }
+    case classic::kAlwaysRunFlashCommand: {
+      // The browser has already noted the site.
+      LoadPlugin();
+      break;
+    }
     case MENU_COMMAND_PLUGIN_HIDE: {
       RenderThread::Get()->RecordAction(UserMetricsAction("Plugin_Hide_Menu"));
       HidePlugin();
@@ -325,6 +348,10 @@ void ChromePluginPlaceholder::ContextMenuClosed(const GURL&) {
 }
 
 blink::WebPlugin* ChromePluginPlaceholder::CreatePlugin() {
+  if (render_frame() && GetPluginInfo().is_pepper_plugin()) {
+    return render_frame()->CreatePepperPlugin(GetPluginInfo(),
+                                              GetPluginParams());
+  }
   return nullptr;
 }
 

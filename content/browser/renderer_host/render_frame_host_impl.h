@@ -289,6 +289,8 @@ class RemoteValidation;
 
 namespace content {
 
+class RenderFrameHostImplPpapiSupport;
+
 class AgentSchedulingGroupHost;
 class BrowsingContextState;
 class CodeCacheHostImpl;
@@ -462,6 +464,8 @@ class CONTENT_EXPORT RenderFrameHostImpl
   static void SetCodeCacheHostReceiverHandlerForTesting(
       CodeCacheHostReceiverHandler handler);
 
+  // PPAPI revival: per-frame pepper support bundle.
+  RenderFrameHostImplPpapiSupport& GetPpapiSupport();
   RenderFrameHostImpl(const RenderFrameHostImpl&) = delete;
   RenderFrameHostImpl& operator=(const RenderFrameHostImpl&) = delete;
 
@@ -5497,6 +5501,8 @@ class CONTENT_EXPORT RenderFrameHostImpl
 
   // WeakPtrFactories are the last members, to ensure they are destroyed before
   // all other fields of `this`.
+  std::unique_ptr<RenderFrameHostImplPpapiSupport> ppapi_support_;
+
   base::WeakPtrFactory<RenderFrameHostImpl> weak_ptr_factory_{this};
 
   // Unlike `weak_ptr_factory` which only invalidates when `this` is about to be

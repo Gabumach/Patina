@@ -38,6 +38,7 @@ struct State {
     flags.menus = command_line.GetSwitchValueASCII(kMenusFlagSwitch);
     flags.zoom = command_line.GetSwitchValueASCII(kZoomFlagSwitch);
     flags.devtools = command_line.GetSwitchValueASCII(kDevToolsFlagSwitch);
+    flags.flash = command_line.GetSwitchValueASCII(kFlashFlagSwitch);
 
     look = flags;
     if (command_line.HasSwitch(kEraSwitch)) {
@@ -57,6 +58,9 @@ struct State {
     }
     if (command_line.HasSwitch(kDevToolsSwitch)) {
       look.devtools = command_line.GetSwitchValueASCII(kDevToolsSwitch);
+    }
+    if (command_line.HasSwitch(kFlashSwitch)) {
+      look.flash = command_line.GetSwitchValueASCII(kFlashSwitch);
     }
     if (command_line.HasSwitch(kWindowsFrameSwitch) ||
         command_line.HasSwitch(kMicaSwitch)) {
@@ -80,6 +84,7 @@ struct State {
   bool menus_changed GUARDED_BY(lock) = false;
   bool zoom_changed GUARDED_BY(lock) = false;
   bool devtools_changed GUARDED_BY(lock) = false;
+  bool flash_changed GUARDED_BY(lock) = false;
   // Only on the UI thread.
   base::RepeatingClosure callback;
 };
@@ -121,6 +126,8 @@ void SetLookFlags(const Look& flags) {
     update(flags.zoom, state.flags.zoom, state.look.zoom, state.zoom_changed);
     update(flags.devtools, state.flags.devtools, state.look.devtools,
            state.devtools_changed);
+    update(flags.flash, state.flags.flash, state.look.flash,
+           state.flash_changed);
   }
   if (changed && state.callback) {
     state.callback.Run();
@@ -152,6 +159,9 @@ void RemoveOldLookSwitches(base::CommandLine::SwitchMap& switches) {
   if (state.devtools_changed) {
     switches.erase(kDevToolsSwitch);
   }
+  if (state.flash_changed) {
+    switches.erase(kFlashSwitch);
+  }
   if (state.frame_changed) {
     switches.erase(kWindowsFrameSwitch);
     switches.erase(kMicaSwitch);
@@ -169,6 +179,13 @@ AvatarChoice ParseAvatarChoice(const std::string& avatar) {
   return avatar == "always"  ? AvatarChoice::kAlways
          : avatar == "never" ? AvatarChoice::kNever
                              : AvatarChoice::kAsInEra;
+}
+
+FlashChoice GetFlashChoice() {
+  const std::string flash = GetLook().flash;
+  return flash == "ask"      ? FlashChoice::kAsk
+         : flash == "always" ? FlashChoice::kAlways
+                             : FlashChoice::kOff;
 }
 
 WindowFrame ParseWindowFrame(const std::string& frame) {

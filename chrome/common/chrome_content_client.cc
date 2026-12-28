@@ -29,6 +29,7 @@
 #include "chrome/common/chrome_constants.h"
 #include "chrome/common/chrome_paths.h"
 #include "chrome/common/chrome_switches.h"
+#include "chrome/common/classic_flash.h"
 #include "chrome/common/crash_keys.h"
 #include "chrome/common/media/cdm_registration.h"
 #include "chrome/common/url_constants.h"
@@ -146,6 +147,7 @@ void ChromeContentClient::AddPlugins(
   pdf_info.type = content::WebPluginInfo::PLUGIN_TYPE_BROWSER_INTERNAL_PLUGIN;
   plugins->push_back(pdf_info);
 #endif  // BUILDFLAG(ENABLE_PDF)
+  classic::AddFlash(plugins);
 }
 
 void ChromeContentClient::AddContentDecryptionModules(

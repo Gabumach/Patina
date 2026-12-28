@@ -116,9 +116,11 @@ void SetupSignalHandlers() {
 bool IsSubprocess() {
   auto type = base::CommandLine::ForCurrentProcess()->GetSwitchValueASCII(
       switches::kProcessType);
-  return type == switches::kGpuProcess ||
-         type == switches::kRendererProcess ||
-         type == switches::kUtilityProcess || type == switches::kZygoteProcess;
+  return type == switches::kGpuProcess || type == switches::kRendererProcess ||
+         type == switches::kUtilityProcess ||
+         // PPAPI revival: the Flash plugin process is a content subprocess.
+         type == switches::kPpapiPluginProcess ||
+         type == switches::kZygoteProcess;
 }
 
 void CommonSubprocessInit() {

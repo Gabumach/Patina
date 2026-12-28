@@ -931,6 +931,26 @@ error::Error GLES2DecoderPassthroughImpl::DoCopyTexSubImage2D(GLenum target,
   return error::kNoError;
 }
 
+// PPAPI revival: restored. In 87 this blitted the emulated back buffer into
+// the emulated front buffer; here FB 0 is bound directly to the compositor
+// visible SharedImage, so the swap only has to exist so that Flash's present()
+// has a command to issue and the client's command stream stays in sync.
+error::Error GLES2DecoderPassthroughImpl::DoSwapBuffers(uint64_t swap_id,
+                                                        GLbitfield flags) {
+  VLOG(1) << "GLES2DecoderPassthroughImpl::DoSwapBuffers id=" << swap_id
+          << " flags=" << flags;
+  return error::kNoError;
+}
+
+// PPAPI revival: restored from 142 verbatim. 142's body was NOTIMPLEMENTED() +
+// kNoError: the feature name was never acted upon in the passthrough path even
+// upstream. Kept the same, since 159 has no Pepper3D knobs to toggle either.
+error::Error GLES2DecoderPassthroughImpl::DoEnableFeatureCHROMIUM(
+    const char* feature) {
+  NOTIMPLEMENTED();
+  return error::kNoError;
+}
+
 error::Error GLES2DecoderPassthroughImpl::DoCopyTexSubImage3D(GLenum target,
                                                               GLint level,
                                                               GLint xoffset,

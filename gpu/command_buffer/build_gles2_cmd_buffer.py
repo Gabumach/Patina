@@ -1629,7 +1629,33 @@ _NAMED_TYPE_INFO = {
 # es3:          ES3 API. True if the function requires an ES3 or WebGL2 context.
 
 _FUNCTION_INFO = {
-  'ActiveTexture': {
+  # PPAPI revival (spike, stage 3.5 block 2). Not real GL entry points; both were
+  # deleted upstream together with PPAPI. Restored through the sanctioned table
+  # instead of hand-editing the generated files, so a regeneration keeps them.
+  'SwapBuffers': {
+    'type': 'Custom',
+    'no_gl': True,
+    'cmd_args': 'GLuint64 swap_id, GLbitfield flags',
+    'decoder_func': 'DoSwapBuffers',
+    'trace_level': 3,
+    'unit_test': False,
+    'client_test': False,
+  },
+  'EnableFeatureCHROMIUM': {
+    'type': 'Custom',
+    'data_transfer_methods': ['shm'],
+    'decoder_func': 'DoEnableFeatureCHROMIUM',
+    'cmd_args': 'GLuint bucket_id, GLint* result',
+    'result': ['GLint'],
+    'extension': 'GL_CHROMIUM_enable_feature',
+    'pepper_interface': 'ChromiumEnableFeature',
+    # The 159 generator's client-side template for 'result:' commands is stale
+    # (it references result_shm_id_ / result_shm_offset_, which no longer exist), so
+    # the body is hand-written in gles2_implementation.cc instead.
+    'impl_func': False,
+    'unit_test': False,
+    'client_test': False,
+  },  'ActiveTexture': {
     'decoder_func': 'DoActiveTexture',
     'unit_test': False,
     'impl_func': False,

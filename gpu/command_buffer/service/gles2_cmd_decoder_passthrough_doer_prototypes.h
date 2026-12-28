@@ -764,6 +764,7 @@ error::Error DoDeleteVertexArraysOES(GLsizei n, const volatile GLuint* arrays);
 error::Error DoIsVertexArrayOES(GLuint array, uint32_t* result);
 error::Error DoBindVertexArrayOES(GLuint array);
 error::Error DoSwapBuffers(uint64_t swap_id, GLbitfield flags);
+error::Error DoEnableFeatureCHROMIUM(const char* feature);
 error::Error DoGetMaxValueInBufferCHROMIUM(GLuint buffer_id,
                                            GLsizei count,
                                            GLenum type,

@@ -4,6 +4,7 @@
 
 import("//build/config/apple/mobile_config.gni")
 import("//build/config/chrome_build.gni")
+import("//ppapi/buildflags/buildflags.gni")
 import("//third_party/tflite/features.gni")
 
 extra_configs = [
@@ -27,6 +28,11 @@ content_app_deps = [
   "//ui/gfx",
   "//ui/gfx/geometry",
 ]
+
+if (enable_ppapi) {
+  content_app_deps += [ "//ppapi/buildflags" ]
+  content_app_deps += [ "//content/ppapi_plugin:ppapi_plugin_sources" ]
+}
 
 if (is_win) {
   content_app_deps += [ "//sandbox" ]

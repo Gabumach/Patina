@@ -78,6 +78,7 @@
 #include "chrome/browser/page_load_metrics/chrome_initiator_location.h"
 #include "chrome/browser/password_manager/chrome_password_manager_client.h"
 #include "chrome/browser/platform_util.h"
+#include "chrome/browser/plugins/flash_sites.h"
 #include "chrome/browser/policy/chrome_policy_blocklist_service_factory.h"
 #include "chrome/browser/predictors/loading_predictor.h"
 #include "chrome/browser/predictors/loading_predictor_factory.h"
@@ -163,6 +164,7 @@
 #include "chrome/common/chrome_features.h"
 #include "chrome/common/chrome_render_frame.mojom.h"
 #include "chrome/common/chrome_switches.h"
+#include "chrome/common/classic_flash.h"
 #include "chrome/common/content_restriction.h"
 #include "chrome/common/pref_names.h"
 #include "chrome/common/url_constants.h"
@@ -3839,6 +3841,17 @@ void RenderViewContextMenu::OpenURLWithExtraHeaders(
 }
 
 void RenderViewContextMenu::ExecuteCommand(int id, int event_flags) {
+#if BUILDFLAG(ENABLE_PLUGINS)
+  if (IsContentCustomCommandId(id) &&
+      ConvertToContentCustomCommandId(id) == classic::kAlwaysRunFlashCommand &&
+      classic::GetFlashChoice() != classic::FlashChoice::kOff) {
+    // The placeholder then starts Flash.
+    classic::AlwaysRunFlash(
+        *GetProfile()->GetPrefs(),
+        source_web_contents_->GetPrimaryMainFrame()->GetLastCommittedOrigin());
+  }
+#endif
+
   RenderViewContextMenuBase::ExecuteCommand(id, event_flags);
   if (command_executed_) {
     return;

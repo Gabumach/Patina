@@ -21,6 +21,9 @@ enum class MediaContentType {
   kPersistent,
   // Type indicating that a player only plays a transient sound.
   kTransient,
+  // PPAPI revival: a Pepper (Flash) instance. MediaSession may duck the
+  // player instead of pausing it. Restored from 142.
+  kPepper,
   // Type indicating that a player cannot be controlled. MediaSession will take
   // audio focus when the player joins but will not let it respond to audio
   // focus changes.

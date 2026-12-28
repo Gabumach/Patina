@@ -334,6 +334,16 @@ void PopulateResourceRequest(const ResourceRequestHead& src,
   dest->priority_incremental = src.PriorityIncremental();
   dest->cors_preflight_policy = src.CorsPreflightPolicy();
   dest->skip_service_worker = src.GetSkipServiceWorker();
+  // PPAPI revival: carry the skip_orb flag into the network request.
+  //
+  // WebAssociatedURLLoader sets it for plugin traffic (see
+  // PepperURLLoaderHost), and services/network/url_loader.cc avoids creating an
+  // ORB analyzer when it is set. Without this assignment the flag never leaves
+  // Blink, network::ResourceRequest::skip_orb stays false, and Flash's
+  // cross-origin config/*.xml fetches are blocked with ERR_BLOCKED_BY_ORB —
+  // which is exactly what leaves 4399's games stuck at their loading bar even
+  // though every SWF was fetched successfully.
+  dest->skip_orb = src.GetSkipOrb();
   dest->mode = src.GetMode();
   dest->destination = src.GetRequestDestination();
   dest->credentials_mode = src.GetCredentialsMode();

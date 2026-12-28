@@ -231,6 +231,9 @@ PERFETTO_DEFINE_CATEGORIES_IN_NAMESPACE_WITH_ATTRS(
         .SetTags("toplevel", "persistent"),
     perfetto::Category("persistent_cache"),
     perfetto::Category("ppapi"),
+    // PPAPI revival: //ppapi/proxy emits TRACE_EVENTs in this category.
+    // Upstream dropped it at M140 together with PPAPI; 142's port keeps it.
+    perfetto::Category("ppapi_proxy"),
     perfetto::Category("print"),
     perfetto::Category("raf_investigation"),
     perfetto::Category("rail"),

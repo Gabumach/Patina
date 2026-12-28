@@ -96,6 +96,8 @@ class CONTENT_EXPORT BrowserChildProcessHostImpl
 
   // ChildProcessHostDelegate implementation:
   void OnChannelInitialized(IPC::Channel* channel) override;
+  // Passes on what the Flash process sends the old way.
+  bool OnMessageReceived(const IPC::Message& message) override;
   void OnChildDisconnected() override;
   const base::Process& GetProcess() override;
   void BindHostReceiver(mojo::GenericPendingReceiver receiver) override;

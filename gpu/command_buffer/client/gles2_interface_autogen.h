@@ -905,4 +905,6 @@ virtual void PolygonModeANGLE(GLenum face, GLenum mode) = 0;
 virtual void PolygonOffsetClampEXT(GLfloat factor,
                                    GLfloat units,
                                    GLfloat clamp) = 0;
+virtual void SwapBuffers(GLuint64 swap_id, GLbitfield flags) = 0;
+virtual GLboolean EnableFeatureCHROMIUM(const char* feature) = 0;
 #endif  // GPU_COMMAND_BUFFER_CLIENT_GLES2_INTERFACE_AUTOGEN_H_

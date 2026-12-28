@@ -390,3 +390,9 @@ GL_APICALL void         GL_APIENTRY glPolygonModeANGLE (GLenum face, GLenum mode
 
 // Extension EXT_polygon_offset_clamp
 GL_APICALL void         GL_APIENTRY glPolygonOffsetClampEXT (GLfloat factor, GLfloat units, GLfloat clamp);
+
+// PPAPI revival (spike): Flash Stage3D present() and GL_CHROMIUM_enable_feature.
+// Appended at the end on purpose: command ids are assigned in file order, so
+// inserting anywhere else would renumber every following command.
+GL_APICALL void         GL_APIENTRY glSwapBuffers (GLuint64 swap_id, GLbitfield flags);
+GL_APICALL GLboolean    GL_APIENTRY glEnableFeatureCHROMIUM (const char* feature);

@@ -36,13 +36,12 @@ struct Look {
   std::string menus;   // "old", "native", "modern"
   std::string zoom;    // "icon", "bubble", "none"
   std::string devtools;  // "old", "modern"
+  std::string flash;     // "ask", "always"
 };
 
 // What chrome://flags sets for the next start: #classic-era, #classic-brand,
-// #window-frame, #classic-avatar, #classic-menus, #classic-zoom and
-// #classic-devtools. The
-// switches without
-// "-flag" win:
+// #window-frame, #classic-avatar, #classic-menus, #classic-zoom,
+// #classic-devtools and #classic-flash. The switches without "-flag" win:
 // --classic-era=25
 // --classic-brand=chrome
 // --disable-windows10-custom-titlebar (Supermium's) or
@@ -51,6 +50,7 @@ struct Look {
 // --classic-menus=old, native or modern
 // --classic-zoom=icon, bubble or none
 // --classic-devtools=old or modern
+// --classic-flash=ask or always
 inline constexpr char kEraFlagSwitch[] = "classic-era-flag";
 inline constexpr char kBrandFlagSwitch[] = "classic-brand-flag";
 inline constexpr char kFrameFlagSwitch[] = "classic-frame-flag";
@@ -62,6 +62,8 @@ inline constexpr char kZoomFlagSwitch[] = "classic-zoom-flag";
 inline constexpr char kZoomSwitch[] = "classic-zoom";
 inline constexpr char kDevToolsFlagSwitch[] = "classic-devtools-flag";
 inline constexpr char kDevToolsSwitch[] = "classic-devtools";
+inline constexpr char kFlashFlagSwitch[] = "classic-flash-flag";
+inline constexpr char kFlashSwitch[] = "classic-flash";
 
 // The look for the next LoadEra(). On any thread.
 COMPONENT_EXPORT(UI_CLASSIC) Look GetLook();
@@ -102,6 +104,15 @@ enum class ZoomDisplay {
   kNothing,
 };
 COMPONENT_EXPORT(UI_CLASSIC) ZoomDisplay GetZoomDisplay();
+
+// Whether pages may use the Flash Player that's installed in Windows. Doesn't
+// depend on the era. It can change while running.
+enum class FlashChoice {
+  kOff,
+  kAsk,  // Every Flash waits for a click.
+  kAlways,
+};
+COMPONENT_EXPORT(UI_CLASSIC) FlashChoice GetFlashChoice();
 
 }  // namespace classic
 

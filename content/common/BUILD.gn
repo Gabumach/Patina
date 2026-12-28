@@ -66,6 +66,7 @@ source_set("common") {
   visibility = [ "//content/*" ]
 
   sources = [
+    # PPAPI revival: restored from 142.
     "background_fetch/background_fetch_types.cc",
     "background_fetch/background_fetch_types.h",
     "color_parser.cc",
@@ -159,6 +160,12 @@ source_set("common") {
     "navigation_params_utils.h",
     "origin_util.cc",
     "page_state_mojom_traits.h",
+    "pepper_file_util.cc",
+    "pepper_file_util.h",
+    "pepper_plugin_list.cc",
+    "pepper_plugin_list.h",
+    "pepper_renderer_instance_data.cc",
+    "pepper_renderer_instance_data.h",
     "process_priority_tracker.cc",
     "process_priority_tracker.h",
     "process_type.cc",
@@ -249,6 +256,7 @@ source_set("common") {
     "//media/midi:mojo",
     "//mojo/public/cpp/system",
     "//net",
+    "//ppapi/buildflags",
     "//sandbox",
     "//sandbox:sandbox_buildflags",
     "//services/data_decoder/public/cpp",
@@ -456,6 +464,9 @@ mojom("mojo_bindings") {
     "renderer_variations_configuration.mojom",
     "synthetic_trial_configuration.mojom",
     "web_ui.mojom",
+
+    # PPAPI revival: restored from 142 (159 deleted it with the rest of Pepper).
+    "pepper_plugin.mojom",
   ]
 
   if (is_linux || is_chromeos) {

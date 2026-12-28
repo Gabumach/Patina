@@ -38,6 +38,23 @@ component("ipc") {
       "ipc_mojo_bootstrap.cc",
       "ipc_mojo_bootstrap.h",
       "urgent_message_observer.h",
+
+      # Used by Pepper (Flash).
+      "ipc_channel_factory.cc",
+      "ipc_channel_factory.h",
+      "ipc_message_macros.h",
+      "ipc_message_templates.h",
+      "ipc_message_templates_impl.h",
+      "ipc_mojo_param_traits.h",
+      "ipc_sender.h",
+      "ipc_sync_channel.cc",
+      "ipc_sync_channel.h",
+      "ipc_sync_message_filter.cc",
+      "ipc_sync_message_filter.h",
+      "message_filter.cc",
+      "message_filter.h",
+      "trace_ipc_message.cc",
+      "trace_ipc_message.h",
     ]
   }
 
@@ -73,6 +90,12 @@ component("message_support") {
     "ipc_message_support_export.h",
     "ipc_mojo_handle_attachment.cc",
     "ipc_mojo_handle_attachment.h",
+    "ipc_mojo_message_helper.cc",
+    "ipc_mojo_message_helper.h",
+    "ipc_platform_file.cc",
+    "ipc_platform_file.h",
+    "ipc_sync_message.cc",
+    "ipc_sync_message.h",
   ]
 
   if (is_win) {

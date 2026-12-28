@@ -102,6 +102,11 @@ ResourceRequestHead::ResourceRequestHead(const KURL& url)
       keepalive_(false),
       allow_stale_response_(false),
       skip_service_worker_(false),
+      // PPAPI revival: keep this in sync with the declaration in the header.
+      // The bitfield has a default initializer, so leaving it out happens to
+      // work today, but every other boolean here is initialised explicitly and
+      // a future change to the declaration would silently stop zeroing it.
+      skip_orb_(false),
       download_to_cache_only_(false),
       site_for_cookies_set_(false),
       is_form_submission_(false),
@@ -208,6 +213,13 @@ std::unique_ptr<ResourceRequest> ResourceRequestHead::CreateRedirectRequest(
   request->SetReferrerString(referrer);
   request->SetReferrerPolicy(new_referrer_policy);
   request->SetSkipServiceWorker(skip_service_worker);
+  // PPAPI revival: the plugin's ORB exemption has to survive redirects.
+  //
+  // Flash's config/*.xml fetches routinely redirect, and a redirect creates a
+  // brand new ResourceRequest. Without this the exemption applies to the first
+  // hop only and the followed request is ORB-analysed again, which shows up as
+  // the same ERR_BLOCKED_BY_ORB further down the load.
+  request->SetSkipOrb(GetSkipOrb());
   request->redirect_info_ = RedirectInfo(
       redirect_info_ ? redirect_info_->original_url : Url(), Url());
 

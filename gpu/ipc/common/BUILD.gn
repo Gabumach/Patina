@@ -18,6 +18,39 @@ group("common") {
   }
 }
 
+# Used by Pepper (Flash), which still sends old style messages.
+group("command_buffer_traits") {
+  if (is_component_build) {
+    public_deps = [ "//gpu" ]
+  } else {
+    public_deps = [ ":command_buffer_traits_sources" ]
+  }
+}
+
+source_set("command_buffer_traits_sources") {
+  visibility = [ "//gpu/*" ]
+
+  sources = [
+    "gpu_command_buffer_traits.cc",
+    "gpu_command_buffer_traits.h",
+    "gpu_command_buffer_traits_multi.h",
+  ]
+
+  configs += [ "//gpu:gpu_implementation" ]
+
+  public_deps = [
+    ":export",
+    "//gpu/command_buffer/common",
+    "//ipc",
+    "//ui/gfx/ipc",
+  ]
+
+  deps = [
+    "//base",
+    "//ui/gfx/ipc/geometry",
+  ]
+}
+
 source_set("export") {
   visibility = [ "//gpu/ipc/common/*" ]
   sources = [ "gpu_ipc_common_export.h" ]

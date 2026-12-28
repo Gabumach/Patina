@@ -6,6 +6,11 @@
 
 namespace IPC {
 
+// PPAPI revival: see the declaration in ipc_listener.h.
+bool Listener::OnMessageReceived(const Message& message) {
+  return false;
+}
+
 std::string Listener::ToDebugString() {
   return "IPC::Listener";
 }

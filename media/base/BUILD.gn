@@ -18,6 +18,15 @@ source_set("base") {
   # is a roll-up target which is part of the //media component. Most other DEPs
   # should be using //media and not directly DEP this roll-up target.
   visibility = media_subcomponent_deps
+
+  # PPAPI revival: //ppapi/shared_impl and //ppapi/proxy depend on this
+  # roll-up target directly. Upstream removed those entries when PPAPI was
+  # deleted at M140; restore them (mirrors the 142 port).
+  visibility += [
+    "//ppapi/host",
+    "//ppapi/proxy",
+    "//ppapi/shared_impl",
+  ]
   visibility += [ "//media" ]
 
   if (!enable_library_cdms) {
