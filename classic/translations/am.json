@@ -291,6 +291,8 @@
   "$1 was blocked": "$1 ታግዶ ነበር",
   "$brand{long} cannot determine or set the default browser.": "$brand{long} ነባሪ አሳሹን መወሰን አልቻለም።",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "$brand{long} በ<a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> ክፍት ምንጭ ፕሮጀክት እና በሌላ <a target=\"_blank\" href=\"chrome://credits/\">ክፍት ምንጭ ሶፍትዌር</a> እውን ሊሆን ችሏል።",
+  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} የማሰስ ተሞክሮዎን ለማሻሻል የድር አገልግሎቶችን ሊጠቀም ይችላል።",
+  "$brand{short} history": "የ$brand{short} ታሪክ",
   "&Copy": "&ቅዳ",
   "&Delete": "&ሠርዝ",
   "&Edit...": "&አርትእ...",
@@ -411,8 +413,6 @@
   "Choose a picture and name": "ስዕል እና ስም ይምረጡ",
   "Chrome Apps": "Chrome መተግበሪያዎች",
   "Chrome Web Store": "የChrome የድር ሱቅ",
-  "$brand{short} history": "የ$brand{short} ታሪክ",
-  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} የማሰስ ተሞክሮዎን ለማሻሻል የድር አገልግሎቶችን ሊጠቀም ይችላል።",
   "Clear": "አጽዳ",
   "Clear All": "ሁሉንም አስወግድ",
   "Clear all": "ሁሉንም አስወግድ",
@@ -833,8 +833,8 @@
   "Setup...": "ያዋቅሩ...",
   "Shared": "የተጋራ",
   "Shared:": "የተጋራ:",
-  "Show All...": "ሁሉንም አሳይ...",
   "Show $brand{short} site shortcuts": "የ$brand{short} ጣቢያ አቋራጮችን አሳይ",
+  "Show All...": "ሁሉንም አሳይ...",
   "Show Details": "ዝርዝሮችን አሳይ",
   "Show Home button": "መነሻ አዝራር አሳይ",
   "Show a quick highlight on the focused object": "ትኩረት በተደረገበት ነገር ላይ ፈጣን አጭር ማሳያን አሳይ",
@@ -1066,5 +1066,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} ድር ጣቢያውን ሊደርስበት አልቻለም። ይሄ በተለምዶ በአውታረ መረብ ችግሮች ምክንያት ነው የሚከሰተው፣ ግን በአግባቡ ያልተዋቀረ ኬላ ወይም ተኪ አገልጋይ ውጤት ሊሆንም ይችላል።",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "<strong>{hostName}</strong> መልስ ለመስጠት ረጅም ጊዜ ስለወሰደ {productName} ድረ-ገጹን ሊጭን አልቻለም። ድር ጣቢያው አልሰራ ብሎ ሊሆን ይችላል ወይም ደግሞ የበይነመረብ ችግሮች ሊኖርብዎት ይችላል።",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "{productName} አውታረ መረቡን ለመድረስ እየተቸገረ ነው። <br /><br /> ይሄ ኬላዎ ወይም የፀረ-ቫይረስ ሶፍትዌርዎ {productName} በስህተት በኮምፒውተርዎ ላይ ያለ ሰርጎ ገብ እንደሆነ ስላሰበውና ከበይነመረቡ ጋር እንዳይገናኝ እያገደው ነው።",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName} ከ <strong>{hostName}</strong> ጋር ለመገናኘት ያደረገው ሙከራ ተቀባይነት አላገኘም። ድር ጣቢያው ከስራ ውጪ ወይም አውታረ መረብዎ በአግባቡ አልተዋቀረም ሊሆን ይችላል።"
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName} ከ <strong>{hostName}</strong> ጋር ለመገናኘት ያደረገው ሙከራ ተቀባይነት አላገኘም። ድር ጣቢያው ከስራ ውጪ ወይም አውታረ መረብዎ በአግባቡ አልተዋቀረም ሊሆን ይችላል።",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome የሚከተሉትን መረጃዎች <em>አያስቀምጥም</em>፦ <ul> <li>የእርስዎ የአሰሳ ታሪክ <li>ኩኪዎች እና የጣቢያ ውሂብ <li>በቅጾች ውስጥ የገባ መረጃ </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "አሁን በግል ማሰስ ይችላሉ፣ እና ይህን መሣሪያ የሚጠቀሙ ሰዎች የእርስዎን እንቅስቃሴ አይመለከቱም። ይሁንና፣ ውርዶች እና ዕልባቶች ይቀመጣሉ።",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "የእርስዎ እንቅስቃሴ ለሚከተሉት <em>አሁንም የሚታይ ሊሆን ይችላል</em>፦ <ul> <li>እርስዎ የሚጎበኟቸው ድር ጣቢያዎች <li>የእርስዎ አሰሪ ወይም ትምህርት ቤት <li>የእርስዎ በይነመረብ አገልግሎት አቅራቢ </ul>"
 }

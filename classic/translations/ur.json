@@ -129,6 +129,7 @@
   "IDS_TOOLTIP_GO_SITE": "$1 پر جائیں",
   "$1 (current)": "$1 (حالیہ)",
   "$1 Tabs": "$1 ٹیبز",
+  "$brand{short} history": "‏‫$brand{short} کی سرگزشت",
   "&Copy": "&کاپی کریں",
   "&Delete": "&حذف کریں",
   "&Edit...": "&ترمیم کریں…",
@@ -197,7 +198,6 @@
   "Check for spelling errors when you type text on web pages": "آپ ویب صفحات پر ٹیکسٹ ٹائپ کرتے وقت املا کی غلطیاں چیک کریں",
   "Chrome Apps": "‏Chrome ایپس",
   "Chrome Web Store": "‏Chrome ویب اسٹور",
-  "$brand{short} history": "‏‫$brand{short} کی سرگزشت",
   "Clear": "صاف کریں",
   "Clear All": "سب کو صاف کریں",
   "Clear all": "سب کو صاف کریں",
@@ -453,8 +453,8 @@
   "Settings": "ترتیبات",
   "Shared": "اشتراک کردہ",
   "Shared:": "اشتراک کردہ:",
-  "Show All...": "سبھی دکھائیں...",
   "Show $brand{short} site shortcuts": "‏‫$brand{short} سائٹ کے شارٹ کٹس دکھائیں",
+  "Show All...": "سبھی دکھائیں...",
   "Show Details": "تفصیلات دکھائیں",
   "Show Home button": "ہوم بٹن دکھائیں",
   "Show a quick highlight on the focused object": "فوکس کردہ آبجیکٹ پر ایک فوری ہائی لائٹ دکھائیں",
@@ -560,5 +560,6 @@
   "omnibox": "اومنی باکس",
   "pages": "صفحات",
   "search result": "تلاش کا نتیجہ",
-  "search results": "تلاش کے نتائج"
+  "search results": "تلاش کے نتائج",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "ممکن ہے آپ کی سرگرمی مندرجہ ذیل کو <em>اب بھی دکھائی دے</em>: <ul> <li>آپ کی ملاحظہ کردہ ویب سائٹس <li>آپ کا آجر یا اسکول <li>آپ کا انٹرنیٹ سروس فراہم کنندہ </ul>"
 }

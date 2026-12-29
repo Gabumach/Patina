@@ -291,6 +291,8 @@
   "$1 was blocked": "$1 ને અવરોધિત કરવામાં આવ્યું હતું",
   "$brand{long} cannot determine or set the default browser.": "$brand{long} ડિફૉલ્ટ બ્રાઉઝરને નિર્ધારિત અથવા સેટ કરી શક્તું નથી.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "$brand{long} એ <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> ઓપન સ્રોત પ્રોજેક્ટ અને અન્ય <a target=\"_blank\" href=\"chrome://credits/\">ઓપન સ્રોત સૉફ્ટવેર</a> દ્વારા શક્ય બનાવ્યું છે.",
+  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} તમારા બ્રાઉઝિંગ અનુભવને સુધારવા માટે વેબ સેવાઓનો ઉપયોગ કરી શકે છે.",
+  "$brand{short} history": "$brand{short} ઇતિહાસ",
   "&Copy": "&કૉપિ કરો",
   "&Delete": "&કાઢી નાખો",
   "&Edit...": "&સંપાદિત કરો...",
@@ -412,8 +414,6 @@
   "Choose a picture and name": "એક ચિત્ર અને નામ પસંદ કરો",
   "Chrome Apps": "Chrome ઍપ્લિકેશનો",
   "Chrome Web Store": "Chrome વેબ સ્ટોર",
-  "$brand{short} history": "$brand{short} ઇતિહાસ",
-  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} તમારા બ્રાઉઝિંગ અનુભવને સુધારવા માટે વેબ સેવાઓનો ઉપયોગ કરી શકે છે.",
   "Clear": "સાફ કરો",
   "Clear All": "બધા દૂર કરો",
   "Clear all": "બધા દૂર કરો",
@@ -833,8 +833,8 @@
   "Setup...": "સેટઅપ...",
   "Shared": "શેર કરેલી",
   "Shared:": "શેર કરેલી:",
-  "Show All...": "બધું બતાવો...",
   "Show $brand{short} site shortcuts": "$brand{short} સાઇટના શૉર્ટકટ બતાવો",
+  "Show All...": "બધું બતાવો...",
   "Show Details": "વિગતો બતાવો",
   "Show Home button": "હોમ બટન બતાવો",
   "Show a quick highlight on the focused object": "જેના પર ફોકસ કરેલું હોય તે ઑબ્જેક્ટ વિશે ઝડપી હાઇલાઇટ બતાવો",
@@ -1071,5 +1071,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} વેબ સાઇટ સુધી પહોંચી શકતું નથી. આવું સામાન્ય રીતે નેટવર્ક સમસ્યાઓને લીધે થાય છે, પરંતુ ખોટી રીતે ગોઠવાયેલ ફાયરવૉલ અથવા પ્રોક્સી સર્વરને પરિણામે પણ થઈ શકે છે.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "{productName} વેબપૃષ્ઠ લોડ કરી શકાયું નથી કારણ કે <strong>{hostName}</strong> એ પ્રતિસાદ આપવામાં ખૂબ સમય લીધો. વેબસાઇટ બંધ હશે, અથવા તમારા ઇંટરનેટ કનેક્શન સાથે કંઈક સમસ્યા આવી હોઈ શકે છે.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "{productName} ને નેટવર્ક ઍક્સેસ કરવામાં મુશ્કેલી આવી રહી છે.<br /><br /> આ એટલા માટે થઈ શકે છે કારણ કે તમારું ફાયરવૉલ અથવા એન્ટીવાયરસ સૉફ્ટવેર ભૂલથી માની રહ્યું છે કે {productName} એ તમારા કમ્પ્યુટર પર એક ઘુસણખોર છે અને તે તેને ઇન્ટરનેટથી કનેક્ટ થવાથી અવરોધિત કરી રહ્યું છે.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName} નો <strong>{hostName}</strong> સાથેનો કનેક્શનનો પ્રયાસ નકારાયો હતો. વેબસાઇટ બંધ હશે, અથવા તમારું નેટવર્ક યોગ્ય રીતે ગોઠવાયેલું નહીં હોય."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName} નો <strong>{hostName}</strong> સાથેનો કનેક્શનનો પ્રયાસ નકારાયો હતો. વેબસાઇટ બંધ હશે, અથવા તમારું નેટવર્ક યોગ્ય રીતે ગોઠવાયેલું નહીં હોય.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome નિમ્નલિખિત માહિતી <em>સાચવશે નહીં</em>: <ul> <li>તમારો બ્રાઉઝિંગ ઇતિહાસ <li>કુકી અને સાઇટ ડેટા <li>ફોર્મમાં દાખલ કરેલી માહિતી </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "હવે તમે ખાનગીમાં બ્રાઉઝ કરી શકો છો અને અન્ય લોકો જે આ ઉપકરણનો ઉપયોગ કરે છે તે પણ તમારી પ્રવૃત્તિ જોઇ શકશે નહીં. જો કે ડાઉનલોડ અને બુકમાર્ક સાચવવામાં આવશે.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "તમારી પ્રવૃત્તિ <em>હજીપણ દૃશ્યક્ષમ હોઈ શકે છે</em>: <ul> <li>વેબસાઇટો જેની તમે મુલાકાત લેતા હો <li>તમારા નિયોક્તા અથવા તમારી નિશાળ <li>તમારા ઇન્ટરનેટ સેવા પ્રદાતા </ul>"
 }

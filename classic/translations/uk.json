@@ -294,6 +294,8 @@
   "$1 was blocked": "Сторінку $1 заблоковано",
   "$brand{long} cannot determine or set the default browser.": "$brand{long} не може визначити чи встановити веб-переглядач за умовчанням.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "$brand{long} став можливим завдяки проекту з відкритим кодом <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> та іншому <a target=\"_blank\" href=\"chrome://credits/\">програмному забезпеченню з відкритим кодом</a>.",
+  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} може використовувати веб-служби для покращення умов перегляду.",
+  "$brand{short} history": "Історія $brand{short}",
   "&Copy": "&Копіювати",
   "&Delete": "&Видалити",
   "&Edit...": "&Редагувати...",
@@ -415,8 +417,6 @@
   "Choose a picture and name": "Виберіть зображення та ім’я",
   "Chrome Apps": "Додатки Chrome",
   "Chrome Web Store": "Веб-магазин Chrome",
-  "$brand{short} history": "Історія $brand{short}",
-  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} може використовувати веб-служби для покращення умов перегляду.",
   "Clear": "Очистити",
   "Clear All": "Очистити все",
   "Clear all": "Очистити все",
@@ -835,8 +835,8 @@
   "Setup...": "Налаштування...",
   "Shared": "Спільні",
   "Shared:": "Спільні:",
-  "Show All...": "Показати всі...",
   "Show $brand{short} site shortcuts": "Показувати ярлики сайтів у $brand{short}",
+  "Show All...": "Показати всі...",
   "Show Details": "Показати деталі",
   "Show Home button": "Показати кнопку \"Домашня сторінка\"",
   "Show a quick highlight on the focused object": "Ненадовго виділяти вибраний об’єкт",
@@ -1072,5 +1072,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} не може зв'язатися з веб-сайтом. Зазвичай причиною є проблеми мережі, але це також може бути наслідком неправильно налаштованого брандмауера чи проксі-сервера.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "{productName} не вдалося завантажити веб-сторінку, оскільки хост <strong>{hostName}</strong> занадто довго не відповідає. Можливо, веб-сайт не працює або виникли проблеми з підключенням до Інтернету.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "У {productName} виникли проблеми з доступом до мережі. <br /><br /> Можливо, ваш брандмауер або антивірусне програмне забезпечення помилково розглядають веб-переглядач {productName} як зломника на вашому комп’ютері та не дозволяють йому під’єднатися до Інтернету.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Спробу {productName} з’єднатися з хостом <strong>{hostName}</strong> відхилено. Можливо веб-сайт не працює або вашу мережу не налаштовано належним чином."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Спробу {productName} з’єднатися з хостом <strong>{hostName}</strong> відхилено. Можливо веб-сайт не працює або вашу мережу не налаштовано належним чином.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>не зберігатиме</em>: <ul> <li>історію веб-перегляду <li>файли cookie та дані із сайтів <li>дані, які ви заповнюєте у формах </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Тепер ви можете переглядати вміст анонімно. Інші користувачі вашого пристрою не бачитимуть дані про вашу активність. Однак завантаження та закладки зберігатимуться.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Дані про вашу активність <em>усе ще можуть бачити</em>: <ul> <li>адміністратори веб-сайтів, які ви відвідуєте <li>роботодавець або керівник навчального закладу <li>постачальник послуг Інтернету </ul>"
 }

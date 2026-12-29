@@ -295,6 +295,8 @@
   "$1 was blocked": "系統已封鎖 $1",
   "$brand{long} cannot determine or set the default browser.": "「$brand{long}」無法偵測或設定預設瀏覽器。",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "$brand{long} 的開發有賴 <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> 開放原始碼計劃和其他<a target=\"_blank\" href=\"chrome://credits/\">開發原始碼軟體</a>。",
+  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} 透過網路服務改善瀏覽品質。",
+  "$brand{short} history": "$brand{short} 歷史記錄",
   "&Copy": "複製(&C)",
   "&Delete": "刪除(&D)",
   "&Edit...": "編輯(&E)...",
@@ -416,8 +418,6 @@
   "Choose a picture and name": "選擇圖片和名稱",
   "Chrome Apps": "Chrome 應用程式",
   "Chrome Web Store": "Chrome 線上應用程式商店",
-  "$brand{short} history": "$brand{short} 歷史記錄",
-  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} 透過網路服務改善瀏覽品質。",
   "Clear": "清除",
   "Clear All": "全部清除",
   "Clear all": "全部清除",
@@ -837,8 +837,8 @@
   "Setup...": "設定...",
   "Shared": "共用",
   "Shared:": "共用:",
-  "Show All...": "全部顯示...",
   "Show $brand{short} site shortcuts": "顯示 $brand{short} 搜尋捷徑",
+  "Show All...": "全部顯示...",
   "Show Details": "顯示詳細資料",
   "Show Home button": "顯示 [首頁] 按鈕",
   "Show a quick highlight on the focused object": "在聚焦的物件上顯示短暫的醒目效果",
@@ -1069,5 +1069,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} 無法瀏覽這個網站，這種狀況通常是網路連線問題所造成的，但也可能是因為防火牆或 Proxy 伺服器設定錯誤所致。",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "<strong>{hostName}</strong> 的回應時間過長，因此 {productName} 無法載入網頁。網站可能無法使用，或是您可能遇到網際網路連線的相關問題。",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "{productName} 存取網路時發生問題。 <br /><br /> 這可能是因為您的防火牆或防毒軟體誤將 {productName} 視為電腦上的入侵者，並封鎖網際網路連線。",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName} 試圖連線至 <strong>{hostName}</strong> 的要求遭到拒絕。網站可能無法使用，或是您的網路設定可能有誤。"
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName} 試圖連線至 <strong>{hostName}</strong> 的要求遭到拒絕。網站可能無法使用，或是您的網路設定可能有誤。",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>不會儲存</em>下列資訊： <ul> <li>你的瀏覽記錄 <li>Cookie 和網站資料 <li>你在表單中輸入的資訊 </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "現在，你可以進行私密瀏覽了。共用這部裝置的其他使用者不會看到你的活動，不過，你下載的內容和新增的書籤仍會保留在裝置上。",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "以下各方<em>可能仍會看到</em>你的活動： <ul> <li>你造訪的網站 <li>你的雇主或學校 <li>你的網際網路服務供應商 </ul>"
 }

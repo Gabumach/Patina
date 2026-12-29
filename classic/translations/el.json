@@ -293,6 +293,8 @@
   "$1 was blocked": "Η διεύθυνση $1 αποκλείστηκε",
   "$brand{long} cannot determine or set the default browser.": "Το $brand{long} δεν μπορεί να καθορίσει ή να ορίσει το προεπιλεγμένο πρόγραμμα περιήγησης.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "Το $brand{long} υλοποιήθηκε με τη βοήθεια του έργου ανοικτού κώδικα <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> και άλλου <a target=\"_blank\" href=\"chrome://credits/\">λογισμικού ανοικτού κώδικα</a>.",
+  "$brand{long} may use web services to improve your browsing experience.": "Το $brand{long} μπορεί να χρησιμοποιήσει υπηρεσίες ιστού για να βελτιώσει την εμπειρία περιήγησής σας.",
+  "$brand{short} history": "Ιστορικό $brand{short}",
   "&Copy": "&Αντιγραφή",
   "&Delete": "&Διαγραφή",
   "&Edit...": "Επε&ξεργασία...",
@@ -413,8 +415,6 @@
   "Check your Internet connection. Restart any router, modem, or other network devices you may be using.": "Ελέγξτε τη σύνδεση σας στο Διαδίκτυο. Επανεκκινήστε δρομολογητές, μόντεμ ή άλλες συσκευές δικτύου που ενδεχομένως χρησιμοποιείτε.",
   "Choose a picture and name": "Επιλογή εικόνας και ονόματος",
   "Chrome Apps": "Εφαρμογές Chrome",
-  "$brand{short} history": "Ιστορικό $brand{short}",
-  "$brand{long} may use web services to improve your browsing experience.": "Το $brand{long} μπορεί να χρησιμοποιήσει υπηρεσίες ιστού για να βελτιώσει την εμπειρία περιήγησής σας.",
   "Clear": "Διαγραφή",
   "Clear All": "Εκκαθάριση όλων",
   "Clear all": "Εκκαθάριση όλων",
@@ -833,8 +833,8 @@
   "Setup...": "Ρύθμιση…",
   "Shared": "Κοινόχρηστο",
   "Shared:": "Κοινόχρηστο:",
-  "Show All...": "Εμφάνιση όλων…",
   "Show $brand{short} site shortcuts": "Εμφάνιση συντομεύσεων ιστοτόπων στο $brand{short}",
+  "Show All...": "Εμφάνιση όλων…",
   "Show Details": "Εμφάνιση λεπτομερειών",
   "Show Home button": "Εμφάνιση κουμπιού Αρχικής σελίδας",
   "Show a quick highlight on the focused object": "Εμφάνιση μιας γρήγορης επισήμανσης στο εστιασμένο αντικείμενο.",
@@ -1071,5 +1071,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "Το {productName} δεν είναι δυνατό να αποκτήσει πρόσβαση στον ιστότοπο. Αυτό συνήθως προκαλείται από προβλήματα στο δίκτυο, αλλά μπορεί επίσης να οφείλεται σε τείχος προστασίας ή διακομιστή μεσολάβηση που δεν έχουν διαμορφωθεί σωστά.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "Το {productName} δεν μπόρεσε να φορτώσει την ιστοσελίδα επειδή ο ιστότοπος <strong>{hostName}</strong> άργησε πολύ να ανταποκριθεί. Ο ιστότοπος ενδέχεται να βρίσκεται εκτός λειτουργίας ή να αντιμετωπίζετε προβλήματα με τη σύνδεσή σας στο Διαδίκτυο.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "Το {productName} αντιμετωπίζει πρόβλημα κατά την πρόσβαση στο δίκτυο. <br /><br /> Αυτό μπορεί να οφείλεται στο γεγονός ότι το τείχος προστασίας σας ή το λογισμικό προστασίας από ιούς εσφαλμένα θεωρεί ότι το {productName} αποτελεί εισβολέα στον υπολογιστή σας και το εμποδίζει να συνδεθεί στο Διαδίκτυο.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Η προσπάθεια σύνδεσης του {productName} στον ιστότοπο <strong>{hostName}</strong> απορρίφθηκε. Ο ιστότοπος ενδέχεται να είναι εκτός λειτουργίας ή να μην είναι σωστά διαμορφωμένο το δίκτυό σας."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Η προσπάθεια σύνδεσης του {productName} στον ιστότοπο <strong>{hostName}</strong> απορρίφθηκε. Ο ιστότοπος ενδέχεται να είναι εκτός λειτουργίας ή να μην είναι σωστά διαμορφωμένο το δίκτυό σας.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Το Chrome <em>δεν θα αποθηκεύει</em> τις παρακάτω πληροφορίες: <ul> <li>Το ιστορικό περιήγησής σας <li>Cookie και δεδομένα ιστοτόπου <li>Πληροφορίες που εισάγετε σε φόρμες </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Στο εξής μπορείτε να περιηγηθείτε ιδιωτικά και η δραστηριότητά σας δεν θα είναι ορατή στα άλλα άτομα που χρησιμοποιούν αυτήν τη συσκευή. Ωστόσο, οι λήψεις και οι σελιδοδείκτες θα αποθηκεύονται",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Η δραστηριότητά σας <em>μπορεί να εξακολουθήσει να είναι ορατή</em>: <ul> <li>Στους ιστοτόπους που επισκέπτεστε <li>Στον εργοδότη ή στο σχολείο σας <li>Στον παροχέα υπηρεσιών διαδικτύου σας </ul>"
 }

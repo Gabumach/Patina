@@ -117,11 +117,12 @@ FrameTransforms GetFrameTransforms(const ui::ColorProviderKey& key) {
   if (UseClassicColors(key)) {
     const bool incognito = key.user_color_source ==
                            ui::ColorProviderKey::UserColorSource::kGrayscale;
-    frame_transforms.active = {incognito ? SkColorSetRGB(83, 106, 139)
-                                         : classic::Numbers().frame_color};
-    frame_transforms.inactive = {incognito
-                                     ? SkColorSetRGB(126, 139, 156)
-                                     : classic::Numbers().frame_inactive_color};
+    frame_transforms.active = {incognito
+                                   ? classic::Numbers().incognito_frame_color
+                                   : classic::Numbers().frame_color};
+    frame_transforms.inactive = {
+        incognito ? classic::Numbers().incognito_frame_inactive_color
+                  : classic::Numbers().frame_inactive_color};
   }
   if (auto color = GetThemeColor(key, ThemeProperties::COLOR_FRAME_ACTIVE)) {
     frame_transforms.active = {color.value()};
@@ -310,6 +311,16 @@ void AddNativeNonHighContrastColors(ui::ColorMixer& mixer,
     mixer[kColorTabForegroundInactiveFrameInactive] = {tab_text};
     mixer[kColorTabForegroundActiveFrameActive] = {SK_ColorBLACK};
     mixer[kColorTabForegroundActiveFrameInactive] = {SK_ColorBLACK};
+    if (key.classic_dark_incognito) {
+      // Chrome 66: theme_properties.cc.
+      mixer[kColorToolbar] = {SkColorSetRGB(0x50, 0x50, 0x50)};
+      for (const ui::ColorId id : {kColorTabForegroundInactiveFrameActive,
+                                   kColorTabForegroundInactiveFrameInactive,
+                                   kColorTabForegroundActiveFrameActive,
+                                   kColorTabForegroundActiveFrameInactive}) {
+        mixer[id] = {SK_ColorWHITE};
+      }
+    }
   }
 
   if (ShouldDefaultThemeUseMicaTitlebar() && !key.app_controller) {

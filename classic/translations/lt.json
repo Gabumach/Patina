@@ -294,6 +294,8 @@
   "$1 was blocked": "$1 užblokuotas",
   "$brand{long} cannot determine or set the default browser.": "„$brand{long}“ negali apibrėžti ar nustatyti numatytosios naršyklės.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "„$brand{long}“ pasiekiama naudojant <a target=\"_blank\" href=\"https://www.chromium.org/\">„Chromium“</a> atvirojo šaltinio projektą ir kitą <a target=\"_blank\" href=\"chrome://credits/\">atvirojo šaltinio programinę įrangą</a>.",
+  "$brand{long} may use web services to improve your browsing experience.": "„$brand{long}“ gali naudoti žiniatinklio paslaugas naršymo kokybei pagerinti.",
+  "$brand{short} history": "„$brand{short}“ istorija",
   "&Copy": "&Kopijuoti",
   "&Delete": "&Pašalinti",
   "&Edit...": "&Redaguoti...",
@@ -415,8 +417,6 @@
   "Choose a picture and name": "Pasirinkti paveikslėlį ir pavadinimą",
   "Chrome Apps": "„Chrome“ programos",
   "Chrome Web Store": "„Chrome“ internetinė parduotuvė",
-  "$brand{short} history": "„$brand{short}“ istorija",
-  "$brand{long} may use web services to improve your browsing experience.": "„$brand{long}“ gali naudoti žiniatinklio paslaugas naršymo kokybei pagerinti.",
   "Clear": "Išvalyti",
   "Clear All": "Valyti viską",
   "Clear all": "Valyti viską",
@@ -837,8 +837,8 @@
   "Setup...": "Sąranka...",
   "Shared": "Bendrinama",
   "Shared:": "Bendrinama:",
-  "Show All...": "Rodyti viską...",
   "Show $brand{short} site shortcuts": "Rodyti „$brand{short}“ svetainių sparčiuosius klavišus",
+  "Show All...": "Rodyti viską...",
   "Show Details": "Rodyti išsamią informaciją",
   "Show Home button": "Rodyti mygtuką „Pagrindinis“",
   "Show a quick highlight on the focused object": "Greitai paryškinti akcentuojamą objektą",
@@ -1075,5 +1075,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "„{productName}“ negali pasiekti svetainės. Įprastai taip yra dėl tinklo problemų, tačiau gali būti ir dėl netinkamai sukonfigūruotos užkardos ar įgaliotojo serverio.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "„{productName}“ nepavyko įkelti tinklalapio, nes <strong>{hostName}</strong> per ilgai neatsakė. Gali neveikti svetainė arba yra interneto ryšio problemų.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "„{productName}“ negali pasiekti tinklo. <br /><br /> Tai galėjo nutikti, nes užkarda arba antivirusinė programinė įranga palaikė „{productName}“ įsibrovėle į kompiuterį ir neleidžia jai prisijungti prie interneto.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "„{productName}“ bandymas prisijungti prie <strong>{hostName}</strong> buvo atmestas. Gali neveikti svetainė arba jūsų tinklas yra netinkamai sukonfigūruotas."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "„{productName}“ bandymas prisijungti prie <strong>{hostName}</strong> buvo atmestas. Gali neveikti svetainė arba jūsų tinklas yra netinkamai sukonfigūruotas.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "„Chrome“ <em>nesaugos</em> šios informacijos: <ul> <li>naršymo istorijos; <li>slapukų ir svetainių duomenų; <li>formose įvestos informacijos. </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Dabar galite naršyti privačiai, o kiti šį įrenginį naudojantys žmonės nematys jūsų veiklos. Tačiau atsisiuntimai ir žymės bus išsaugoti.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Veiklą <em>vis tiek gali peržiūrėti</em>: <ul> <li>lankomos svetainės; <li>darbdavys arba mokykla; <li>interneto paslaugų teikėjas. </ul>"
 }

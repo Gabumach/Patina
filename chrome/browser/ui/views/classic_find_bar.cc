@@ -9,6 +9,7 @@
 #include <memory>
 
 #include "cc/paint/paint_flags.h"
+#include "chrome/browser/ui/classic_era/theme_pictures.h"
 #include "chrome/browser/ui/color/chrome_color_id.h"
 #include "chrome/browser/ui/views/find_bar_host.h"
 #include "chrome/browser/ui/views/find_bar_owner.h"
@@ -69,10 +70,12 @@ void SetPictures(views::ImageButton* button,
                  int pressed) {
   button->SetImageModel(views::Button::STATE_NORMAL,
                         ui::ImageModel::FromImageSkia(normal));
-  button->SetImageModel(views::Button::STATE_HOVERED,
-                        ui::ImageModel::FromImageSkia(Picture(hovered)));
-  button->SetImageModel(views::Button::STATE_PRESSED,
-                        ui::ImageModel::FromImageSkia(Picture(pressed)));
+  button->SetImageModel(
+      views::Button::STATE_HOVERED,
+      ui::ImageModel::FromImageSkia(classic::GetWindowIcon(*button, hovered)));
+  button->SetImageModel(
+      views::Button::STATE_PRESSED,
+      ui::ImageModel::FromImageSkia(classic::GetWindowIcon(*button, pressed)));
   button->SetBorder(nullptr);
   // No round shadow under the mouse.
   views::InkDrop::Get(button)->SetMode(views::InkDropHost::InkDropMode::OFF);
@@ -123,9 +126,11 @@ void FindBarView::UpdateClassicPictures() {
       2 * classic::Numbers().find_bar_count_offset, 0, 0, 0)));
   UpdateMatchCountAppearance(classic_no_match_);
 
-  SetPictures(find_previous_button_, Picture(IDR_FINDINPAGE_PREV),
+  SetPictures(find_previous_button_,
+              classic::GetWindowIcon(*this, IDR_FINDINPAGE_PREV),
               IDR_FINDINPAGE_PREV_H, IDR_FINDINPAGE_PREV_P);
-  SetPictures(find_next_button_, Picture(IDR_FINDINPAGE_NEXT),
+  SetPictures(find_next_button_,
+              classic::GetWindowIcon(*this, IDR_FINDINPAGE_NEXT),
               IDR_FINDINPAGE_NEXT_H, IDR_FINDINPAGE_NEXT_P);
   // The same trick as the tabs' close button: a black x, and the picture on it.
   SetPictures(close_button_,
@@ -140,7 +145,7 @@ void FindBarView::UpdateClassicPictures() {
 void FindBarView::OnThemeChanged() {
   views::BoxLayoutView::OnThemeChanged();
   // The text box has just set its text to 156's color.
-  find_text_->SetColor(SK_ColorBLACK);
+  find_text_->SetColor(GetColorProvider()->GetColor(kColorOmniboxText));
   UpdateClassicPictures();
 }
 
@@ -210,6 +215,11 @@ void FindBarView::OnPaint(gfx::Canvas* canvas) {
                          middle.height());
     canvas->DrawImageInt(right, width() - right.width(), 0);
   };
+  cc::PaintFlags dark;
+  const bool is_dark = classic::GetDarkWindowFlags(*this, &dark);
+  if (is_dark) {
+    canvas->SaveLayerWithFlags(dark);
+  }
   paint_bar();
 
   // The text box, which goes up to the first button.
@@ -226,6 +236,9 @@ void FindBarView::OnPaint(gfx::Canvas* canvas) {
   canvas->DrawImageInt(box, 0, 0, 1, box.height(), text.x(), button.y(),
                        box_x - text.x(), box.height(), /*filter=*/false);
   canvas->DrawImageInt(box, box_x, button.y());
+  if (is_dark) {
+    canvas->Restore();
+  }
   if (classic_no_match_) {
     canvas->FillRect(GetClassicMatchCountBounds(), kBackgroundColorNoMatch);
   }

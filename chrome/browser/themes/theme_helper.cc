@@ -14,6 +14,7 @@
 #include "chrome/browser/themes/theme_properties.h"
 #include "chrome/browser/themes/theme_service.h"
 #include "extensions/buildflags/buildflags.h"
+#include "ui/classic/classic_era.h"
 #include "ui/gfx/image/image.h"
 #include "ui/native_theme/native_theme.h"
 
@@ -210,6 +211,12 @@ gfx::Image ThemeHelper::GetImageNamed(
     } else if (id == IDR_THEME_FRAME_INACTIVE) {
       adjusted_id = IDR_THEME_FRAME_INCOGNITO_INACTIVE;
     }
+  }
+
+  if (incognito && !IsExtensionTheme(theme_supplier) &&
+      classic::Numbers().incognito_is_dark && id == IDR_THEME_TOOLBAR) {
+    // Chrome 66: kDefaultColorToolbarIncognito, not a picture there.
+    adjusted_id = IDR_CLASSIC_THEME_TOOLBAR_INCOGNITO;
   }
 
   gfx::Image image;

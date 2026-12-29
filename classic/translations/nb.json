@@ -290,6 +290,8 @@
   "$1 was blocked": "$1 ble blokkert",
   "$brand{long} cannot determine or set the default browser.": "$brand{long} kan ikke bestemme eller angi standardnettleser.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "$brand{long} er gjort mulig av åpen kilde-prosjektet <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> og annen <a target=\"_blank\" href=\"chrome://credits/\">åpen kilde-programvare</a>.",
+  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} kan bruke nett-tjenester for å forbedre surfingen din.",
+  "$brand{short} history": "$brand{short}-logg",
   "&Copy": "&Kopier",
   "&Delete": "&Slett",
   "&Edit...": "&Rediger",
@@ -411,8 +413,6 @@
   "Choose a picture and name": "Velg bilde og navn",
   "Chrome Apps": "Chrome-apper",
   "Chrome Web Store": "Chrome Nettmarked",
-  "$brand{short} history": "$brand{short}-logg",
-  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} kan bruke nett-tjenester for å forbedre surfingen din.",
   "Clear": "Tøm",
   "Clear All": "Tøm alt",
   "Clear all": "Tøm alt",
@@ -828,8 +828,8 @@
   "Setup...": "Konfigurer",
   "Shared": "Delte",
   "Shared:": "Delte:",
-  "Show All...": "Vis alle",
   "Show $brand{short} site shortcuts": "Vis $brand{short}-nettstedssnarveier",
+  "Show All...": "Vis alle",
   "Show Details": "Vis detaljer",
   "Show Home button": "Vis startsideknapp",
   "Show a quick highlight on the focused object": "Vis en rask fremheving av objektet i fokus",
@@ -1062,5 +1062,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} får ikke kontakt med nettstedet. Dette skyldes vanligvis nettverksproblemer, men kan også komme av en feilkonfigurert brannmur eller mellomtjener.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "{productName} kan ikke laste inn nettsiden fordi det tok <strong>{hostName}</strong> for lang tid å svare. Nettstedet kan være nede, eller det kan ha oppstått problemer med Internett-forbindelsen din.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "{productName} har problemer med tilgangen til nettverket. <br /><br /> Dette kan være fordi brannmuren eller antivirusprogramvaren din feilaktig tror at {productName} er en inntrenger på datamaskinen din, og blokkerer tjenesten fra å koble seg til Internett.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName} sitt forsøk på tilkobling til <strong>{hostName}</strong> ble avvist. Nettstedet kan være nede, eller det kan hende at nettverket ditt ikke er riktig konfigurert."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName} sitt forsøk på tilkobling til <strong>{hostName}</strong> ble avvist. Nettstedet kan være nede, eller det kan hende at nettverket ditt ikke er riktig konfigurert.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>lagrer ikke</em> <ul> <li>nettleserloggen din <li>informasjonskapsler og nettstedsdata <li>informasjon du skriver inn i skjemaer </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Nå kan du surfe privat. Andre som bruker denne enheten, ser ikke aktiviteten din, men nedlastinger og bokmerker blir lagret.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Aktiviteten din <em>kan fortsatt være synlig</em> for <ul> <li>nettsteder du besøker <li>arbeidsgiveren eller skolen din <li>Internett-leverandøren din </ul>"
 }

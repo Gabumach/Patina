@@ -185,6 +185,12 @@ The figure left of the tabs, and its menu to switch users
 the bar to hide it. It opens `chrome://apps`, which is `pages/classic-ntp/apps.html` of the
 era: Chrome 25's new tab page with only the apps.
 
+## Dark incognito windows
+
+`"incognito_is_dark": true` is Chrome 66's: dark toolbar, tabs and address bar, light icons.
+Only without a theme, and menus and dialogs stay light. Icons get their light color from
+`classic::GetWindowIcon()`, so a new era needs no second set of pictures.
+
 ## Browser themes
 
 Themes from the Chrome Web Store look like they did in Chrome 5 and 25, incognito windows

@@ -292,6 +292,8 @@
   "$1 was blocked": "$1 oli blokeeritud",
   "$brand{long} cannot determine or set the default browser.": "$brand{long} ei saa määrata ega seadistada vaikebrauserit.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "$brand{long}i aluseks on avatud lähtekoodiga projekt <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> ja muu <a target=\"_blank\" href=\"chrome://credits/\">avatud lähtekoodiga tarkvara</a>.",
+  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} võib kasutada veebiteenuseid sirvimiskogemuse täiustamiseks.",
+  "$brand{short} history": "$brand{short}'i ajalugu",
   "&Copy": "&Kopeeri",
   "&Delete": "&Kustuta",
   "&Edit...": "&Muuda ...",
@@ -413,8 +415,6 @@
   "Choose a picture and name": "Valige pilt ja nimi",
   "Chrome Apps": "Chrome'i rakendused",
   "Chrome Web Store": "Chrome'i veebipood",
-  "$brand{short} history": "$brand{short}'i ajalugu",
-  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} võib kasutada veebiteenuseid sirvimiskogemuse täiustamiseks.",
   "Clear": "Tühjenda",
   "Clear All": "Tühjenda kõik",
   "Clear all": "Tühjenda kõik",
@@ -834,8 +834,8 @@
   "Setup...": "Seadista ...",
   "Shared": "Jagatud",
   "Shared:": "Jagatud:",
-  "Show All...": "Kuva kõik ...",
   "Show $brand{short} site shortcuts": "Kuva $brand{short}i saidi otseteed",
+  "Show All...": "Kuva kõik ...",
   "Show Details": "Üksikasjade kuvamine",
   "Show Home button": "Kuva nupp Avaleht",
   "Show a quick highlight on the focused object": "Tõsta fookuses olev objekt korraks esile",
@@ -1072,5 +1072,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} ei saa veebisaidiga ühendust. Seda põhjustavad harilikult võrguprobleemid, kuid see võib olla ka valesti konfigureeritud tulemüüri või puhverserveri tagajärg.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "{productName} ei saanud veebilehte alla laadida, sest hostil <strong>{hostName}</strong> võttis vastamine liiga kaua aega. See veebisait võib olla maas või teil on probleeme Interneti-ühendusega.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "{productName} ei pääse võrku. <br /><br /> Põhjuseks võib olla see, et teie arvuti tulemüür või viirusetõrjetarkvara peab teenust {productName} sissetungijaks ja takistab sellel Internetiga ühenduse loomist.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName}'i ühenduspüüe hostiga <strong>{hostName}</strong> lükati tagasi. Veebisait võib olla maas või teie võrk ei pruugi olla õigesti seadistatud."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName}'i ühenduspüüe hostiga <strong>{hostName}</strong> lükati tagasi. Veebisait võib olla maas või teie võrk ei pruugi olla õigesti seadistatud.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>ei salvesta</em> järgmist teavet: <ul> <li>teie sirvimisajalugu; <li>küpsisefailid ja saidi andmed; <li>vormidesse sisestatud teave. </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Nüüd saate sirvida privaatselt ja teised seadme kasutajad ei näe teie tegevusi. Allalaaditud failid ja järjehoidjad siiski salvestatakse.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Teie tegevused <em>võivad siiski olla nähtavad</em>: <ul> <li>teie külastatud veebisaitidele; <li>teie tööandjale või koolile; <li>teie Interneti-teenusepakkujale. </ul>"
 }

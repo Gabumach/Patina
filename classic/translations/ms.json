@@ -255,6 +255,8 @@
   "$1 was blocked": "$1 telah disekat",
   "$brand{long} cannot determine or set the default browser.": "$brand{long} tidak dapat menentukan atau menetapkan penyemak imbas lalai.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "$brand{long} berjaya dilaksanakan melalui projek sumber terbuka <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> dan <a target=\"_blank\" href=\"chrome://credits/\">perisian sumber terbuka</a> yang lain.",
+  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} boleh menggunakan perkhidmatan web untuk meningkatkan pengalaman penyemakan imbas anda.",
+  "$brand{short} history": "Sejarah $brand{short}",
   "&Copy": "&Salin",
   "&Delete": "&Padam",
   "&Open all bookmarks": "&Buka semua penanda halaman",
@@ -366,8 +368,6 @@
   "Check your Internet connection. Restart any router, modem, or other network devices you may be using.": "Periksa sambungan Internet anda. Mulakan semula mana-mana penghala, modem atau peranti rangkaian lain yang anda mungkin gunakan.",
   "Choose a picture and name": "Pilih gambar dan nama",
   "Chrome Web Store": "Kedai Web Chrome",
-  "$brand{short} history": "Sejarah $brand{short}",
-  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} boleh menggunakan perkhidmatan web untuk meningkatkan pengalaman penyemakan imbas anda.",
   "Clear": "Kosongkan",
   "Clear All": "Kosongkan semua",
   "Clear all": "Kosongkan semua",
@@ -770,8 +770,8 @@
   "Setup...": "Persediaan...",
   "Shared": "Dikongsi",
   "Shared:": "Dikongsi:",
-  "Show All...": "Paparkan Semua...",
   "Show $brand{short} site shortcuts": "Tunjukkan pintasan laman $brand{short}",
+  "Show All...": "Paparkan Semua...",
   "Show Details": "Tunjukkan Butiran",
   "Show Home button": "Paparkan butang Laman Utama",
   "Show a quick highlight on the focused object": "Tunjukkan sorotan pantas pada objek yang difokuskan",
@@ -991,5 +991,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} tidak dapat mencapai tapak web. Ini biasanya disebabkan oleh isu rangkaian, tetapi juga boleh disebabkan oleh tembok api salah konfigurasi atau pelayan proksi.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "{productName} tidak dapat memuatkan halaman web kerana <strong>{hostName}</strong> mengambil masa terlalu lama untuk memberi respons. Tapak web mungkin tergendala atau anda mungkin mengalami isu dengan sambungan Internet anda.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "{productName} menghadapi masalah mengakses rangkaian. <br /><br /> Ini mungkin disebabkan oleh tembok api atau perisian antivirus anda yang tersalah anggap {productName} sebagai penceroboh pada komputer anda dan menyekatnya daripada disambungkan ke Internet.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Sambungan {productName} mencuba untuk <strong>{hostName}</strong> telah ditolak. Tapak web mungkin tergendala, atau rangkaian anda mungkin tidak dikonfigurasi dengan betul."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Sambungan {productName} mencuba untuk <strong>{hostName}</strong> telah ditolak. Tapak web mungkin tergendala, atau rangkaian anda mungkin tidak dikonfigurasi dengan betul.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>tidak akan menyimpan</em> maklumat berikut: <ul> <li>Sejarah semak imbas anda <li>Kuki dan data tapak <li>Maklumat yang dimasukkan dalam borang </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Kini, anda boleh menyemak imbas secara sulit dan orang lain yang menggunakan peranti ini tidak akan melihat aktiviti anda. Namun begitu, muat turun dan penanda halaman akan disimpan.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Aktiviti anda <em>mungkin masih boleh dilihat</em> oleh: <ul> <li>Tapak web yang anda lawati <li>Majikan atau institusi pengajian anda <li>Penyedia perkhidmatan Internet anda </ul>"
 }

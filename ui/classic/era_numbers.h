@@ -391,6 +391,12 @@ struct EraNumbers {
   // The window's frame, for the parts its picture doesn't reach.
   uint32_t frame_color;
   uint32_t frame_inactive_color;
+  // The same in incognito windows.
+  uint32_t incognito_frame_color;
+  uint32_t incognito_frame_inactive_color;
+  // The toolbar, address bar and tabs are dark in incognito windows without a
+  // theme, with light icons.
+  bool incognito_is_dark;
   // The text on background tabs.
   uint32_t background_tab_text_color;
   uint32_t bookmark_text_color;

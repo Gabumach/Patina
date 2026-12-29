@@ -288,6 +288,8 @@
   "$1 was blocked": "$1 s'ha bloquejat",
   "$brand{long} cannot determine or set the default browser.": "$brand{long} no pot determinar ni definir el navegador predeterminat.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "$brand{long} és possible gràcies al projecte de codi obert de <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> i a d'altres <a target=\"_blank\" href=\"chrome://credits/\">programes de codi obert</a>.",
+  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} pot utilitzar serveis web per millorar la vostra experiència de navegació.",
+  "$brand{short} history": "Historial de $brand{short}",
   "&Copy": "&Copia",
   "&Delete": "&Suprimeix",
   "&Edit...": "&Edita...",
@@ -407,8 +409,6 @@
   "Check your Internet connection. Restart any router, modem, or other network devices you may be using.": "Comproveu la connexió a Internet. Reinicieu l'encaminador, el mòdem o qualsevol altre dispositiu de xarxa que utilitzeu.",
   "Choose a picture and name": "Trieu una imatge i un nom",
   "Chrome Apps": "Aplicacions de Chrome",
-  "$brand{short} history": "Historial de $brand{short}",
-  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} pot utilitzar serveis web per millorar la vostra experiència de navegació.",
   "Clear": "Esborra",
   "Clear All": "Esborra-ho tot",
   "Clear all": "Esborra-ho tot",
@@ -821,8 +821,8 @@
   "Setup...": "Configura...",
   "Shared": "Compartides",
   "Shared:": "Compartides:",
-  "Show All...": "Mostra-les totes...",
   "Show $brand{short} site shortcuts": "Mostra les dreceres de llocs web de $brand{short}",
+  "Show All...": "Mostra-les totes...",
   "Show Details": "Mostra els detalls",
   "Show Home button": "Mostra el botó de la pàgina d'inici",
   "Show a quick highlight on the focused object": "Marca breument l'objecte que té el focus posat",
@@ -1054,5 +1054,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} no pot connectar amb el lloc web. Normalment la causa són problemes amb la xarxa, però també pot ser que el tallafoc o el servidor intermediari estigui mal configurat.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "{productName} no ha pogut carregar la pàgina web perquè <strong>{hostName}</strong> ha trigat massa a respondre. Pot ser que el lloc web estigui fora de servei o que tingueu problemes amb la connexió a Internet.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "{productName} té problemes per accedir a la xarxa. <br /><br /> La causa pot ser que el tallafoc o el programari antivirus consideri per error que {productName} és un intrús al vostre equip i impedeixi que es connecti a Internet.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "S'ha rebutjat l'intent de connexió de {productName} a <strong>{hostName}</strong>. Pot ser que el lloc web estigui fora de servei o que la xarxa no estigui configurada correctament."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "S'ha rebutjat l'intent de connexió de {productName} a <strong>{hostName}</strong>. Pot ser que el lloc web estigui fora de servei o que la xarxa no estigui configurada correctament.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>no desarà</em> la informació següent: <ul> <li>El teu historial de navegació <li>Les galetes i les dades de llocs web <li>La informació que introdueixis en formularis </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Ara pots navegar de manera privada i les altres persones que utilitzin aquest dispositiu no veuran la teva activitat. Tanmateix, les baixades i les adreces d'interès sí que es desaran.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "És possible que la teva activitat <em>continuï sent visible</em> en: <ul> <li>Els llocs web que visitis <li>La teva empresa o el teu centre educatiu <li>El teu proveïdor de serveis d'Internet </ul>"
 }

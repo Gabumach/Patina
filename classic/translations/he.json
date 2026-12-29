@@ -294,6 +294,8 @@
   "$1 was blocked": "$1 היתה חסומה",
   "$brand{long} cannot determine or set the default browser.": "$brand{long} אינו יכול לקבוע או להגדיר את דפדפן ברירת המחדל.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "$brand{long} התאפשר תודות לפרויקט הקוד הפתוח של <a target=\"_blank\" href=\"https://www.chromium.org/\"> Chromium‏</a> ו<a target=\"_blank\" href=\"chrome://credits/\">תוכנות קוד פתוח</a> אחרות.",
+  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} עשוי להשתמש בשירותי אינטרנט כדי לשפר את חווית הגלישה שלך.",
+  "$brand{short} history": "‏היסטוריה של $brand{short}",
   "&Copy": "&העתק",
   "&Delete": "&מחק",
   "&Edit...": "&ערוך...",
@@ -415,8 +417,6 @@
   "Choose a picture and name": "בחר תמונה ושם",
   "Chrome Apps": "‏יישומי Chrome",
   "Chrome Web Store": "חנות האינטרנט של Chrome",
-  "$brand{short} history": "‏היסטוריה של $brand{short}",
-  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} עשוי להשתמש בשירותי אינטרנט כדי לשפר את חווית הגלישה שלך.",
   "Clear": "ניקוי",
   "Clear All": "נקה הכל",
   "Clear all": "נקה הכל",
@@ -836,8 +836,8 @@
   "Setup...": "הגדרה...",
   "Shared": "משותף",
   "Shared:": "משותף:",
-  "Show All...": "הצג הכל...",
   "Show $brand{short} site shortcuts": "‏הצגת קיצורי דרך לאתרים ב-$brand{short}",
+  "Show All...": "הצג הכל...",
   "Show Details": "הצג פרטים",
   "Show Home button": "הצג לחצן 'דף הבית'",
   "Show a quick highlight on the focused object": "הדגשה מהירה של אובייקטים שמתמקדים בהם",
@@ -1074,5 +1074,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} לא יכול להתחבר לאתר. מצב זה נגרם בדרך כלל בשל בעיות ברשת, אך עלול להיות גם תוצאה של חומת אש או שרת proxy שלא הוגדרו כראוי.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "{productName} לא הצליח לטעון את דף האינטרנט משום שזמן התגובה של <strong>{hostName}</strong> היה ארוך מדי. ייתכן שהאתר מושבת או שיש בעיות עם החיבור לאינטרנט.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "{productName} נתקל בבעיות בגישה לרשת. {productName} הסיבה עשויה להיות שתוכנת חומת האש או האנטי וירוס שלך חושבת בטעות ש-<br /><br /> פורץ למחשב שלך ולכן חוסמת את ההתחברות שלו לאינטרנט.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "הניסיון של {productName} להתחבר אל <strong>{hostName}</strong> נדחה. ייתכן שהאתר מושבת או שתצורת הרשת שלך אינה מוגדרת כהלכה."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "הניסיון של {productName} להתחבר אל <strong>{hostName}</strong> נדחה. ייתכן שהאתר מושבת או שתצורת הרשת שלך אינה מוגדרת כהלכה.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "‏Chrome <em>לא ישמור</em> את המידע הבא: <ul> <li>היסטוריית הגלישה שלך <li>קובצי Cookie ונתוני אתרים <li>מידע שהוזן בטפסים </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "עכשיו באפשרותך לגלוש באופן פרטי, ואנשים אחרים שמשתמשים במכשיר הזה לא יראו את הפעילות שלך. עם זאת, עדיין תתבצע שמירה של הורדות וסימניות.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "הפעילות שלך <em>עדיין עשויה להיות מוצגת</em> בפני: <ul> <li>אתרים שאליהם נכנסת <li>המעסיק שלך או בית הספר <li>ספק האינטרנט שלך </ul>"
 }

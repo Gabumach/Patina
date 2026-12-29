@@ -291,6 +291,8 @@
   "$1 was blocked": "Se ha bloqueado la página $1",
   "$brand{long} cannot determine or set the default browser.": "$brand{long} no puede determinar ni establecer el navegador predeterminado.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "$brand{long} se ha creado gracias al proyecto de software libre <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> y a otro <a target=\"_blank\" href=\"chrome://credits/\">software libre</a>.",
+  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} puede utilizar servicios web para mejorar la experiencia de navegación de los usuarios.",
+  "$brand{short} history": "Historial de $brand{short}",
   "&Copy": "&Copiar",
   "&Delete": "&Suprimir",
   "&Edit...": "&Editar...",
@@ -410,8 +412,6 @@
   "Check your Internet connection. Restart any router, modem, or other network devices you may be using.": "Comprueba tu conexión a Internet. Reinicia todos los routers, módems y otros dispositivos de red que estés utilizando.",
   "Choose a picture and name": "Elegir una imagen y un nombre",
   "Chrome Apps": "Aplicaciones de Chrome",
-  "$brand{short} history": "Historial de $brand{short}",
-  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} puede utilizar servicios web para mejorar la experiencia de navegación de los usuarios.",
   "Clear": "Borrar",
   "Clear All": "Eliminar todo",
   "Clear all": "Eliminar todo",
@@ -827,8 +827,8 @@
   "Setup...": "Configuración...",
   "Shared": "Compartidas",
   "Shared:": "Compartidas:",
-  "Show All...": "Mostrar todo...",
   "Show $brand{short} site shortcuts": "Mostrar accesos directos a sitios de $brand{short}",
+  "Show All...": "Mostrar todo...",
   "Show Details": "Mostrar detalles",
   "Show Home button": "Mostrar el botón \"Página de inicio\"",
   "Show a quick highlight on the focused object": "Destacar brevemente el objeto enfocado",
@@ -1061,5 +1061,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} no puede acceder al sitio web. Este problema se suele deber a incidencias de la red, pero también puede estar causado por la incorrecta configuración de un servidor proxy o de un cortafuegos.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "{productName} no ha podido cargar la página web porque <strong>{hostName}</strong> ha tardado demasiado en responder. Es posible que el sitio web no esté disponible o que se haya producido algún problema con tu conexión a Internet.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "{productName} no puede acceder a la red. <br /><br /> Esto se puede deber a que el cortafuegos o el software antivirus de tu ordenador haya considerado erróneamente que {productName} es una aplicación intrusa y esté impidiendo que establezca conexión con Internet.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Se ha rechazado el intento de conexión de {productName} a <strong>{hostName}</strong>. Es posible que el sitio web no esté disponible o que la red no esté configurada correctamente."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Se ha rechazado el intento de conexión de {productName} a <strong>{hostName}</strong>. Es posible que el sitio web no esté disponible o que la red no esté configurada correctamente.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>no guardará</em> la siguiente información: <ul> <li>Tu historial de navegación <li>Las cookies y los datos de sitios web <li>La información introducida en formularios </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Ahora puedes navegar de forma privada; las otras personas que usen este dispositivo no verán tu actividad. No obstante, se guardarán las descargas y los marcadores.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Es posible que tu actividad <em>todavía sea visible</em> para: <ul> <li>Los sitios web que visites <li>Tu empresa o centro educativo <li>Tu proveedor de servicios de Internet </ul>"
 }

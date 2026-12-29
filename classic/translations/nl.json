@@ -288,6 +288,8 @@
   "$1 was blocked": "$1 wordt geblokkeerd",
   "$brand{long} cannot determine or set the default browser.": "$brand{long} kan de standaardbrowser niet bepalen of instellen.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "$brand{long} wordt mogelijk gemaakt door het <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open-sourceproject en andere <a target=\"_blank\" href=\"chrome://credits/\">open-sourcesoftware</a>.",
+  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} gebruikt mogelijk webservices om uw surfervaring te verbeteren.",
+  "$brand{short} history": "$brand{short}-geschiedenis",
   "&Copy": "&Kopiëren",
   "&Delete": "Verwij&deren",
   "&Edit...": "&Bewerken...",
@@ -406,8 +408,6 @@
   "Check your Internet connection. Restart any router, modem, or other network devices you may be using.": "Controleer uw internetverbinding. Start alle routers, modems, of andere netwerkapparaten die u gebruikt opnieuw op.",
   "Choose a picture and name": "Kies een foto en een naam",
   "Chrome Apps": "Chrome-apps",
-  "$brand{short} history": "$brand{short}-geschiedenis",
-  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} gebruikt mogelijk webservices om uw surfervaring te verbeteren.",
   "Clear": "Wissen",
   "Clear All": "Alles wissen",
   "Clear all": "Alles wissen",
@@ -818,8 +818,8 @@
   "Setup...": "Instellen...",
   "Shared": "Gedeeld",
   "Shared:": "Gedeeld:",
-  "Show All...": "Alles weergeven...",
   "Show $brand{short} site shortcuts": "$brand{short}-sitesnelkoppelingen tonen",
+  "Show All...": "Alles weergeven...",
   "Show Details": "Details weergeven",
   "Show Home button": "Knop 'Startpagina' weergeven",
   "Show a quick highlight on the focused object": "Een snelle markering bekijken op het object waarop de focus is geplaatst",
@@ -1054,5 +1054,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} kan de website niet bereiken. Dit wordt vaak veroorzaakt door netwerkproblemen, maar kan ook worden veroorzaakt door een onjuist geconfigureerde firewall of proxyserver.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "{productName} kan de webpagina niet laden, omdat het te lang duurt voordat <strong>{hostName}</strong> reageert. De website is mogelijk offline of misschien heeft u problemen met uw internetverbinding.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "{productName} ondervindt problemen bij het krijgen van toegang tot het netwerk. <br /><br /> Dit kan zijn omdat uw firewall of antivirussoftware ten onrechte denkt dat {productName} niet op uw computer thuishoort en daarom de internetverbinding blokkeert.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "De verbindingspoging van {productName} met <strong>{hostName}</strong> is geweigerd. De website is mogelijk offline, of misschien is uw netwerk niet correct geconfigureerd."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "De verbindingspoging van {productName} met <strong>{hostName}</strong> is geweigerd. De website is mogelijk offline, of misschien is uw netwerk niet correct geconfigureerd.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "De volgende gegevens worden <em>niet opgeslagen</em> in Chrome: <ul> <li>Je browsegeschiedenis <li>Cookies en sitegegevens <li>Informatie die is opgegeven in formulieren </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Je kunt nu privé browsen, zodat andere mensen die dit apparaat gebruiken, jouw activiteit niet kunnen zien. Downloads en bladwijzers worden echter wel opgeslagen.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Je activiteit is mogelijk <em>nog wel zichtbaar</em> voor: <ul> <li>Websites die je bezoekt <li>Je werkgever of school <li>Je internetprovider </ul>"
 }

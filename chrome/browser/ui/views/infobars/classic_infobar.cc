@@ -10,6 +10,7 @@
 #include <utility>
 
 #include "cc/paint/paint_flags.h"
+#include "chrome/browser/ui/color/chrome_color_id.h"
 #include "chrome/browser/ui/views/chrome_typography.h"
 #include "chrome/browser/ui/views/controls/classic_native_controls.h"
 #include "chrome/browser/ui/views/infobars/infobar_view.h"
@@ -19,6 +20,7 @@
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/base/resource/resource_bundle.h"
 #include "ui/classic/classic_era.h"
+#include "ui/color/color_provider.h"
 #include "ui/compositor/layer.h"
 #include "ui/gfx/animation/slide_animation.h"
 #include "ui/gfx/canvas.h"
@@ -100,7 +102,14 @@ class ClassicInfoBarBackground : public views::Background {
     // The arrow is a part of the bar for the colors: they start at its tip.
     const ClassicInfoBarArrows* const arrows = GetArrows(view);
     const int top = arrows ? -arrows->GetArrowHeight(view) : 0;
-    const auto [top_color, bottom_color] = GetGradient(identifier_);
+    auto [top_color, bottom_color] = GetGradient(identifier_);
+    const ui::ColorProvider* const colors = view->GetColorProvider();
+    SkColor line_color = classic::Numbers().toolbar_line_color;
+    if (SkColorGetA(colors->GetColor(kColorClassicDarkWindowIcon)) !=
+        SK_AlphaTRANSPARENT) {
+      top_color = bottom_color = colors->GetColor(kColorInfoBarBackground);
+      line_color = colors->GetColor(kColorToolbarContentAreaSeparator);
+    }
     cc::PaintFlags flags;
     flags.setShader(gfx::CreateGradientShader(gfx::Point(0, top),
                                               gfx::Point(0, view->height()),
@@ -108,7 +117,7 @@ class ClassicInfoBarBackground : public views::Background {
     canvas->DrawRect(view->GetLocalBounds(), flags);
     canvas->FillRect(
         gfx::Rect(0, view->height() - kLineHeight, view->width(), kLineHeight),
-        SkColor{classic::Numbers().toolbar_line_color});
+        line_color);
   }
 
  private:

@@ -292,6 +292,8 @@
   "$1 was blocked": "$1 ilizuiwa",
   "$brand{long} cannot determine or set the default browser.": "$brand{long} haiwezi kubainisha wala kuweka kivinjari chaguo msingi.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "$brand{long} imerahisishwa na mradi wa programu huria ya <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> na programu nyingine <a target=\"_blank\" href=\"chrome://credits/\">huria</a>.",
+  "$brand{long} may use web services to improve your browsing experience.": "Huenda $brand{long} ikatumia huduma za wavuti kuboresha utumizi wako wa kuvinjari.",
+  "$brand{short} history": "Historia ya $brand{short}",
   "&Copy": "&Nakili",
   "&Delete": "&Futa",
   "&Edit...": "&Hariri...",
@@ -413,8 +415,6 @@
   "Choose a picture and name": "Chagua picha na jina",
   "Chrome Apps": "Programu za Chrome",
   "Chrome Web Store": "Duka la Wavuti la Chrome",
-  "$brand{short} history": "Historia ya $brand{short}",
-  "$brand{long} may use web services to improve your browsing experience.": "Huenda $brand{long} ikatumia huduma za wavuti kuboresha utumizi wako wa kuvinjari.",
   "Clear": "Futa",
   "Clear All": "Ondoa vyote",
   "Clear all": "Ondoa vyote",
@@ -834,8 +834,8 @@
   "Setup...": "Weka...",
   "Shared": "Inayoshirikiwa",
   "Shared:": "Inayoshirikiwa:",
-  "Show All...": "Onyesha Zote...",
   "Show $brand{short} site shortcuts": "Onyesha njia za mkato za tovuti ya $brand{short}",
+  "Show All...": "Onyesha Zote...",
   "Show Details": "Onyesha Maelezo",
   "Show Home button": "Onyesha Kitufe cha Nyumbani",
   "Show a quick highlight on the focused object": "Onyesha kwa kifupi kipengee kilichoangaziwa",
@@ -1072,5 +1072,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} haiwezi kufikia tovuti. Hii kwa kawaida inasababishwa na masuala ya mtandao, lakini pia yanaweza kuwa matokeo ya ngome au seva ya proksi iliyosanidiwa kwa njia inayofaa.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "{productName} haikuweza kupakia ukurasa wa wavuti kwa sababu <strong>{hostName}</strong> ilichukua muda mrefu kuitikia. Huenda tovuti iko chini, au huenda unakumbana na msaula kwa muunganisho wako wa Mtandao.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "{productName} inakumbana na tatizo katika kufikia mtandao. <br /><br /> Hii huenda ni kwa sababu ngome au programu yako kinga virusi inafikiria vibaya kuwa {productName} ni kishambulizi kwa kompyuta yako na inaizuia kuunganisha kwenye Mtandao.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "jaribio la muunganisho wa {productName} katika <strong>{hostName}</strong> lilikataliwa. Huenda tovuti haifanyi kazi, au mtandao wako huenda haujasanidiwa inavyofaa."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "jaribio la muunganisho wa {productName} katika <strong>{hostName}</strong> lilikataliwa. Huenda tovuti haifanyi kazi, au mtandao wako huenda haujasanidiwa inavyofaa.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>haitahifadhi</em> maelezo yafuatayo: <ul> <li>Historia yako ya kuvinjari <li>Data ya vidakuzi na tovuti <li>Maelezo unayojaza katika fomu </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Sasa unaweza kuvinjari kwa faragha na watu wengine wanaotumia kifaa hiki hawataona shughuli zako. Hata hivyo, vipakuliwa na alamisho zitahifadhiwa.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Huenda bado shughuli zako <em>Zitaonwa</em> na: <ul> <li>Tovuti utakazotembelea <li>Mwajiri au shule yako <li>Anayetoa huduma unayotumia ya mtandao </ul>"
 }

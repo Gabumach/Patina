@@ -292,6 +292,8 @@
   "$1 was blocked": "$1 został zablokowany",
   "$brand{long} cannot determine or set the default browser.": "$brand{long} nie może określić lub ustawić przeglądarki domyślnej.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "Stworzenie $brand{long} było możliwe dzięki projektowi open source <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> i innym <a target=\"_blank\" href=\"chrome://credits/\">programom o otwartym kodzie źródłowym</a>.",
+  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} może poprawić wygodę użytkownika, korzystając z usług internetowych.",
+  "$brand{short} history": "Historia $brand{short}",
   "&Copy": "&Kopiuj",
   "&Delete": "&Usuń",
   "&Edit...": "&Edytuj",
@@ -411,8 +413,6 @@
   "Check your Internet connection. Restart any router, modem, or other network devices you may be using.": "Sprawdź połączenie internetowe. Ponownie uruchom wszelkie używane routery, modemy i inne urządzenia sieciowe.",
   "Choose a picture and name": "Wybierz obraz i nazwę",
   "Chrome Apps": "Aplikacje Chrome",
-  "$brand{short} history": "Historia $brand{short}",
-  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} może poprawić wygodę użytkownika, korzystając z usług internetowych.",
   "Clear": "Wyczyść",
   "Clear All": "Wyczyść wszystko",
   "Clear all": "Wyczyść wszystko",
@@ -830,8 +830,8 @@
   "Setup...": "Konfiguracja...",
   "Shared": "Udostępniane",
   "Shared:": "Udostępniane:",
-  "Show All...": "Pokaż wszystkie...",
   "Show $brand{short} site shortcuts": "Pokaż skróty do witryn w $brand{short}",
+  "Show All...": "Pokaż wszystkie...",
   "Show Details": "Pokaż szczegóły",
   "Show Home button": "Pokaż przycisk strony początkowej",
   "Show a quick highlight on the focused object": "Podświetlaj zaznaczony obiekt",
@@ -1066,5 +1066,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} nie może się połączyć z witryną. Najczęstszą przyczyną takiej sytuacji jest problem z siecią, ale może ją również powodować nieprawidłowa konfiguracja zapory sieciowej lub serwera proxy.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "Przeglądarka {productName} nie może wczytać strony internetowej, ponieważ oczekiwanie na odpowiedź serwera <strong>{hostName}</strong> trwa zbyt długo. Witryna może być wyłączona lub mogły wystąpić problemy z połączeniem internetowym.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "{productName} ma trudności z uzyskaniem dostępu do sieci. <br /><br /> Przyczyną może być błędne zidentyfikowanie {productName} przez zaporę sieciową lub oprogramowanie antywirusowe jako programu niepożądanego i blokowanie jego dostępu do internetu.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Próba nawiązania połączenia między przeglądarką {productName} a serwerem <strong>{hostName}</strong> nie powiodła się. Witryna może być wyłączona lub sieć może być niepoprawnie skonfigurowana."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Próba nawiązania połączenia między przeglądarką {productName} a serwerem <strong>{hostName}</strong> nie powiodła się. Witryna może być wyłączona lub sieć może być niepoprawnie skonfigurowana.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>nie będzie zapisywać</em>: <ul> <li>Twojej historii przeglądania; <li>plików cookie i danych ze stron internetowych; <li>informacji, które wpisujesz w formularzach. </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Teraz możesz korzystać z internetu w trybie prywatnym. Inne osoby używające tego urządzenia nie zobaczą Twojej aktywności. Pamiętaj tylko, że zakładki i pobrane pliki są zapisywane.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Twoja aktywność <em>może być nadal widoczna</em> dla: <ul> <li>stron internetowych, które odwiedzasz; <li>Twojego pracodawcy lub Twojej szkoły; <li>dostawcy usług internetowych. </ul>"
 }

@@ -643,7 +643,12 @@ void FindBarView::UpdateMatchCountAppearance(bool no_match) {
   // (156 originally: with nothing to find the buttons were gray.)
   classic_no_match_ = no_match;
   match_count_text_->SetEnabledColor(
-      no_match ? SK_ColorBLACK : classic::Numbers().find_bar_count_color);
+      no_match ? SK_ColorBLACK
+      : GetColorProvider() &&
+              SkColorGetA(GetColorProvider()->GetColor(
+                  kColorClassicDarkWindowIcon)) != SK_AlphaTRANSPARENT
+          ? SkColorSetRGB(0xA2, 0xA2, 0xA2)  // Chrome 66: white, 0x69 of 0xFF.
+          : SkColor{classic::Numbers().find_bar_count_color});
   SchedulePaint();
 }
 

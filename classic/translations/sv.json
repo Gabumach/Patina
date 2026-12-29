@@ -293,6 +293,8 @@
   "$1 was blocked": "$1 blockerades",
   "$brand{long} cannot determine or set the default browser.": "$brand{long} kan inte fastställa eller ange standardwebbläsare.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "$brand{long} finns tack vare projektet <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> med öppen källkod och <a target=\"_blank\" href=\"chrome://credits/\">andra program med öppen källkod</a>.",
+  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} kan använda webbtjänster för att förbättra din upplevelse när du surfar.",
+  "$brand{short} history": "$brand{short}-historik",
   "&Copy": "&Kopiera",
   "&Delete": "&Ta bort",
   "&Edit...": "&Redigera ...",
@@ -413,8 +415,6 @@
   "Check your Internet connection. Restart any router, modem, or other network devices you may be using.": "Kontrollera Internetanslutningen. Starta om routrar, modem och andra nätverksenheter som eventuellt används.",
   "Choose a picture and name": "Välj bild och namn",
   "Chrome Apps": "Chrome-appar",
-  "$brand{short} history": "$brand{short}-historik",
-  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} kan använda webbtjänster för att förbättra din upplevelse när du surfar.",
   "Clear": "Rensa",
   "Clear All": "Ta bort alla",
   "Clear all": "Ta bort alla",
@@ -829,8 +829,8 @@
   "Setup...": "Konfigurera ...",
   "Shared": "Delade",
   "Shared:": "Delade:",
-  "Show All...": "Visa alla ...",
   "Show $brand{short} site shortcuts": "Visa webbplatsgenvägar i $brand{short}",
+  "Show All...": "Visa alla ...",
   "Show Details": "Visa information",
   "Show Home button": "Visa knappen Startsida",
   "Show a quick highlight on the focused object": "Visa en snabb markering av objektet i fokus",
@@ -1062,5 +1062,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} kan inte nå webbplatsen. Detta beror oftast på nätverksproblem, men det kan också bero på att brandväggen eller proxyservern är felaktigt konfigurerad.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "{productName} kunde inte läsa in webbsidan eftersom <strong>{hostName}</strong> inte svarade tillräckligt snabbt. Webbplatsen kan vara nere eller så kan du ha problem med din Internetanslutning.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "{productName} har problem med att komma åt nätverket. <br /><br /> Det kan bero på att brandväggen eller antivirusprogrammet felaktigt misstänker att {productName} har gjort intrång på datorn och blockerar därmed dess anslutning till Internet.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName}s försök att ansluta till <strong>{hostName}</strong> avvisades. Webbplatsen kanske är nere, eller så är ditt nätverk inte konfigurerat korrekt."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName}s försök att ansluta till <strong>{hostName}</strong> avvisades. Webbplatsen kanske är nere, eller så är ditt nätverk inte konfigurerat korrekt.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Följande information <em>sparas inte</em> i Chrome: <ul> <li>webbhistoriken <li>cookies och webbplatsdata <li>uppgifter som angetts i formulär. </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Nu kan du surfa privat. Din aktivitet visas inte för andra som använder enheten, men nedladdningar och bokmärken sparas.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Din aktivitet <em>kanske fortfarande är synlig</em> för: <ul> <li>webbplatser som du besöker <li>din arbetsgivare eller skola <li>din internetleverantör. </ul>"
 }

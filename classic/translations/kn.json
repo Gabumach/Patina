@@ -292,6 +292,8 @@
   "$1 was blocked": "$1 ಅನ್ನು ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ",
   "$brand{long} cannot determine or set the default browser.": "$brand{long} ಸಮರ್ಥಿಸುವುದಿಲ್ಲ ಅಥವಾ ಡೀಫಾಲ್ಟ್ ಬ್ರೌಸರ್ ಅನ್ನು ಹೊಂದಿಸುವುದಿಲ್ಲ.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "<a target=\"_blank\" href=\"https://www.chromium.org/\">$brand{long}</a> ತೆರೆದ ಮೂಲ ಯೋಜನೆ ಮತ್ತು ಇತರ <a target=\"_blank\" href=\"chrome://credits/\">ತೆರೆದ ಮೂಲ ಸಾಫ್ಟ್‌ವೇರ್</a> ನಿಂದ Chromium ಅನ್ನು ಮಾಡಲು ಸಾಧ್ಯ.",
+  "$brand{long} may use web services to improve your browsing experience.": "ನಿಮ್ಮ ಬ್ರೌಸಿಂಗ್ ಅನುಭವವನ್ನು ಸುಧಾರಿಸಲು $brand{long} ವೆಬ್ ಸೇವೆಗಳನ್ನು ಬಳಸಬಹುದು.",
+  "$brand{short} history": "$brand{short} ಇತಿಹಾಸ",
   "&Copy": "&ನಕಲಿಸಿ",
   "&Delete": "&ಅಳಿಸು",
   "&Edit...": "&ಸಂಪಾದಿಸು...",
@@ -413,8 +415,6 @@
   "Choose a picture and name": "ಚಿತ್ರ ಮತ್ತು ಹೆಸರನ್ನು ಆಯ್ಕೆಮಾಡಿ",
   "Chrome Apps": "Chrome ಅಪ್ಲಿಕೇಶನ್‌ಗಳು",
   "Chrome Web Store": "Chrome ವೆಬ್‌ ಅಂಗಡಿ",
-  "$brand{short} history": "$brand{short} ಇತಿಹಾಸ",
-  "$brand{long} may use web services to improve your browsing experience.": "ನಿಮ್ಮ ಬ್ರೌಸಿಂಗ್ ಅನುಭವವನ್ನು ಸುಧಾರಿಸಲು $brand{long} ವೆಬ್ ಸೇವೆಗಳನ್ನು ಬಳಸಬಹುದು.",
   "Clear": "ತೆರವುಗೊಳಿಸಿ",
   "Clear All": "ಎಲ್ಲವನ್ನೂ ತೆಗೆದುಹಾಕಿ",
   "Clear all": "ಎಲ್ಲವನ್ನೂ ತೆಗೆದುಹಾಕಿ",
@@ -834,8 +834,8 @@
   "Setup...": "ಸೆಟಪ್...",
   "Shared": "ಹಂಚಿಕೊಳ್ಳಲಾಗಿರುವುದು",
   "Shared:": "ಹಂಚಿಕೊಳ್ಳಲಾಗಿರುವುದು:",
-  "Show All...": "ಎಲ್ಲಾ ತೋರಿಸಿ...",
   "Show $brand{short} site shortcuts": "$brand{short} ಸೈಟ್ ಶಾರ್ಟ್‌ಕಟ್‌ಗಳನ್ನು ತೋರಿಸಿ",
+  "Show All...": "ಎಲ್ಲಾ ತೋರಿಸಿ...",
   "Show Details": "ವಿವರಗಳನ್ನು ತೋರಿಸಿ",
   "Show Home button": "ಹೋಮ್ ಬಟನ್ ತೋರಿಸಿ",
   "Show a quick highlight on the focused object": "ಫೋಕಸ್ ಮಾಡಿದ ಆಬ್ಜೆಕ್ಟ್ ಕುರಿತು ತ್ವರಿತ ಹೈಲೈಟ್ ಅನ್ನು ತೋರಿಸಿ",
@@ -1072,5 +1072,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} ವೆಬ್‌ಸೈಟ್‌ಗೆ ತಲುಪಲಾಗುವುದಿಲ್ಲ. ಇದು ಒಂದು ರೀತಿಯಲ್ಲಿ ನೆಟ್‌ವರ್ಕ್ ಸಮಸ್ಯೆ ಆಗಿರಬಹುದು, ಹಾಗೆಯೇ, ಇದು ಕಾನ್ಪಿಗರ್‌‌ ಅಲ್ಲದ ಫೈರ್‌ವಾಲ್ ಅಥವಾ ಪ್ರಾಕ್ಸಿ ಸರ್ವರ್‌ಗಳ ಫಲಿತಾಂಶವೂ ಆಗಿರಬಹುದು.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "<strong>{hostName}</strong> ಸ್ಪಂದಿಸಲು ಹೆಚ್ಚು ಸಮಯ ತೆಗೆದುಕೊಂಡ ಕಾರಣ {productName} ಗೆ ವೆಬ್ ಪುಟವನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ. ವೆಬ್‌ಸೈಟ್ ಕಾರ್ಯನಿರ್ವಹಿಸುತ್ತಿಲ್ಲದಿರಬಹುದು, ಅಥವಾ ನಿಮ್ಮ ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕದೊಂದಿಗೆ ನೀವು ಸಮಸ್ಯೆಗಳನ್ನು ಅನುಭವಿಸುತ್ತಿರಬಹುದು.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "ನೆಟ್‌ವರ್ಕ್ ಅನ್ನು ಪ್ರವೇಶಿಸುವಾಗ {productName} ಸಮಸ್ಯೆಯನ್ನು ಎದುರಿಸುತ್ತಿದೆ. <br /><br /> ಇದು {productName} ಅನ್ನು ನಿಮ್ಮ ಫೈರ್‌ವಾಲ್ ಅಥವಾ ಆಂಟಿವೈರಸ್ ನಿಮ್ಮ ಕಂಪ್ಯೂಟರ್ ಮೇಲೆ ದಾಳಿಮಾಡುವುದಕ್ಕಾಗಿ ಬಂದಿದೆ ಎಂದು ತಪ್ಪಾಗಿ ಭಾವಿಸುತ್ತದೆ ಮತ್ತು ಇದು ಇಂಟರ್ನೆಟ್‌‌ಗೆ ಸಂಪರ್ಕ ಒದಗಿಸಲು ನಿರ್ಬಂಧಿಸುತ್ತದೆ.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "<strong>{hostName}</strong> ರಿಗೆ {productName} ನ ಸಂಪರ್ಕದ ಪ್ರಯತ್ನವನ್ನು ನಿರಾಕರಿಸಲಾಗಿದೆ. ವೆಬ್‌ಸೈಟ್ ಸ್ಥಗಿತಗೊಂಡಿರಬಹುದು ಅಥವಾ ನಿಮ್ಮ ನೆಟ್‌ವರ್ಕ್ ಸರಿಯಾಗಿ ಕಾನ್ಫಿಗರ್ ಮಾಡದಿರಬಹುದು."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "<strong>{hostName}</strong> ರಿಗೆ {productName} ನ ಸಂಪರ್ಕದ ಪ್ರಯತ್ನವನ್ನು ನಿರಾಕರಿಸಲಾಗಿದೆ. ವೆಬ್‌ಸೈಟ್ ಸ್ಥಗಿತಗೊಂಡಿರಬಹುದು ಅಥವಾ ನಿಮ್ಮ ನೆಟ್‌ವರ್ಕ್ ಸರಿಯಾಗಿ ಕಾನ್ಫಿಗರ್ ಮಾಡದಿರಬಹುದು.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "ಈ ಮುಂದಿನ ಮಾಹಿತಿಯನ್ನು Chrome ಗೆ <em>ಉಳಿಸಲು ಆಗುವುದಿಲ್ಲ</em>: <ul> <li>ನಿಮ್ಮ ಬ್ರೌಸಿಂಗ್ ಇತಿಹಾಸ <li>ಕುಕೀಸ್ ಮತ್ತು ಸೈಟ್ ಡೇಟಾ <li>ಫಾರ್ಮ್‌ಗಳಲ್ಲಿ ನಮೂದಿಸಿದ ಮಾಹಿತಿ </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "ನೀವೀಗ ಖಾಸಗಿಯಾಗಿ ಬ್ರೌಸ್ ಮಾಡಬಹುದು. ಈ ಸಾಧನವನ್ನು ಬಳಸುವ ಬೇರೆ ಯಾರಿಗೂ ನಿಮ್ಮ ಚಟುವಟಿಕೆ ಕಾಣಿಸುವುದಿಲ್ಲ. ಆದರೂ, ಡೌನ್‌ಲೋಡ್‌ಗಳು ಮತ್ತು ಬುಕ್‌ಮಾರ್ಕ್‌ಗಳು ಉಳಿದಿರುತ್ತವೆ.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "ನಿಮ್ಮ ಚಟುವಟಿಕೆಗಳು <em>ಇನ್ನೂ ಇವರಿಗೆ ಕಾಣಿಸಿಕೊಳ್ಳಬಹುದು</em> : <ul> <li>ನೀವು ಭೇಟಿ ನೀಡಿದ ವೆಬ್‌ಸೈಟ್‌ಗಳು <li>ನಿಮ್ಮ ಉದ್ಯೋಗದಾತರು ಅಥವಾ ಶಾಲೆ <li>ನಿಮಗೆ ಇಂಟರ್ನೆಟ್ ಸೇವೆ ಒದಗಿಸುವವರು </ul>"
 }

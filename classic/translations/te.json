@@ -290,6 +290,8 @@
   "$1 was blocked": "$1 బ్లాక్ చేయబడింది",
   "$brand{long} cannot determine or set the default browser.": "$brand{long} డిఫాల్ట్ బ్రౌజర్‌ను నిశ్చయించలేదు లేదా సెట్ చేయలేదు.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "$brand{long} సృష్టి <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> ఓపెన్ సోర్స్ ప్రాజెక్ట్ మరియు ఇతర <a target=\"_blank\" href=\"chrome://credits/\">ఓపెన్ సోర్స్ సాఫ్ట్‌వేర్</a> ద్వారా సాధ్యమయ్యింది.",
+  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} మీ బ్రౌజింగ్ అనుభవాన్ని మెరుగుపరచడానికి వెబ్ సేవలను ఉపయోగించవచ్చు.",
+  "$brand{short} history": "$brand{short} చరిత్ర",
   "&Copy": "&కాపీ",
   "&Delete": "&తొలగించు",
   "&Edit...": "&సవరించు...",
@@ -410,8 +412,6 @@
   "Choose a picture and name": "చిత్రం మరియు పేరును ఎంచుకోండి",
   "Chrome Apps": "Chrome అనువర్తనాలు",
   "Chrome Web Store": "Chrome వెబ్ స్టోర్",
-  "$brand{short} history": "$brand{short} చరిత్ర",
-  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} మీ బ్రౌజింగ్ అనుభవాన్ని మెరుగుపరచడానికి వెబ్ సేవలను ఉపయోగించవచ్చు.",
   "Clear": "క్లియర్ చేయండి",
   "Clear All": "అన్ని క్లియర్ చెయ్యి",
   "Clear all": "అన్ని క్లియర్ చెయ్యి",
@@ -831,8 +831,8 @@
   "Setup...": "సెటప్ చేయండి...",
   "Shared": "భాగస్వామ్యం చేయబడింది",
   "Shared:": "భాగస్వామ్యం చేయబడింది:",
-  "Show All...": "అన్నీ చూపు...",
   "Show $brand{short} site shortcuts": "$brand{short} సైట్ షార్ట్‌కట్‌లను చూడండి",
+  "Show All...": "అన్నీ చూపు...",
   "Show Details": "వివరాలను చూపించు",
   "Show Home button": "హోమ్ బటన్‌ను చూపించు",
   "Show a quick highlight on the focused object": "ఫోకస్ చేసిన ఆబ్జెక్ట్‌పై త్వరిత హైలైట్‌ను చూపించాలి",
@@ -1069,5 +1069,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} వెబ్‌సైట్‌ని చేరుకోలేదు. ఇది నెట్‌వర్క్‌ సమస్యల వల్ల జరిగింది, కానీ తప్పుగా కాన్ఫిగర్ చెయ్యబడిన ఫైర్‌వాల్ లేదా ప్రాక్సీ సర్వర్ యొక్క ఫలితంగా కూడా ఉండవచ్చు.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "<strong>{hostName}</strong> ప్రతిస్పందించడానికి చాలా సమయం తీసుకుంటున్నందువల్ల {productName} వెబ్‌పేజీని లోడ్ చేయలేదు. వెబ్‌సైట్ డౌన్ అయ్యి ఉండవచ్చు లేదా మీరు మీ ఇంటర్నెట్ కనెక్షన్‌తో సమస్యలు కలిగి ఉండవచ్చు.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "{productName}కి నెట్‌వర్క్‌ని ప్రాప్యత చేయడంలో సమస్య ఉంది. <br /><br /> మీ ఫైర్‌వాల్ లేదా యాంటీవైరస్ సాఫ్ట్‌వేర్ మీ కంప్యూటర్‌లో {productName}ని చొరబాటుదారుని తప్పుగా భావించినందున, ఇంటర్నెట్‌కు కనెక్ట్ చేయనీయకుండా దీన్ని బ్లాక్ చేస్తుండవచ్చు.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "<strong>{hostName}</strong>కు {productName} యొక్క కనెక్షన్ ప్రయత్నం తిరస్కరించబడింది. వెబ్‌సైట్ డౌన్ అయ్యి ఉండవచ్చు, లేదా మీ నెట్‌వర్క్ సరిగా కాన్ఫిగర్ అయి ఉండకపోవచ్చు."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "<strong>{hostName}</strong>కు {productName} యొక్క కనెక్షన్ ప్రయత్నం తిరస్కరించబడింది. వెబ్‌సైట్ డౌన్ అయ్యి ఉండవచ్చు, లేదా మీ నెట్‌వర్క్ సరిగా కాన్ఫిగర్ అయి ఉండకపోవచ్చు.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome ఈ కింది సమాచారాన్ని <em>సేవ్ చేయదు</em>: <ul> <li>మీ బ్రౌజింగ్ చరిత్ర <li>కుక్కీలు మరియు సైట్ డేటా <li>ఫారమ్‌లలో నమోదు చేసిన సమాచారం </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "‌ఇప్పుడు మీరు వ్యక్తిగతంగా బ్రౌజ్ చేయవచ్చు మరియు ఈ పరికరాన్ని ఉపయోగించే ఇతర వ్యక్తులకు మీ కార్యాచరణ కనిపించదు. అయినప్పటికీ, డౌన్‌లోడ్‌లు మరియు బుక్‌మార్క్‌లు సేవ్ చేయబడతాయి.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "మీ కార్యాచరణ వీరికి <em>ఇప్పటికీ కనిపించవచ్చు</em>: <ul> <li>మీరు సందర్శించే వెబ్‌సైట్‌లు <li>మీ యజమాని లేదా పాఠశాల నిర్వాహకులు <li>మీ ఇంటర్నెట్ సేవా ప్రదాత </ul>"
 }

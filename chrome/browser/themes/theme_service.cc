@@ -798,6 +798,11 @@ ui::ColorProviderKey ThemeService::GetColorProviderKey(
     }
   }
 
+  // Chrome 66: only without a theme.
+  key.classic_dark_incognito =
+      is_incognito && classic::Numbers().incognito_is_dark &&
+      !ThemeHelper::IsExtensionTheme(GetThemeSupplier());
+
   // custom_theme.
   if (is_isolated ||
       (is_incognito && !ThemeHelper::IsExtensionTheme(GetThemeSupplier()))) {

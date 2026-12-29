@@ -4,6 +4,7 @@
 
 #include "chrome/browser/ui/classic_era/era_pictures_66.h"
 
+#include "chrome/grit/browser_resources.h"
 #include "chrome/grit/chrome_unscaled_resources.h"
 #include "chrome/grit/theme_resources.h"
 #include "components/grit/components_scaled_resources.h"
@@ -22,6 +23,8 @@ struct Replacement {
 // drawn from the shapes and icons in the source of Chromium 66, which had no
 // pictures for most of this.
 constexpr Replacement kPictures[] = {
+    // Not a picture, but swapped the same way.
+    {IDR_CLASSIC_INCOGNITO_TAB_HTML, IDR_ERA66_INCOGNITO_TAB_HTML},
     {IDR_CLASSIC_DEFAULT_FAVICON, IDR_ERA66_DEFAULT_FAVICON},
     {IDR_ERA47_MENU_ARROW, IDR_ERA66_MENU_ARROW},
     {IDR_FLAGS_FAVICON, IDR_ERA66_FLAGS_FAVICON},

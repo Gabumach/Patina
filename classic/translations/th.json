@@ -292,6 +292,8 @@
   "$1 was blocked": "$1 ถูกบล็อก",
   "$brand{long} cannot determine or set the default browser.": "$brand{long} ไม่สามารถกำหนดหรือตั้งค่าเบราว์เซอร์ที่เป็นค่าเริ่มต้นได้",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "$brand{long} เกิดขึ้นได้ด้วยการสนับสนุนจากโครงการโอเพนซอร์ส <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> และ<a target=\"_blank\" href=\"chrome://credits/\">ซอฟต์แวร์โอเพนซอร์ส</a>อื่นๆ",
+  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} อาจใช้บริการเว็บเพื่อช่วยให้คุณมีประสบการณ์การเรียกดูที่ดีขึ้น",
+  "$brand{short} history": "ประวัติการเข้าชมใน $brand{short}",
   "&Copy": "&คัดลอก",
   "&Delete": "&ลบ",
   "&Edit...": "&แก้ไข...",
@@ -412,8 +414,6 @@
   "Choose a picture and name": "เลือกรูปภาพและชื่อ",
   "Chrome Apps": "แอป Chrome",
   "Chrome Web Store": "Chrome เว็บสโตร์",
-  "$brand{short} history": "ประวัติการเข้าชมใน $brand{short}",
-  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} อาจใช้บริการเว็บเพื่อช่วยให้คุณมีประสบการณ์การเรียกดูที่ดีขึ้น",
   "Clear": "ล้าง",
   "Clear All": "ล้างทั้งหมด",
   "Clear all": "ล้างทั้งหมด",
@@ -832,8 +832,8 @@
   "Setup...": "ตั้งค่า...",
   "Shared": "ที่แชร์",
   "Shared:": "ที่แชร์:",
-  "Show All...": "แสดงทั้งหมด...",
   "Show $brand{short} site shortcuts": "แสดงทางลัดเว็บไซต์ $brand{short}",
+  "Show All...": "แสดงทั้งหมด...",
   "Show Details": "แสดงรายละเอียด",
   "Show Home button": "แสดงปุ่มหน้าแรก",
   "Show a quick highlight on the focused object": "แสดงไฮไลต์เป็นระยะเวลาสั้นๆ บนวัตถุที่โฟกัส",
@@ -1070,5 +1070,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} ไม่สามารถเข้าถึงเว็บไซต์ โดยทั่วไปแล้ว จะมีสาเหตุมาจากปัญหาเครือข่าย แต่อาจเป็นผลมาจากไฟร์วอลล์หรือพร็อกซีเซิร์ฟเวอร์ที่ได้รับการกำหนดค่าไม่ถูกต้อง",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "{productName} ไม่สามารถโหลดหน้าเว็บเนื่องจาก <strong>{hostName}</strong> ใช้เวลาในการตอบสนองนานเกินไป เว็บไซต์อาจล่ม หรือคุณอาจประสบปัญหาในการเชื่อมต่ออินเทอร์เน็ต",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "{productName} ประสบปัญหาในการเข้าถึงเครือข่าย <br /><br /> อาจเกิดจากการที่ไฟร์วอลล์หรือซอฟต์แวร์ป้องกันไวรัสของคุณเข้าใจผิดว่า {productName} เป็นผู้บุกรุกเครื่องคอมพิวเตอร์ของคุณ และกำลังบล็อกไม่ให้คอมพิวเตอร์ของคุณเชื่อมต่ออินเทอร์เน็ต",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "ความพยายามในการเชื่อมต่อของ {productName} ไปยัง <strong>{hostName}</strong> ถูกปฏิเสธ เว็บไซต์อาจล่ม หรือเครือข่ายของคุณอาจได้รับการกำหนดค่าไว้ไม่ถูกต้อง"
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "ความพยายามในการเชื่อมต่อของ {productName} ไปยัง <strong>{hostName}</strong> ถูกปฏิเสธ เว็บไซต์อาจล่ม หรือเครือข่ายของคุณอาจได้รับการกำหนดค่าไว้ไม่ถูกต้อง",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>จะไม่บันทึก</em>ข้อมูลต่อไปนี้: <ul> <li>ประวัติการท่องเว็บของคุณ <li>คุกกี้และข้อมูลไซต์ <li>ข้อมูลที่กรอกในฟอร์ม </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "ขณะนี้คุณสามารถท่องเว็บแบบเป็นส่วนตัว และผู้อื่นที่ใช้อุปกรณ์เครื่องนี้จะไม่เห็นกิจกรรมของคุณ แต่จะมีการบันทึกการดาวน์โหลดและบุ๊กมาร์กไว้",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "ผู้อื่น<em>อาจยังมองเห็น</em>กิจกรรมของคุณ: <ul> <li>เว็บไซต์ที่คุณเข้าชม <li>นายจ้างหรือโรงเรียน <li>ผู้ให้บริการอินเทอร์เน็ต </ul>"
 }

@@ -292,6 +292,8 @@
   "$1 was blocked": "Адреса $1 је блокирана",
   "$brand{long} cannot determine or set the default browser.": "$brand{long} не може да одреди нити да подеси подразумевани прегледач.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "$brand{long} омогућавају <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> пројекат отвореног кода и други <a target=\"_blank\" href=\"chrome://credits/\">софтвер отвореног кода</a>.",
+  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} може да користи веб услуге да би побољшао доживљај прегледања.",
+  "$brand{short} history": "Историја $brand{short}-а",
   "&Copy": "&Копирај",
   "&Delete": "&Избриши",
   "&Edit...": "&Измени...",
@@ -412,8 +414,6 @@
   "Choose a picture and name": "Изаберите слику и име",
   "Chrome Apps": "Chrome апликације",
   "Chrome Web Store": "Chrome веб продавница",
-  "$brand{short} history": "Историја $brand{short}-а",
-  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} може да користи веб услуге да би побољшао доживљај прегледања.",
   "Clear": "Обриши",
   "Clear All": "Обриши све",
   "Clear all": "Обриши све",
@@ -833,8 +833,8 @@
   "Setup...": "Подешавање...",
   "Shared": "Дељено",
   "Shared:": "Дељено:",
-  "Show All...": "Прикажи све...",
   "Show $brand{short} site shortcuts": "Прикажи пречице за сајтове у $brand{short}-у",
+  "Show All...": "Прикажи све...",
   "Show Details": "Прикажи детаље",
   "Show Home button": "Прикажи дугме „Почетна“",
   "Show a quick highlight on the focused object": "Прикажи кратко истицање фокусираног објекта",
@@ -1070,5 +1070,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} не може да допре до веб сајта. Узрок томе су обично проблеми на мрежи, али то може да буде и последица погрешно конфигурисаног заштитног зида или прокси сервера.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "{productName} није могао да учита веб-страницу јер је хосту <strong>{hostName}</strong> било потребно превише времена за одговор. Можда је веб сајт неисправан или имате проблема са интернет везом.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "{productName} има проблема са приступом мрежи. <br /><br /> Узрок је можда то што заштитни зид или антивирусни софтвер грешком третира {productName} као уљеза на рачунару и спречава га да се повеже са Интернетом.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Покушај производа {productName} да се повеже са хостом <strong>{hostName}</strong> је одбијен. Можда је веб сајт неисправан или мрежа није правилно конфигурисана."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Покушај производа {productName} да се повеже са хостом <strong>{hostName}</strong> је одбијен. Можда је веб сајт неисправан или мрежа није правилно конфигурисана.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>не чува</em> следеће информације: <ul> <li>историју прегледања <li>колачиће и податке о сајтовима <li>информације које уносите у обрасцима </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Сада можете да прегледате приватно и други људи који користе овај уређај неће видети ваше активности. Међутим, преузимања и обележивачи ће бити сачувани.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Активности ће <em>можда ипак бити видљиве</em> за: <ul> <li>веб-сајтове које посећујете <li>послодавца или школу <li>интернет провајдера </ul>"
 }

@@ -4,10 +4,13 @@
 
 #include "chrome/browser/ui/classic_era/theme_pictures.h"
 
+#include "cc/paint/color_filter.h"
+#include "cc/paint/paint_flags.h"
 #include "chrome/browser/themes/theme_properties.h"
 #include "chrome/browser/ui/color/chrome_color_id.h"
 #include "chrome/grit/theme_resources.h"
 #include "third_party/skia/include/core/SkBitmap.h"
+#include "third_party/skia/include/core/SkBlendMode.h"
 #include "third_party/skia/include/core/SkColor.h"
 #include "ui/base/resource/resource_bundle.h"
 #include "ui/base/theme_provider.h"
@@ -89,9 +92,42 @@ gfx::ImageSkia GetTintedPicture(const views::View& view, int id) {
   return gfx::ImageSkiaOperations::CreateHSLShiftedImage(picture, tint);
 }
 
+gfx::ImageSkia GetWindowIcon(const views::View& view, int id) {
+  const gfx::ImageSkia& picture =
+      *ui::ResourceBundle::GetSharedInstance().GetImageSkiaNamed(id);
+  const ui::ColorProvider* const colors = view.GetColorProvider();
+  const SkColor color = colors ? colors->GetColor(kColorClassicDarkWindowIcon)
+                               : SK_ColorTRANSPARENT;
+  return SkColorGetA(color) == SK_AlphaTRANSPARENT
+             ? picture
+             : gfx::ImageSkiaOperations::CreateColorMask(picture, color);
+}
+
+bool IsDarkWindow(const views::View& view) {
+  const ui::ColorProvider* const colors = view.GetColorProvider();
+  return colors && SkColorGetA(colors->GetColor(kColorClassicDarkWindowIcon)) !=
+                       SK_AlphaTRANSPARENT;
+}
+
+bool GetDarkWindowFlags(const views::View& view, cc::PaintFlags* flags) {
+  if (!IsDarkWindow(view)) {
+    return false;
+  }
+  flags->setColorFilter(cc::ColorFilter::MakeBlend(
+      SkColor4f::FromColor(
+          view.GetColorProvider()->GetColor(kColorLocationBarBackground)),
+      SkBlendMode::kModulate));
+  return true;
+}
+
 gfx::ImageSkia GetToolbarButtonPicture(const views::View& view,
                                        int id,
                                        int mask_id) {
+  if (view.GetColorProvider() &&
+      SkColorGetA(view.GetColorProvider()->GetColor(
+          kColorClassicDarkWindowIcon)) != SK_AlphaTRANSPARENT) {
+    return GetWindowIcon(view, id);
+  }
   if (mask_id == IDR_CLASSIC_STAR_MASK && Numbers().star_inside_address_bar) {
     // Chrome 25: the star isn't a toolbar button anymore.
     return *ui::ResourceBundle::GetSharedInstance().GetImageSkiaNamed(id);

@@ -292,6 +292,8 @@
   "$1 was blocked": "Адрес $1 заблокирован",
   "$brand{long} cannot determine or set the default browser.": "$brand{long} не удается определить или установить как браузер по умолчанию.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "$brand{long} обязан своим появлением проекту с открытым исходным кодом <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> и другому <a target=\"_blank\" href=\"chrome://credits/\">программному обеспечению с открытым исходным кодом</a>.",
+  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} предоставляет новые возможности для работы в Интернете за счет использования веб-служб.",
+  "$brand{short} history": "История $brand{short}",
   "&Copy": "&Копировать",
   "&Delete": "&Удалить",
   "&Edit...": "&Изменить",
@@ -413,8 +415,6 @@
   "Choose a picture and name": "Выберите изображение и имя",
   "Chrome Apps": "Приложения Chrome",
   "Chrome Web Store": "Интернет-магазин Chrome",
-  "$brand{short} history": "История $brand{short}",
-  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} предоставляет новые возможности для работы в Интернете за счет использования веб-служб.",
   "Clear": "Удалить",
   "Clear All": "Удалить все",
   "Clear all": "Удалить все",
@@ -834,8 +834,8 @@
   "Setup...": "Установить…",
   "Shared": "Общедоступные",
   "Shared:": "Общедоступные:",
-  "Show All...": "Показать все…",
   "Show $brand{short} site shortcuts": "Показать ярлыки сайтов $brand{short}",
+  "Show All...": "Показать все…",
   "Show Details": "Показать сведения",
   "Show Home button": "Показать кнопку \"Главная страница\"",
   "Show a quick highlight on the focused object": "Быстро показывать цветную рамку вокруг объекта, когда на него перемещается фокус",
@@ -1072,5 +1072,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} не может получить доступ к веб-сайту. Обычно это происходит из-за проблем в сети, но также может являться следствием неправильной настройки брандмауэра или прокси-сервера.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "{productName} не удалось загрузить веб-страницу из-за слишком долгого ожидания ответа от <strong>{hostName}</strong>. Сайт недоступен или отсутствует интернет-подключение.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "{productName} не может подключиться к сети.<br /><br />Возможно, брандмауэр или антивирус ошибочно считает, что {productName} является посторонней программой на вашем компьютере, и поэтому блокирует ей доступ в Интернет.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Попытка {productName} подключиться к <strong>{hostName}</strong> была отклонена. Сайт недоступен или ваша сеть настроена неправильно."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Попытка {productName} подключиться к <strong>{hostName}</strong> была отклонена. Сайт недоступен или ваша сеть настроена неправильно.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "В Chrome <em>не будет сохраняться</em> следующая информация: <ul> <li>история просмотров; <li>файлы cookie и данные сайтов; <li>сведения, которые вы указываете в формах. </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Ваши действия в режиме инкогнито будут недоступны другим пользователям этого устройства. Однако закладки и скачанные файлы сохранятся.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Ваши действия <em>будут видны</em>: <ul> <li>сайтам, которые вы посещаете; <li>вашему системному администратору; <li>интернет-провайдеру. </ul>"
 }

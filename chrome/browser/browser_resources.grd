@@ -15,6 +15,7 @@
         <structure name="IDR_CLASSIC_INCOGNITO_TAB_HTML" file="resources\classic_ntp\incognito_tab_5.html" flattenhtml="true" type="chrome_html" />
         <structure name="IDR_ERA25_INCOGNITO_TAB_HTML" file="resources\classic_ntp\incognito_tab_25.html" flattenhtml="true" type="chrome_html" />
         <structure name="IDR_ERA47_INCOGNITO_TAB_HTML" file="resources\classic_ntp\incognito_tab_47.html" flattenhtml="true" type="chrome_html" />
+        <structure name="IDR_ERA66_INCOGNITO_TAB_HTML" file="resources\classic_ntp\incognito_tab_66.html" flattenhtml="true" type="chrome_html" />
         <structure name="IDR_ISOLATED_TAB_HTML" file="resources\new_tab_page_incognito_guest\isolated_tab.html" flattenhtml="true" type="chrome_html" />
         <structure name="IDR_INCOGNITO_TAB_THEME_CSS" file="resources\new_tab_page_incognito_guest\incognito_tab_theme.css" flattenhtml="true" type="chrome_html" />
         <structure name="IDR_GUEST_TAB_HTML" file="resources\new_tab_page_incognito_guest\guest_tab.html" flattenhtml="true" type="chrome_html" />

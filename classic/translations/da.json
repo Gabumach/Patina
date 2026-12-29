@@ -286,6 +286,8 @@
   "$1 was blocked": "$1 blev blokeret",
   "$brand{long} cannot determine or set the default browser.": "$brand{long} kan ikke fastlægge eller angive standardbrowseren.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "$brand{long} er realiseret ved hjælp af <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a>-open source-projektet og anden <a target=\"_blank\" href=\"chrome://credits/\">open source-software</a>.",
+  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} kan bruge webtjenester til at forbedre din søgeoplevelse.",
+  "$brand{short} history": "$brand{short}-historik",
   "&Copy": "&Kopier",
   "&Delete": "&Slet",
   "&Edit...": "&Rediger...",
@@ -406,8 +408,6 @@
   "Choose a picture and name": "Vælg et billede og et navn",
   "Chrome Apps": "Chrome-apps",
   "Chrome Web Store": "Chrome Webshop",
-  "$brand{short} history": "$brand{short}-historik",
-  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} kan bruge webtjenester til at forbedre din søgeoplevelse.",
   "Clear": "Ryd",
   "Clear All": "Ryd alle",
   "Clear all": "Ryd alle",
@@ -819,8 +819,8 @@
   "Setup...": "Konfiguration...",
   "Shared": "Delte",
   "Shared:": "Delte:",
-  "Show All...": "Vis alle...",
   "Show $brand{short} site shortcuts": "Vis $brand{short}-websitegenveje",
+  "Show All...": "Vis alle...",
   "Show Details": "Vis detaljer",
   "Show Home button": "Vis knappen Startside",
   "Show a quick highlight on the focused object": "Vis en kort fremhævning på det element, der fokuseres på",
@@ -1049,5 +1049,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} kan ikke oprette forbindelse til websitet. Dette sker typisk pga. netværksproblemer, men det kan også skyldes en forkert konfigureret firewall eller proxyserver.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "{productName} kunne ikke indlæse websiden, fordi <strong>{hostName}</strong> brugte for lang tid på at reagere. Websitet er muligvis nede, eller der kan være problemer med din internetforbindelse.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "{productName} har problemer med at få adgang til netværket.<br /><br />Dette kan skyldes, at din firewall eller antivirussoftware fejlagtigt tror, at {productName} er trængt ind på din computer, og det forhindres derfor fra at oprette forbindelse til internettet.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName}s forsøg på at oprette forbindelse til <strong>{hostName}</strong> blev afvist. Websitet er muligvis nede, eller dit netværk er måske ikke konfigureret korrekt."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName}s forsøg på at oprette forbindelse til <strong>{hostName}</strong> blev afvist. Websitet er muligvis nede, eller dit netværk er måske ikke konfigureret korrekt.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>gemmer ikke</em> følgende oplysninger: <ul> <li>Din browserhistorik <li>Cookies og websitedata <li>Oplysninger, du angiver i formularer </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Nu kan du gå på nettet privat, og andre brugere på denne enhed kan ikke se din aktivitet. Downloads og bogmærker gemmes dog stadig.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Din aktivitet <em>er muligvis stadig synlig</em> for: <ul> <li>Websites, du besøger <li>Din arbejdsgiver eller skole <li>Din internetudbyder </ul>"
 }

@@ -291,6 +291,8 @@
   "$1 was blocked": "$1 engellendi",
   "$brand{long} cannot determine or set the default browser.": "$brand{long}, varsayılan tarayıcıyı tespit edemiyor veya ayarlayamıyor.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "$brand{long}, <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> açık kaynak projesi ve diğer <a target=\"_blank\" href=\"chrome://credits/\">açık kaynak yazılımlar</a> ile hazırlanmıştır.",
+  "$brand{long} may use web services to improve your browsing experience.": "$brand{long}, tarama deneyiminizi iyileştirmek için Web hizmetlerinden yararlanabilir.",
+  "$brand{short} history": "$brand{short} geçmişi",
   "&Copy": "K&opyala",
   "&Delete": "&Sil",
   "&Edit...": "&Düzenle...",
@@ -412,8 +414,6 @@
   "Choose a picture and name": "Bir resim ve ad seçin",
   "Chrome Apps": "Chrome Uygulamaları",
   "Chrome Web Store": "Chrome Web Mağazası",
-  "$brand{short} history": "$brand{short} geçmişi",
-  "$brand{long} may use web services to improve your browsing experience.": "$brand{long}, tarama deneyiminizi iyileştirmek için Web hizmetlerinden yararlanabilir.",
   "Clear": "Temizle",
   "Clear All": "Tümünü temizle",
   "Clear all": "Tümünü temizle",
@@ -831,8 +831,8 @@
   "Setup...": "Kurulum...",
   "Shared": "Paylaşıldı",
   "Shared:": "Paylaşıldı:",
-  "Show All...": "Tümünü Göster...",
   "Show $brand{short} site shortcuts": "$brand{short} site kısayollarını göster",
+  "Show All...": "Tümünü Göster...",
   "Show Details": "Ayrıntıları Göster",
   "Show Home button": "Ana Sayfa düğmesini göster",
   "Show a quick highlight on the focused object": "Odaklanılmış nesnede kısa bir vurgulama göster",
@@ -1069,5 +1069,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} web sitesine erişemiyor. Bu, normalde ağdaki sorunlardan kaynaklanır, ama yanlış yapılandırılmış bir güvenlik duvarı veya proxy sunucusu da buna yol açabilir.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "<strong>{hostName}</strong> uzun süre yanıt vermediğinden {productName}, web sayfasını yükleyemedi. Web sitesi kapalı olabilir veya İnternet bağlantınızla ilgili sorun yaşıyor olabilirsiniz.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "{productName} ağa erişmeyle ilgili sorun yaşıyor. <br /><br /> Bunun nedeni güvenlik duvarınızın veya virüsten korunma yazılımınızın {productName} adlı programı yanlışlıkla bilgisayarınızda davetsiz misafir olarak algılaması ve İnternet'e bağlanmasını engellemesi olabilir.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName} uygulamasının <strong>{hostName}</strong> ana makinesine bağlanma denemesi reddedildi. Web sitesi kapalı olabilir veya ağınız doğru bir şekilde yapılandırılmamış olabilir."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName} uygulamasının <strong>{hostName}</strong> ana makinesine bağlanma denemesi reddedildi. Web sitesi kapalı olabilir veya ağınız doğru bir şekilde yapılandırılmamış olabilir.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome aşağıdaki bilgileri <em>kaydetmez</em>: <ul> <li>Tarama geçmişiniz <li>Çerezler ve site verileri <li>Formlara girilen bilgiler </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Artık gizli olarak göz atabilirsiniz ve bu cihazı kullanan diğer kişiler etkinliğinizi görmez. Yine de indirdikleriniz ve yer işaretleri kaydedilir.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Etkinliğiniz şunlar tarafından <em>yine de görülebilir</em>: <ul> <li>Ziyaret ettiğiniz web siteleri <li>İşvereniniz veya okulunuz <li>İnternet servis sağlayıcınız </ul>"
 }

@@ -66,9 +66,17 @@ class ClassicLocationBarBackground : public views::Background {
   void PaintWholeBar(gfx::Canvas* canvas, views::View* view) const {
     // The size of the picture's corners: kBorderRoundCornerHeight and -Width.
     // The rest of it is stretched.
+    cc::PaintFlags dark;
+    const bool is_dark = classic::GetDarkWindowFlags(*view, &dark);
+    if (is_dark) {
+      canvas->SaveLayerWithFlags(dark);
+    }
     views::Painter::CreateImagePainter(Picture(IDR_ERA25_OMNIBOX_BORDER),
                                        gfx::Insets::VH(5, 4))
         ->Paint(canvas, view->size());
+    if (is_dark) {
+      canvas->Restore();
+    }
 
     constexpr int kHorizontalEdge = 2;  // kNormalHorizontalEdgeThickness
     constexpr float kCornerRadius = 2;  // kBorderCornerRadius
@@ -173,7 +181,13 @@ void ClassicSecurityImageView::UpdatePicture() {
                                     SkColorSetRGB(117, 117, 117), 16));
     return;
   }
-  SetImageModel(STATE_NORMAL, ui::ImageModel::FromImageSkia(Picture(id)));
+  // The colored ones keep their color.
+  const bool is_colored =
+      image_ == Image::kWarning || image_ == Image::kInvalid;
+  SetImageModel(
+      STATE_NORMAL,
+      ui::ImageModel::FromImageSkia(
+          is_colored ? Picture(id) : classic::GetWindowIcon(*this, id)));
 }
 
 bool ClassicSecurityImageView::OnMousePressed(const ui::MouseEvent& event) {

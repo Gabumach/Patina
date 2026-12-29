@@ -275,6 +275,8 @@
   "$1 was blocked": "Na-block ang $1",
   "$brand{long} cannot determine or set the default browser.": "Hindi matukoy o maitakda ng $brand{long} ang default na browser.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "Nagiging posible ang $brand{long} sa pamamagitan ng proyekto sa open source ng <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> at iba pang <a target=\"_blank\" href=\"chrome://credits/\">open source na software</a>.",
+  "$brand{long} may use web services to improve your browsing experience.": "Maaaring gumamit ang $brand{long} ng mga serbisyo sa web upang mapahusay ang iyong karanasan sa pagba-browse.",
+  "$brand{short} history": "History sa $brand{short}",
   "&Copy": "&Kopyahin",
   "&Delete": "&Tanggalin",
   "&Edit...": "&I-edit...",
@@ -385,8 +387,6 @@
   "Check your DNS settings. Contact your network administrator if you're not sure what this means.": "Suriin ang mga setting ng iyong DNS. Makipag-ugnay sa administrator ng iyong network kung hindi ka sigurado kung ano ang ibig sabihin nito.",
   "Check your Internet connection. Restart any router, modem, or other network devices you may be using.": "Suriin ang iyong koneksyon sa Internet. I-restart ang anumang router, modem, o iba pang mga device ng network na iyong ginagamit.",
   "Choose a picture and name": "Pumili ng larawan at pangalan",
-  "$brand{short} history": "History sa $brand{short}",
-  "$brand{long} may use web services to improve your browsing experience.": "Maaaring gumamit ang $brand{long} ng mga serbisyo sa web upang mapahusay ang iyong karanasan sa pagba-browse.",
   "Clear": "I-clear",
   "Clear All": "I-clear lahat",
   "Clear all": "I-clear lahat",
@@ -780,8 +780,8 @@
   "Setup...": "I-setup...",
   "Shared": "Nakabahagi",
   "Shared:": "Nakabahagi:",
-  "Show All...": "Ipakita Lahat...",
   "Show $brand{short} site shortcuts": "Ipakita ang mga shortcut sa site ng $brand{short}",
+  "Show All...": "Ipakita Lahat...",
   "Show Details": "Ipakita ang Mga Detalye",
   "Show Home button": "Ipakita ang pindutang Home",
   "Show a quick highlight on the focused object": "Magpakita ng mabilisang highlight sa naka-focus na object",
@@ -1015,5 +1015,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} hindi maabot ang website. Ito ay karaniwang sanhi ng mga isyu ng network, ngunit maaari ring resulta ng maling na-configure na firewall o proxy server.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "Hindi ma-load ng {productName} ang webpage dahil masyadong matagal ang pagtugon ng <strong>{hostName}</strong>. Maaaring hindi gumagana ang website, o maaaring nakakaranas ka ng mga isyu sa iyong koneksyon sa Internet.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "Nagkakaroon ng problema ang {productName} sa pag-access sa network. <br /><br /> Maaaring dahil ito sa maling iniisip ng iyong software ng firewall o antivirus na ang {productName} ay nanghihimasok sa iyong computer at bina-block nito ito sa pagkonekta sa Internet.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Tinanggihan ang pagtatangka sa pagkonekta ng {productName} sa <strong>{hostName}</strong>. Maaaring hindi gumagana ang website, o maaaring hindi maayos na na-configure ang iyong network."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Tinanggihan ang pagtatangka sa pagkonekta ng {productName} sa <strong>{hostName}</strong>. Maaaring hindi gumagana ang website, o maaaring hindi maayos na na-configure ang iyong network.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "<em>Hindi ise-save</em> ng Chrome ang sumusunod na impormasyon: <ul> <li>Iyong history ng pag-browse <li>Cookies at data ng site <li>Impormasyong nilagay sa mga form </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Makakapag-browse ka na ngayon nang pribado, at hindi makikita ng ibang taong gumagamit sa device na ito ang iyong aktibidad. Gayunpaman, mase-save ang mga download at bookmark.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Ang iyong aktibidad <em>ay maaari pa ring makita</em> ng: <ul> <li>Mga binibisita mong website <li>Iyong employer o paaralan <li>Internet service provider mo </ul>"
 }

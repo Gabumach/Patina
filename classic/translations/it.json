@@ -290,6 +290,8 @@
   "$1 was blocked": "$1 è stato bloccato",
   "$brand{long} cannot determine or set the default browser.": "$brand{long} non è in grado di determinare o impostare il browser predefinito.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "La realizzazione di $brand{long} è stata possibile grazie al progetto open source <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> e ad altri <a target=\"_blank\" href=\"chrome://credits/\">software open source</a>.",
+  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} potrebbe utilizzare servizi web per migliorare la navigazione.",
+  "$brand{short} history": "Cronologia di $brand{short}",
   "&Copy": "&Copia",
   "&Delete": "&Elimina",
   "&Edit...": "&Modifica...",
@@ -409,8 +411,6 @@
   "Check your Internet connection. Restart any router, modem, or other network devices you may be using.": "Controlla la tua connessione a Internet. Riavvia eventuali router, modem o altri dispositivi di rete in uso.",
   "Choose a picture and name": "Scegli un'immagine e un nome",
   "Chrome Apps": "Applicazioni Chrome",
-  "$brand{short} history": "Cronologia di $brand{short}",
-  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} potrebbe utilizzare servizi web per migliorare la navigazione.",
   "Clear": "Cancella",
   "Clear All": "Cancella tutto",
   "Clear all": "Cancella tutto",
@@ -823,8 +823,8 @@
   "Setup...": "Configura...",
   "Shared": "Condivise",
   "Shared:": "Condivise:",
-  "Show All...": "Mostra tutte...",
   "Show $brand{short} site shortcuts": "Mostra scorciatoie per i siti su $brand{short}",
+  "Show All...": "Mostra tutte...",
   "Show Details": "Mostra dettagli",
   "Show Home button": "Mostra pulsante Pagina iniziale",
   "Show a quick highlight on the focused object": "Evidenzia brevemente l'oggetto attivo",
@@ -1059,5 +1059,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} non riesce ad aprire il sito web. Questo è generalmente dovuto a problemi di rete ma può anche essere il risultato di un firewall o server proxy non configurato correttamente.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "Impossibile caricare la pagina web su {productName} perché <strong>{hostName}</strong> ha impiegato troppo tempo per rispondere. Il sito web potrebbe non essere disponibile o potrebbero esserci problemi con la connessione Internet.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "{productName} ha problemi di accesso alla rete. <br /><br /> Questo può essere dovuto al fatto che il firewall o il software antivirus considera erroneamente {productName} come un intruso sul computer e blocca la sua connessione a Internet.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Il tentativo di connessione di {productName} a <strong>{hostName}</strong> è stato rifiutato. Il sito web potrebbe non essere disponibile o la rete potrebbe non essere configurata correttamente."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Il tentativo di connessione di {productName} a <strong>{hostName}</strong> è stato rifiutato. Il sito web potrebbe non essere disponibile o la rete potrebbe non essere configurata correttamente.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>non salverà</em> le seguenti informazioni: <ul> <li>Cronologia di navigazione <li>Cookie e dati dei siti <li>Informazioni inserite nei moduli </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Ora puoi navigare in privato. Le altre persone che usano questo dispositivo non vedranno le tue attività, ma i download e i preferiti verranno salvati.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "La tua attività <em>potrebbe comunque essere visibile</em>: <ul> <li>Ai siti web visitati <li>Al tuo datore di lavoro o alla tua scuola <li>Al tuo provider di servizi Internet </ul>"
 }

@@ -21,6 +21,9 @@
   E_CPONLY(kColorAppMenuHighlightSeverityHigh) \
   E_CPONLY(kColorAppMenuHighlightSeverityMedium) \
   E_CPONLY(kColorAppMenuHighlightDefault) \
+  /* Chrome 66's dark incognito window: what its icons are painted with. */ \
+  /* Transparent in all other windows. */ \
+  E_CPONLY(kColorClassicDarkWindowIcon) \
   E_CPONLY(kColorAppMenuHighlightPrimary) \
   E_CPONLY(kColorAppMenuExpandedForegroundDefault) \
   E_CPONLY(kColorAppMenuExpandedForegroundPrimary) \

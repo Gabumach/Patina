@@ -8,6 +8,7 @@
 #include "build/build_config.h"
 #include "chrome/browser/favicon/favicon_service_factory.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/ui/color/chrome_color_id.h"
 #include "chrome/common/url_constants.h"
 #include "chrome/common/webui_url_constants.h"
 #include "chrome/grit/platform_locale_settings.h"
@@ -64,6 +65,21 @@ gfx::Image GetDefaultFaviconForColorScheme([[maybe_unused]] bool is_dark) {
       resource_id);
 }
 
+// The same as a picture on something that has the color `background`.
+gfx::ImageSkia GetDefaultFaviconOn(const ui::ColorProvider& colors,
+                                   ui::ColorId background) {
+  // The bookmark bar has the toolbar's color.
+  const bool is_dark = color_utils::IsDark(colors.GetColor(
+      background == kColorBookmarkBarBackground ? kColorToolbar : background));
+  const gfx::ImageSkia picture =
+      GetDefaultFaviconForColorScheme(is_dark).AsImageSkia();
+  // Chrome 66's incognito windows are dark, and this is light there.
+  const SkColor light = colors.GetColor(kColorClassicDarkWindowIcon);
+  return is_dark && SkColorGetA(light) != SK_AlphaTRANSPARENT
+             ? gfx::ImageSkiaOperations::CreateColorMask(picture, light)
+             : picture;
+}
+
 }  // namespace
 
 void CreateContentFaviconDriverForWebContents(
@@ -110,9 +126,7 @@ ui::ImageModel GetDefaultFaviconModel(ui::ColorId bg_color) {
   return ui::ImageModel::FromImageGenerator(
       base::BindRepeating(
           [](ui::ColorId bg_color, const ui::ColorProvider* provider) {
-            return *GetDefaultFaviconForColorScheme(
-                        color_utils::IsDark(provider->GetColor(bg_color)))
-                        .ToImageSkia();
+            return GetDefaultFaviconOn(*provider, bg_color);
           },
           bg_color),
       gfx::Size(gfx::kFaviconSize, gfx::kFaviconSize));
@@ -124,9 +138,7 @@ ui::ImageModel GetDefaultFaviconModel(
       base::BindRepeating(
           [](const base::RepeatingCallback<ui::ColorId()>& resolver,
              const ui::ColorProvider* provider) {
-            return *GetDefaultFaviconForColorScheme(
-                        color_utils::IsDark(provider->GetColor(resolver.Run())))
-                        .ToImageSkia();
+            return GetDefaultFaviconOn(*provider, resolver.Run());
           },
           std::move(bg_color_id_resolver)),
       gfx::Size(gfx::kFaviconSize, gfx::kFaviconSize));

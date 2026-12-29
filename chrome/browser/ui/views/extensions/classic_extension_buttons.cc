@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "base/functional/bind.h"
+#include "chrome/browser/ui/classic_era/theme_pictures.h"
 #include "chrome/browser/ui/extensions/extensions_toolbar_view_model.h"
 #include "chrome/browser/ui/toolbar/toolbar_action_view_model.h"
 #include "chrome/browser/ui/toolbar/toolbar_actions_model.h"
@@ -229,7 +230,8 @@ gfx::Size ClassicExtensionsChevron::CalculatePreferredSize(
 void ClassicExtensionsChevron::OnThemeChanged() {
   views::MenuButton::OnThemeChanged();
   auto set = [this](ButtonState state, int id) {
-    SetImageModel(state, ui::ImageModel::FromImageSkia(GetPicture(id)));
+    SetImageModel(state, ui::ImageModel::FromImageSkia(
+                             classic::GetWindowIcon(*this, id)));
   };
   set(STATE_NORMAL, IDR_CLASSIC_EXTENSIONS_CHEVRON);
   set(STATE_HOVERED, IDR_CLASSIC_EXTENSIONS_CHEVRON_H);

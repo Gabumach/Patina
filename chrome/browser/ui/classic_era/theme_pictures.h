@@ -5,6 +5,10 @@
 #ifndef CHROME_BROWSER_UI_CLASSIC_ERA_THEME_PICTURES_H_
 #define CHROME_BROWSER_UI_CLASSIC_ERA_THEME_PICTURES_H_
 
+namespace cc {
+class PaintFlags;
+}
+
 namespace gfx {
 class ImageSkia;
 }
@@ -25,6 +29,17 @@ gfx::ImageSkia GetTintedPicture(const views::View& view, int id);
 gfx::ImageSkia GetToolbarButtonPicture(const views::View& view,
                                        int id,
                                        int mask_id);
+
+// `view` is in Chrome 66's dark incognito window.
+bool IsDarkWindow(const views::View& view);
+
+// The icon `id`, in one light color if `view` is in Chrome 66's dark incognito
+// window.
+gfx::ImageSkia GetWindowIcon(const views::View& view, int id);
+
+// For painting a light picture in such a window: what's white in it gets the
+// address bar's color. False: it's not that window, paint as always.
+bool GetDarkWindowFlags(const views::View& view, cc::PaintFlags* flags);
 
 // Same, for Chrome 5's new tab button. It's never recolored and gets what's
 // behind the window's buttons.

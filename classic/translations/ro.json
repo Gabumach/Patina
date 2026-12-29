@@ -292,6 +292,8 @@
   "$1 was blocked": "Adresa $1 a fost blocată",
   "$brand{long} cannot determine or set the default browser.": "$brand{long} nu poate să identifice sau să seteze browserul prestabilit.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "$brand{long} există mulţumită proiectului open source <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> şi a altor <a target=\"_blank\" href=\"chrome://credits/\">produse software open source</a>.",
+  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} poate utiliza servicii web pentru îmbunătăţirea experienţei de navigare.",
+  "$brand{short} history": "Istoricul $brand{short}",
   "&Copy": "&Copiaţi",
   "&Delete": "Ş&tergeţi",
   "&Edit...": "&Editaţi...",
@@ -410,8 +412,6 @@
   "Choose a picture and name": "Alegeţi o imagine şi un nume",
   "Chrome Apps": "Aplicații Chrome",
   "Chrome Web Store": "Magazinul web Chrome",
-  "$brand{short} history": "Istoricul $brand{short}",
-  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} poate utiliza servicii web pentru îmbunătăţirea experienţei de navigare.",
   "Clear": "Șterge",
   "Clear All": "Ştergeţi toate descărcările",
   "Clear all": "Ştergeţi toate descărcările",
@@ -828,8 +828,8 @@
   "Setup...": "Configuraţi...",
   "Shared": "Comune",
   "Shared:": "Comune:",
-  "Show All...": "Afişaţi toate...",
   "Show $brand{short} site shortcuts": "Afișează comenzile rapide pentru site-uri din $brand{short}",
+  "Show All...": "Afişaţi toate...",
   "Show Details": "Afişaţi detaliile",
   "Show Home button": "Afişaţi butonul Pagină de pornire",
   "Show a quick highlight on the focused object": "Afișează o evidențiere rapidă a obiectului selectat",
@@ -1060,5 +1060,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} nu poate accesa site-ul web. Acest fapt este cauzat în mod normal de probleme de reţea, dar poate fi rezultatul unei configurări greşite a unui program firewall sau a unui server proxy.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "{productName} nu a putut încărca pagina web, deoarece <strong>{hostName}</strong> a avut nevoie de prea mult timp pentru a răspunde. Este posibil ca site-ul să nu funcţioneze sau să aveţi probleme cu conexiunea la internet.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "{productName} întâmpină probleme la accesarea reţelei. <br /><br /> Acest lucru se poate întâmpla deoarece firewallul sau software-ul antivirus consideră în mod eronat că {productName} este un intrus pe computerul dvs. şi blochează conectarea acestuia la internet.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Încercarea {productName} de conectare la <strong>{hostName}</strong> a fost respinsă. Este posibil ca site-ul să nu funcţioneze sau reţeaua dvs. să nu fie configurată corect."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Încercarea {productName} de conectare la <strong>{hostName}</strong> a fost respinsă. Este posibil ca site-ul să nu funcţioneze sau reţeaua dvs. să nu fie configurată corect.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>nu va salva</em> următoarele informații: <ul> <li>istoricul de navigare; <li>cookie-urile și datele privind site-urile; <li>informațiile introduse în formulare. </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Acum poți naviga în mod privat, iar celelalte persoane care folosesc acest dispozitiv nu îți vor vedea activitatea. Cu toate acestea, descărcările și marcajele vor fi salvate.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Este posibil ca activitatea ta <em>să fie în continuare vizibilă</em> pentru: <ul> <li>site-urile pe care le accesezi; <li>angajatorul sau școala ta; <li>furnizorul de servicii de internet. </ul>"
 }

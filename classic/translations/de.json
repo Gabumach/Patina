@@ -284,6 +284,8 @@
   "$1 was blocked": "$1 wurde blockiert.",
   "$brand{long} cannot determine or set the default browser.": "$brand{long} kann den Standardbrowser nicht bestimmen oder einstellen.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "$brand{long} wird durch das Open-Source-Projekt <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> und andere <a target=\"_blank\" href=\"chrome://credits/\">Open-Source-Software</a> ermöglicht.",
+  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} kann das Browserverhalten mithilfe von Webdiensten verbessern.",
+  "$brand{short} history": "$brand{short}-Verlauf",
   "&Copy": "&Kopieren",
   "&Delete": "&Löschen",
   "&Edit...": "&Bearbeiten...",
@@ -401,8 +403,6 @@
   "Check your Internet connection. Restart any router, modem, or other network devices you may be using.": "Überprüfen Sie Ihre Internetverbindung. Starten Sie alle verwendeten Router, Modems oder anderen Netzwerkgeräte neu.",
   "Choose a picture and name": "Ein Bild und einen Namen auswählen",
   "Chrome Apps": "Chrome-Apps",
-  "$brand{short} history": "$brand{short}-Verlauf",
-  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} kann das Browserverhalten mithilfe von Webdiensten verbessern.",
   "Clear": "Löschen",
   "Clear All": "Alle löschen",
   "Clear all": "Alle löschen",
@@ -813,8 +813,8 @@
   "Setup...": "Einrichtung...",
   "Shared": "Freigegeben",
   "Shared:": "Freigegeben:",
-  "Show All...": "Alle anzeigen...",
   "Show $brand{short} site shortcuts": "$brand{short}-Website-Tastenkombinationen anzeigen",
+  "Show All...": "Alle anzeigen...",
   "Show Details": "Details anzeigen",
   "Show Home button": "Schaltfläche \"Home\" anzeigen",
   "Show a quick highlight on the focused object": "Fokussiertes Element kurz hervorheben",
@@ -1045,5 +1045,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} kann die Website nicht erreichen. Dies wird üblicherweise durch Netzwerkprobleme verursacht, kann jedoch auch das Ergebnis einer falsch konfigurierten Firewall bzw. eines falsch konfigurierten Proxy-Servers sein.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "{productName} konnte die Webseite nicht laden, weil <strong>{hostName}</strong> zu lange zum Antworten benötigt. Möglicherweise ist die Website inaktiv oder es gibt Probleme mit Ihrer Internetverbindung.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "{productName} hat Probleme beim Zugriff auf das Netzwerk. <br /><br /> Dies liegt möglicherweise daran, dass Ihre Firewall oder Antivirensoftware irrtümlicherweise der Meinung ist, dass {productName} eine Bedrohung für Ihren Computer darstellt und es daher am Zugriff auf das Internet hindert.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Der Versuch, eine Verbindung zwischen {productName} und <strong>{hostName}</strong> herzustellen, wurde abgelehnt. Möglicherweise ist die Website inaktiv oder Ihr Netzwerk ist nicht richtig konfiguriert."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Der Versuch, eine Verbindung zwischen {productName} und <strong>{hostName}</strong> herzustellen, wurde abgelehnt. Möglicherweise ist die Website inaktiv oder Ihr Netzwerk ist nicht richtig konfiguriert.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>speichert die folgenden Informationen nicht</em>: <ul> <li>Ihren Browserverlauf <li>Cookies und Websitedaten <li>In Formulare eingegebene Informationen </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Sie können jetzt privat surfen. Für andere Personen, die dieses Gerät nutzen, sind Ihre Aktivitäten nicht sichtbar. Ihre Downloads und Lesezeichen werden jedoch gespeichert.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Ihre Aktivitäten <em>sind eventuell weiterhin sichtbar</em> für: <ul> <li>Von Ihnen besuchte Websites <li>Ihren Arbeitgeber oder Ihre Bildungseinrichtung <li>Ihren Internetanbieter </ul>"
 }

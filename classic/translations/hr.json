@@ -291,6 +291,8 @@
   "$1 was blocked": "Zahtjev $1 bio je blokiran",
   "$brand{long} cannot determine or set the default browser.": "$brand{long} ne može utvrditi niti postaviti zadani preglednik.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "$brand{long} omogućuju projekt utemeljen na otvorenom kôdu <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> i drugi <a target=\"_blank\" href=\"chrome://credits/\">softveri utemeljeni na otvorenom kôdu</a>.",
+  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} može upotrebljavati web-usluge za poboljšanje vašeg doživljaja pregledavanja.",
+  "$brand{short} history": "$brand{short}ova povijest",
   "&Copy": "&Kopiraj",
   "&Delete": "&Obriši",
   "&Edit...": "&Uređivanje...",
@@ -411,8 +413,6 @@
   "Choose a picture and name": "Odaberite sliku i ime",
   "Chrome Apps": "Aplikacije sustava Chrome",
   "Chrome Web Store": "Chrome web-trgovina",
-  "$brand{short} history": "$brand{short}ova povijest",
-  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} može upotrebljavati web-usluge za poboljšanje vašeg doživljaja pregledavanja.",
   "Clear": "Izbriši",
   "Clear All": "Očisti sve",
   "Clear all": "Očisti sve",
@@ -831,8 +831,8 @@
   "Setup...": "Postavljanje...",
   "Shared": "Dijeljeno",
   "Shared:": "Dijeljeno:",
-  "Show All...": "Prikaži sve...",
   "Show $brand{short} site shortcuts": "Prikaži prečace web-lokacija u $brand{short}u",
+  "Show All...": "Prikaži sve...",
   "Show Details": "Pokaži pojedinosti",
   "Show Home button": "Pokaži gumb početne stranice",
   "Show a quick highlight on the focused object": "Prikaz kratkog isticanja fokusiranog objekta",
@@ -1068,5 +1068,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} ne može dosegnuti web-lokaciju. Uzrok tomu obično su poteškoće s mrežom, ali može biti i loše konfiguriran vatrozid ili proxy poslužitelj.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "Proizvod {productName} nije mogao učitati web-stranicu jer <strong>{hostName}</strong> nije na vrijeme odgovorio. Web-lokacija možda je neaktivna ili možda imate problema s internetskom vezom.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "Usluga {productName} ima problema s pristupanjem mreži. <br /><br /> Možda vaš vatrozid ili antivirusni softver pogrešno smatraju da je usluga {productName} uljez na vašem računalu i blokiraju njeno povezivanje s internetom.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Pokušaj povezivanja proizvoda {productName} s hostom <strong>{hostName}</strong> odbijen je. Web-lokacija možda je neaktivna ili vaša mreža nije ispravno konfigurirana."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Pokušaj povezivanja proizvoda {productName} s hostom <strong>{hostName}</strong> odbijen je. Web-lokacija možda je neaktivna ili vaša mreža nije ispravno konfigurirana.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>neće spremati</em> sljedeće informacije: <ul> <li>vašu povijest pregledavanja <li>kolačiće i podatke o web-lokacijama <li>informacije koje unesete u obrasce. </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Sada možete pregledavati privatno i ostali korisnici ovog uređaja neće vidjeti vaše aktivnosti. No spremit će se preuzimanja i oznake.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Vaše aktivnosti <em>i dalje mogu biti vidljive</em>: <ul> <li>web-lokacijama koje posjećujete <li>vašem poslodavcu ili školi <li>vašem davatelju internetskih usluga. </ul>"
 }

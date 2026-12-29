@@ -260,6 +260,8 @@
   "$1 was blocked": "$1 مسدود شد",
   "$brand{long} cannot determine or set the default browser.": "$brand{long} نمی‌تواند مرورگر پیش‌فرض را تعیین یا تنظیم کند.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "$brand{long} با پروژه منبع باز <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium </a> و سایر <a target=\"_blank\" href=\"chrome://credits/\">نرم‌افزار منبع باز</a> امکان‌پذیر است.",
+  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} ممکن است از سرویس‌های وب برای بهبود تجربه مرور استفاده کند.",
+  "$brand{short} history": "‏سابقه $brand{short}",
   "&Copy": "&کپی",
   "&Delete": "&حذف",
   "&Edit...": "&ویرایش...",
@@ -374,8 +376,6 @@
   "Choose a picture and name": "انتخاب یک عکس و نام",
   "Chrome Apps": "‏برنامه‌های Chrome",
   "Chrome Web Store": "فروشگاه وب Chrome",
-  "$brand{short} history": "‏سابقه $brand{short}",
-  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} ممکن است از سرویس‌های وب برای بهبود تجربه مرور استفاده کند.",
   "Clear": "پاک کردن",
   "Clear All": "پاک کردن همه",
   "Clear all": "پاک کردن همه",
@@ -779,8 +779,8 @@
   "Setup...": "تنظیم...",
   "Shared": "اشتراک‌گذاری شده",
   "Shared:": "اشتراک‌گذاری شده:",
-  "Show All...": "نمایش همه...",
   "Show $brand{short} site shortcuts": "‏نشان دادن میان‌برهای سایت $brand{short}",
+  "Show All...": "نمایش همه...",
   "Show Details": "نمایش جزئیات",
   "Show Home button": "نمایش دکمه صفحهٔ اصلی",
   "Show a quick highlight on the focused object": "نشان دادن یک تغییر رنگ سریع روی شیء متمرکزشده",
@@ -998,5 +998,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} نمی‌تواند به وب سایت دسترسی پیدا کند. این مشکل معمولاً به دلیل مشکلات شبکه روی می‌دهد، اما همچنین ممکن است در نتیجه وجود یک فایروال یا سرور پراکسی دارای پیکربندی نادرست نیز باشد.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "{productName} نمی‌تواند صفحهٔ وب را بارگیری کند زیرا پاسخ <strong>{hostName}</strong> مدت زمان زیادی طول کشید. ممکن است وب سایت کار نکند، یا اتصال اینترنت شما مشکل داشته باشد.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "{productName} برای دسترسی به شبکه با مشکل مواجه است. <br /><br /> این امر ممکن است به این دلیل باشد که فایروال یا نرم‌افزار آنتی ویروس شما به اشتباه فکر می‌کند {productName} در رایانهٔ شما یک مزاحم است و آن‌ را از اتصال به اینترنت باز می‌دارد.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "سعی در اتصال {productName} به <strong>{hostName}</strong> رد شده است. وب سایت‌ها ممکن است خراب باشند یا شبکه شما بدرستی پیکربندی نشده باشد."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "سعی در اتصال {productName} به <strong>{hostName}</strong> رد شده است. وب سایت‌ها ممکن است خراب باشند یا شبکه شما بدرستی پیکربندی نشده باشد.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "‏Chrome اطلاعات زیر را <em>ذخیره نخواهد کرد</em>: <ul> <li>سابقه مرور <li>کوکی‌ها و داده‌های سایت <li>اطلاعات واردشده در فرم‌ها </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "اکنون می‌توانید به‌طور خصوصی مرور کنید و سایر افرادی که از این دستگاه استفاده می‌کنند فعالیت شما را نخواهند دید. بااین‌وجود بارگیری‌ها و نشانک‌ها ذخیره خواهند شد.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "فعالیت شما <em>ممکن است در موارد زیر قابل‌رؤیت باشد</em>: <ul> <li>در وب‌سایت‌هایی که بازدید می‌کنید <li>برای کارفرما یا مدرسه‌‌تان <li>برای ارائه‌دهنده خدمات اینترنت شما </ul>"
 }

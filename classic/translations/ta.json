@@ -290,6 +290,8 @@
   "$1 was blocked": "$1 தடுக்கப்பட்டது",
   "$brand{long} cannot determine or set the default browser.": "$brand{long} ஆல் இயல்புநிலை உலாவியை தீர்மானிக்கவோ அல்லது அமைக்கவோ முடியவில்லை.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "<a target=\"_blank\" href=\"https://www.chromium.org/\">$brand{long}</a> ஓப்பன் சோர்ஸ் திட்டபணி மற்றும் பிற <a target=\"_blank\" href=\"chrome://credits/\">ஓப்பன் சோர்ஸ் மென்பொருட்களால்</a> Chromium ஐ உருவாக்குவது சாத்தியமானது.",
+  "$brand{long} may use web services to improve your browsing experience.": "உங்கள் உலாவல் அனுபவத்தை மேம்படுத்த $brand{long}, வலை சேவைகளைப் பயன்படுத்தலாம்.",
+  "$brand{short} history": "$brand{short} வரலாறு",
   "&Copy": "&நகலெடு",
   "&Delete": "&நீக்கு",
   "&Edit...": "&திருத்து...",
@@ -411,8 +413,6 @@
   "Choose a picture and name": "படத்தையும் பெயரையும் தேர்ந்தெடு",
   "Chrome Apps": "Chrome பயன்பாடுகள்",
   "Chrome Web Store": "Chrome இணைய அங்காடி",
-  "$brand{short} history": "$brand{short} வரலாறு",
-  "$brand{long} may use web services to improve your browsing experience.": "உங்கள் உலாவல் அனுபவத்தை மேம்படுத்த $brand{long}, வலை சேவைகளைப் பயன்படுத்தலாம்.",
   "Clear": "அழி",
   "Clear All": "அனைத்தையும் அழி",
   "Clear all": "அனைத்தையும் அழி",
@@ -832,8 +832,8 @@
   "Setup...": "அமைவு...",
   "Shared": "பகிர்ந்தது",
   "Shared:": "பகிர்ந்தது:",
-  "Show All...": "எல்லாவற்றையும் காட்டு...",
   "Show $brand{short} site shortcuts": "$brand{short} தள ஷார்ட்கட்களைக் காட்டு",
+  "Show All...": "எல்லாவற்றையும் காட்டு...",
   "Show Details": "விவரங்களைக் காண்பி",
   "Show Home button": "முகப்பு பொத்தானைக் காண்பி",
   "Show a quick highlight on the focused object": "ஃபோக்கஸ் செய்யப்படும் பொருள் தெளிவாகத் தெரியும்படி விரைவான ஹைலைட்டைக் காட்டு",
@@ -1068,5 +1068,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} வலைத்தளத்தை அடைய முடியவில்லை. இது பிணையச் சிக்கல்களால் ஏற்பட்டிருக்கக்கூடும், மேலும் தவறாக உள்ளமைக்கப்பட்ட ஃபயர்வால் அல்லது ப்ராக்ஸி சர்வராலும் இவ்வாறு நிகழக்கூடும்.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "<strong>{hostName}</strong> ஆனது பதிலளிக்க நேரம் எடுத்துகொள்வதால், {productName} ஆல் வலைப்பக்கத்தை ஏற்ற முடியவில்லை. வலைத்தளம் செயலிழந்திருக்கலாம் அல்லது இணைய இணைப்பில் நீங்கள் சிக்கலைச் சந்தித்து இருக்கலாம்.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "நெட்வொர்க்கை அணுகுவதில், {productName} சிக்கலைச் சந்திக்கிறது. <br /><br /> உங்கள் ஃபயர்வால் அல்லது வைரஸ் தடுப்பு மென்பொருளானது {productName} ஐ உங்கள் கணினிக்கு ஆகாத ஒன்றாகக் கருதி, இணையத்துடன் இணைக்கப்படுவதிலிருந்து தடுப்பதால் இவ்வாறு நிகழக்கூடும்.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName} ஆனது <strong>{hostName}</strong> உடன் இணையும் முயற்சி நிராகரிக்கப்பட்டது. வலைத்தளம் செயலிழந்து இருக்கலாம் அல்லது உங்கள் பிணையம் சரியாக உள்ளமைக்கப்படாமல் இருக்கலாம்."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName} ஆனது <strong>{hostName}</strong> உடன் இணையும் முயற்சி நிராகரிக்கப்பட்டது. வலைத்தளம் செயலிழந்து இருக்கலாம் அல்லது உங்கள் பிணையம் சரியாக உள்ளமைக்கப்படாமல் இருக்கலாம்.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "பின்வரும் தகவலை Chrome <em>சேமிக்காது</em>: <ul> <li>உலாவல் வரலாறு <li>குக்கீகள் மற்றும் தளத் தரவு <li>படிவங்களில் உள்ளிடும் தகவல் </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "இப்போது தனிப்பட்ட முறையில் உலாவலாம். இந்தச் சாதனத்தைப் பயன்படுத்தும் பிறரால் உங்கள் செயல்பாட்டைப் பார்க்க முடியாது. எனினும், பதிவிறக்கங்களும் புத்தகக்குறிகளும் சேமிக்கப்படும்.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "இருப்பினும், பின்வரும் தரப்பினர் உங்கள் செயல்பாட்டைப் <em>பார்க்க முடியும்</em>: <ul> <li>நீங்கள் பார்வையிடும் இணையதளங்கள் <li>உங்கள் நிறுவனம் அல்லது பள்ளி <li>உங்கள் இணையச் சேவை வழங்குநர் </ul>"
 }

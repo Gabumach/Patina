@@ -150,6 +150,9 @@ struct COMPONENT_EXPORT(COLOR_PROVIDER_KEY) ColorProviderKey {
       nullptr;  // unowned
   std::optional<SkColor> app_background_color = std::nullopt;
   size_t system_theme_version = 0;
+  // Chrome 66's dark incognito window. The dialogs over it stay light, so it's
+  // not `color_mode`.
+  bool classic_dark_incognito = false;
 
   // TODO(crbug.com/537023567): Populate the hash and context from
   // WindowAndroid.
@@ -165,24 +168,27 @@ struct COMPONENT_EXPORT(COLOR_PROVIDER_KEY) ColorProviderKey {
     return std::tie(color_mode, contrast_mode, forced_colors, system_theme,
                     frame_type, frame_style, user_color_source, user_color,
                     scheme_variant, custom_theme, lhs_app_controller,
-                    app_background_color, system_theme_version, context_hash) ==
+                    app_background_color, system_theme_version,
+                    classic_dark_incognito, context_hash) ==
            std::tie(other.color_mode, other.contrast_mode, other.forced_colors,
                     other.system_theme, other.frame_type, other.frame_style,
                     other.user_color_source, other.user_color,
                     other.scheme_variant, other.custom_theme,
                     rhs_app_controller, other.app_background_color,
-                    other.system_theme_version, other.context_hash);
+                    other.system_theme_version, other.classic_dark_incognito,
+                    other.context_hash);
 #else
     return std::tie(color_mode, contrast_mode, forced_colors, system_theme,
                     frame_type, frame_style, user_color_source, user_color,
                     scheme_variant, custom_theme, lhs_app_controller,
-                    app_background_color, system_theme_version) ==
+                    app_background_color, system_theme_version,
+                    classic_dark_incognito) ==
            std::tie(other.color_mode, other.contrast_mode, other.forced_colors,
                     other.system_theme, other.frame_type, other.frame_style,
                     other.user_color_source, other.user_color,
                     other.scheme_variant, other.custom_theme,
                     rhs_app_controller, other.app_background_color,
-                    other.system_theme_version);
+                    other.system_theme_version, other.classic_dark_incognito);
 #endif
   }
 
@@ -193,24 +199,27 @@ struct COMPONENT_EXPORT(COLOR_PROVIDER_KEY) ColorProviderKey {
     return std::tie(color_mode, contrast_mode, forced_colors, system_theme,
                     frame_type, frame_style, user_color_source, user_color,
                     scheme_variant, custom_theme, lhs_app_controller,
-                    app_background_color, system_theme_version, context_hash) <
+                    app_background_color, system_theme_version,
+                    classic_dark_incognito, context_hash) <
            std::tie(other.color_mode, other.contrast_mode, other.forced_colors,
                     other.system_theme, other.frame_type, other.frame_style,
                     other.user_color_source, other.user_color,
                     other.scheme_variant, other.custom_theme,
                     rhs_app_controller, other.app_background_color,
-                    other.system_theme_version, other.context_hash);
+                    other.system_theme_version, other.classic_dark_incognito,
+                    other.context_hash);
 #else
     return std::tie(color_mode, contrast_mode, forced_colors, system_theme,
                     frame_type, frame_style, user_color_source, user_color,
                     scheme_variant, custom_theme, lhs_app_controller,
-                    app_background_color, system_theme_version) <
+                    app_background_color, system_theme_version,
+                    classic_dark_incognito) <
            std::tie(other.color_mode, other.contrast_mode, other.forced_colors,
                     other.system_theme, other.frame_type, other.frame_style,
                     other.user_color_source, other.user_color,
                     other.scheme_variant, other.custom_theme,
                     rhs_app_controller, other.app_background_color,
-                    other.system_theme_version);
+                    other.system_theme_version, other.classic_dark_incognito);
 #endif
   }
 };

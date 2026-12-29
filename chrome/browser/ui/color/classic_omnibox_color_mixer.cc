@@ -218,4 +218,47 @@ void AddClassicOmniboxColorMixer(ui::ColorProvider* provider,
       mixer[id] = {link};
     }
   }
+
+  // Chrome 66's incognito window: theme_properties.cc and
+  // native_theme_dark_aura.cc.
+  mixer[kColorClassicDarkWindowIcon] = {SK_ColorTRANSPARENT};
+  if (key.classic_dark_incognito) {
+    const SkColor field = SkColorSetRGB(0x62, 0x62, 0x62);
+    const SkColor list = SkColorSetRGB(0x28, 0x28, 0x28);
+    const SkColor white = SK_ColorWHITE;
+    mixer[kColorClassicDarkWindowIcon] = {SkColorSetRGB(0xD6, 0xD6, 0xD6)};
+    mixer[kColorLocationBarBackground] = {field};
+    mixer[kColorLocationBarBackgroundHovered] = {field};
+    mixer[kColorOmniboxText] = {white};
+    mixer[kColorOmniboxTextDimmed] = {Blend(white, field, SkAlpha{128})};
+    mixer[kColorOmniboxSelectionBackground] = {
+        Blend(SkColorSetRGB(0x33, 0x67, 0xD6), field, SkAlpha{0xCC})};
+    mixer[kColorOmniboxSelectionForeground] = {white};
+    // Secure pages have no green there.
+    mixer[kColorOmniboxSecurityChipSecure] = {white};
+    mixer[kColorOmniboxSecurityChipDangerous] = {white};
+    mixer[kColorBookmarkBarForeground] = {white};
+    mixer[kColorInfoBarBackground] = {SkColorSetRGB(0x32, 0x32, 0x32)};
+    mixer[kColorInfoBarForeground] = {white};
+    mixer[kColorToolbarContentAreaSeparator] = {list};
+    mixer[kColorDownloadShelfContentAreaSeparator] = {list};
+    mixer[kColorOmniboxResultsBackground] = {list};
+    mixer[kColorOmniboxResultsBackgroundSelected] = {
+        Blend(white, list, SkAlpha{0x14})};
+    mixer[kColorOmniboxResultsBackgroundHovered] = {
+        Blend(white, list, SkAlpha{0x0D})};
+    for (const ui::ColorId id :
+         {kColorOmniboxResultsTextSelected, kColorOmniboxResultsIcon,
+          kColorOmniboxResultsIconSelected}) {
+      mixer[id] = {white};
+    }
+    for (const ui::ColorId id : {kColorOmniboxResultsTextDimmed,
+                                 kColorOmniboxResultsTextDimmedSelected}) {
+      mixer[id] = {Blend(white, list, SkAlpha{0x80})};
+    }
+    for (const ui::ColorId id :
+         {kColorOmniboxResultsUrl, kColorOmniboxResultsUrlSelected}) {
+      mixer[id] = {SkColorSetRGB(0x8A, 0xB4, 0xF8)};  // kGoogleBlue300
+    }
+  }
 }

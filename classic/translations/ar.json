@@ -294,6 +294,8 @@
   "$1 was blocked": "تم حظر $1",
   "$brand{long} cannot determine or set the default browser.": "لا يستطيع $brand{long} تحديد المتصفح الافتراضي أو تعيينه.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "أصبح $brand{long} الآن متاحًا بفضل المشروع المفتوح المصدر <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> و<a target=\"_blank\" href=\"chrome://credits/\">برامج أخرى مفتوحة المصدر</a>.",
+  "$brand{long} may use web services to improve your browsing experience.": "قد يستخدم $brand{long} خدمات الويب لتحسين تجربة التصفح لديك.",
+  "$brand{short} history": "‏سجل $brand{short}",
   "&Copy": "&نسخ",
   "&Delete": "&حذف",
   "&Edit...": "تعد&يل...",
@@ -415,8 +417,6 @@
   "Choose a picture and name": "اختر صورة واسمًا",
   "Chrome Apps": "‏تطبيقات Chrome",
   "Chrome Web Store": "سوق Chrome الإلكتروني",
-  "$brand{short} history": "‏سجل $brand{short}",
-  "$brand{long} may use web services to improve your browsing experience.": "قد يستخدم $brand{long} خدمات الويب لتحسين تجربة التصفح لديك.",
   "Clear": "محو",
   "Clear All": "محو جميع التنزيلات",
   "Clear all": "محو جميع التنزيلات",
@@ -837,8 +837,8 @@
   "Setup...": "الإعداد...",
   "Shared": "مشتركة",
   "Shared:": "مشتركة:",
-  "Show All...": "إظهار الكل...",
   "Show $brand{short} site shortcuts": "‏عرض اختصارات المواقع الإلكترونية في $brand{short}",
+  "Show All...": "إظهار الكل...",
   "Show Details": "عرض التفاصيل",
   "Show Home button": "عرض زر الصفحة الرئيسية",
   "Show a quick highlight on the focused object": "تمييز سريع للعنصر الذي يتم التركيز عليه",
@@ -1076,5 +1076,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "لا يستطيع {productName} الوصول إلى موقع الويب. يكون هذا في الأغلب الأعم بسبب مشكلات في الشبكة، ولكن ربما ينتج أيضًا عن تهيئة جدار ناري أو خادم وكيل بطريقة غير صحيحة.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "تعذر على {productName} تحميل صفحة الويب نظرًا لاستغراق <strong>{hostName}</strong> وقتًا أطول مما يجب للاستجابة. قد يكون موقع الويب معطلاً، أو ربما تواجهك مشكلات تتعلق باتصالك بالإنترنت.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "يواجه {productName} مشكلة في الدخول إلى الشبكة. <br /><br /> قد يرجع ذلك إلى أن برنامج الجدار الناري أو مكافحة الفيروسات الذي تستخدمه يعتبر {productName} دخيلاً على جهاز الكمبيوتر ويحول دون اتصاله بالإنترنت، وذلك على سبيل الخطأ.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "تم رفض محاولة {productName} للاتصال بـ <strong>{hostName}</strong>. قد يكون موقع الويب معطلاً أو لم تتم تهيئة الشبكة بشكل صحيح."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "تم رفض محاولة {productName} للاتصال بـ <strong>{hostName}</strong>. قد يكون موقع الويب معطلاً أو لم تتم تهيئة الشبكة بشكل صحيح.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "‏لن يحفظ <em>Chrome</em> المعلومات التالية: <ul> <li>سجل التصفّح لديك <li>ملفات تعريف الارتباط وبيانات الموقع <li>المعلومات التي تم إدخالها في النماذج </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "يمكنك الآن التصفح بشكلٍ سري، ولن يتمكّن الأشخاص الآخرون الذين يستخدمون هذا الجهاز من مشاهدة نشاطك. ولكن، سيتم حفظ عمليات التنزيل والإشارات المرجعيّة.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "قد يظل <em>نشاطك مرئيًا</em> للجهات التالية: <ul> <li>مواقع الويب التي تزورها <li>صاحب العمل أو المدرسة <li>مزوّد خدمة الإنترنت </ul>"
 }

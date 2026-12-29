@@ -294,6 +294,8 @@
   "$1 was blocked": "Adresa $1 byla blokována",
   "$brand{long} cannot determine or set the default browser.": "$brand{long} nemůže určit nebo nastavit výchozí prohlížeč.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "$brand{long} staví na projektu s otevřeným zdrojovým kódem <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> a využívá i další <a target=\"_blank\" href=\"chrome://credits/\">software s otevřeným zdrojovým kódem</a>.",
+  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} vám může usnadnit prohlížení pomocí webových služeb.",
+  "$brand{short} history": "Historie aplikace $brand{short}",
   "&Copy": "&Kopírovat",
   "&Delete": "&Smazat",
   "&Edit...": "&Upravit...",
@@ -415,8 +417,6 @@
   "Choose a picture and name": "Vybrat obrázek a jméno",
   "Chrome Apps": "Aplikace Chrome",
   "Chrome Web Store": "Internetový obchod Chrome",
-  "$brand{short} history": "Historie aplikace $brand{short}",
-  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} vám může usnadnit prohlížení pomocí webových služeb.",
   "Clear": "Vymazat",
   "Clear All": "Vymazat vše",
   "Clear all": "Vymazat vše",
@@ -832,8 +832,8 @@
   "Setup...": "Nastavit…",
   "Shared": "Sdílené",
   "Shared:": "Sdílené:",
-  "Show All...": "Zobrazit vše…",
   "Show $brand{short} site shortcuts": "Zobrazovat v aplikaci $brand{short} zkratky webů",
+  "Show All...": "Zobrazit vše…",
   "Show Details": "Zobrazit podrobnosti",
   "Show Home button": "Zobrazit tlačítko Domovská stránka",
   "Show a quick highlight on the focused object": "Zaměřený objekt krátce zvýraznit",
@@ -1069,5 +1069,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "Aplikace {productName} nemůže získat přístup k požadovaným webovým stránkám. To je většinou způsobeno potížemi se sítí, příčinou však může být také chybně nakonfigurovaná brána firewall nebo server proxy.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "Prohlížeči {productName} se nepodařilo načíst stránku, protože odezva serveru <strong>{hostName}</strong> byla příliš dlouhá. Webové stránky možná nejsou v provozu nebo máte potíže s připojením k internetu.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "{productName} má potíže s přístupem do sítě. <br /><br /> Příčinou může být brána firewall nebo antivirový software, které chybně považují aplikaci {productName} za útočníka a zabraňují jí připojit se k internetu.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Pokus o připojení prohlížeče {productName} k serveru <strong>{hostName}</strong> byl zamítnut. Webové stránky možná nejsou v provozu nebo není správně nakonfigurována síť."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Pokus o připojení prohlížeče {productName} k serveru <strong>{hostName}</strong> byl zamítnut. Webové stránky možná nejsou v provozu nebo není správně nakonfigurována síť.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>nebude ukládat</em> následující informace: <ul> <li>vaši historii prohlížení, <li>soubory cookie a data webů, <li>údaje zadané do formulářů. </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Nyní můžete procházet internet v soukromí a ostatní uživatelé tohoto zařízení vaši aktivitu neuvidí. Stažené soubory a záložky budou uloženy.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Vaše aktivita <em>může být nadále viditelná</em> pro následující subjekty: <ul> <li>navštívené weby, <li>váš zaměstnavatel nebo škola, <li>váš poskytovatel internetových služeb. </ul>"
 }

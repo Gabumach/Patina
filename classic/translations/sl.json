@@ -292,6 +292,8 @@
   "$1 was blocked": "$1 je bil blokiran",
   "$brand{long} cannot determine or set the default browser.": "$brand{long} ne more ugotoviti, kateri brskalnik je privzet, ali ga nastaviti.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "$brand{long} omogočata odprtokodni projekt <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> in druga <a target=\"_blank\" href=\"chrome://credits/\">odprtokodna programska oprema</a>.",
+  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} lahko za boljšo izkušnjo brskanja uporablja spletne storitve.",
+  "$brand{short} history": "Zgodovina brskalnika $brand{short}",
   "&Copy": "&Kopiraj",
   "&Delete": "&Izbriši",
   "&Edit...": "&Uredi ...",
@@ -413,8 +415,6 @@
   "Choose a picture and name": "Izberite sliko in ime",
   "Chrome Apps": "Aplikacije za Chrome",
   "Chrome Web Store": "Spletna trgovina Chrome",
-  "$brand{short} history": "Zgodovina brskalnika $brand{short}",
-  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} lahko za boljšo izkušnjo brskanja uporablja spletne storitve.",
   "Clear": "Izbriši",
   "Clear All": "Izbriši vse",
   "Clear all": "Izbriši vse",
@@ -833,8 +833,8 @@
   "Setup...": "Nastavitev ...",
   "Shared": "V skupni rabi",
   "Shared:": "V skupni rabi:",
-  "Show All...": "Pokaži vse ...",
   "Show $brand{short} site shortcuts": "Prikaz bližnjic do spletnih mest v $brand{short}u",
+  "Show All...": "Pokaži vse ...",
   "Show Details": "Pokaži podrobnosti",
   "Show Home button": "Pokaži gumb »Domov«",
   "Show a quick highlight on the focused object": "Prikaz hitrega poudarka na izbranem predmetu",
@@ -1069,5 +1069,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} ne more doseči spletnega mesta. To navadno povzročijo težave z omrežjem, lahko pa je tudi posledica napačno nastavljenega požarnega zidu ali proxyja.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "{productName} ni mogel naložiti strani, ker se <strong>{hostName}</strong> predolgo ne odziva. Mesto morda ne deluje ali pa imate težave z internetno povezavo.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "{productName} ima težave z dostopom do omrežja. <br /><br /> Razlog je morda, da ima vaš požarni zid ali protivirusni program {productName} za vsiljivca v računalniku in blokira njegovo povezovanje z internetom.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Poskus povezave brskalnika {productName} z gostiteljem <strong>{hostName}</strong> je bil zavrnjen. Spletno mesto morda ne deluje ali vaše omrežje ni pravilno nastavljeno."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Poskus povezave brskalnika {productName} z gostiteljem <strong>{hostName}</strong> je bil zavrnjen. Spletno mesto morda ne deluje ali vaše omrežje ni pravilno nastavljeno.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>ne shrani</em> teh podatkov: <ul> <li>zgodovine brskanja, <li>piškotkov in podatkov spletnih mest, <li>podatkov, vnesenih v obrazce. </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Zdaj je mogoče brskati zasebno in drugi, ki uporabljajo to napravo, ne bodo videli vaše dejavnosti. Prenosi in zaznamki bodo vseeno shranjeni.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Vaša dejavnost <em>je morda še vedno vidna</em>: <ul> <li>spletnim mestom, ki jih obiščete, <li>delodajalcu ali šoli, <li>ponudniku internetnih storitev. </ul>"
 }

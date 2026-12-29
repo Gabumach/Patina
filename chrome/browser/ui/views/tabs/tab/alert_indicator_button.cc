@@ -13,6 +13,7 @@
 #include "cc/paint/skottie_wrapper.h"
 #include "chrome/browser/actor/resources/grit/actor_browser_resources.h"
 #include "chrome/browser/ui/browser_element_identifiers.h"
+#include "chrome/browser/ui/classic_era/theme_pictures.h"
 #include "chrome/browser/ui/tabs/alert/tab_alert_icon.h"
 #include "chrome/browser/ui/views/tabs/tab.h"
 #include "chrome/browser/ui/views/tabs/tab_slot_controller.h"
@@ -536,16 +537,15 @@ AlertIndicatorButton::CreateTabAlertIndicatorFadeAnimation(
 
 void AlertIndicatorButton::UpdateIconForAlertState(tabs::TabAlert state) {
   if (const int picture = GetClassicPicture(state)) {
-    ui::ResourceBundle& rb = ui::ResourceBundle::GetSharedInstance();
     const auto image =
-        ui::ImageModel::FromImageSkia(*rb.GetImageSkiaNamed(picture));
+        ui::ImageModel::FromImageSkia(classic::GetWindowIcon(*this, picture));
     SetImageModel(views::Button::STATE_NORMAL, image);
     SetImageModel(views::Button::STATE_DISABLED, image);
     // Chrome 40: a faint "muted" sign under the mouse, if a click would mute.
     const bool can_mute = state == tabs::TabAlert::kAudioPlaying;
     const auto pointed_at =
-        can_mute ? ui::ImageModel::FromImageSkia(
-                       *rb.GetImageSkiaNamed(IDR_TAB_AUDIO_MUTING_AFFORDANCE))
+        can_mute ? ui::ImageModel::FromImageSkia(classic::GetWindowIcon(
+                       *this, IDR_TAB_AUDIO_MUTING_AFFORDANCE))
                  : image;
     SetImageModel(views::Button::STATE_HOVERED, pointed_at);
     SetImageModel(views::Button::STATE_PRESSED, pointed_at);

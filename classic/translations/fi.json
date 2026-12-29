@@ -294,6 +294,8 @@
   "$1 was blocked": "$1 estettiin",
   "$brand{long} cannot determine or set the default browser.": "$brand{long} ei voi määrittää tai asettaa oletusselainta.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "$brand{long}in ovat tehneet mahdolliseksi <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a>-projekti ja muut <a target=\"_blank\" href=\"chrome://credits/\">avoimen lähdekoodin ohjelmistot</a>.",
+  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} voi käyttää verkkopalveluita parantaakseen selauskokemusta.",
+  "$brand{short} history": "$brand{short}n historia",
   "&Copy": "K&opioi",
   "&Delete": "&Poista",
   "&Edit...": "Muokkaa...",
@@ -413,8 +415,6 @@
   "Check your Internet connection. Restart any router, modem, or other network devices you may be using.": "Tarkista internetyhteytesi. Käynnistä uudelleen reititin, modeemi tai muut käytössä olevat verkkolaitteet.",
   "Choose a picture and name": "Valitse kuva ja nimi",
   "Chrome Apps": "Chrome-sovellukset",
-  "$brand{short} history": "$brand{short}n historia",
-  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} voi käyttää verkkopalveluita parantaakseen selauskokemusta.",
   "Clear": "Tyhjennä",
   "Clear All": "Tyhjennä kaikki",
   "Clear all": "Tyhjennä kaikki",
@@ -833,8 +833,8 @@
   "Setup...": "Käyttöönotto...",
   "Shared": "Jaettu",
   "Shared:": "Jaettu:",
-  "Show All...": "Näytä kaikki...",
   "Show $brand{short} site shortcuts": "Näytä $brand{short}-sivustojen pikakuvakkeet",
+  "Show All...": "Näytä kaikki...",
   "Show Details": "Näytä tiedot",
   "Show Home button": "Näytä Etusivu-painike",
   "Show a quick highlight on the focused object": "Korosta hetkeksi kohdistettu kohde",
@@ -1067,5 +1067,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} ei saa yhteyttä sivustoon. Syynä on yleensä verkon ongelma, mutta ongelma saattaa johtua myös väärin määritetyistä palomuurin tai välityspalvelimen asetuksista.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "{productName} ei voinut ladata verkkosivua, sillä <strong>{hostName}</strong> ei vastaa riittävän nopeasti. Sivusto voi olla pois käytöstä tai internetyhteydessäsi voi olla ongelmia.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "{productName} ei saa yhteyttä verkkoon. <br /><br /> Tämä voi johtua siitä, että palomuurisi tai virustorjuntaohjelmasi luulee virheellisesti ohjelman {productName} olevan luvaton ja estää sitä muodostamasta internetyhteyttä.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName} ei voinut muodostaa yhteyttä osoitteeseen <strong>{hostName}</strong>. Sivusto voi olla pois käytöstä tai verkon asetuksissa voi olla virhe."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName} ei voinut muodostaa yhteyttä osoitteeseen <strong>{hostName}</strong>. Sivusto voi olla pois käytöstä tai verkon asetuksissa voi olla virhe.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>ei tallenna</em> <ul> <li>selaushistoriaasi <li>evästeitä ja sivuston tietoja <li>lomakkeisiin syötettyjä tietoja. </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Nyt voit selata verkkoa yksityisesti. Laitteen muut käyttäjät eivät näe selaushistoriaasi. Lataukset ja kirjanmerkit kuitenkin tallennetaan.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Toimintasi <em>saattaa silti näkyä</em> <ul> <li>käymillesi verkkosivustoille <li>työnantajallesi tai oppilaitoksellesi <li>internetpalveluntarjoajallesi. </ul>"
 }

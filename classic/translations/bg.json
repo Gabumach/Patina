@@ -294,6 +294,8 @@
   "$1 was blocked": "Заявката $1 бе блокирана",
   "$brand{long} cannot determine or set the default browser.": "$brand{long} не може да определи или зададе браузъра по подразбиране.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "$brand{long} е възможен благодарение на проекта с отворен код <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> и на друг <a target=\"_blank\" href=\"chrome://credits/\">софтуер с отворен код</a>.",
+  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} може да използва уеб услуги, за да подобри сърфирането ви.",
+  "$brand{short} history": "История в $brand{short}",
   "&Copy": "&Копиране",
   "&Delete": "&Изтриване",
   "&Edit...": "&Редактиране...",
@@ -415,8 +417,6 @@
   "Choose a picture and name": "Изберете снимка и име",
   "Chrome Apps": "Приложения в Chrome",
   "Chrome Web Store": "Уеб магазин на Chrome",
-  "$brand{short} history": "История в $brand{short}",
-  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} може да използва уеб услуги, за да подобри сърфирането ви.",
   "Clear": "Изчистване",
   "Clear All": "Изчистване на всички",
   "Clear all": "Изчистване на всички",
@@ -836,8 +836,8 @@
   "Setup...": "Настройка...",
   "Shared": "Споделени",
   "Shared:": "Споделени:",
-  "Show All...": "Показване на всички...",
   "Show $brand{short} site shortcuts": "Показване на преките пътища към сайтове в $brand{short}",
+  "Show All...": "Показване на всички...",
   "Show Details": "Показване на подробностите",
   "Show Home button": "Показване на бутона „Начална страница“",
   "Show a quick highlight on the focused object": "Бързо открояване на обекта, върху който е поставен фокусът",
@@ -1074,5 +1074,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} не може да се свърже с уебсайта. Причина за това обикновено са проблеми с мрежата, но може да бъде и в резултат от грешна конфигурация на защитна стена или прокси сървър.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "{productName} не можа да зареди уеб страницата, защото <strong>{hostName}</strong> не отговаря дълго време. Може да няма достъп да уебсайта или да имате проблеми с връзката си с интернет.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "{productName} има проблеми с достъпа до мрежата. <br /><br /> Причината може да е в това, че защитната ви стена или антивирусният ви софтуер погрешно смятат, че {productName} е нарушител в мобилното ви устройство, и блокират връзката му с интернет.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Опитът на {productName} да се свърже с/ъс <strong>{hostName}</strong> бе отхвърлен. Може да няма достъп до уебсайта или мрежата ви да не е конфигурирана правилно."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Опитът на {productName} да се свърже с/ъс <strong>{hostName}</strong> бе отхвърлен. Може да няма достъп до уебсайта или мрежата ви да не е конфигурирана правилно.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>няма да съхранява</em> следната информация: <ul> <li>историята на сърфирането ви; <li>„бисквитките“ и данните за сайтове; <li>въведените във формуляри данни. </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Вече можете да сърфирате частно. Така другите хора, които използват това устройство, няма да виждат активността ви. Изтеглянията и отметките обаче ще се запазват.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Активността ви <em>може да остане видима</em> за: <ul> <li>уебсайтовете, които посещавате; <li>работодателя ви или учебното ви заведение; <li>доставчика ви на интернет услуги. </ul>"
 }

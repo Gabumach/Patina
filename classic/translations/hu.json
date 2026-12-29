@@ -294,6 +294,8 @@
   "$1 was blocked": "$1 blokkolva volt",
   "$brand{long} cannot determine or set the default browser.": "A $brand{long} nem tudja megállapítani, hogy mi az alapértelmezett böngésző, vagy nem tudja beállítani azt.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "A $brand{long} a <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> nyílt forráskódú projektnek és további <a target=\"_blank\" href=\"chrome://credits/\">nyílt forráskódú szoftvereknek</a> köszönhetően jött létre.",
+  "$brand{long} may use web services to improve your browsing experience.": "A $brand{long} internetes szolgáltatások használatával javíthatja a böngészési élményt.",
+  "$brand{short} history": "$brand{short}-előzmények",
   "&Copy": "&Másolás",
   "&Delete": "&Törlés",
   "&Edit...": "&Szerkesztés...",
@@ -415,8 +417,6 @@
   "Choose a picture and name": "Válasszon ki egy képet és nevet",
   "Chrome Apps": "Chrome-alkalmazások",
   "Chrome Web Store": "Chrome Internetes áruház",
-  "$brand{short} history": "$brand{short}-előzmények",
-  "$brand{long} may use web services to improve your browsing experience.": "A $brand{long} internetes szolgáltatások használatával javíthatja a böngészési élményt.",
   "Clear": "Törlés",
   "Clear All": "Összes törlése",
   "Clear all": "Összes törlése",
@@ -834,8 +834,8 @@
   "Setup...": "Beállítás...",
   "Shared": "Megosztott",
   "Shared:": "Megosztott:",
-  "Show All...": "Összes megjelenítése...",
   "Show $brand{short} site shortcuts": "A webhelyeken használható $brand{short}-billentyűparancsok megjelenítése",
+  "Show All...": "Összes megjelenítése...",
   "Show Details": "Részletek megjelenítése",
   "Show Home button": "A Főoldal gomb megjelenítése",
   "Show a quick highlight on the focused object": "A fókuszba kerülő elemek rövid kiemelése",
@@ -1072,5 +1072,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} nem tud kapcsolódni a webhelyhez. Ezt általában hálózati problémák okozzák, ám lehet rosszul beállított tűzfal vagy proxyszerver eredménye is.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "A {productName} nem tudta betölteni a weblapot, mert a(z) <strong>{hostName}</strong> túl későn válaszolt. Lehet, hogy a webhely leállt, vagy lehet, hogy az internetkapcsolatával vannak problémák.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "A(z) {productName} problémákat észlelt a hálózat elérése során. <br /><br /> Ez azért történhetett meg, mert tűzfala vagy víruskereső szoftvere a(z) {productName} alkalmazást tévesen a mobil eszközén lévő behatolónak véli, ezért blokkolja az internethez való hozzáférését.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "<strong>{hostName}</strong> elutasította a {productName} kapcsolódási kísérletét. Lehet, hogy a honlap leállt, vagy a hálózat nincs megfelelően konfigurálva."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "<strong>{hostName}</strong> elutasította a {productName} kapcsolódási kísérletét. Lehet, hogy a honlap leállt, vagy a hálózat nincs megfelelően konfigurálva.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "A Chrome <em>nem menti</em> a következő adatokat: <ul> <li>Böngészési előzmények <li>Cookie-k és webhelyadatok <li>Űrlapokon megadott adatok </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Most privát módon böngészhet, így az eszközt használó többi személy nem láthatja az Ön tevékenységeit. A letöltéseket és a könyvjelzőket azonban menti a rendszer.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Tevékenysége <em>továbbra is látható maradhat</em> a következők számára: <ul> <li>A megtekintett webhelyek <li>Munkaadója vagy iskolája <li>Internetszolgáltatója </ul>"
 }

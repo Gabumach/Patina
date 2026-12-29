@@ -288,6 +288,8 @@
   "$1 was blocked": "L'adresse $1 a été bloquée",
   "$brand{long} cannot determine or set the default browser.": "$brand{long} ne parvient pas à déterminer ou à définir le navigateur par défaut.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "$brand{long} fonctionne grâce au projet Open Source <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> et à <a target=\"_blank\" href=\"chrome://credits/\">d'autres logiciels libres</a>.",
+  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} utilise parfois des services Web pour améliorer votre confort de navigation.",
+  "$brand{short} history": "Historique $brand{short}",
   "&Copy": "&Copier",
   "&Delete": "&Supprimer",
   "&Edit...": "&Modifier...",
@@ -406,8 +408,6 @@
   "Check your Internet connection. Restart any router, modem, or other network devices you may be using.": "Vérifiez votre connexion Internet. Redémarrez votre routeur, votre modem ou tout autre périphérique réseau que vous utilisez.",
   "Choose a picture and name": "Sélectionner une photo et un nom",
   "Chrome Apps": "Applications Chrome",
-  "$brand{short} history": "Historique $brand{short}",
-  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} utilise parfois des services Web pour améliorer votre confort de navigation.",
   "Clear": "Effacer",
   "Clear All": "Tout effacer",
   "Clear all": "Tout effacer",
@@ -818,8 +818,8 @@
   "Setup...": "Configurer…",
   "Shared": "Partagés",
   "Shared:": "Partagés:",
-  "Show All...": "Tout afficher…",
   "Show $brand{short} site shortcuts": "Afficher les raccourcis de sites $brand{short}",
+  "Show All...": "Tout afficher…",
   "Show Details": "Afficher les détails",
   "Show Home button": "Afficher le bouton Accueil",
   "Show a quick highlight on the focused object": "Entourer brièvement l'objet sélectionné",
@@ -1049,5 +1049,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} ne parvient pas à atteindre le site Web. Cela vient probablement d'un problème de réseau, mais peut également être dû à un pare-feu ou à un serveur proxy mal configuré.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "Impossible de charger la page Web sur {productName}, car <strong>{hostName}</strong> n'a pas répondu à temps. Il est possible que le site soit bloqué ou que vous rencontriez des problèmes avec votre connexion Internet.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "{productName} rencontre des difficultés pour accéder au réseau. <br /><br /> Il se peut que votre pare-feu ou que votre logiciel antivirus ait identifié {productName} comme intrus sur votre ordinateur et bloque de ce fait la connexion à Internet.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "La tentative de connexion de {productName} à <strong>{hostName}</strong> a été rejetée. Il est possible que le site Web soit bloqué ou que votre réseau ne soit pas correctement configuré."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "La tentative de connexion de {productName} à <strong>{hostName}</strong> a été rejetée. Il est possible que le site Web soit bloqué ou que votre réseau ne soit pas correctement configuré.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Les informations suivantes <em>ne seront pas enregistrées</em> dans Chrome : <ul> <li>Votre historique de navigation <li>Les cookies et les données de sites <li>Les informations saisies dans les formulaires </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Vous pouvez désormais naviguer de façon privée. Les autres utilisateurs de cet appareil ne verront pas votre activité. Les téléchargements et les favoris seront cependant enregistrés.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Votre activité <em>peut rester visible</em> par : <ul> <li>Les sites Web que vous consultez <li>Votre employeur ou votre établissement scolaire <li>Votre fournisseur d'accès à Internet </ul>"
 }

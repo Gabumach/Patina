@@ -294,6 +294,8 @@
   "$1 was blocked": "已阻止 $1",
   "$brand{long} cannot determine or set the default browser.": "$brand{long}不能确定或设置默认浏览器。",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "$brand{long} 的诞生离不开 <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> 开放源代码项目以及其他<a target=\"_blank\" href=\"chrome://credits/\">开放源代码软件</a>。",
+  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} 可能会使用网络服务改善您的浏览体验。",
+  "$brand{short} history": "$brand{short} 历史记录",
   "&Copy": "复制(&C)",
   "&Delete": "删除(&D)",
   "&Edit...": "修改(&E)...",
@@ -415,8 +417,6 @@
   "Choose a picture and name": "选择照片和名称",
   "Chrome Apps": "Chrome 应用",
   "Chrome Web Store": "Chrome 网上应用店",
-  "$brand{short} history": "$brand{short} 历史记录",
-  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} 可能会使用网络服务改善您的浏览体验。",
   "Clear": "清除",
   "Clear All": "全部清除",
   "Clear all": "全部清除",
@@ -836,8 +836,8 @@
   "Setup...": "设置...",
   "Shared": "已共享",
   "Shared:": "已共享:",
-  "Show All...": "全部显示...",
   "Show $brand{short} site shortcuts": "显示 $brand{short} 网站快捷方式",
+  "Show All...": "全部显示...",
   "Show Details": "显示详细信息",
   "Show Home button": "显示主页按钮",
   "Show a quick highlight on the focused object": "短暂地突出显示焦点对象",
@@ -1069,5 +1069,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} 无法访问该网站。这通常是由于网络问题导致的，但也可能是由于防火墙或代理服务器配置不正确导致的。",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "由于 <strong>{hostName}</strong> 响应时间过长，导致 {productName} 无法加载网页。该网站可能已崩溃，或者您的互联网连接出现了问题。",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "{productName} 无法访问网络。 <br /><br /> 这可能是因为您的防火墙或防病毒软件将 {productName} 误认为是计算机入侵程序，从而阻止它连接到互联网。",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "“{productName}”到 <strong>{hostName}</strong> 的连接尝试遭到拒绝。原因可能是该网站已崩溃，也可能是您的网络配置不正确。"
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "“{productName}”到 <strong>{hostName}</strong> 的连接尝试遭到拒绝。原因可能是该网站已崩溃，也可能是您的网络配置不正确。",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>不会保存</em>以下信息： <ul> <li>您的浏览记录 <li>Cookie 和网站数据 <li>在表单中填写的信息 </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "现在，您便可进行私密浏览了。共用此设备的其他用户将不会看到您的活动，但您下载的内容和添加的书签仍会保存在设备上。",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "以下各方<em>可能仍会看到</em>您的活动： <ul> <li>您访问的网站 <li>您的雇主或您所在的学校 <li>您的互联网服务提供商 </ul>"
 }

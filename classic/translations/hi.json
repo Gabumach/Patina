@@ -292,6 +292,8 @@
   "$1 was blocked": "$1 को अवरोधित किया गया था",
   "$brand{long} cannot determine or set the default browser.": "$brand{long} डिफ़ॉल्ट ब्राउज़र को निर्धारित या सेट नहीं कर सकता.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "क्रोमियम <a target=\"_blank\" href=\"https://www.chromium.org/\">क्रोमियम</a> खुला स्रोत प्रोजेक्ट और अन्‍य <a target=\"_blank\" href=\"chrome://credits/\">खुले स्रोत प्रोजेक्ट</a> द्वारा संभव बनाया गया है.",
+  "$brand{long} may use web services to improve your browsing experience.": "आपके ब्राउजिंग अनुभव को बेहतर बनाने के लिए $brand{long} वेब सेवाओं का उपयोग कर सकता है.",
+  "$brand{short} history": "$brand{short} इतिहास",
   "&Copy": "&प्रतिलिपि बनाएँ",
   "&Delete": "&हटाएँ",
   "&Edit...": "&संपादित करें...",
@@ -413,8 +415,6 @@
   "Choose a picture and name": "कोई फ़ोटो और नाम चुनें",
   "Chrome Apps": "Chrome ऐप्स",
   "Chrome Web Store": "Chrome वेब स्‍टोर",
-  "$brand{short} history": "$brand{short} इतिहास",
-  "$brand{long} may use web services to improve your browsing experience.": "आपके ब्राउजिंग अनुभव को बेहतर बनाने के लिए $brand{long} वेब सेवाओं का उपयोग कर सकता है.",
   "Clear": "मिटाएं",
   "Clear All": "सभी डाउनलोड साफ़ करें",
   "Clear all": "सभी डाउनलोड साफ़ करें",
@@ -833,8 +833,8 @@
   "Setup...": "सेट करें...",
   "Shared": "शेयर किए गए",
   "Shared:": "शेयर किए गए:",
-  "Show All...": "सभी दिखाएं...",
   "Show $brand{short} site shortcuts": "$brand{short} साइट के शॉर्टकट दिखाएं",
+  "Show All...": "सभी दिखाएं...",
   "Show Details": "विवरण दिखाएं",
   "Show Home button": "होम बटन दिखाएं",
   "Show a quick highlight on the focused object": "फ़ोकस किए गए ऑब्जेक्ट को तुरंत हाइलाइट करके दिखाएं",
@@ -1071,5 +1071,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} वेबसाइट तक नहीं पहुंच सकता. ऐसा आमतौर पर नेटवर्क समस्याओं के कारण होता है, लेकिन यह ग़लत ढंग से कॉन्फ़िगर की गई फायरवॉल या प्रॉक्सी सर्वर के कारण भी हो सकता है.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "{productName} वेबपृष्ठ लोड नहीं कर सका क्योंकि <strong>{hostName}</strong> ने प्रतिसाद देने में बहुत अधिक समय लिया. हो सकता है कि वेबसाइट कार्य नहीं कर रही हो, या आपको अपने इंटरनेट कनेक्शन में समस्या का सामना कर पड़ रहा हो.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "{productName} को नेटवर्क में पहुंचने में समस्या आ रही है. <br /><br /> यह इसलिए हो सकता है क्‍योंकि आपके फायरवॉल या एंटीवायरस सॉफ़्टवेयर को गलती से ऐसा लगता है कि {productName} आपके कंप्‍यूटर पर कोई घुसपैठिया है और उसे इंटरनेट से कनेक्‍ट होने से रोक रहा है.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName} का <strong>{hostName}</strong> से कनेक्शन प्रयास अस्वीकृत कर दिया गया था. हो सकता है कि वेबसाइट कार्य नहीं कर रही हो, या आपका नेटवर्क ठीक तरह से कॉन्फ़िगर न किया गया हो."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName} का <strong>{hostName}</strong> से कनेक्शन प्रयास अस्वीकृत कर दिया गया था. हो सकता है कि वेबसाइट कार्य नहीं कर रही हो, या आपका नेटवर्क ठीक तरह से कॉन्फ़िगर न किया गया हो.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome नीचे दी गई जानकारी को <em>सेव नहीं करेगा</em>: <ul> <li>आपका ब्राउज़िंग इतिहास <li>कुकी और साइट डेटा <li>फ़ॉर्म में डाली गई जानकारी </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "अब आप निजी रूप से ब्राउज़ कर सकते हैं और इस डिवाइस का उपयोग करने वाले दूसरे लोगों को आपकी गतिविधि दिखाई नहीं देगी. लेकिन डाउनलोड और बुकमार्क सेव होंगे.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "आपकी गतिविधि इन्हें <em>अभी भी दिखाई दे सकती है</em>: <ul> <li>जिन वेबसाइट पर आप जाते हैं <li>आपका नियोक्ता या विद्यालय <li>आपका इंटरनेट सेवा प्रदाता </ul>"
 }

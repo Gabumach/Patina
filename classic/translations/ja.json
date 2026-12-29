@@ -292,6 +292,8 @@
   "$1 was blocked": "$1 はブロックされました",
   "$brand{long} cannot determine or set the default browser.": "$brand{long} では既定のブラウザを判断または設定できません。",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "$brand{long} は <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> オープンソース プロジェクトやその他の<a target=\"_blank\" href=\"chrome://credits/\">オープンソース ソフトウェア</a>によって実現しました。",
+  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} は、より快適なブラウジングを提供する目的でウェブサービスを使用することがあります。",
+  "$brand{short} history": "$brand{short} 履歴",
   "&Copy": "コピー(&C)",
   "&Delete": "削除(&D)",
   "&Edit...": "編集(&E)...",
@@ -413,8 +415,6 @@
   "Choose a picture and name": "画像と名前を選択",
   "Chrome Apps": "Chrome アプリ",
   "Chrome Web Store": "Chrome ウェブストア",
-  "$brand{short} history": "$brand{short} 履歴",
-  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} は、より快適なブラウジングを提供する目的でウェブサービスを使用することがあります。",
   "Clear": "削除",
   "Clear All": "すべてクリア",
   "Clear all": "すべてクリア",
@@ -832,8 +832,8 @@
   "Setup...": "セットアップ...",
   "Shared": "共有",
   "Shared:": "共有:",
-  "Show All...": "すべて表示...",
   "Show $brand{short} site shortcuts": "$brand{short} サイトのショートカットを表示する",
+  "Show All...": "すべて表示...",
   "Show Details": "詳細を表示",
   "Show Home button": "ホーム ボタンを表示",
   "Show a quick highlight on the focused object": "フォーカス中の項目をハイライト表示する",
@@ -1067,5 +1067,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} にウェブサイトを読み込むことができません。ネットワークに問題がある場合が一般的ですが、 ファイアウォールまたはプロキシ サーバーの設定が間違っている可能性もあります。",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "<strong>{hostName}</strong> からの応答が遅いため、{productName} ではウェブページの読み込みができませんでした。ウェブサイトがダウンしているか、インターネット接続に問題が発生している可能性があります。",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "{productName} からネットワークにアクセスできません。 <br /><br /> 原因としては、ファイアウォールまたはウイルス対策ソフトウェアにより {productName} が誤って侵害と見なされ、インターネットへの接続をブロックされていることが考えられます。",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName} が <strong>{hostName}</strong> に接続しようとしましたが、拒否されました。ウェブサイトがダウンしているか、ネットワークが正しく設定されていない可能性があります。"
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName} が <strong>{hostName}</strong> に接続しようとしましたが、拒否されました。ウェブサイトがダウンしているか、ネットワークが正しく設定されていない可能性があります。",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome には、<em>次の情報は</em>保存されません。 <ul> <li>閲覧履歴 <li>Cookie とサイトデータ <li>フォームに入力した情報 </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "現在、シークレット モードで閲覧しています。あなたのアクティビティは、この端末を利用する他のユーザーには表示されません。ただし、ダウンロードしたファイルとブックマークは通常どおり保存されます。",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "ただし、次の相手に<em>あなたのアクティビティが知られる</em>可能性はあります。 <ul> <li>訪問先のウェブサイト <li>雇用主または学校 <li>ご利用のインターネット サービス プロバイダ </ul>"
 }

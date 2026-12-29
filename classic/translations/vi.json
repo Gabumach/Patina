@@ -292,6 +292,8 @@
   "$1 was blocked": "$1 đã bị chặn",
   "$brand{long} cannot determine or set the default browser.": "$brand{long} không thể xác định hoặc đặt trình duyệt mặc định.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "$brand{long} trở nên khả thi là nhờ dự án nguồn mở <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> và các <a target=\"_blank\" href=\"chrome://credits/\">phần mềm nguồn mở</a> khác.",
+  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} có thể sử dụng các dịch vụ web để cải thiện trải nghiệm duyệt web của bạn.",
+  "$brand{short} history": "Lịch sử $brand{short}",
   "&Copy": "Sao &chép",
   "&Delete": "&Xoá",
   "&Edit...": "&Chỉnh sửa...",
@@ -412,8 +414,6 @@
   "Choose a picture and name": "Chọn ảnh và tên",
   "Chrome Apps": "Ứng dụng Chrome",
   "Chrome Web Store": "Cửa hàng Chrome trực tuyến",
-  "$brand{short} history": "Lịch sử $brand{short}",
-  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} có thể sử dụng các dịch vụ web để cải thiện trải nghiệm duyệt web của bạn.",
   "Clear": "Xoá",
   "Clear All": "Xoá tất cả",
   "Clear all": "Xoá tất cả",
@@ -832,8 +832,8 @@
   "Setup...": "Thiết lập...",
   "Shared": "Được chia sẻ",
   "Shared:": "Được chia sẻ:",
-  "Show All...": "Hiển thị tất cả...",
   "Show $brand{short} site shortcuts": "Hiện lối tắt đến các trang web trên $brand{short}",
+  "Show All...": "Hiển thị tất cả...",
   "Show Details": "Hiển thị chi tiết",
   "Show Home button": "Hiển thị nút Trang chủ",
   "Show a quick highlight on the focused object": "Làm nổi bật đối tượng được đặt tiêu điểm trong giây lát",
@@ -1068,5 +1068,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} không thể truy cập trang web. Điều này thường do sự cố mạng, nhưng cũng có thể do việc định cấu hình sai tường lừa hoặc máy chủ proxy.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "{productName} không thể tải trang web vì <strong>{hostName}</strong> mất quá nhiều thời gian để phản hồi. Trang web có thể ngừng hoạt động hoặc bạn có thể gặp sự cố với kết nối Internet của mình.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "{productName} đang gặp sự cố khi truy cập mạng. <br /><br /> Điều này có thể do tường lửa hoặc phần mềm chống vi-rút của bạn hiểu nhầm {productName} là đối tượng xâm nhập trên máy tính của bạn và chặn đối tượng này kết nối Internet.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Cố gắng kết nối của {productName} tới <strong>{hostName}</strong> bị từ chối. Trang web có thể ngừng hoạt động hoặc mạng của bạn có thể không được định cấu hình đúng cách."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Cố gắng kết nối của {productName} tới <strong>{hostName}</strong> bị từ chối. Trang web có thể ngừng hoạt động hoặc mạng của bạn có thể không được định cấu hình đúng cách.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>sẽ không lưu</em> thông tin sau đây: <ul> <li>Lịch sử duyệt web của bạn <li>Cookie và dữ liệu trang web <li>Thông tin đã nhập trong biểu mẫu </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Giờ đây, bạn có thể duyệt web riêng tư và người khác sử dụng thiết bị này sẽ không thấy hoạt động của bạn. Tuy nhiên, tài nguyên đã tải xuống và dấu trang sẽ được lưu.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Hoạt động của bạn <em>có thể vẫn hiển thị</em> với: <ul> <li>Trang web bạn truy cập <li>Chủ lao động hoặc trường học của bạn <li>Nhà cung cấp dịch vụ Internet của bạn </ul>"
 }

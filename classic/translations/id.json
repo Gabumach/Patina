@@ -286,6 +286,8 @@
   "$1 was blocked": "$1 dicekal",
   "$brand{long} cannot determine or set the default browser.": "$brand{long} tidak dapat menentukan atau menyetel peramban bawaan.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "$brand{long} tercipta berkat proyek sumber terbuka <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> dan berbagai <a target=\"_blank\" href=\"chrome://credits/\">perangkat lunak sumber terbuka</a> lainnya.",
+  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} dapat menggunakan layanan web untuk meningkatkan pengalaman penjelajahan Anda.",
+  "$brand{short} history": "Histori $brand{short}",
   "&Copy": "&Salin",
   "&Delete": "&Hapus",
   "&Open all bookmarks": "&Buka semua bookmark",
@@ -404,8 +406,6 @@
   "Choose a picture and name": "Pilih gambar dan nama",
   "Chrome Apps": "Aplikasi Chrome",
   "Chrome Web Store": "Toko Web Chrome",
-  "$brand{short} history": "Histori $brand{short}",
-  "$brand{long} may use web services to improve your browsing experience.": "$brand{long} dapat menggunakan layanan web untuk meningkatkan pengalaman penjelajahan Anda.",
   "Clear": "Hapus",
   "Clear All": "Hapus semua",
   "Clear all": "Hapus semua",
@@ -819,8 +819,8 @@
   "Setup...": "Penyiapan...",
   "Shared": "Dibagikan",
   "Shared:": "Dibagikan:",
-  "Show All...": "Tampilkan Semua...",
   "Show $brand{short} site shortcuts": "Tampilkan pintasan situs $brand{short}",
+  "Show All...": "Tampilkan Semua...",
   "Show Details": "Tampilkan Detail",
   "Show Home button": "Tampilkan tombol Beranda",
   "Show a quick highlight on the focused object": "Tampilkan sorotan cepat pada objek yang menjadi fokus",
@@ -1052,5 +1052,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} tidak dapat menjangkau situs web. Ini biasanya terjadi karena masalah jaringan, tetapi juga bisa disebabkan oleh firewall atau server proxy yang salah dikonfigurasi.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "{productName} tidak dapat memuat laman web karena <strong>{hostName}</strong> terlalu lama merespons. Situs web mungkin sedang tidak aktif atau koneksi internet Anda bermasalah.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "{productName} kesulitan mengakses jaringan. <br /><br /> Kesulitan ini mungkin terjadi karena perangkat lunak antivirus atau firewall Anda salah mengenali {productName} sebagai penyusup di komputer Anda dan mencekalnya untuk tersambung ke internet.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Upaya koneksi {productName} ke <strong>{hostName}</strong> ditolak. Situs web mungkin sedang tidak aktif atau jaringan Anda tidak dikonfigurasi dengan benar."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Upaya koneksi {productName} ke <strong>{hostName}</strong> ditolak. Situs web mungkin sedang tidak aktif atau jaringan Anda tidak dikonfigurasi dengan benar.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>tidak akan menyimpan</em> informasi berikut: <ul> <li>Histori penjelajahan Anda <li>Cookie dan data situs <li>Informasi yang dimasukkan dalam formulir </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Anda kini dapat mengakses secara rahasia, dan orang lain yang menggunakan perangkat ini tidak akan melihat aktivitas Anda. Namun, hasil download dan bookmark akan disimpan.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Aktivitas Anda <em>mungkin tetap dapat dilihat</em> oleh: <ul> <li>Situs yang Anda buka <li>Pihak sekolah atau atasan Anda <li>Internet Service Provider Anda </ul>"
 }

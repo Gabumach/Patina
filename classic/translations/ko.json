@@ -293,6 +293,8 @@
   "$1 was blocked": "$1이(가) 차단됨",
   "$brand{long} cannot determine or set the default browser.": "$brand{long}에서 기본 브라우저를 결정하거나 설정할 수 없습니다.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "$brand{long}은 <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> 오픈소스 프로젝트를 비롯한 여러 <a target=\"_blank\" href=\"chrome://credits/\">오픈소스 소프트웨어</a>에 기초해 만들어진 브라우저입니다.",
+  "$brand{long} may use web services to improve your browsing experience.": "$brand{long}은 사용자의 탐색 환경을 개선하기 위해 웹 서비스를 사용할 수 있습니다.",
+  "$brand{short} history": "$brand{short} 방문 기록",
   "&Copy": "복사(&C)",
   "&Delete": "삭제(&D)",
   "&Edit...": "수정(&E)...",
@@ -414,8 +416,6 @@
   "Choose a picture and name": "사진과 이름 선택",
   "Chrome Apps": "Chrome 앱",
   "Chrome Web Store": "Chrome 웹 스토어",
-  "$brand{short} history": "$brand{short} 방문 기록",
-  "$brand{long} may use web services to improve your browsing experience.": "$brand{long}은 사용자의 탐색 환경을 개선하기 위해 웹 서비스를 사용할 수 있습니다.",
   "Clear": "삭제",
   "Clear All": "모두 삭제",
   "Clear all": "모두 삭제",
@@ -834,8 +834,8 @@
   "Setup...": "설정...",
   "Shared": "공유",
   "Shared:": "공유:",
-  "Show All...": "모두 표시...",
   "Show $brand{short} site shortcuts": "$brand{short} 사이트 바로가기 표시",
+  "Show All...": "모두 표시...",
   "Show Details": "세부정보 표시",
   "Show Home button": "홈 버튼 표시",
   "Show a quick highlight on the focused object": "포커스된 객체를 빠르게 강조 표시",
@@ -1068,5 +1068,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName}에서 웹사이트에 연결할 수 없습니다. 이는 보통 네트워크 문제로 인해 발생하지만 방화벽이나 프록시 서버 설정이 잘못되었기 때문일 수도 있습니다.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "<strong>{hostName}</strong>이(가) 응답하는 데 시간이 너무 오래 걸려 {productName}을(를) 로드할 수 없습니다. 웹사이트가 다운되었거나 인터넷 연결에 문제가 발생했을 수 있습니다.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "{productName}에서 네트워크에 액세스하는 데 문제가 있습니다. <br /><br /> 방화벽이나 바이러스 백신 소프트웨어에서 {productName} (이)가 사용자의 컴퓨터에 침입하여 인터넷 연결을 차단하고 있다고 잘못 인식했기 때문일 수 있습니다.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName}이(가) <strong>{hostName}</strong>에 연결을 시도했으나 거부되었습니다. 웹사이트가 다운되었거나 네트워크가 제대로 설정되지 않았기 때문일 수 있습니다."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName}이(가) <strong>{hostName}</strong>에 연결을 시도했으나 거부되었습니다. 웹사이트가 다운되었거나 네트워크가 제대로 설정되지 않았기 때문일 수 있습니다.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome에 다음 정보가 <em>저장되지 않습니다</em>. <ul> <li>방문 기록 <li>쿠키 및 사이트 데이터 <li>양식에 입력한 정보 </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "이제 비공개로 인터넷을 사용할 수 있으며, 이 기기를 사용하는 다른 사용자가 내 활동을 볼 수 없습니다. 하지만 다운로드한 항목과 북마크는 저장됩니다.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "다음의 관계자는 내 활동 내역을 <em>확인할 수도 있습니다</em>. <ul> <li>방문한 웹사이트 <li>고용주 또는 학교 <li>인터넷 서비스 제공업체 </ul>"
 }

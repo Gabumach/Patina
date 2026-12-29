@@ -290,6 +290,8 @@
   "$1 was blocked": "$1 foi bloqueado",
   "$brand{long} cannot determine or set the default browser.": "O $brand{long} não consegue determinar ou definir o browser predefinido.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "O lançamento do $brand{long} foi possível devido ao projeto de código aberto do <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> e outro <a target=\"_blank\" href=\"chrome://credits/\">software de código aberto</a>.",
+  "$brand{long} may use web services to improve your browsing experience.": "O $brand{long} pode utilizar serviços Web para melhorar a sua experiência de navegação.",
+  "$brand{short} history": "Histórico do $brand{short}",
   "&Copy": "&Copiar",
   "&Delete": "E&liminar",
   "&Edit...": "&Editar...",
@@ -409,8 +411,6 @@
   "Choose a picture and name": "Escolher uma fotografia e nome",
   "Chrome Apps": "Aplicações do Chrome",
   "Chrome Web Store": "Web Store do Chrome",
-  "$brand{short} history": "Histórico do $brand{short}",
-  "$brand{long} may use web services to improve your browsing experience.": "O $brand{long} pode utilizar serviços Web para melhorar a sua experiência de navegação.",
   "Clear": "Limpar",
   "Clear All": "Limpar tudo",
   "Clear all": "Limpar tudo",
@@ -828,8 +828,8 @@
   "Setup...": "Configuração...",
   "Shared": "Partilhadas",
   "Shared:": "Partilhadas:",
-  "Show All...": "Mostrar Todos...",
   "Show $brand{short} site shortcuts": "Mostrar atalhos de sites do $brand{short}",
+  "Show All...": "Mostrar Todos...",
   "Show Details": "Mostrar Detalhes",
   "Show Home button": "Mostrar botão Página inicial",
   "Show a quick highlight on the focused object": "Mostrar um realce rápido no objeto em foco",
@@ -1061,5 +1061,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "O {productName} não consegue aceder ao Web site. Normalmente, isto acontece devido a problemas de rede, mas também pode ser resultado de uma firewall ou servidor proxy configurado incorrectamente.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "O {productName} não conseguiu carregar a página Web porque <strong>{hostName}</strong> demorou demasiado a responder. O Web site pode não estar a funcionar ou poderá estar a ter problemas com a sua ligação à internet.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "O {productName} está com problemas de acesso à rede. <br /><br /> Pode dever-se ao facto de a firewall ou o software antivírus considerarem incorretamente que o {productName} é um intruso no seu computador e estarem a impedi-lo de estabelecer ligação à Internet.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "A tentativa de ligação do {productName} a <strong>{hostName}</strong> foi rejeitada. O Web site pode não estar a funcionar ou a sua rede pode não estar corretamente configurada."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "A tentativa de ligação do {productName} a <strong>{hostName}</strong> foi rejeitada. O Web site pode não estar a funcionar ou a sua rede pode não estar corretamente configurada.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "O Chrome <em>não guardará</em> as seguintes informações: <ul> <li>O seu histórico de navegação <li>Os cookies e os dados de sites <li>As informações introduzidas em formulários </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Agora, pode navegar em privado e as outras pessoas que utilizarem este dispositivo não veem a sua atividade. No entanto, as transferências e os marcadores são guardados.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "A sua atividade <em>poderá continuar visível</em> para: <ul> <li>Os Sites que visita <li>A sua entidade empregadora ou escola <li>O seu fornecedor de serviços de Internet </ul>"
 }

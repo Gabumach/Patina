@@ -292,6 +292,8 @@
   "$1 was blocked": "$1 tika bloķēts",
   "$brand{long} cannot determine or set the default browser.": "$brand{long} nevar noteikt vai iestatīt noklusējuma pārlūkprogrammu.",
   "$brand{long} is made possible by the <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> open source project and other <a target=\"_blank\" href=\"chrome://credits/\">open source software</a>.": "$brand{long} ir kļuvis iespējams, pateicoties <a target=\"_blank\" href=\"https://www.chromium.org/\">Chromium</a> atklātā pirmkoda projektam un citai <a target=\"_blank\" href=\"chrome://credits/\">atklātā pirmkoda programmatūrai</a>.",
+  "$brand{long} may use web services to improve your browsing experience.": "Lai uzlabotu pārlūkošanu, $brand{long} var izmantot tīmekļa pakalpojumus.",
+  "$brand{short} history": "$brand{short} vēsture",
   "&Copy": "Ko&pēt",
   "&Delete": "Dzēst",
   "&Edit...": "&Rediģēt...",
@@ -412,8 +414,6 @@
   "Choose a picture and name": "Izvēlieties attēlu un vārdu",
   "Chrome Apps": "Chrome lietotnes",
   "Chrome Web Store": "Chrome interneta veikals",
-  "$brand{short} history": "$brand{short} vēsture",
-  "$brand{long} may use web services to improve your browsing experience.": "Lai uzlabotu pārlūkošanu, $brand{long} var izmantot tīmekļa pakalpojumus.",
   "Clear": "Notīrīt",
   "Clear All": "Notīrīt visu",
   "Clear all": "Notīrīt visu",
@@ -833,8 +833,8 @@
   "Setup...": "Iestatīt...",
   "Shared": "Koplietojamie",
   "Shared:": "Koplietojamie:",
-  "Show All...": "Rādīt visus...",
   "Show $brand{short} site shortcuts": "Rādīt vietņu saīsnes pārlūkā $brand{short}",
+  "Show All...": "Rādīt visus...",
   "Show Details": "Rādīt detaļas",
   "Show Home button": "Rādīt pogu Sākums",
   "Show a quick highlight on the focused object": "Ātri izcelt fokusēto objektu",
@@ -1070,5 +1070,8 @@
   "{productName} cannot reach the website. This is typically caused by network issues, but can also be the result of a misconfigured firewall or proxy server.": "{productName} nevar sasniegt vietni. Parasti tam par iemeslu ir problēmas ar tīklu, tomēr to var izraisīt arī nepareizi konfigurēts ugunsmūris vai starpniekserveris.",
   "{productName} could not load the webpage because <strong>{hostName}</strong> took too long to respond. The website may be down, or you may be experiencing issues with your Internet connection.": "{productName} nevarēja ielādēt tīmekļa lapu, jo <strong>{hostName}</strong> pārāk ilgi nereaģēja. Iespējams, vietne nedarbojas vai jums ir problēmas ar interneta savienojumu.",
   "{productName} is having trouble accessing the network. <br /><br /> This may be because your firewall or antivirus software wrongly thinks {productName} is an intruder on your computer and is blocking it from connecting to the Internet.": "Pakalpojumam {productName} neizdodas piekļūt tīklam. <br /><br /> Tas var būt tādēļ, ka ugunsmūris vai antivīrusa programmatūra ir kļūdaini noteikusi, ka pakalpojums {productName} jūsu datorā ir iebrucējs, un bloķē tā savienojumu ar internetu.",
-  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName} mēģinājums izveidot savienojumu ar <strong>{hostName}</strong> tika noraidīts. Iespējams, vietne nedarbojas vai tīkls nav pareizi konfigurēts."
+  "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName} mēģinājums izveidot savienojumu ar <strong>{hostName}</strong> tika noraidīts. Iespējams, vietne nedarbojas vai tīkls nav pareizi konfigurēts.",
+  "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Pārlūkā Chrome <em>netiks saglabāta</em> šāda informācija: <ul> <li>jūsu pārlūkošanas vēsture; <li>sīkfaili un vietņu dati; <li>veidlapās ievadītā informācija. </ul>",
+  "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Tagad varat privāti pārlūkot saturu, un citas personas, kas izmanto šo ierīci, nevarēs redzēt jūsu darbības. Tomēr lejupielādes un grāmatzīmes tiks saglabātas.",
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Iespējams, jūsu darbības <em>joprojām būs redzamas</em>: <ul> <li>jūsu apmeklētajām vietnēm; <li>jūsu darba devējam vai mācību iestādei; <li>jūsu interneta pakalpojumu sniedzējam. </ul>"
 }
