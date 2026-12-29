@@ -15,6 +15,7 @@
 #include "base/task/single_thread_task_runner.h"
 #include "base/time/time.h"
 #include "base/timer/timer.h"
+#include "ui/classic/look.h"
 #include "ui/compositor/layer.h"
 #include "ui/gfx/animation/linear_animation.h"
 #include "ui/gfx/animation/tween.h"
@@ -25,6 +26,7 @@
 #include "ui/message_center/notification_view_controller.h"
 #include "ui/message_center/public/cpp/message_center_constants.h"
 #include "ui/message_center/public/cpp/notification_types.h"
+#include "ui/message_center/views/classic_notification_view.h"
 #include "ui/message_center/views/message_popup_view.h"
 #include "ui/message_center/views/message_view.h"
 #include "ui/message_center/views/notification_view.h"
@@ -40,6 +42,17 @@ constexpr base::TimeDelta kFadeInFadeOutDuration = base::Milliseconds(200);
 // Animation duration for kMoveDown.
 constexpr base::TimeDelta kMoveDownDuration = base::Milliseconds(120);
 
+// Old popups can have another size and distance.
+int GetPopupWidth() {
+  const ClassicNotificationPlace* const place = GetClassicNotificationPlace();
+  return place ? place->width : GetNotificationWidth();
+}
+
+int GetMarginBetweenPopups() {
+  const ClassicNotificationPlace* const place = GetClassicNotificationPlace();
+  return place ? place->between : kMarginBetweenPopups;
+}
+
 }  // namespace
 
 MessagePopupCollection::PopupItem::PopupItem() = default;
@@ -50,6 +63,7 @@ MessagePopupCollection::PopupItem::~PopupItem() = default;
 
 MessagePopupCollection::MessagePopupCollection()
     : animation_(std::make_unique<gfx::LinearAnimation>(this)),
+      notification_style_(classic::GetNotificationStyle()),
       weak_ptr_factory_(this) {
   message_center_observation_.Observe(MessageCenter::Get());
 }
@@ -77,6 +91,18 @@ void MessagePopupCollection::Update() {
   if (animation_->is_animating()) {
     UpdateByAnimation();
     return;
+  }
+
+  // Another look was chosen. The popups come again, with its size.
+  if (const int style = classic::GetNotificationStyle();
+      style != notification_style_) {
+    notification_style_ = style;
+    // Not CloseAllPopupsNow(): that would dismiss the notifications as well.
+    for (auto& item : popup_items_) {
+      ClosePopupItem(item);
+    }
+    RemoveClosedPopupItems();
+    state_ = State::kIdle;
   }
 
   if (state_ != State::kIdle)
@@ -334,8 +360,13 @@ MessagePopupView* MessagePopupCollection::CreatePopup(
   bool a11_feedback_on_init =
       notification.rich_notification_data()
           .should_make_spoken_feedback_for_popup_updates;
-  return new MessagePopupView(new NotificationView(notification), this,
-                              a11_feedback_on_init);
+  MessageView* view = nullptr;
+  if (const int style = classic::GetNotificationStyle()) {
+    view = new ClassicNotificationView(notification, style);
+  } else {
+    view = new NotificationView(notification);
+  }
+  return new MessagePopupView(view, this, a11_feedback_on_init);
 }
 
 bool MessagePopupCollection::IsNextEdgeOutsideWorkArea(
@@ -481,7 +512,8 @@ void MessagePopupCollection::TransitionToAnimation() {
 
 void MessagePopupCollection::UpdatePopupTimers() {
   if (state_ == State::kIdle) {
-    if (IsAnyPopupHovered() || IsAnyPopupFocused()) {
+    const ClassicNotificationPlace* const place = GetClassicNotificationPlace();
+    if ((place && place->stays) || IsAnyPopupHovered() || IsAnyPopupFocused()) {
       // If any popup is hovered or focused, pause popup timer.
       PausePopupTimers();
     } else {
@@ -504,7 +536,7 @@ void MessagePopupCollection::CalculateAndUpdateBounds() {
     popup_bounds_origin_y = base;
   }
 
-  int notification_width = GetNotificationWidth();
+  int notification_width = GetPopupWidth();
 
   for (auto& popup_item : popup_items_) {
     gfx::Size preferred_size(
@@ -523,7 +555,7 @@ void MessagePopupCollection::CalculateAndUpdateBounds() {
     popup_item.bounds =
         gfx::Rect(gfx::Point(origin_x, origin_y), preferred_size);
 
-    const int delta = preferred_size.height() + kMarginBetweenPopups;
+    const int delta = preferred_size.height() + GetMarginBetweenPopups();
     if (IsTopDown())
       base += delta;
     else
@@ -533,14 +565,14 @@ void MessagePopupCollection::CalculateAndUpdateBounds() {
   }
 
   if (!IsTopDown()) {
-    popup_bounds_origin_y = base + kMarginBetweenPopups;
+    popup_bounds_origin_y = base + GetMarginBetweenPopups();
   }
 
   int old_popup_collection_height = popup_collection_bounds_.height();
 
-  popup_collection_bounds_ =
-      gfx::Rect(popup_bounds_origin_x, popup_bounds_origin_y,
-                notification_width, popup_bounds_height - kMarginBetweenPopups);
+  popup_collection_bounds_ = gfx::Rect(
+      popup_bounds_origin_x, popup_bounds_origin_y, notification_width,
+      popup_bounds_height - GetMarginBetweenPopups());
 
   if (old_popup_collection_height != popup_collection_bounds_.height()) {
     NotifyPopupCollectionHeightChanged();
@@ -689,9 +721,8 @@ void MessagePopupCollection::MarkRemovedPopup() {
 }
 
 int MessagePopupCollection::GetNextEdge(const PopupItem& item) const {
-  const int delta =
-      item.popup->GetCachedHeightForWidth(GetNotificationWidth()) +
-      kMarginBetweenPopups;
+  const int delta = item.popup->GetCachedHeightForWidth(GetPopupWidth()) +
+                    GetMarginBetweenPopups();
 
   int base = 0;
   if (popup_items_.empty()) {
@@ -754,7 +785,7 @@ void MessagePopupCollection::CloseAndRemovePopupFromPopupItem(
 
 bool MessagePopupCollection::CollapseAllPopups() {
   bool changed = false;
-  int notification_width = GetNotificationWidth();
+  int notification_width = GetPopupWidth();
   for (auto& item : popup_items_) {
     int old_height = item.popup->GetCachedHeightForWidth(notification_width);
 

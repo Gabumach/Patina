@@ -40,6 +40,8 @@ struct Look {
   std::string controls;  // "windows", "chrome", "modern"
   std::string tooltips;  // "windows", "modern"
   std::string tab_preview;  // "always", "never"
+  std::string notifications;  // "old", "windows"
+  std::string pdf;            // "old", "modern"
   // Pages of other eras: "new-tab=47,history=5,print=modern".
   std::string pages;
 };
@@ -47,7 +49,8 @@ struct Look {
 // What chrome://flags sets for the next start: #classic-era, #classic-brand,
 // #window-frame, #classic-avatar, #classic-menus, #classic-zoom,
 // #classic-devtools, #classic-flash, #classic-controls, #classic-pages,
-// #classic-tooltips and #classic-tab-preview. The switches without "-flag" win:
+// #classic-tooltips, #classic-tab-preview, #classic-notifications and
+// #classic-pdf. The switches without "-flag" win:
 // --classic-era=25
 // --classic-brand=chrome
 // --disable-windows10-custom-titlebar (Supermium's) or
@@ -61,6 +64,8 @@ struct Look {
 // --classic-pages=new-tab=47,history=5
 // --classic-tooltips=windows or modern
 // --classic-tab-preview=always or never
+// --classic-notifications=old or windows
+// --classic-pdf=old or modern
 inline constexpr char kEraFlagSwitch[] = "classic-era-flag";
 inline constexpr char kBrandFlagSwitch[] = "classic-brand-flag";
 inline constexpr char kFrameFlagSwitch[] = "classic-frame-flag";
@@ -82,6 +87,10 @@ inline constexpr char kTooltipsFlagSwitch[] = "classic-tooltips-flag";
 inline constexpr char kTooltipsSwitch[] = "classic-tooltips";
 inline constexpr char kTabPreviewFlagSwitch[] = "classic-tab-preview-flag";
 inline constexpr char kTabPreviewSwitch[] = "classic-tab-preview";
+inline constexpr char kNotificationsFlagSwitch[] = "classic-notifications-flag";
+inline constexpr char kNotificationsSwitch[] = "classic-notifications";
+inline constexpr char kPdfFlagSwitch[] = "classic-pdf-flag";
+inline constexpr char kPdfSwitch[] = "classic-pdf";
 // Not a look: #classic-drm, for films that need Widevine.
 inline constexpr char kDrmSwitch[] = "classic-drm";
 
@@ -132,6 +141,14 @@ COMPONENT_EXPORT(UI_CLASSIC) bool HasNativeTooltips();
 // The card with a picture of the page, under a tab with the mouse on it. If
 // not: a tooltip with the title. It can change while running.
 COMPONENT_EXPORT(UI_CLASSIC) bool HasTabPreview();
+
+// The popups of sites and extensions: `notification_style` of the era, or 0 for
+// today's way, which is Windows' own if it can. It can change while running.
+COMPONENT_EXPORT(UI_CLASSIC) int GetNotificationStyle();
+
+// The toolbar of the PDF viewer: `pdf_toolbar_style` of the era, or 0 for
+// today's. Counts for PDFs that are opened from now on.
+COMPONENT_EXPORT(UI_CLASSIC) int GetPdfToolbarStyle();
 
 // Whether pages may use the Flash Player that's installed in Windows. Doesn't
 // depend on the era. It can change while running.

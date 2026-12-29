@@ -154,6 +154,12 @@ export interface SetBackgroundColorMessage {
   color: number;
 }
 
+export interface SetClassicToolbarMessage {
+  type: 'setClassicToolbar';
+  // What stays free over the first page.
+  topSpace: number;
+}
+
 export interface LoadPreviewPageMessage {
   type: 'loadPreviewPage';
   url: string;
@@ -250,7 +256,7 @@ export type PluginMessageWithoutReply = StopScrollingMessage|ViewportMessage|
     HighlightTextFragmentsMessage|ResetPrintPreviewModeMessage|
     SetBackgroundColorMessage|LoadPreviewPageMessage|GetPasswordCompleteMessage|
     SetPresentationModeMessage|SaveMessage|GetSaveDataBlockMessage|
-    ReleaseSaveInBlockBuffersMessage|FocusMessage
+    ReleaseSaveInBlockBuffersMessage|FocusMessage|SetClassicToolbarMessage
     // <if expr="enable_pdf_ink2">
     |SetAnnotationModeMessage|AnnotationBrushMessage|EditTextAnnotationMessage|
     FinishTextAnnotationMessage|AnnotationRedoMessage|AnnotationUndoMessage
@@ -497,7 +503,7 @@ export class PluginController implements ContentController {
         zoom: zoom,
         layoutOptions: layoutOptions,
         xOffset: position.x,
-        yOffset: position.y,
+        yOffset: position.y + this.viewport_.topSpace,
         pinchPhase: pinchPhase,
       });
     }
@@ -522,7 +528,7 @@ export class PluginController implements ContentController {
       zoom: zoom,
       layoutOptions: layoutOptions,
       xOffset: position.x,
-      yOffset: position.y,
+      yOffset: position.y + this.viewport_.topSpace,
       pinchPhase: pinchPhase,
       pinchX: pinchCenter.x,
       pinchY: pinchCenter.y,
@@ -563,6 +569,10 @@ export class PluginController implements ContentController {
 
   rotateCounterclockwise() {
     this.postMessage_({type: 'rotateCounterclockwise'});
+  }
+
+  setClassicToolbar(topSpace: number) {
+    this.postMessage_({type: 'setClassicToolbar', topSpace});
   }
 
   setDisplayAnnotations(displayAnnotations: boolean) {

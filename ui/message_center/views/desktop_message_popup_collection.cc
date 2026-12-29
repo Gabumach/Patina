@@ -7,6 +7,7 @@
 #include "ui/display/screen.h"
 #include "ui/gfx/geometry/rect.h"
 #include "ui/message_center/public/cpp/message_center_constants.h"
+#include "ui/message_center/views/classic_notification_view.h"
 
 namespace message_center {
 
@@ -28,14 +29,17 @@ void DesktopMessagePopupCollection::StartObserving() {
 
 int DesktopMessagePopupCollection::GetPopupOriginX(
     const gfx::Rect& popup_bounds) const {
+  const ClassicNotificationPlace* const place = GetClassicNotificationPlace();
+  const int margin = place ? place->from_side : kMarginBetweenPopups;
   if (IsFromLeft())
-    return work_area_.x() + kMarginBetweenPopups;
-  return work_area_.right() - kMarginBetweenPopups - popup_bounds.width();
+    return work_area_.x() + margin;
+  return work_area_.right() - margin - popup_bounds.width();
 }
 
 int DesktopMessagePopupCollection::GetBaseline() const {
-  return IsTopDown() ? work_area_.y() + kMarginBetweenPopups
-                     : work_area_.bottom() - kMarginBetweenPopups;
+  const ClassicNotificationPlace* const place = GetClassicNotificationPlace();
+  const int margin = place ? place->from_bottom : kMarginBetweenPopups;
+  return IsTopDown() ? work_area_.y() + margin : work_area_.bottom() - margin;
 }
 
 gfx::Rect DesktopMessagePopupCollection::GetWorkArea() const {

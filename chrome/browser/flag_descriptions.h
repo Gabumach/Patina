@@ -4939,6 +4939,19 @@ inline constexpr char kClassicTabPreviewDescription[] =
 inline constexpr char kClassicTabPreviewAlways[] = "Always";
 inline constexpr char kClassicTabPreviewNever[] = "Never";
 
+inline constexpr char kClassicNotificationsName[] = "Notifications";
+inline constexpr char kClassicNotificationsDescription[] =
+    "The popups of sites and extensions. Default is what the look says: old "
+    "Chromes had their own popups. They aren't kept in Windows' notification "
+    "center.";
+inline constexpr char kClassicNotificationsWindows[] = "Windows'";
+
+inline constexpr char kClassicPdfName[] = "PDF toolbar";
+inline constexpr char kClassicPdfDescription[] =
+    "The buttons of the PDF viewer. Default is what the look says. Today's has "
+    "more: page previews, two pages next to each other, drawing.";
+inline constexpr char kClassicPdfModern[] = "Today's";
+
 inline constexpr char kClassicPagesName[] = "Pages from other looks";
 inline constexpr char kClassicPagesDescription[] =
     "Like new-tab=47,history=5,print=modern. Easier in chrome://eras. The "

@@ -41,6 +41,8 @@
 #include "ui/base/resource/resource_bundle.h"
 #include "ui/base/ui_base_features.h"
 #include "ui/base/webui/web_ui_util.h"
+#include "ui/classic/look.h"
+#include "ui/classic/translations.h"
 #include "url/gurl.h"
 
 #if BUILDFLAG(IS_CHROMEOS)
@@ -381,6 +383,12 @@ base::DictValue GetAdditionalData(content::WebContents* web_contents) {
            base::FeatureList::IsEnabled(
                chrome_pdf::features::kPdfUseShowSaveFilePicker));
   dict.Set("printingEnabled", IsPrintingEnabled(context));
+
+  // The toolbar of old looks, classic_pdf_toolbar.ts.
+  dict.Set("classicPdfToolbar", classic::GetPdfToolbarStyle());
+  dict.Set("classicTooltipRotateCW",
+           classic::TranslatePageText("Rotate clockwise"));
+  dict.Set("classicTooltipSave", classic::TranslatePageText("Save"));
 
 #if BUILDFLAG(ENABLE_PDF_INK2)
   const bool use_ink2 = IsPdfInk2AnnotationsEnabled(context);

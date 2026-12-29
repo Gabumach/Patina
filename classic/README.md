@@ -262,6 +262,25 @@ Both looks have all of 156's settings. The big ones open today's page.
   `classic_throbber_waiting.png`, square ones next to each other. How it moves is in
   `chrome/browser/ui/views/tabs/tab/classic_loading_icon.cc`.
 
+## Notifications and PDF
+
+- **Notifications** are popups like then, `ui/message_center/views/classic_notification_view.cc`.
+  `notification_style` in an era: 5 (blue bar), 25 (gray bar), 47 (white card), 66 (the same with a
+  big icon) or 0, Windows' own. The ones of 5 and 25 stay until you close them. Since they don't go
+  through Windows, they aren't in its notification center. `#classic-notifications` or
+  `--classic-notifications=windows` turns them off.
+- 5 and 25 had web pages in their popups. Ours are drawn, with the measures of
+  `notification_2line.html`. Buttons of a site are newer; there they look like 47's. 25's menu
+  could also move the popups to another corner, ours can't.
+- **PDF toolbar**: `pdf_toolbar_style` is 25, 47, 66 or 0 for today's.
+  `chrome/browser/resources/pdf/elements/classic_pdf_toolbar.ts`, over the document, and it goes
+  away while you read. The engine is today's; it only got room over the first page
+  (`setClassicToolbar`). `#classic-pdf` or `--classic-pdf=modern` brings back today's, which has
+  page previews and drawing. A new choice counts for PDFs that are opened after it.
+- The PDF viewer of 25 was only in Google Chrome. Its buttons are the real pictures; where they
+  are and when they go away is from the old toolbar that 47 still had. Chrome 5.0 had no
+  viewer, so 5 gets 25's.
+
 ## Flags
 
 `chrome://flags` has the look, the name, the window frame, the menus and the zoom at the top. They change all open
@@ -277,6 +296,8 @@ windows right away and stay after a restart. All other flags count from the next
 | `#classic-menus` (Menus) | `--classic-menus=old`, `native` or `modern` |
 | `#classic-zoom` (Zoom) | `--classic-zoom=icon`, `bubble` or `none` |
 | `#classic-controls` (Controls in pages) | `--classic-controls=windows`, `chrome` or `modern` |
+| `#classic-notifications` (Notifications) | `--classic-notifications=windows` |
+| `#classic-pdf` (PDF toolbar) | `--classic-pdf=modern` |
 | `#classic-flash` (Flash) | `--classic-flash=ask`, `always` or `off` |
 | `#classic-drm` (Widevine) | `--classic-drm` |
 

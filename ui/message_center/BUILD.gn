@@ -109,6 +109,8 @@ component("message_center") {
         "views/message_popup_view.h",
         "views/message_view.cc",
         "views/message_view.h",
+        "views/classic_notification_view.cc",
+        "views/classic_notification_view.h",
         "views/notification_background_painter.cc",
         "views/notification_background_painter.h",
         "views/notification_control_button_factory.cc",
@@ -136,6 +138,7 @@ component("message_center") {
         sources += [ "views/message_popup_view_mac.mm" ]
       }
       deps += [
+        "//ui/classic",
         "//ui/color",
         "//ui/compositor",
         "//ui/decoration",

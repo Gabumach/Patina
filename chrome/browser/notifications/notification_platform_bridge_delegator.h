@@ -53,6 +53,8 @@ class NotificationPlatformBridgeDelegator {
   // Returns the NotificationPlatformBridge to use for |type|. This method is
   // expected to return a valid bridge, either the system or message center one.
   NotificationPlatformBridge* GetBridgeForType(NotificationHandler::Type type);
+  // The one that most notifications are in.
+  NotificationPlatformBridge* GetBridgeForDisplayed() const;
 
   // Called when the |system_bridge_| may have been initialized.
   void OnSystemNotificationPlatformBridgeReady(bool success);

@@ -21,6 +21,7 @@
 #include "chrome/common/chrome_features.h"
 #include "chrome/common/pref_names.h"
 #include "components/prefs/pref_service.h"
+#include "ui/classic/look.h"
 
 #if BUILDFLAG(ENABLE_CHROME_NOTIFICATIONS)
 #include "chrome/browser/notifications/notification_platform_bridge_message_center.h"
@@ -128,6 +129,13 @@ void NotificationPlatformBridgeDelegator::Close(
   NotificationPlatformBridge* bridge = GetBridgeForType(notification_type);
   DCHECK(bridge);
   bridge->Close(profile_, notification_id);
+#if BUILDFLAG(IS_WIN)
+  // It may be from before another look was chosen.
+  if (system_bridge_ && message_center_bridge_) {
+    (bridge == system_bridge_ ? message_center_bridge_ : system_bridge_)
+        ->Close(profile_, notification_id);
+  }
+#endif
 }
 
 void NotificationPlatformBridgeDelegator::GetDisplayed(
@@ -135,8 +143,7 @@ void NotificationPlatformBridgeDelegator::GetDisplayed(
   // TODO(crbug.com/40788519): We currently only query one of the bridges for
   // displayed notifications which may not return TRANSIENT style ones. Ideally
   // there would be only one bridge to query from.
-  NotificationPlatformBridge* bridge =
-      system_bridge_ ? system_bridge_.get() : message_center_bridge_.get();
+  NotificationPlatformBridge* bridge = GetBridgeForDisplayed();
   DCHECK(bridge);
   bridge->GetDisplayed(profile_, std::move(callback));
 }
@@ -147,8 +154,7 @@ void NotificationPlatformBridgeDelegator::GetDisplayedForOrigin(
   // TODO(crbug.com/40788519): We currently only query one of the bridges for
   // displayed notifications which may not return TRANSIENT style ones. Ideally
   // there would be only one bridge to query from.
-  NotificationPlatformBridge* bridge =
-      system_bridge_ ? system_bridge_.get() : message_center_bridge_.get();
+  NotificationPlatformBridge* bridge = GetBridgeForDisplayed();
   DCHECK(bridge);
   bridge->GetDisplayedForOrigin(profile_, origin, std::move(callback));
 }
@@ -161,8 +167,24 @@ void NotificationPlatformBridgeDelegator::DisplayServiceShutDown() {
 }
 
 NotificationPlatformBridge*
+NotificationPlatformBridgeDelegator::GetBridgeForDisplayed() const {
+#if BUILDFLAG(IS_WIN)
+  if (message_center_bridge_ && classic::GetNotificationStyle()) {
+    return message_center_bridge_;
+  }
+#endif
+  return system_bridge_ ? system_bridge_.get() : message_center_bridge_.get();
+}
+
+NotificationPlatformBridge*
 NotificationPlatformBridgeDelegator::GetBridgeForType(
     NotificationHandler::Type type) {
+#if BUILDFLAG(IS_WIN)
+  // Old Chromes had their own popups.
+  if (message_center_bridge_ && classic::GetNotificationStyle()) {
+    return message_center_bridge_;
+  }
+#endif
   // Prefer the system bridge if available and it can handle |type|.
   if (system_bridge_ && NotificationPlatformBridge::CanHandleType(type))
     return system_bridge_;

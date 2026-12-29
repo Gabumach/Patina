@@ -2,6 +2,21 @@
  * Use of this source code is governed by a BSD-style license that can be
  * found in the LICENSE file. */
 
+<if expr="is_win">
+/* For the toolbar of old looks. Fonts can't be defined in its own style. */
+@font-face {
+  font-family: Roboto;
+  font-weight: 400;
+  src: url(chrome://resources/roboto/roboto-regular.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: Roboto;
+  font-weight: 500;
+  src: url(chrome://resources/roboto/roboto-medium.woff2) format('woff2');
+}
+</if>
+
 html {
   /* The viewer implements a custom pinch zoom. */
   touch-action: pan-x pan-y;

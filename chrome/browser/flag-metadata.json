@@ -2015,6 +2015,16 @@
     "expiry_milestone": -1
   },
   {
+    "name": "classic-notifications",
+    "owners": [ "//chrome/browser/ui/OWNERS" ],
+    "expiry_milestone": -1
+  },
+  {
+    "name": "classic-pdf",
+    "owners": [ "//chrome/browser/ui/OWNERS" ],
+    "expiry_milestone": -1
+  },
+  {
     "name": "classic-tab-preview",
     "owners": [ "//chrome/browser/ui/OWNERS" ],
     "expiry_milestone": -1

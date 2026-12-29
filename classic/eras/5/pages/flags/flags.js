@@ -15,7 +15,8 @@ var TEXT = {
 // The ones that belong to the old looks come first.
 var FIRST = ['classic-era', 'classic-pages', 'classic-brand', 'window-frame', 'classic-avatar',
              'classic-menus', 'classic-tooltips',
-             'classic-tab-preview', 'classic-zoom', 'classic-devtools', 'classic-flash',
+             'classic-tab-preview', 'classic-notifications', 'classic-pdf', 'classic-zoom',
+             'classic-devtools', 'classic-flash',
              'classic-controls',
              'classic-drm', 'force-gdi', '360ee-optimizations'];
 

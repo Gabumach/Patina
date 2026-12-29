@@ -135,6 +135,10 @@ const EraNumbers kChrome47Numbers = {
     .tab_tooltip_only_if_cut = false,
     .has_close_tab_tooltip = false,
 
+    // Notifications and PDF
+    .notification_style = 47,
+    .pdf_toolbar_style = 47,
+
     // Small things in the address bar and around the page
     .has_zoom_icon = true,
     .shows_blocked_text = true,

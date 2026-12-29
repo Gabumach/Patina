@@ -7,6 +7,7 @@
 import 'chrome://resources/cr_elements/cr_page_selector/cr_page_selector.js';
 // </if>
 import 'chrome://resources/cr_elements/cr_toast/cr_toast.js';
+import './elements/classic_pdf_toolbar.js';
 import './elements/viewer_error_dialog.js';
 import './elements/viewer_password_dialog.js';
 // <if expr="enable_pdf_ink2">
@@ -63,6 +64,7 @@ import type {ViewerSaveToDriveBubbleElement} from './elements/viewer_save_to_dri
 // <if expr="enable_pdf_ink2">
 import type {ThumbnailData} from './elements/viewer_thumbnail_bar.js';
 //</if>
+import type {ClassicMouseMove, ClassicPdfToolbarElement} from './elements/classic_pdf_toolbar.js';
 import type {ViewerToolbarElement} from './elements/viewer_toolbar.js';
 // <if expr="enable_pdf_ink2">
 import {Ink2Manager} from './ink2_manager.js';
@@ -159,6 +161,9 @@ function hasCtrlModifierMaybeWithShift(e: KeyboardEvent): boolean {
   // </if>
   return hasCtrlModifier(e) && !e.altKey && !metaModifier;
 }
+
+// The toolbar of 47 and 66 and what was free under it, in pixels.
+const CLASSIC_TOOLBAR_SPACE: number = 56;
 
 const LOCAL_STORAGE_SIDENAV_COLLAPSED_KEY: string = 'sidenavCollapsed';
 
@@ -280,6 +285,11 @@ export class PdfViewerElement extends PdfViewerBaseElement {
       // </if>
       attachments_: {type: Array},
       bookmarks_: {type: Array},
+      classicToolbar: {type: Number},
+      fittingType_: {type: String},
+      scrollbarRight_: {type: Number},
+      scrollbarBottom_: {type: Number},
+      scrolledPart_: {type: Number},
       canSerializeDocument_: {type: Boolean},
       clockwiseRotations_: {type: Number},
 
@@ -344,6 +354,13 @@ export class PdfViewerElement extends PdfViewerBaseElement {
   // </if>
   protected accessor attachments_: Attachment[] = [];
   protected accessor bookmarks_: Bookmark[] = [];
+  // Which old toolbar the viewer has, see classic_pdf_toolbar.ts. 0 for today's.
+  // Set before init().
+  accessor classicToolbar: number = 0;
+  protected accessor fittingType_: FittingType = FittingType.NONE;
+  protected accessor scrollbarRight_: number = 0;
+  protected accessor scrollbarBottom_: number = 0;
+  protected accessor scrolledPart_: number = 0;
   private accessor canSerializeDocument_: boolean = false;
   private caretBrowsingEnabled_: boolean = false;
   protected accessor clockwiseRotations_: number = 0;
@@ -497,6 +514,9 @@ export class PdfViewerElement extends PdfViewerBaseElement {
   // </if> enable_pdf_ink2 or enable_pdf_save_to_drive
 
   getBackgroundColor(): number {
+    if (this.classicToolbar !== 0) {
+      return this.classicToolbar <= 25 ? 0xffcccccc : 0xff525659;
+    }
     return BACKGROUND_COLOR;
   }
 
@@ -514,7 +534,22 @@ export class PdfViewerElement extends PdfViewerBaseElement {
     assert(this.paramsParser);
     this.toolbarEnabled_ =
         this.paramsParser.shouldShowToolbar(this.originalUrl);
-    if (this.toolbarEnabled_) {
+    if (this.classicToolbar !== 0) {
+      document.body.style.backgroundColor =
+          this.classicToolbar <= 25 ? 'rgb(204, 204, 204)' : 'rgb(82, 86, 89)';
+      const topSpace = this.toolbarEnabled_ && this.classicToolbar > 25 ?
+          CLASSIC_TOOLBAR_SPACE :
+          0;
+      this.viewport.setTopSpace(topSpace);
+      this.pluginController_.setClassicToolbar(topSpace);
+      this.tracker.add(window, 'mousemove', (e: MouseEvent) => {
+        this.getClassicToolbar_()?.handleMouseMove(
+            {x: e.clientX, y: e.clientY, speed: 0});
+      });
+      this.tracker.add(
+          document.documentElement, 'mouseleave',
+          () => this.getClassicToolbar_()?.handleMouseOut());
+    } else if (this.toolbarEnabled_) {
       this.$.toolbar.hidden = false;
     }
     const showSidenav = this.paramsParser.shouldShowSidenav(
@@ -554,6 +589,12 @@ export class PdfViewerElement extends PdfViewerBaseElement {
   handleKeyEvent(e: KeyboardEvent) {
     if (shouldIgnoreKeyEvents() || e.defaultPrevented) {
       return;
+    }
+
+    if (e.key === 'Tab') {
+      this.getClassicToolbar_()?.showForKeyboard();
+    } else if (e.key === 'Escape') {
+      this.getClassicToolbar_()?.hideOneLayer();
     }
 
     // Let the viewport handle directional key events.
@@ -650,7 +691,12 @@ export class PdfViewerElement extends PdfViewerBaseElement {
       case '\\':
         // Do not use hasCtrlModifierOnly() here, to match '[' and ']'.
         if (hasFixedCtrlModifierOnly(e)) {
-          this.$.toolbar.fitToggle();
+          const classicToolbar = this.getClassicToolbar_();
+          if (classicToolbar) {
+            classicToolbar.fitToggle();
+          } else {
+            this.$.toolbar.fitToggle();
+          }
         }
         return;
       case ']':
@@ -965,6 +1011,9 @@ export class PdfViewerElement extends PdfViewerBaseElement {
     this.clockwiseRotations_ = this.viewport.getClockwiseRotations();
     this.pageNo_ = this.viewport.getMostVisiblePage() + 1;
     this.twoUpViewEnabled_ = this.viewport.twoUpViewEnabled();
+    if (this.classicToolbar !== 0) {
+      this.updateClassicToolbar_();
+    }
 
     assert(this.currentController);
     this.currentController.viewportChanged();
@@ -1134,6 +1183,13 @@ export class PdfViewerElement extends PdfViewerBaseElement {
         const bookmarksData = data as unknown as {bookmarksData: Bookmark[]};
         this.setBookmarks_(bookmarksData.bookmarksData);
         return;
+      case 'classicMouseMove':
+        this.getClassicToolbar_()?.handleMouseMove(
+            data as unknown as ClassicMouseMove);
+        return;
+      case 'classicMouseOut':
+        this.getClassicToolbar_()?.handleMouseOut();
+        return;
       case 'documentDimensions':
         this.setDocumentDimensions(convertDocumentDimensionsMessage(data));
         return;
@@ -1271,6 +1327,7 @@ export class PdfViewerElement extends PdfViewerBaseElement {
 
   forceFit(view: FittingType): void {
     this.$.toolbar.forceFit(view);
+    this.getClassicToolbar_()?.forceFit(view);
   }
 
   afterZoom(viewportZoom: number): void {
@@ -1491,6 +1548,12 @@ export class PdfViewerElement extends PdfViewerBaseElement {
     this.save_(saveMode);
   }
 
+  protected onClassicSave_() {
+    // The old viewers saved what's in the fields as well.
+    this.save_(
+        this.hasEdits_ ? SaveRequestType.EDITED : SaveRequestType.ORIGINAL);
+  }
+
   protected onToolbarSave_(e: CustomEvent<SaveRequestType>) {
     this.save_(e.detail);
   }
@@ -1638,6 +1701,36 @@ export class PdfViewerElement extends PdfViewerBaseElement {
     }
   }
   // </if> enable_pdf_save_to_drive
+
+  protected hasClassicToolbar_(): boolean {
+    return this.classicToolbar !== 0 && this.toolbarEnabled_;
+  }
+
+  private getClassicToolbar_(): ClassicPdfToolbarElement|null {
+    return this.shadowRoot.querySelector('classic-pdf-toolbar');
+  }
+
+  private updateClassicToolbar_() {
+    const hasScrollbars = this.viewport.documentHasScrollbars();
+    const width = this.viewport.scrollbarWidth;
+    this.scrollbarRight_ = hasScrollbars.vertical ? width : 0;
+    this.scrollbarBottom_ = hasScrollbars.horizontal ? width : 0;
+    const scrollable =
+        this.viewport.contentSize.height - this.viewport.size.height;
+    this.scrolledPart_ = scrollable > 0 ?
+        Math.max(
+            0,
+            Math.min(
+                1,
+                (this.viewport.position.y + this.viewport.topSpace) /
+                    scrollable)) :
+        0;
+    this.fittingType_ = this.viewport.fittingType;
+  }
+
+  protected onRotateRight_() {
+    this.rotateClockwise();
+  }
 
   protected onRotateLeft_() {
     this.rotateCounterclockwise();

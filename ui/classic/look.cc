@@ -44,6 +44,9 @@ struct State {
     flags.pages = command_line.GetSwitchValueASCII(kPagesFlagSwitch);
     flags.tooltips = command_line.GetSwitchValueASCII(kTooltipsFlagSwitch);
     flags.tab_preview = command_line.GetSwitchValueASCII(kTabPreviewFlagSwitch);
+    flags.notifications =
+        command_line.GetSwitchValueASCII(kNotificationsFlagSwitch);
+    flags.pdf = command_line.GetSwitchValueASCII(kPdfFlagSwitch);
 
     look = flags;
     if (command_line.HasSwitch(kEraSwitch)) {
@@ -79,6 +82,13 @@ struct State {
     if (command_line.HasSwitch(kTabPreviewSwitch)) {
       look.tab_preview = command_line.GetSwitchValueASCII(kTabPreviewSwitch);
     }
+    if (command_line.HasSwitch(kNotificationsSwitch)) {
+      look.notifications =
+          command_line.GetSwitchValueASCII(kNotificationsSwitch);
+    }
+    if (command_line.HasSwitch(kPdfSwitch)) {
+      look.pdf = command_line.GetSwitchValueASCII(kPdfSwitch);
+    }
     if (command_line.HasSwitch(kWindowsFrameSwitch) ||
         command_line.HasSwitch(kMicaSwitch)) {
       look.frame = "windows";
@@ -106,6 +116,8 @@ struct State {
   bool pages_changed GUARDED_BY(lock) = false;
   bool tooltips_changed GUARDED_BY(lock) = false;
   bool tab_preview_changed GUARDED_BY(lock) = false;
+  bool notifications_changed GUARDED_BY(lock) = false;
+  bool pdf_changed GUARDED_BY(lock) = false;
   // Only on the UI thread.
   base::RepeatingClosure callback;
 };
@@ -157,6 +169,9 @@ void SetLookFlags(const Look& flags) {
            state.tooltips_changed);
     update(flags.tab_preview, state.flags.tab_preview, state.look.tab_preview,
            state.tab_preview_changed);
+    update(flags.notifications, state.flags.notifications,
+           state.look.notifications, state.notifications_changed);
+    update(flags.pdf, state.flags.pdf, state.look.pdf, state.pdf_changed);
   }
   if (changed && state.callback) {
     state.callback.Run();
@@ -202,6 +217,12 @@ void RemoveOldLookSwitches(base::CommandLine::SwitchMap& switches) {
   }
   if (state.tab_preview_changed) {
     switches.erase(kTabPreviewSwitch);
+  }
+  if (state.notifications_changed) {
+    switches.erase(kNotificationsSwitch);
+  }
+  if (state.pdf_changed) {
+    switches.erase(kPdfSwitch);
   }
   if (state.frame_changed) {
     switches.erase(kWindowsFrameSwitch);

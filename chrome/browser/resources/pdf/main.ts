@@ -53,6 +53,23 @@ function configureJavaScriptContentSetting(browserApi: BrowserApi):
 }
 
 /**
+ * Finds out which toolbar the viewer has. It has to know before it starts,
+ * since the room for the toolbar and the background depend on it.
+ */
+function getClassicToolbar(browserApi: BrowserApi): Promise<BrowserApi> {
+  return new Promise(resolve => {
+    chrome.resourcesPrivate.getStrings(
+        chrome.resourcesPrivate.Component.PDF, strings => {
+          const look = (strings as Record<string, unknown>)['classicPdfToolbar'];
+          if (typeof look === 'number') {
+            document.querySelector('pdf-viewer')!.classicToolbar = look;
+          }
+          resolve(browserApi);
+        });
+  });
+}
+
+/**
  * Entrypoint for starting the PDF viewer. This function obtains the browser
  * API for the PDF and initializes the PDF Viewer.
  */
@@ -67,7 +84,7 @@ function main() {
     chain = chain.then(configureJavaScriptContentSetting);
   }
 
-  chain.then(initViewer);
+  chain.then(getClassicToolbar).then(initViewer);
 }
 
 main();

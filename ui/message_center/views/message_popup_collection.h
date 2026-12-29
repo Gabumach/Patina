@@ -323,6 +323,9 @@ class MESSAGE_CENTER_EXPORT MessagePopupCollection
   base::ScopedObservation<MessageCenter, MessageCenterObserver>
       message_center_observation_{this};
 
+  // What the popups were made for, see classic::GetNotificationStyle().
+  int notification_style_;
+
   base::WeakPtrFactory<MessagePopupCollection> weak_ptr_factory_{this};
 };
 

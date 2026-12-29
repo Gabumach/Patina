@@ -51,7 +51,7 @@ import {AnnotationMode} from './constants.js';
 
 <div id="container">
   <div id="sidenav-container" ?closed="${this.sidenavCollapsed_}"
-      ?hidden="${!this.toolbarEnabled_}">
+      ?hidden="${!this.toolbarEnabled_ || this.classicToolbar !== 0}">
     <viewer-pdf-sidenav id="sidenav"
         .activePage="${this.pageNo_}" .attachments="${this.attachments_}"
         .bookmarks="${this.bookmarks_}"
@@ -77,6 +77,24 @@ import {AnnotationMode} from './constants.js';
       <div id="content">
       </div>
     </div>
+    ${this.hasClassicToolbar_() ? html`
+      <classic-pdf-toolbar .classicLook="${this.classicToolbar}"
+          .docTitle="${this.title_}" .docLength="${this.docLength_}"
+          .pageNo="${this.pageNo_}" .loadProgress="${this.loadProgress_}"
+          .bookmarks="${this.bookmarks_}" .strings="${this.strings}"
+          .fittingType="${this.fittingType_}"
+          .scrollbarRight="${this.scrollbarRight_}"
+          .scrollbarBottom="${this.scrollbarBottom_}"
+          .scrolledPart="${this.scrolledPart_}"
+          @change-page="${this.onChangePage_}"
+          @change-page-and-xy="${this.onChangePageAndXy_}"
+          @classic-save="${this.onClassicSave_}"
+          @fit-to-changed="${this.onFitToChanged}"
+          @navigate="${this.onNavigate_}" @print="${this.onPrint_}"
+          @rotate-left="${this.onRotateLeft_}"
+          @rotate-right="${this.onRotateRight_}"
+          @zoom-in="${this.onZoomIn}" @zoom-out="${this.onZoomOut}">
+      </classic-pdf-toolbar>` : ''}
     <div id="content-focus-rectangle" ?hidden="${!this.documentHasFocus_}">
     </div>
     <if expr="enable_pdf_ink2">

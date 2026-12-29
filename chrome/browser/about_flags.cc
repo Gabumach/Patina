@@ -489,6 +489,15 @@ const FeatureEntry::Choice kClassicTabPreviewChoices[] = {
     {flag_descriptions::kClassicTabPreviewNever, classic::kTabPreviewFlagSwitch,
      "never"}};
 
+const FeatureEntry::Choice kClassicNotificationsChoices[] = {
+    {flags_ui::kGenericExperimentChoiceDefault, "", ""},
+    {flag_descriptions::kClassicNotificationsWindows,
+     classic::kNotificationsFlagSwitch, "windows"}};
+
+const FeatureEntry::Choice kClassicPdfChoices[] = {
+    {flags_ui::kGenericExperimentChoiceDefault, "", ""},
+    {flag_descriptions::kClassicPdfModern, classic::kPdfFlagSwitch, "modern"}};
+
 const FeatureEntry::Choice kClassicZoomChoices[] = {
     {flags_ui::kGenericExperimentChoiceDefault, "", ""},
     {flag_descriptions::kClassicZoomIcon, classic::kZoomFlagSwitch, "icon"},
@@ -8611,6 +8620,12 @@ const FeatureEntry kFeatureEntries[] = {
     {"classic-tab-preview", flag_descriptions::kClassicTabPreviewName,
      flag_descriptions::kClassicTabPreviewDescription, kOsDesktop,
      MULTI_VALUE_TYPE(kClassicTabPreviewChoices)},
+    {"classic-notifications", flag_descriptions::kClassicNotificationsName,
+     flag_descriptions::kClassicNotificationsDescription, kOsWin,
+     MULTI_VALUE_TYPE(kClassicNotificationsChoices)},
+    {"classic-pdf", flag_descriptions::kClassicPdfName,
+     flag_descriptions::kClassicPdfDescription, kOsDesktop,
+     MULTI_VALUE_TYPE(kClassicPdfChoices)},
     {"classic-pages", flag_descriptions::kClassicPagesName,
      flag_descriptions::kClassicPagesDescription, kOsDesktop,
      STRING_VALUE_TYPE(classic::kPagesFlagSwitch, "")},

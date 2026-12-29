@@ -57,6 +57,7 @@ plugin.addEventListener('message', e => {
 // messages (with handlers that `return` immediately) are meant only for this
 // frame, not the plugin.
 let isPresentationMode = false;
+let hasClassicToolbar = false;
 channel.port1.onmessage = e => {
   switch (e.data.type) {
     case 'focus':
@@ -72,6 +73,14 @@ channel.port1.onmessage = e => {
         document.documentElement.className = 'fullscreen';
       } else {
         document.documentElement.className = '';
+      }
+      break;
+
+    case 'setClassicToolbar':
+      // The plugin needs it too.
+      if (!hasClassicToolbar) {
+        hasClassicToolbar = true;
+        forwardMouse();
       }
       break;
 
@@ -131,6 +140,26 @@ window.addEventListener('scroll', () => {
     y: window.scrollY,
   });
 });
+
+/**
+ * Tells the parent frame where the mouse is: the toolbar of old looks lies over
+ * this frame and comes and goes with the mouse.
+ */
+function forwardMouse(): void {
+  let last = performance.now();
+  document.addEventListener('mousemove', e => {
+    const now = performance.now();
+    const speed = now > last ?
+        Math.hypot(e.movementX, e.movementY) / (now - last) :
+        0;
+    last = now;
+    channel.port1.postMessage(
+        {type: 'classicMouseMove', x: e.clientX, y: e.clientY, speed});
+  });
+  document.documentElement.addEventListener('mouseleave', () => {
+    channel.port1.postMessage({type: 'classicMouseOut'});
+  });
+}
 
 /**
  * Relays gesture events to the parent frame.

@@ -797,13 +797,18 @@ void PdfViewWebPlugin::UpdateScroll(const gfx::PointF& scroll_position) {
   float max_x = std::max(document_size_.width() * static_cast<float>(zoom_) -
                              plugin_dip_size_.width(),
                          0.0f);
-  float max_y = std::max(document_size_.height() * static_cast<float>(zoom_) -
-                             plugin_dip_size_.height(),
-                         0.0f);
+  // This can be negative if all of the document fits but not with `top_space_`.
+  float max_y = document_size_.height() * static_cast<float>(zoom_) -
+                plugin_dip_size_.height();
+  if (!top_space_) {
+    max_y = std::max(max_y, 0.0f);
+  }
 
+  // Over the first page it's negative, if there's room for a toolbar.
+  const float top_space = static_cast<float>(top_space_);
   gfx::PointF scaled_scroll_position(
       std::clamp(scroll_position.x(), 0.0f, max_x),
-      std::clamp(scroll_position.y(), 0.0f, max_y));
+      std::max(std::min(scroll_position.y() - top_space, max_y), -top_space));
   scaled_scroll_position.Scale(device_scale_);
 
   engine_->ScrolledToXPosition(scaled_scroll_position.x());
@@ -1923,6 +1928,8 @@ void PdfViewWebPlugin::OnMessage(const base::DictValue& message) {
           {"selectAll", &PdfViewWebPlugin::HandleSelectAllMessage},
           {"setBackgroundColor",
            &PdfViewWebPlugin::HandleSetBackgroundColorMessage},
+          {"setClassicToolbar",
+           &PdfViewWebPlugin::HandleSetClassicToolbarMessage},
           {"setPresentationMode",
            &PdfViewWebPlugin::HandleSetPresentationModeMessage},
           {"setTwoUpView", &PdfViewWebPlugin::HandleSetTwoUpViewMessage},
@@ -2132,6 +2139,12 @@ void PdfViewWebPlugin::HandleSetBackgroundColorMessage(
     const base::DictValue& message) {
   background_color_ =
       base::checked_cast<SkColor>(message.FindDouble("color").value());
+}
+
+void PdfViewWebPlugin::HandleSetClassicToolbarMessage(
+    const base::DictValue& message) {
+  top_space_ = message.FindInt("topSpace").value();
+  OnGeometryChanged(zoom_, device_scale_);
 }
 
 void PdfViewWebPlugin::HandleSetPresentationModeMessage(
@@ -2614,7 +2627,9 @@ void PdfViewWebPlugin::RecalculateAreas(double old_zoom,
 
   // The distance between top of the plugin and the bottom of the document in
   // pixels.
-  int bottom_of_document = GetDocumentPixelHeight();
+  int bottom_of_document =
+      GetDocumentPixelHeight() +
+      static_cast<int>(std::ceil(top_space_ * device_scale_));
   if (bottom_of_document < plugin_rect_.height()) {
     available_area_.set_height(bottom_of_document);
   }

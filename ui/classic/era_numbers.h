@@ -261,6 +261,19 @@ struct EraNumbers {
   // "Close" on the X of a tab.
   bool has_close_tab_tooltip;
 
+  // ---- Notifications and PDF
+  // The popups of sites and extensions. #classic-notifications in
+  // chrome://flags wins.
+  // 5: a blue bar with "Options" and "Dismiss" under them. 25: a gray bar over
+  // them. 47: a white card with a small icon. 66: the same with a big icon.
+  // 0: Windows' own.
+  int notification_style;
+  // The buttons of the PDF viewer. #classic-pdf in chrome://flags wins.
+  // 25: a row of blue ones at the bottom right. 47: a dark toolbar and round
+  // zoom buttons, and all that goes away when you read. 66: the same with other
+  // buttons. 0: today's.
+  int pdf_toolbar_style;
+
   // ---- Small things in the address bar and around the page
   // The magnifying glass on a page that's bigger or smaller than usual.
   // #classic-zoom in chrome://flags wins.

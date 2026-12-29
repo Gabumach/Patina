@@ -649,6 +649,7 @@ class PdfViewWebPlugin final : public PDFiumEngineClient,
   void HandleSaveMessage(const base::DictValue& message);
   void HandleSelectAllMessage(const base::DictValue& /*message*/);
   void HandleSetBackgroundColorMessage(const base::DictValue& message);
+  void HandleSetClassicToolbarMessage(const base::DictValue& message);
   void HandleSetPresentationModeMessage(const base::DictValue& message);
   void HandleSetTwoUpViewMessage(const base::DictValue& message);
   void HandleStopScrollingMessage(const base::DictValue& message);
@@ -922,6 +923,10 @@ class PdfViewWebPlugin final : public PDFiumEngineClient,
 
   // Current zoom factor.
   double zoom_ = 1.0;
+
+  // What stays free over the first page for the toolbar of old looks, in CSS
+  // pixels.
+  int top_space_ = 0;
 
   // Current device scale factor. Multiply by `device_scale_` to convert from
   // viewport to screen coordinates. Divide by `device_scale_` to convert from

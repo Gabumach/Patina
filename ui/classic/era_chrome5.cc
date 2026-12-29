@@ -136,6 +136,10 @@ const EraNumbers kChrome5Numbers = {
     .tab_tooltip_only_if_cut = true,
     .has_close_tab_tooltip = true,
 
+    // Notifications and PDF
+    .notification_style = 5,
+    .pdf_toolbar_style = 25,
+
     // Small things in the address bar and around the page
     .has_zoom_icon = false,
     .shows_blocked_text = false,

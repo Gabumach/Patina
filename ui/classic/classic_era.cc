@@ -227,6 +227,8 @@ std::unique_ptr<EraData> LoadOneEra(const Look& look, bool is_for_pages) {
   era.menus = look.menus;
   era.zoom = look.zoom;
   era.tooltips = look.tooltips;
+  era.notifications = look.notifications;
+  era.pdf = look.pdf;
   era.tab_preview = look.tab_preview;
   std::string name = look.era;
   if (name.empty()) {
@@ -609,6 +611,16 @@ bool HasNativeTooltips() {
   const EraData& era = CurrentEra();
   return era.tooltips == "windows" ||
          (era.tooltips != "modern" && era.numbers.has_native_tooltips);
+}
+
+int GetNotificationStyle() {
+  const EraData& era = CurrentEra();
+  return era.notifications == "windows" ? 0 : era.numbers.notification_style;
+}
+
+int GetPdfToolbarStyle() {
+  const EraData& era = CurrentEra();
+  return era.pdf == "modern" ? 0 : era.numbers.pdf_toolbar_style;
 }
 
 bool HasTabPreview() {

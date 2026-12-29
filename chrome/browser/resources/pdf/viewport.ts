@@ -94,6 +94,9 @@ type HtmlElementWithExtras = HTMLElement&{
 export class Viewport {
   private window_: HTMLElement;
   private scrollContent_: ScrollContent;
+  // What stays free over the first page for the toolbar of old looks. Positions
+  // start at the page, so it's negative there.
+  private topSpace_: number = 0;
   private defaultZoom_: number;
 
   private viewportChangedCallback_: () => void;
@@ -233,6 +236,15 @@ export class Viewport {
    */
   setRemoteContent(content: PdfPluginElement) {
     this.scrollContent_.setRemoteContent(content);
+  }
+
+  get topSpace(): number {
+    return this.topSpace_;
+  }
+
+  /** Must be called before there's a document. */
+  setTopSpace(topSpace: number) {
+    this.topSpace_ = topSpace;
   }
 
   /**
@@ -408,7 +420,8 @@ export class Viewport {
 
     return {
       horizontal: zoomedDimensions.width > this.window_.offsetWidth,
-      vertical: zoomedDimensions.height > this.window_.offsetHeight,
+      vertical: zoomedDimensions.height + this.topSpace_ >
+          this.window_.offsetHeight,
     };
   }
 
@@ -427,7 +440,7 @@ export class Viewport {
     const zoomedDimensions = this.getZoomedDocumentDimensions_(this.getZoom());
     if (zoomedDimensions) {
       this.scrollContent_.setSize(
-          zoomedDimensions.width, zoomedDimensions.height);
+          zoomedDimensions.width, zoomedDimensions.height + this.topSpace_);
     }
   }
 
@@ -470,7 +483,7 @@ export class Viewport {
   get position(): Point {
     return {
       x: this.scrollContent_.scrollLeft,
-      y: this.scrollContent_.scrollTop,
+      y: this.scrollContent_.scrollTop - this.topSpace_,
     };
   }
 
@@ -480,7 +493,8 @@ export class Viewport {
    * @param isSmooth Whether to scroll smoothly.
    */
   setPosition(position: Point, isSmooth: boolean = false) {
-    this.scrollContent_.scrollTo(position.x, position.y, isSmooth);
+    this.scrollContent_.scrollTo(
+        position.x, position.y + this.topSpace_, isSmooth);
   }
 
   /** @return The size of the viewport. */
@@ -852,7 +866,8 @@ export class Viewport {
     const size = this.size;
     const position = this.position;
     // getPageAtY_() always returns a value in range of pageDimensions_.
-    const page = this.getPageAtY_((position.y + point.y) / zoom);
+    const page =
+        this.getPageAtY_(Math.max(0, (position.y + point.y) / zoom));
     const pageWidth = this.pageDimensions_[page]!.width * zoom;
     const documentWidth = this.getDocumentDimensions().width * zoom;
 
@@ -889,7 +904,7 @@ export class Viewport {
     }
 
     if (!this.twoUpViewEnabled()) {
-      const page = this.getPageAtY_(y / zoom);
+      const page = this.getPageAtY_(Math.max(0, y / zoom));
       if (!yOnPage(page)) {
         // The point is in the space between pages.
         return -1;
@@ -908,7 +923,7 @@ export class Viewport {
     }
 
     // Handle two-up view.
-    const pageAtY = this.getTwoUpPageAtY_(y / zoom);
+    const pageAtY = this.getTwoUpPageAtY_(Math.max(0, y / zoom));
     const pageX = pageDimensions[pageAtY]!.x * zoom;
     const x = point.x + position.x;
     const documentMargin = Math.max(0, (size.width - documentWidth) / 2);
@@ -958,7 +973,7 @@ export class Viewport {
 
     // These methods always return a page that is >= 0 and
     // < pageDimensions_.length.
-    const firstVisiblePage = this.getPageAtY_(viewportRect.y);
+    const firstVisiblePage = this.getPageAtY_(Math.max(0, viewportRect.y));
     const lastPossibleVisiblePage = this.getLastPageInViewport_(viewportRect);
     assert(firstVisiblePage <= lastPossibleVisiblePage);
     if (firstVisiblePage === lastPossibleVisiblePage) {
@@ -1614,9 +1629,11 @@ export class Viewport {
         y = currentCoords.y;
       }
 
+      // So that the toolbar doesn't cover it, except when it fits exactly.
+      const toolbarOffset = this.isPagedMode_() ? 0 : this.topSpace_;
       this.setPosition({
         x: (dimensions.x + x) * this.getZoom(),
-        y: (dimensions.y + y) * this.getZoom(),
+        y: (dimensions.y + y) * this.getZoom() - toolbarOffset,
       });
       this.updateViewport_();
     });
@@ -1644,7 +1661,7 @@ export class Viewport {
         this.setZoomInternal_(Math.min(
             this.defaultZoom_,
             this.computeFittingZoom_(this.documentDimensions_, true, false)));
-        this.setPosition({x: 0, y: 0});
+        this.setPosition({x: 0, y: -this.topSpace_});
       }
       this.contentSizeChanged_();
       this.resize_();
@@ -1717,7 +1734,7 @@ export class Viewport {
 
     return {
       x: x * zoom + spaceOnLeft - this.scrollContent_.scrollLeft,
-      y: insetDimensions.y * zoom - this.scrollContent_.scrollTop,
+      y: insetDimensions.y * zoom - this.position.y,
       width: insetDimensions.width * zoom,
       height: insetDimensions.height * zoom,
     };

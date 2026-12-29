@@ -57,6 +57,8 @@ struct COMPONENT_EXPORT(UI_CLASSIC) EraData {
   std::string zoom;
   // "windows", "modern", and "always", "never". The same.
   std::string tooltips;
+  std::string notifications;
+  std::string pdf;
   std::string tab_preview;
   // The old developer tools: classic/devtools/66 and so on. Empty for today's.
   base::FilePath devtools;

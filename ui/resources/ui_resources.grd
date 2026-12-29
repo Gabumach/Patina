@@ -69,6 +69,20 @@
         <structure type="chrome_scaled_image" name="IDR_TOUCH_DRAG_TIP_NODROP" file="common/drag_tip_nodrop.png" />
       </if>
       <if expr="toolkit_views">
+        <!-- Old notifications, classic_notification_view.cc. -->
+        <structure type="chrome_scaled_image" name="IDR_CLASSIC_BALLOON_CLOSE" file="classic/5/balloon_close.png" />
+        <structure type="chrome_scaled_image" name="IDR_CLASSIC_BALLOON_CLOSE_H" file="classic/5/balloon_close_hover.png" />
+        <structure type="chrome_scaled_image" name="IDR_CLASSIC_BALLOON_FRAME" file="classic/5/balloon_frame.png" />
+        <structure type="chrome_scaled_image" name="IDR_CLASSIC_BALLOON_OPTIONS_ARROW" file="classic/5/balloon_options_arrow.png" />
+        <structure type="chrome_scaled_image" name="IDR_CLASSIC_BALLOON_OPTIONS_ARROW_H" file="classic/5/balloon_options_arrow_hover.png" />
+        <structure type="chrome_scaled_image" name="IDR_CLASSIC_BALLOON_SHELF" file="classic/5/balloon_shelf.png" />
+        <structure type="chrome_scaled_image" name="IDR_CLASSIC_NOTIFICATION_FRAME" file="classic/25/notification_frame.png" />
+        <structure type="chrome_scaled_image" name="IDR_CLASSIC_NOTIFICATION_WRENCH" file="classic/25/notification_wrench.png" />
+        <structure type="chrome_scaled_image" name="IDR_CLASSIC_NOTIFICATION_WRENCH_H" file="classic/25/notification_wrench_hover.png" />
+        <structure type="chrome_scaled_image" name="IDR_CLASSIC_NOTIFICATION_WRENCH_P" file="classic/25/notification_wrench_pressed.png" />
+        <structure type="chrome_scaled_image" name="IDR_CLASSIC_NOTIFICATION_CLOSE" file="classic/47/notification_close.png" />
+        <structure type="chrome_scaled_image" name="IDR_CLASSIC_NOTIFICATION_CLOSE_H" file="classic/47/notification_close_hover.png" />
+        <structure type="chrome_scaled_image" name="IDR_CLASSIC_NOTIFICATION_CLOSE_P" file="classic/47/notification_close_pressed.png" />
         <!-- The border of old bubbles, classic_bubble_border.cc. -->
         <structure type="chrome_scaled_image" name="IDR_CLASSIC_BUBBLE_ARROW_BOTTOM" file="classic/5/bubble_arrow_bottom.png" />
         <structure type="chrome_scaled_image" name="IDR_CLASSIC_BUBBLE_ARROW_LEFT" file="classic/5/bubble_arrow_left.png" />
