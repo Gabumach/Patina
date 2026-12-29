@@ -103,6 +103,10 @@ other, `classic/eras/5/pages/eras`; the browser's half is `classic_pages/classic
   that's there. An era's pages can do what the browser's own pages can, so it asks first.
 - **An example with everything**: `classic/eras/opera12`. A joke, and only files. Its pictures are
   drawn by us, none is Opera's.
+- **As far as it goes**: `classic/eras/kaboom`, a comic book. Also only files, and all drawn by us:
+  slanted tabs, a Go button that says POW!, menu texts, the player, form controls, error pages with
+  a game, and four pages that Chromium doesn't have: `chrome://kaboom` (what's what), `chrome://cast`
+  (the open tabs), `chrome://arcade` and `chrome://studio`. Warnings keep their real texts.
 
 ## Translations
 
@@ -243,6 +247,20 @@ Both looks have all of 156's settings. The big ones open today's page.
   `off` too: 1 doesn't always mean on.
 - **Chrome 25**: the page above.
 - After an update, compare with Chromium's own settings page: it may have new ones.
+
+## Tooltips, tab preview, the mouse over a tab
+
+- **Tooltips** are Windows' own again, `ui/views/corewm/classic_tooltip_win.cc`. `#classic-tooltips`
+  in chrome://flags or `--classic-tooltips=modern`: Chromium's. In an era: `has_native_tooltips`.
+- **The card with a picture of the page** under a tab is gone, there's a tooltip with the title
+  instead. `#classic-tab-preview` or `--classic-tab-preview=always` brings it back
+  (`has_tab_preview`). Chrome 5 and 25 only show the title if it's cut off (`tab_tooltip_only_if_cut`).
+- **The mouse over a background tab** makes it a third of the selected tab, `tab_hover_opacity`, and
+  from Chrome 25 on there's a light under the mouse, `tab_hover_light_opacity`. All `tab_hover_...`
+  values are from the old versions' code.
+- **What turns while a page loads**: `tab_loading_icon`. The pictures are `classic_throbber.png` and
+  `classic_throbber_waiting.png`, square ones next to each other. How it moves is in
+  `chrome/browser/ui/views/tabs/tab/classic_loading_icon.cc`.
 
 ## Flags
 

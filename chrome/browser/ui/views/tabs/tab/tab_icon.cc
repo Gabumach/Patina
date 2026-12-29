@@ -142,6 +142,7 @@ void TabIcon::SetData(const tabs::TabData& data) {
   if (was_showing_load && !showing_load) {
     // Loading animation transitioning from on to off.
     loading_animation_start_time_ = base::TimeTicks();
+    classic_loading_icon_.Reset();
     SchedulePaint();
   } else if (!was_showing_load && showing_load) {
     // Loading animation transitioning from off to on. The animation painting
@@ -360,6 +361,13 @@ void TabIcon::PaintDiscardRingAndIcon(gfx::Canvas* canvas,
 void TabIcon::PaintLoadingAnimation(gfx::Canvas* canvas, gfx::Rect bounds) {
   TRACE_EVENT0("views", "TabIcon::PaintLoadingAnimation");
 
+  if (ClassicLoadingIcon::IsUsed()) {
+    classic_loading_icon_.Paint(
+        canvas, bounds, *GetThemeProvider(),
+        network_state_ == tabs::TabNetworkState::kWaiting, clock_->NowTicks());
+    return;
+  }
+
   const SkColor spinning_color = views::GetCascadingAccentColor(this);
   const base::TimeTicks current_time = clock_->NowTicks();
   if (loading_animation_start_time_.is_null()) {
@@ -398,6 +406,10 @@ void TabIcon::MaybePaintFavicon(gfx::Canvas* canvas,
   }
 
   if (GetShowingLoadingAnimation()) {
+    // In old versions the loading icon was there instead of the page's.
+    if (ClassicLoadingIcon::IsUsed()) {
+      return;
+    }
     // Never paint the favicon during the waiting animation.
     if (network_state_ == tabs::TabNetworkState::kWaiting) {
       return;

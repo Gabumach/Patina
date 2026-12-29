@@ -31,6 +31,13 @@ const EraNumbers kChrome66Numbers = {
     .new_tab_button_y = 6,
     .space_above_tabs = 9,
     .tabs_above_screen = 0,
+    .tab_hover_opacity = 33,
+    .tab_hover_duration = 400,
+    .tab_hover_light_opacity = 45,
+    .tab_hover_light_radius = 25,
+    .has_tab_hover_light_in_themes = true,
+    .chosen_tab_opacity = 30,
+    .chosen_tab_hover_opacity = 51,
     .glass_tab_opacity = 255,
     .has_tabs_for_drawn_frame = true,
 
@@ -72,6 +79,7 @@ const EraNumbers kChrome66Numbers = {
 
     // Find bar
     .tab_audio_sign = 32,
+    .tab_loading_icon = 66,
     .find_bar_right_space = 8,
     .find_bar_toolbar_overlap = 1,
     .find_bar_count_offset = 1,
@@ -108,6 +116,12 @@ const EraNumbers kChrome66Numbers = {
     .has_info_bar_arrow = false,
     .asks_in_info_bars = false,
     .questions_have_whole_address = false,
+
+    // What appears under the mouse
+    .has_native_tooltips = true,
+    .has_tab_preview = false,
+    .tab_tooltip_only_if_cut = false,
+    .has_close_tab_tooltip = false,
 
     // Small things in the address bar and around the page
     .has_zoom_icon = true,

@@ -30,6 +30,7 @@
 #include "chrome/browser/ui/web_applications/app_browser_controller.h"
 #include "chrome/common/pref_names.h"
 #include "components/prefs/pref_service.h"
+#include "ui/classic/look.h"
 #include "ui/events/event.h"
 #include "ui/events/event_observer.h"
 #include "ui/events/types/event_type.h"
@@ -304,8 +305,9 @@ void TabHoverCardController::UpdateHoverCard(
     update_type = TabSlotController::HoverCardUpdateType::kAnimating;
   }
 
-  // Never display a hover card for an invalid tab.
-  if (anchor_target && !anchor_target->IsValidHoverCardTarget()) {
+  // Never display a hover card for an invalid tab. Or in an old Chrome.
+  if (anchor_target &&
+      (!anchor_target->IsValidHoverCardTarget() || !classic::HasTabPreview())) {
     anchor_target = nullptr;
   }
 

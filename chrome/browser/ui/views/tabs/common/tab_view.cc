@@ -258,6 +258,9 @@ class TabStyleViewDelegateImpl : public TabStyleViewDelegate {
     return tab_view_->GetHoverOpacity();
   }
 
+  // Only for the classic look, and that has no vertical tabs.
+  gfx::Point GetHoverLocation() const override { return gfx::Point(); }
+
   bool IsHoverAnimationActive() const override {
     return tab_view_->IsHoverAnimationActive();
   }

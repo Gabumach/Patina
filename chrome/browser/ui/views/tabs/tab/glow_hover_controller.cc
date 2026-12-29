@@ -36,6 +36,10 @@ void GlowHoverController::SetSubtleOpacityScale(double opacity_scale) {
   subtle_opacity_scale_ = opacity_scale;
 }
 
+void GlowHoverController::SetDuration(base::TimeDelta duration) {
+  animation_duration_ = duration;
+}
+
 void GlowHoverController::Show(TabStyle::ShowHoverStyle style) {
   switch (style) {
     case TabStyle::ShowHoverStyle::kSubtle:

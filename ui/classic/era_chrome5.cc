@@ -31,6 +31,14 @@ const EraNumbers kChrome5Numbers = {
     .new_tab_button_y = 5,
     .space_above_tabs = 11,
     .tabs_above_screen = 1,
+    // Chrome 5 had no light. It couldn't choose several tabs either, 25 could.
+    .tab_hover_opacity = 33,
+    .tab_hover_duration = 90,
+    .tab_hover_light_opacity = 0,
+    .tab_hover_light_radius = 33,
+    .has_tab_hover_light_in_themes = false,
+    .chosen_tab_opacity = 45,
+    .chosen_tab_hover_opacity = 62,
     .glass_tab_opacity = 255,
     .has_tabs_for_drawn_frame = false,
 
@@ -73,6 +81,7 @@ const EraNumbers kChrome5Numbers = {
     // Find bar
     // Chrome 5 and 25 had none. 27 was the first.
     .tab_audio_sign = 27,
+    .tab_loading_icon = 5,
     .find_bar_right_space = 3,
     .find_bar_toolbar_overlap = 0,
     .find_bar_count_offset = 0,
@@ -109,6 +118,12 @@ const EraNumbers kChrome5Numbers = {
     .has_info_bar_arrow = false,
     .asks_in_info_bars = true,
     .questions_have_whole_address = true,
+
+    // What appears under the mouse
+    .has_native_tooltips = true,
+    .has_tab_preview = false,
+    .tab_tooltip_only_if_cut = true,
+    .has_close_tab_tooltip = true,
 
     // Small things in the address bar and around the page
     .has_zoom_icon = false,

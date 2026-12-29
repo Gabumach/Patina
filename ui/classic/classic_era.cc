@@ -226,6 +226,8 @@ std::unique_ptr<EraData> LoadOneEra(const Look& look, bool is_for_pages) {
   era.avatar = ParseAvatarChoice(look.avatar);
   era.menus = look.menus;
   era.zoom = look.zoom;
+  era.tooltips = look.tooltips;
+  era.tab_preview = look.tab_preview;
   std::string name = look.era;
   if (name.empty()) {
     name = kDefaultEra;
@@ -597,6 +599,18 @@ ZoomDisplay GetZoomDisplay() {
   const bool has_icon =
       era.zoom == "icon" || (era.zoom != "bubble" && era.numbers.has_zoom_icon);
   return has_icon ? ZoomDisplay::kIconAndBubble : ZoomDisplay::kBubble;
+}
+
+bool HasNativeTooltips() {
+  const EraData& era = CurrentEra();
+  return era.tooltips == "windows" ||
+         (era.tooltips != "modern" && era.numbers.has_native_tooltips);
+}
+
+bool HasTabPreview() {
+  const EraData& era = CurrentEra();
+  return era.tab_preview == "always" ||
+         (era.tab_preview != "never" && era.numbers.has_tab_preview);
 }
 
 Era GetEra() {

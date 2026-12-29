@@ -42,6 +42,8 @@ struct State {
     flags.flash = command_line.GetSwitchValueASCII(kFlashFlagSwitch);
     flags.controls = command_line.GetSwitchValueASCII(kControlsFlagSwitch);
     flags.pages = command_line.GetSwitchValueASCII(kPagesFlagSwitch);
+    flags.tooltips = command_line.GetSwitchValueASCII(kTooltipsFlagSwitch);
+    flags.tab_preview = command_line.GetSwitchValueASCII(kTabPreviewFlagSwitch);
 
     look = flags;
     if (command_line.HasSwitch(kEraSwitch)) {
@@ -71,6 +73,12 @@ struct State {
     if (command_line.HasSwitch(kPagesSwitch)) {
       look.pages = command_line.GetSwitchValueASCII(kPagesSwitch);
     }
+    if (command_line.HasSwitch(kTooltipsSwitch)) {
+      look.tooltips = command_line.GetSwitchValueASCII(kTooltipsSwitch);
+    }
+    if (command_line.HasSwitch(kTabPreviewSwitch)) {
+      look.tab_preview = command_line.GetSwitchValueASCII(kTabPreviewSwitch);
+    }
     if (command_line.HasSwitch(kWindowsFrameSwitch) ||
         command_line.HasSwitch(kMicaSwitch)) {
       look.frame = "windows";
@@ -96,6 +104,8 @@ struct State {
   bool flash_changed GUARDED_BY(lock) = false;
   bool controls_changed GUARDED_BY(lock) = false;
   bool pages_changed GUARDED_BY(lock) = false;
+  bool tooltips_changed GUARDED_BY(lock) = false;
+  bool tab_preview_changed GUARDED_BY(lock) = false;
   // Only on the UI thread.
   base::RepeatingClosure callback;
 };
@@ -143,6 +153,10 @@ void SetLookFlags(const Look& flags) {
            state.controls_changed);
     update(flags.pages, state.flags.pages, state.look.pages,
            state.pages_changed);
+    update(flags.tooltips, state.flags.tooltips, state.look.tooltips,
+           state.tooltips_changed);
+    update(flags.tab_preview, state.flags.tab_preview, state.look.tab_preview,
+           state.tab_preview_changed);
   }
   if (changed && state.callback) {
     state.callback.Run();
@@ -182,6 +196,12 @@ void RemoveOldLookSwitches(base::CommandLine::SwitchMap& switches) {
   }
   if (state.pages_changed) {
     switches.erase(kPagesSwitch);
+  }
+  if (state.tooltips_changed) {
+    switches.erase(kTooltipsSwitch);
+  }
+  if (state.tab_preview_changed) {
+    switches.erase(kTabPreviewSwitch);
   }
   if (state.frame_changed) {
     switches.erase(kWindowsFrameSwitch);

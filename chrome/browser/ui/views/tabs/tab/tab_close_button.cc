@@ -16,6 +16,7 @@
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/base/resource/resource_bundle.h"
 #include "ui/base/ui_base_features.h"
+#include "ui/classic/classic_era.h"
 #include "ui/compositor/layer.h"
 #include "ui/gfx/canvas.h"
 #include "ui/gfx/color_utils.h"
@@ -97,6 +98,13 @@ TabCloseButton::TabCloseButton(PressedCallback pressed_callback,
 }
 
 TabCloseButton::~TabCloseButton() = default;
+
+std::u16string TabCloseButton::GetRenderedTooltipText(
+    const gfx::Point& p) const {
+  return classic::Numbers().has_close_tab_tooltip
+             ? l10n_util::GetStringUTF16(IDS_ACCNAME_CLOSE)
+             : std::u16string();
+}
 
 TabStyle::TabColors TabCloseButton::GetColors() const {
   return colors_;

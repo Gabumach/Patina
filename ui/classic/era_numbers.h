@@ -58,6 +58,19 @@ struct EraNumbers {
   // How much of the tabs is above the screen in a maximized window: the rows
   // that are only shadow, so that the tabs touch the edge.
   int tabs_above_screen;
+  // The mouse over a background tab: how much it looks like the selected one,
+  // in percent, and how long that takes in milliseconds.
+  int tab_hover_opacity;
+  int tab_hover_duration;
+  // The light under the mouse on that tab: how strong in the middle, in percent
+  // (0: none), and how far it reaches, in percent of the tab's width.
+  int tab_hover_light_opacity;
+  int tab_hover_light_radius;
+  // Also if a theme has a picture for background tabs.
+  bool has_tab_hover_light_in_themes;
+  // The same for tabs chosen with Ctrl or Shift, without and with the mouse.
+  int chosen_tab_opacity;
+  int chosen_tab_hover_opacity;
   // How solid background tabs and the new tab button are on glass, 0-255.
   int glass_tab_opacity;
   // Background tabs have a picture of their own when the frame isn't glass but
@@ -129,6 +142,12 @@ struct EraNumbers {
   // 32: a speaker at the tab's end.
   // A click on the bars or the speaker mutes.
   int tab_audio_sign;
+  // What turns while a page loads:
+  // 5: pictures, IDR_CLASSIC_THROBBER and IDR_CLASSIC_THROBBER_WAITING. Square
+  //    ones next to each other, 30 milliseconds each, as many as you like.
+  // 47: an arc that grows and shrinks. 66: the same in the toolbar icons'
+  // shade. 0: today's, around the page's icon.
+  int tab_loading_icon;
 
   // ---- Find bar
   // From the page's scroll bar to the find bar, in a window that isn't
@@ -208,6 +227,17 @@ struct EraNumbers {
   // "http://example.com/ wants to track your physical location", not
   // "example.com wants to use your computer's location."
   bool questions_have_whole_address;
+
+  // ---- What appears under the mouse
+  // Tooltips as Windows draws them. #classic-tooltips in chrome://flags wins.
+  bool has_native_tooltips;
+  // The card with a picture of the page under a tab. If not, a tooltip with the
+  // title. #classic-tab-preview in chrome://flags wins.
+  bool has_tab_preview;
+  // That tooltip only appears if the title doesn't fit on the tab.
+  bool tab_tooltip_only_if_cut;
+  // "Close" on the X of a tab.
+  bool has_close_tab_tooltip;
 
   // ---- Small things in the address bar and around the page
   // The magnifying glass on a page that's bigger or smaller than usual.

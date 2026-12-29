@@ -20,6 +20,8 @@ var LOOKS = [
   ['classic-avatar', 'User picture', ['Always', 'Never']],
   ['classic-menus', 'Menus', ['Old', 'Today\'s, with the old look', 'Today\'s']],
   ['classic-zoom', 'Zoom', ['Icon and bubble', 'Only the bubble', 'Nothing']],
+  ['classic-tooltips', 'Tooltips', ['Windows\'', 'Today\'s']],
+  ['classic-tab-preview', 'Tab preview', ['Always', 'Never']],
   ['classic-devtools', 'Developer tools', ['Old', 'Today\'s']],
 ];
 

@@ -853,6 +853,8 @@
       <!-- The page and the tab's picture of a crashed page. -->
       <structure type="chrome_scaled_image" name="IDR_CLASSIC_SAD_TAB" file="classic/5/sad_tab.png" />
       <structure type="chrome_scaled_image" name="IDR_CLASSIC_SAD_FAVICON" file="classic/5/sad_favicon.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_THROBBER" file="classic/5/throbber.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_THROBBER_WAITING" file="classic/5/throbber_waiting.png" />
       <structure type="chrome_scaled_image" name="IDR_ERA25_KILLED_TAB" file="classic/25/killed_tab.png" />
       <structure type="chrome_scaled_image" name="IDR_ERA25_SAD_FAVICON" file="classic/25/sad_favicon.png" />
       <structure type="chrome_scaled_image" name="IDR_ERA25_EXTENSION_BUTTON_H" file="classic/25/extension_button_h.png" />

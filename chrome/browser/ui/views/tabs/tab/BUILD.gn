@@ -11,6 +11,7 @@ source_set("tab") {
   public = [
     "alert_indicator_button.h",
     "classic_audio_bars.h",
+    "classic_loading_icon.h",
     "glow_hover_controller.h",
     "tab_accessibility.h",
     "tab_close_button.h",
@@ -41,6 +42,7 @@ source_set("impl") {
   sources = [
     "alert_indicator_button.cc",
     "classic_audio_bars.cc",
+    "classic_loading_icon.cc",
     "glow_hover_controller.cc",
     "tab_accessibility.cc",
     "tab_close_button.cc",

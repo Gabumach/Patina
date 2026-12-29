@@ -25,6 +25,8 @@ constexpr char kDevTools[] = "classic-devtools";
 constexpr char kFlash[] = "classic-flash";
 constexpr char kControls[] = "classic-controls";
 constexpr char kPages[] = "classic-pages";
+constexpr char kTooltips[] = "classic-tooltips";
+constexpr char kTabPreview[] = "classic-tab-preview";
 
 }  // namespace
 
@@ -35,7 +37,8 @@ bool SetLookFlag(flags_ui::FlagsStorage& storage,
   const std::string_view entry = name.substr(0, name.find('@'));
   if (entry != kEra && entry != kBrand && entry != kFrame && entry != kAvatar &&
       entry != kMenus && entry != kZoom && entry != kDevTools &&
-      entry != kFlash && entry != kControls && entry != kPages) {
+      entry != kFlash && entry != kControls && entry != kPages &&
+      entry != kTooltips && entry != kTabPreview) {
     return false;
   }
   std::set<std::string> flags = storage.GetFlags();
@@ -86,6 +89,12 @@ void ShowLookFlags(const flags_ui::FlagsStorage& storage) {
                   : has(kControls, "@2") ? "chrome"
                   : has(kControls, "@3") ? "modern"
                                          : "";
+  look.tooltips = has(kTooltips, "@1")   ? "windows"
+                  : has(kTooltips, "@2") ? "modern"
+                                         : "";
+  look.tab_preview = has(kTabPreview, "@1")   ? "always"
+                     : has(kTabPreview, "@2") ? "never"
+                                              : "";
 
   const FlashChoice old_flash = GetFlashChoice();
   SetLookFlags(look);

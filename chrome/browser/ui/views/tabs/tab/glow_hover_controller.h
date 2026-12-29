@@ -40,6 +40,9 @@ class GlowHoverController : public views::AnimationDelegateViews {
   // Set opacity scale to use when Show is called with SUBTLE.
   void SetSubtleOpacityScale(double opacity_scale);
 
+  // How long the next Show() and Hide() take.
+  void SetDuration(base::TimeDelta duration);
+
   // Initiates showing the hover.
   void Show(TabStyle::ShowHoverStyle style);
 

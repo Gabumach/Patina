@@ -8,6 +8,7 @@
 #include "base/gtest_prod_util.h"
 #include "base/memory/raw_ptr.h"
 #include "base/time/time.h"
+#include "chrome/browser/ui/views/tabs/tab/classic_loading_icon.h"
 #include "components/performance_manager/public/features.h"
 #include "components/prefs/pref_change_registrar.h"
 #include "components/tabs/public/tab_network_state.h"
@@ -173,6 +174,7 @@ class TabIcon : public views::View, public views::AnimationDelegateViews {
 
   // The point in time when the tab icon was first painted in the loading state.
   base::TimeTicks loading_animation_start_time_;
+  ClassicLoadingIcon classic_loading_icon_;
 
   // When the favicon_ has theming applied to it, the themed version will be
   // cached here. If this isNull(), then there is no theming and favicon_

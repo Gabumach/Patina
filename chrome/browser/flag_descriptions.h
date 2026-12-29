@@ -4924,6 +4924,21 @@ inline constexpr char kClassicControlsWindows[] = "Windows'";
 inline constexpr char kClassicControlsChrome[] = "Old Chrome's own";
 inline constexpr char kClassicControlsModern[] = "Today's";
 
+inline constexpr char kClassicTooltipsName[] = "Tooltips";
+inline constexpr char kClassicTooltipsDescription[] =
+    "The little text under the mouse. Old Chromes let Windows draw it. Default "
+    "is what the look says. Windows 7 always has Windows' own.";
+inline constexpr char kClassicTooltipsWindows[] = "Windows'";
+inline constexpr char kClassicTooltipsModern[] = "Today's";
+
+inline constexpr char kClassicTabPreviewName[] = "Tab preview";
+inline constexpr char kClassicTabPreviewDescription[] =
+    "The card under a tab with the mouse on it. Without it there's a tooltip "
+    "with the title, in Chrome 5 and 25 only if that doesn't fit on the tab. "
+    "Default is what the look says.";
+inline constexpr char kClassicTabPreviewAlways[] = "Always";
+inline constexpr char kClassicTabPreviewNever[] = "Never";
+
 inline constexpr char kClassicPagesName[] = "Pages from other looks";
 inline constexpr char kClassicPagesDescription[] =
     "Like new-tab=47,history=5,print=modern. Easier in chrome://eras. The "

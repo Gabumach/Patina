@@ -73,6 +73,8 @@ class TabStyleViewDelegate {
   virtual float GetHoverAnimationValue() const = 0;
   virtual float GetHoverOpacity() const = 0;
   virtual bool IsHoverAnimationActive() const = 0;
+  // Where the mouse is or was last on this tab.
+  virtual gfx::Point GetHoverLocation() const = 0;
   virtual BrowserFrameView* GetBrowserFrameView() const = 0;
   virtual BrowserWindowInterface* GetBrowserWindowInterface() const = 0;
   virtual bool IsGlassFrame() const = 0;

@@ -55,6 +55,9 @@ struct COMPONENT_EXPORT(UI_CLASSIC) EraData {
   std::string menus;
   // "icon", "bubble", "none", or something else for what the numbers say.
   std::string zoom;
+  // "windows", "modern", and "always", "never". The same.
+  std::string tooltips;
+  std::string tab_preview;
   // The old developer tools: classic/devtools/66 and so on. Empty for today's.
   base::FilePath devtools;
   // This era's folder, then those of the eras it's based on.

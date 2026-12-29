@@ -315,7 +315,7 @@ gfx::Insets TabStyle::GetContentsInsets() const {
 }
 
 float TabStyle::GetSelectedTabOpacity() const {
-  return kDefaultSelectedTabOpacity;
+  return classic::Numbers().chosen_tab_opacity / 100.0f;
 }
 
 // static

@@ -475,6 +475,20 @@ const FeatureEntry::Choice kClassicMenusChoices[] = {
     {flag_descriptions::kClassicMenusModern, classic::kMenusFlagSwitch,
      "modern"}};
 
+const FeatureEntry::Choice kClassicTooltipsChoices[] = {
+    {flags_ui::kGenericExperimentChoiceDefault, "", ""},
+    {flag_descriptions::kClassicTooltipsWindows, classic::kTooltipsFlagSwitch,
+     "windows"},
+    {flag_descriptions::kClassicTooltipsModern, classic::kTooltipsFlagSwitch,
+     "modern"}};
+
+const FeatureEntry::Choice kClassicTabPreviewChoices[] = {
+    {flags_ui::kGenericExperimentChoiceDefault, "", ""},
+    {flag_descriptions::kClassicTabPreviewAlways,
+     classic::kTabPreviewFlagSwitch, "always"},
+    {flag_descriptions::kClassicTabPreviewNever, classic::kTabPreviewFlagSwitch,
+     "never"}};
+
 const FeatureEntry::Choice kClassicZoomChoices[] = {
     {flags_ui::kGenericExperimentChoiceDefault, "", ""},
     {flag_descriptions::kClassicZoomIcon, classic::kZoomFlagSwitch, "icon"},
@@ -8591,6 +8605,12 @@ const FeatureEntry kFeatureEntries[] = {
     {"classic-controls", flag_descriptions::kClassicControlsName,
      flag_descriptions::kClassicControlsDescription, kOsWin,
      MULTI_VALUE_TYPE(kClassicControlsChoices)},
+    {"classic-tooltips", flag_descriptions::kClassicTooltipsName,
+     flag_descriptions::kClassicTooltipsDescription, kOsWin,
+     MULTI_VALUE_TYPE(kClassicTooltipsChoices)},
+    {"classic-tab-preview", flag_descriptions::kClassicTabPreviewName,
+     flag_descriptions::kClassicTabPreviewDescription, kOsDesktop,
+     MULTI_VALUE_TYPE(kClassicTabPreviewChoices)},
     {"classic-pages", flag_descriptions::kClassicPagesName,
      flag_descriptions::kClassicPagesDescription, kOsDesktop,
      STRING_VALUE_TYPE(classic::kPagesFlagSwitch, "")},

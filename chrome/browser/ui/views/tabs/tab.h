@@ -192,6 +192,7 @@ class Tab : public gfx::AnimationDelegate,
   float GetHoverOpacity() const;
   bool IsHoverAnimationActive() const;
   bool IsHovering() const;
+  gfx::Point hover_location() const { return hover_location_; }
 
   // Returns the z-value of the tab, which should be used to paint them in
   // ascending order. Return values are in the range (0,
@@ -215,6 +216,9 @@ class Tab : public gfx::AnimationDelegate,
   // Returns the text to show in a tab's tooltip: The contents `title`, followed
   // by a break, followed by a localized string describing the `alert_state`.
   // Exposed publicly for tests.
+  // views::View: the title, if there's no hover card.
+  std::u16string GetRenderedTooltipText(const gfx::Point& p) const override;
+
   static std::u16string GetTooltipText(
       const std::u16string& title,
       std::optional<tabs::TabAlert> alert_state);
@@ -352,6 +356,9 @@ class Tab : public gfx::AnimationDelegate,
   // different from View::IsMouseHovered() which does a naive intersection with
   // the view bounds.
   bool mouse_hovered_ = false;
+
+  // For the light under the mouse, see PaintClassicTab().
+  gfx::Point hover_location_;
 
   // Whether the shift key was pressed at the start of the click. Used on mouse
   // up.

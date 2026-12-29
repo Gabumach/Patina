@@ -33,6 +33,9 @@ class TabCloseButton : public views::LabelButton,
   TabCloseButton& operator=(const TabCloseButton&) = delete;
   ~TabCloseButton() override;
 
+  // Chrome 5: "Close".
+  std::u16string GetRenderedTooltipText(const gfx::Point& p) const override;
+
   TabStyle::TabColors GetColors() const;
   // This function must be called before the tab is painted so it knows what
   // colors to use. It must also be called when the background color of the tab

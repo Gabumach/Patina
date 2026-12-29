@@ -59,8 +59,7 @@
 #include "ui/gfx/geometry/vector2d.h"
 #include "ui/gfx/native_ui_types.h"
 #include "ui/gfx/path_win.h"
-#include "ui/views/corewm/tooltip_aura.h"
-#include "ui/views/corewm/tooltip_win.h"
+#include "ui/views/corewm/classic_tooltip_win.h"
 #include "ui/views/views_features.h"
 #include "ui/views/views_switches.h"
 #include "ui/views/widget/desktop_aura/desktop_drag_drop_client_win.h"
@@ -192,7 +191,6 @@ DesktopWindowTreeHostWin::DesktopWindowTreeHostWin(
       should_animate_window_close_(false),
       pending_close_(false),
       has_non_client_view_(false),
-      tooltip_(nullptr),
       is_modal_(native_widget_delegate_->IsModal()) {}
 
 DesktopWindowTreeHostWin::~DesktopWindowTreeHostWin() {
@@ -345,14 +343,12 @@ void DesktopWindowTreeHostWin::SetBackgroundColor(SkColor background_color) {
 }
 
 std::unique_ptr<corewm::Tooltip> DesktopWindowTreeHostWin::CreateTooltip() {
-  bool force_legacy_tooltips =
-      (base::win::GetVersion() < base::win::Version::WIN8);
-  if (!force_legacy_tooltips)
-    return std::make_unique<corewm::TooltipAura>();
-
+  // 156 originally: TooltipWin on Windows 7, TooltipAura on later ones.
   DCHECK(!tooltip_);
-  tooltip_ = new corewm::TooltipWin(GetAcceleratedWidget());
-  return base::WrapUnique(tooltip_.get());
+  auto tooltip =
+      std::make_unique<corewm::ClassicTooltipWin>(GetAcceleratedWidget());
+  tooltip_ = tooltip->GetWeakPtr();
+  return tooltip;
 }
 
 std::unique_ptr<aura::client::DragDropClient>

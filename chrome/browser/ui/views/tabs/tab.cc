@@ -72,6 +72,7 @@
 #include "ui/base/pointer/touch_ui_controller.h"
 #include "ui/base/theme_provider.h"
 #include "ui/classic/classic_era.h"
+#include "ui/classic/look.h"
 #include "ui/compositor/clip_recorder.h"
 #include "ui/compositor/compositor.h"
 #include "ui/gfx/animation/tween.h"
@@ -239,6 +240,9 @@ class TabStyleViewDelegateImpl : public TabStyleViewDelegate {
   }
 
   float GetHoverOpacity() const override { return tab_->GetHoverOpacity(); }
+  gfx::Point GetHoverLocation() const override {
+    return tab_->hover_location();
+  }
 
   bool IsHoverAnimationActive() const override {
     return tab_->IsHoverAnimationActive();
@@ -869,6 +873,13 @@ void Tab::OnMouseCaptureLost() {
 }
 
 void Tab::OnMouseMoved(const ui::MouseEvent& event) {
+  // The light under the mouse follows it.
+  if (hover_location_ != event.location()) {
+    hover_location_ = event.location();
+    if (!IsActive() && classic::Numbers().tab_hover_light_opacity > 0) {
+      SchedulePaint();
+    }
+  }
   controller_->OnMouseEventInTab(this, event);
 
   // Linux enter/leave events are sometimes flaky, so we don't want to "miss"
@@ -884,6 +895,7 @@ void Tab::OnMouseMoved(const ui::MouseEvent& event) {
 }
 
 void Tab::OnMouseEntered(const ui::MouseEvent& event) {
+  hover_location_ = event.location();
   MaybeUpdateHoverStatus(event);
 }
 
@@ -1200,6 +1212,8 @@ bool Tab::HasFreezingVote() const {
 
 void Tab::ShowHover(TabStyle::ShowHoverStyle style) {
   if (hover_controller_) {
+    hover_controller_->SetDuration(
+        base::Milliseconds(classic::Numbers().tab_hover_duration));
     if (style == TabStyle::ShowHoverStyle::kSubtle) {
       hover_controller_->SetSubtleOpacityScale(
           controller()->GetHoverOpacityForRadialHighlight());
@@ -1226,14 +1240,11 @@ double Tab::GetHoverAnimationValue() const {
 }
 
 float Tab::GetHoverOpacity() const {
-  const float range_start =
-      static_cast<float>(tab_style()->GetStandardWidth(/*is_split*/ false));
-  constexpr float kWidthForMaxHoverOpacity = 32.0f;
-  const float value_in_range = static_cast<float>(width());
-  const float t = std::clamp(
-      (value_in_range - range_start) / (kWidthForMaxHoverOpacity - range_start),
-      0.0f, 1.0f);
-  return controller()->GetHoverOpacityForTab(t * t);
+  // 156 works this out from the colors and the tab's width. With the classic
+  // colors that's hardly visible. It was always the same in old versions.
+  const classic::EraNumbers& era = classic::Numbers();
+  return (IsSelected() ? era.chosen_tab_hover_opacity : era.tab_hover_opacity) /
+         100.0f;
 }
 
 bool Tab::IsHoverAnimationActive() const {
@@ -1300,6 +1311,14 @@ std::u16string Tab::GetTooltipText(const std::u16string& title,
   result.append(
       tabs::TabAlertController::GetTabAlertStateText(alert_state.value()));
   return result;
+}
+
+std::u16string Tab::GetRenderedTooltipText(const gfx::Point& p) const {
+  if (classic::HasTabPreview() || (classic::Numbers().tab_tooltip_only_if_cut &&
+                                   !title_->IsDisplayTextTruncated())) {
+    return std::u16string();
+  }
+  return GetTooltipText(data_.title, data_.alert_state);
 }
 
 void Tab::UpdateInsets() {

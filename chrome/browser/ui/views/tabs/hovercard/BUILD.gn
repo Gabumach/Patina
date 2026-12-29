@@ -108,6 +108,7 @@ source_set("impl") {
     "//ui/base:features",
     "//ui/base/interaction",
     "//ui/base/mojom:ui_base_types",
+    "//ui/classic",
     "//ui/color",
     "//ui/compositor",
     "//ui/events",

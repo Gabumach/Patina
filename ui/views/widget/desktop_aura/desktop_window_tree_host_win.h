@@ -42,7 +42,7 @@ class HWNDMessageHandler;
 class FrameView;
 
 namespace corewm {
-class TooltipWin;
+class ClassicTooltipWin;
 }
 
 namespace test {
@@ -369,7 +369,7 @@ class VIEWS_EXPORT DesktopWindowTreeHostWin
 
   // Owned by TooltipController, but we need to forward events to it so we keep
   // a reference.
-  raw_ptr<corewm::TooltipWin> tooltip_;
+  base::WeakPtr<corewm::ClassicTooltipWin> tooltip_;
 
   // True if the window should be excluded from screen capture.
   bool exclude_from_capture_ = false;

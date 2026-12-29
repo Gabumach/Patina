@@ -12,6 +12,7 @@
 #include "base/memory/raw_ptr.h"
 #include "base/numerics/safe_conversions.h"
 #include "cc/paint/paint_flags.h"
+#include "cc/paint/paint_shader.h"
 #include "chrome/browser/themes/theme_properties.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/color/chrome_color_id.h"
@@ -503,10 +504,34 @@ void HorizontalTabStyleViews::PaintClassicTab(gfx::Canvas* canvas) const {
       paint_fill(IDR_THEME_TOOLBAR, toolbar_picture_y);
     } else {
       // Background tabs: the picture lines up with the frame behind them.
-      paint_fill(background_tab_id, offset.y());
+      // The light under the mouse, only on the fill. Chrome 25 brought it.
+      const classic::EraNumbers& era = classic::Numbers();
+      const float light = era.tab_hover_light_opacity / 100.0f *
+                          delegate_->GetHoverAnimationValue();
+      if (delegate_->IsHoverAnimationActive() && light > 0 &&
+          (era.has_tab_hover_light_in_themes ||
+           !tp->HasCustomImage(background_tab_id))) {
+        canvas->SaveLayerAlpha(255);
+        paint_fill(background_tab_id, offset.y());
+        const gfx::Point center = delegate_->GetHoverLocation();
+        const float radius =
+            std::max(16.0f, width * era.tab_hover_light_radius / 100.0f);
+        const SkColor4f white = SkColors::kWhite;
+        const SkColor4f colors[] = {{white.fR, white.fG, white.fB, light},
+                                    {white.fR, white.fG, white.fB, 0}};
+        cc::PaintFlags flags;
+        flags.setAntiAlias(true);
+        flags.setBlendMode(SkBlendMode::kSrcATop);
+        flags.setShader(cc::PaintShader::MakeRadialGradient(
+            gfx::PointToSkPoint(center), radius, colors, nullptr, 2,
+            SkTileMode::kClamp));
+        canvas->DrawRect(gfx::Rect(0, 0, width, height), flags);
+        canvas->Restore();
+      } else {
+        paint_fill(background_tab_id, offset.y());
+      }
 
-      // Hover: 156 fades the selected tab's fill in over a background tab
-      // while the mouse is over it. Chrome 5 showed a glow; this is close.
+      // And the selected tab's fill, faded in over it.
       const float opacity = GetCurrentActiveOpacity();
       if (opacity > 0) {
         canvas->SaveLayerAlpha(base::ClampRound<uint8_t>(opacity * 0xff));
