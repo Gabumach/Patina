@@ -2,14 +2,14 @@
 
 Makes Chromium look like an old Chrome, and moves that look to newer Chromiums.
 
-    chrome.exe --classic-era=25      without it: what chrome://flags says, or Chrome 5
+    chrome.exe --classic-era=25      without it: what chrome://flags says, or Chrome 47
 
 ## Where things go
 
 | What | Where |
 |---|---|
 | Which era is running | `ui/classic/classic_era.cc`, ask with `classic::GetEra()` |
-| Numbers, yes/no choices and colors | `ui/classic/era_chrome5.cc`, `era_chrome25.cc`, `era_chrome66.cc` (Material Design 1), use with `classic::Numbers().name` |
+| Numbers, yes/no choices and colors | `ui/classic/era_chrome5.cc`, `era_chrome25.cc`, `era_chrome47.cc`, `era_chrome66.cc` (Material Design 1), use with `classic::Numbers().name` |
 | Pictures | `chrome/app/theme/default_100_percent/classic/<era>/` + a line in `chrome/app/theme/theme_resources.grd` |
 | Which picture replaces which | `chrome/browser/ui/classic_era/era_pictures.cc` |
 | Texts in other languages | `classic/translations`, code in `ui/classic/translations.cc` |
@@ -17,18 +17,20 @@ Makes Chromium look like an old Chrome, and moves that look to newer Chromiums.
 
 ## Your own era or page: just files, no build
 
-    python classic/new.py era 47 --from 25        starts as a copy of Chrome 25
-    python classic/new.py page history --era 47   replaces chrome://history there
+    python classic/new.py era 39 --from 25        starts as a copy of Chrome 25
+    python classic/new.py page history --era 39   replaces chrome://history there
 
-    classic/eras/47/era.json          numbers, yes/no choices, colors
-    classic/eras/47/pictures/*.png    tab_close.png replaces IDR_TAB_CLOSE
-    classic/eras/47/pages/history/    index.html and whatever it uses
+    classic/eras/39/era.json          numbers, yes/no choices, colors
+    classic/eras/39/pictures/*.png    tab_close.png replaces IDR_TAB_CLOSE
+    classic/eras/39/pages/history/    index.html and whatever it uses
 
 - **Just save the file.** Chrome sees changes in `classic/eras` by itself and shows
   them in all windows: numbers, colors, pictures, new and deleted files, even another
   `based_on`. Tabs that show a changed page reload themselves.
-- **An era**: what's missing comes from the era in `based_on`. `eras/5` and `eras/25`
-  can exist too, and then change the built-in ones.
+- **An era**: what's missing comes from the era in `based_on`. `eras/5`, `25`, `47`
+  and `66` can have an `era.json` too, and then change the built-in ones.
+- **Chrome 47** was still mostly Chrome 25: what `eras/47` doesn't have comes from
+  `eras/25`. That goes for single files of a page too.
 - **A page** in `eras/5/pages` counts for every era that doesn't have its own. A page
   folder without `index.html` means: use Chromium's.
 - **Error pages** have three names of their own: `ssl-error` (certificates and all other
@@ -77,7 +79,7 @@ The code: `ui/classic/era_files.h`, `chrome/browser/ui/views/classic_era_reloade
 pages can use which API: `chrome://*/*` in the two `_api_features.json`.
 
 When an era needs something no number or picture can do: add a yes/no to
-`era_numbers.h`, give it a value in `era_chrome5.cc` and `era_chrome25.cc`, and use
+`era_numbers.h`, give it a value in every `era_chrome*.cc`, and use
 it in the drawing code. Every `era.json` can set it right away.
 
 ## Choosing and sharing eras: chrome://eras
@@ -154,6 +156,10 @@ The figure left of the tabs, and its menu to switch users
 
 - `"has_user_picture": true` in `era.json` shows it as soon as there are two users, like
   Chrome 25. Chrome 5 had no users. `#classic-avatar` in chrome://flags wins.
+- `"has_user_button": true` is what Chrome 45 to 68 had instead: a button next to the
+  minimize button. Who has no other users and isn't signed in only sees a small figure on
+  it. A click opens the menu, a right click lists the other users too:
+  `chrome/browser/ui/views/frame/classic_user_button.cc`.
 - The 26 old pictures can be chosen in `chrome://settings/manageProfile`. Chromium still
   has them, but turned 24 of them around later. `common/profile_avatar_*.png` are Chrome
   25's again; if an update brings the turned ones back, take ours.
@@ -162,6 +168,12 @@ The figure left of the tabs, and its menu to switch users
   names. What it can ask for is in `chrome/browser/ui/webui/classic_pages/classic_settings.cc`
   (`getUsers`, `createUser`, `deleteUser`, `clearData`). Chrome 5 has a window for that:
   `chrome/browser/ui/views/classic_options/clear_data_window.cc`.
+
+## Apps
+
+`"has_apps_button": true` puts "Apps" in front of the bookmarks, like Chrome 47. Right-click
+the bar to hide it. It opens `chrome://apps`, which is `pages/classic-ntp/apps.html` of the
+era: Chrome 25's new tab page with only the apps.
 
 ## Browser themes
 

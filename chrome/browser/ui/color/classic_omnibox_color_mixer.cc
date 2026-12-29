@@ -142,10 +142,11 @@ void AddClassicOmniboxColorMixer(ui::ColorProvider* provider,
     mixer[ui::kColorMenuBorder] = {SkColorSetRGB(0xBA, 0xBA, 0xBA)};
     mixer[ui::kColorMenuSeparator] = {SkColorSetRGB(0xE9, 0xE9, 0xE9)};
     mixer[ui::kColorMenuItemBackgroundSelected] = {
-        SkColorSetRGB(0xEB, 0xEB, 0xEB)};
+        SkColor{classic::Numbers().flat_menu_selected_color}};
     mixer[ui::kColorMenuIcon] = {SkColorSetRGB(0x5A, 0x5A, 0x5A)};
     mixer[ui::kColorMenuItemForeground] = {SK_ColorBLACK};
-    mixer[ui::kColorMenuItemForegroundSelected] = {SK_ColorBLACK};
+    mixer[ui::kColorMenuItemForegroundSelected] = {
+        SkColor{classic::Numbers().flat_menu_selected_text_color}};
     mixer[ui::kColorMenuItemForegroundSecondary] = {
         SkColorSetRGB(0x96, 0x96, 0x96)};
     mixer[ui::kColorMenuItemForegroundDisabled] = {

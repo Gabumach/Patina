@@ -452,8 +452,9 @@ END_METADATA
 }  // namespace
 
 bool ShouldShowAvatar(const BrowserView* browser_view) {
-  if (!browser_view || !browser_view->GetIsNormalType() ||
-      !browser_view->GetTabStripVisible() ||
+  // Later versions have UserButton.
+  if (Numbers().has_user_button || !browser_view ||
+      !browser_view->GetIsNormalType() || !browser_view->GetTabStripVisible() ||
       !browser_view->GetProfile()->IsRegularProfile()) {
     return false;
   }

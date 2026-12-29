@@ -36,6 +36,7 @@ const EraNumbers kChrome5Numbers = {
 
     // Incognito
     .has_user_picture = false,
+    .has_user_button = false,
     .incognito_avatar_gap = 2,
     .incognito_avatar_top_maximized = 1,
 
@@ -52,6 +53,7 @@ const EraNumbers kChrome5Numbers = {
     .extension_badge_text_size = 10.0f,
     .extension_badge_text_y = 9.0f,
     .extension_badge_text_is_extra_bold = false,
+    .toolbar_menu_button_gap = 0,
     .toolbar_address_bar_gap = 4,  // (11)
 
     // Address bar
@@ -66,6 +68,7 @@ const EraNumbers kChrome5Numbers = {
     // Bookmark bar
     .bookmark_button_height = 26,  // (28)
     .bookmark_toolbar_overlap = 4,
+    .has_apps_button = false,
 
     // Find bar
     // Chrome 5 and 25 had none. 27 was the first.
@@ -80,6 +83,7 @@ const EraNumbers kChrome5Numbers = {
     .dialog_title_has_http = true,
     .install_icon_on_the_right = false,
     .dialogs_are_flat = false,
+    .default_button_is_blue = false,
     .devtools_version = 5,
     .sad_tab_has_button = false,
     .bubble_corner_radius = 4,
@@ -128,6 +132,10 @@ const EraNumbers kChrome5Numbers = {
     // Menus
     .has_old_menus = true,
     .menus_are_flat = false,
+    .flat_menu_row_height = 24,
+    .flat_menu_has_triangles = false,
+    .flat_menu_selected_color = Rgb(235, 235, 235),
+    .flat_menu_selected_text_color = Rgb(0, 0, 0),
     .menu_has_plain_paste = false,
     .menu_line_height = 8,
     .menu_space_after_text = 34,

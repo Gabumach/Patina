@@ -29,6 +29,7 @@ source_set("search") {
     "//components/supervised_user/core/browser",
     "//components/supervised_user/core/common:buildflags",
     "//content/public/browser",
+    "//ui/classic",
     "//url",
   ]
   if (is_android) {

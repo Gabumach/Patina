@@ -88,6 +88,8 @@
 #include "ui/base/ui_base_features.h"
 #include "ui/base/window_open_disposition.h"
 #include "ui/base/window_open_disposition_utils.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "ui/classic/look.h"
 #include "ui/color/color_id.h"
 #include "ui/color/color_provider.h"
@@ -96,6 +98,7 @@
 #include "ui/gfx/font_list.h"
 #include "ui/gfx/geometry/skia_conversions.h"
 #include "ui/gfx/image/image.h"
+#include "ui/gfx/image/image_skia_operations.h"
 #include "ui/gfx/paint_vector_icon.h"
 #include "ui/gfx/scoped_canvas.h"
 #include "ui/gfx/text_elider.h"
@@ -813,6 +816,19 @@ class AppMenu::ZoomView : public AppMenuView, public views::WidgetObserver {
                                      hovered_fullscreen_image);
     fullscreen_button->SetImageModel(ImageButton::STATE_PRESSED,
                                      hovered_fullscreen_image);
+    if (classic::HasFlatMenus() && classic::Numbers().flat_menu_has_triangles) {
+      const gfx::ImageSkia& picture =
+          *ui::ResourceBundle::GetSharedInstance().GetImageSkiaNamed(
+              IDR_ERA47_FULLSCREEN);
+      const auto selected = ui::ImageModel::FromImageSkia(
+          gfx::ImageSkiaOperations::CreateColorMask(
+              picture,
+              SkColor{classic::Numbers().flat_menu_selected_text_color}));
+      fullscreen_button->SetImageModel(ImageButton::STATE_NORMAL,
+                                       ui::ImageModel::FromImageSkia(picture));
+      fullscreen_button->SetImageModel(ImageButton::STATE_HOVERED, selected);
+      fullscreen_button->SetImageModel(ImageButton::STATE_PRESSED, selected);
+    }
 
     // all buttons on menu should must be a custom button in order for
     // the keyboard navigation to work.

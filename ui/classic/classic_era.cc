@@ -51,12 +51,16 @@ base::FilePath FilesFolder() {
   return exe.DirName().DirName().AppendASCII("classic");  // From out/Default.
 }
 
+// Without the switch or the flag.
+constexpr char kDefaultEra[] = "47";
+
 std::optional<Era> BuiltInEra(std::string_view name) {
   int version = 0;
   if (base::StringToInt(name, &version)) {
     switch (static_cast<Era>(version)) {
       case Era::kChrome5:
       case Era::kChrome25:
+      case Era::kChrome47:
       case Era::kChrome66:
         return static_cast<Era>(version);
     }
@@ -70,6 +74,8 @@ const EraNumbers& BuiltInNumbers(Era era) {
       return kChrome5Numbers;
     case Era::kChrome25:
       return kChrome25Numbers;
+    case Era::kChrome47:
+      return kChrome47Numbers;
     case Era::kChrome66:
       return kChrome66Numbers;
   }
@@ -180,6 +186,7 @@ std::vector<std::string> AllEras(const base::FilePath& folder) {
   };
   add("5");
   add("25");
+  add("47");
   add("66");
   base::FileEnumerator folders(folder, /*recursive=*/false,
                                base::FileEnumerator::DIRECTORIES);
@@ -198,7 +205,7 @@ std::vector<std::string> AllEras(const base::FilePath& folder) {
 
 }  // namespace
 
-EraData::EraData() : built_in(Era::kChrome5), numbers(kChrome5Numbers) {}
+EraData::EraData() : built_in(Era::kChrome47), numbers(kChrome47Numbers) {}
 EraData::~EraData() = default;
 
 std::unique_ptr<EraData> LoadEra() {
@@ -215,7 +222,7 @@ std::unique_ptr<EraData> LoadEra() {
   era.zoom = look.zoom;
   std::string name = look.era;
   if (name.empty()) {
-    name = "5";
+    name = kDefaultEra;
   }
   era.name = name;
   while (true) {
@@ -228,8 +235,11 @@ std::unique_ptr<EraData> LoadEra() {
     if (!json && !built_in) {
       era.problems.push_back("There's no era \"" + name + "\" (" +
                              folder.AppendASCII("era.json").AsUTF8Unsafe() +
-                             "). Using Chrome 5.");
-      era.name = "5";
+                             "). Using Chrome 47.");
+      // It may be only a file that's missing: its era is still found next time.
+      era.name = kDefaultEra;
+      era.folders.push_back(eras.AppendASCII(kDefaultEra));
+      era.folders.push_back(eras.AppendASCII("25"));
       break;
     }
     era.folders.push_back(folder);
@@ -244,6 +254,10 @@ std::unique_ptr<EraData> LoadEra() {
     }
     if (built_in) {
       era.built_in = *built_in;
+      if (era.built_in == Era::kChrome47) {
+        // Most of its pages and texts were still Chrome 25's.
+        era.folders.push_back(eras.AppendASCII("25"));
+      }
       break;
     }
     name = based_on.empty() ? "5" : based_on;

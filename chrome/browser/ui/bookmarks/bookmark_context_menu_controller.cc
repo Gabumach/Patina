@@ -284,6 +284,10 @@ void BookmarkContextMenuController::BuildMenu() {
 
   AddSeparator();
   AddItem(IDC_BOOKMARK_MANAGER, IDS_CLASSIC_BOOKMARK_MANAGER);
+  if (chrome::IsAppsShortcutEnabled(profile_)) {
+    AddCheckboxItem(IDC_BOOKMARK_BAR_SHOW_APPS_SHORTCUT,
+                    IDS_BOOKMARK_BAR_SHOW_APPS_SHORTCUT);
+  }
   AddCheckboxItem(IDC_BOOKMARK_BAR_ALWAYS_SHOW, IDS_CLASSIC_BOOKMARK_SHOW_BAR);
 }
 
@@ -464,9 +468,8 @@ void BookmarkContextMenuController::ExecuteCommand(int id, int event_flags) {
       break;
 
     case IDC_BOOKMARK_BAR_SHOW_APPS_SHORTCUT: {
-      prefs->SetBoolean(
-          bookmarks::prefs::kShowAppsShortcutInBookmarkBar,
-          !prefs->GetBoolean(bookmarks::prefs::kShowAppsShortcutInBookmarkBar));
+      prefs->SetBoolean(bookmarks::prefs::kShowAppsShortcutInBookmarkBar,
+                        !chrome::ShouldShowAppsShortcutInBookmarkBar(profile_));
       break;
     }
 
@@ -622,7 +625,7 @@ bool BookmarkContextMenuController::IsCommandIdChecked(int command_id) const {
   }
 
   DCHECK_EQ(IDC_BOOKMARK_BAR_SHOW_APPS_SHORTCUT, command_id);
-  return prefs->GetBoolean(bookmarks::prefs::kShowAppsShortcutInBookmarkBar);
+  return chrome::ShouldShowAppsShortcutInBookmarkBar(profile_);
 }
 
 bool BookmarkContextMenuController::IsCommandIdEnabled(int command_id) const {

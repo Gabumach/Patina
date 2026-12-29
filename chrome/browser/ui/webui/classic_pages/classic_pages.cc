@@ -4,6 +4,7 @@
 
 #include "chrome/browser/ui/webui/classic_pages/classic_pages.h"
 
+#include <algorithm>
 #include <map>
 #include <memory>
 #include <optional>
@@ -88,7 +89,9 @@ scoped_refptr<base::RefCountedMemory> ReadPageFile(const base::FilePath& folder,
   // pages/.
   base::FilePath root = folder;
   constexpr std::string_view kShared = "shared/";
-  if (path.starts_with(kShared)) {
+  const bool is_shared = path.starts_with(kShared);
+  const base::FilePath page_name = folder.BaseName();
+  if (is_shared) {
     path.erase(0, kShared.size());
     root = folder.DirName().DirName().AppendASCII("shared");
   }
@@ -96,11 +99,23 @@ scoped_refptr<base::RefCountedMemory> ReadPageFile(const base::FilePath& folder,
   const base::FilePath relative =
       base::FilePath::FromUTF8Unsafe(path).NormalizePathSeparators();
   std::string content;
+  const auto read = [&](const base::FilePath& from) {
+    // The logo of this brand, see ui/classic/brand.h.
+    return base::ReadFileToString(FileForBrand(from.Append(relative)),
+                                  &content);
+  };
+  // What isn't there can come from an era below, like its other pages.
+  const auto read_below = [&] {
+    std::vector<base::FilePath> eras = CurrentEra().folders;
+    eras.push_back(ErasFolder().AppendASCII("5"));
+    return std::ranges::any_of(eras, [&](const base::FilePath& era) {
+      return read(is_shared ? era.AppendASCII("shared")
+                            : era.AppendASCII("pages").Append(page_name));
+    });
+  };
   // Only files inside these two folders.
   if (relative.IsAbsolute() || relative.ReferencesParent() ||
-      path.find(':') != std::string::npos ||
-      // The logo of this brand, see ui/classic/brand.h.
-      !base::ReadFileToString(FileForBrand(root.Append(relative)), &content)) {
+      path.find(':') != std::string::npos || (!read(root) && !read_below())) {
     LOG(ERROR) << "Classic: no file " << path << " in " << root;
     return nullptr;  // "Not found" to the page.
   }

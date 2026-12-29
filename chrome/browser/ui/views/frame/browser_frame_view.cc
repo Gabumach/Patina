@@ -18,6 +18,7 @@
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/browser_widget.h"
 #include "chrome/browser/ui/views/frame/classic_avatar.h"
+#include "chrome/browser/ui/views/frame/classic_user_button.h"
 #include "chrome/browser/ui/views/frame/safe_invoke/safe_invoke.h"
 #include "chrome/browser/ui/web_applications/app_browser_controller.h"
 #include "chrome/grit/theme_resources.h"
@@ -126,15 +127,22 @@ BrowserFrameView::BrowserFrameView(BrowserWidget* browser_widget,
   if (browser_view->GetIsNormalType()) {
     classic_avatar_ =
         AddChildView(std::make_unique<classic::AvatarButton>(browser_view));
+    classic_user_button_ =
+        AddChildView(std::make_unique<classic::UserButton>(browser_view));
   }
 }
 
 BrowserFrameView::~BrowserFrameView() {
   // It's a child, and those go after this.
   classic_avatar_ = nullptr;
+  classic_user_button_ = nullptr;
 }
 
 bool BrowserFrameView::ShowClassicAvatarMenu() {
+  if (classic_user_button_ && classic_user_button_->GetVisible()) {
+    classic_user_button_->ShowMenu(/*with_other_users=*/true);
+    return true;
+  }
   if (!classic_avatar_ || !classic_avatar_->GetVisible()) {
     return false;
   }
@@ -145,6 +153,10 @@ bool BrowserFrameView::ShowClassicAvatarMenu() {
 int BrowserFrameView::NonClientHitTest(const gfx::Point& point) {
   if (classic_avatar_ && classic_avatar_->GetVisible() &&
       classic_avatar_->GetMirroredBounds().Contains(point)) {
+    return HTCLIENT;
+  }
+  if (classic_user_button_ && classic_user_button_->GetVisible() &&
+      classic_user_button_->GetMirroredBounds().Contains(point)) {
     return HTCLIENT;
   }
   return FrameView::NonClientHitTest(point);
@@ -175,7 +187,17 @@ BrowserLayoutParams BrowserFrameView::GetBrowserLayoutParams() const {
     params.trailing_exclusion.vertical_padding =
         caption_bounds.margins.bottom();
   }
+  AddClassicUserButton(params);
   return params;
+}
+
+void BrowserFrameView::AddClassicUserButton(BrowserLayoutParams& params) const {
+  const int space = classic_user_button_ ? classic_user_button_->GetSpace() : 0;
+  auto& buttons = CaptionButtonsOnLeadingEdge() ? params.leading_exclusion
+                                                : params.trailing_exclusion;
+  if (space && !buttons.content.IsEmpty()) {
+    buttons.content.set_width(buttons.content.width() + space);
+  }
 }
 
 BrowserView* BrowserFrameView::GetBrowserView() const {
@@ -386,6 +408,11 @@ void BrowserFrameView::Layout(PassKey p) {
   LayoutSuperclass<FrameView>(this);
   if (classic_avatar_) {
     classic_avatar_->UpdatePlace();
+  }
+  if (classic_user_button_) {
+    classic_user_button_->UpdatePlace(
+        gfx::ToEnclosingRect(GetCaptionButtonBounds().bounds),
+        CaptionButtonsOnLeadingEdge());
   }
   // If the show browser frame view is present, make it fills this entire frame.
   if (auto* view = ShowBrowserFrameRegionsView::Find(*this)) {

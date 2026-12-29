@@ -73,9 +73,12 @@
 
 #include <vsstyle.h>
 
+#include "ui/base/resource/resource_bundle.h"
 #include "ui/classic/classic_era.h"
 #include "ui/classic/look.h"
 #include "ui/compositor/compositor.h"
+#include "ui/gfx/image/image_skia_operations.h"
+#include "ui/resources/grit/ui_resources.h"
 #include "ui/views/win/classic_theme_part.h"
 #endif
 
@@ -1725,6 +1728,15 @@ MenuItemView::MenuItemDimensions MenuItemView::CalculateDimensions() const {
                                                     : font_list.GetHeight() * 2;
   dimensions.height =
       std::max(dimensions.height, label_text_height + vertical_margins);
+#if BUILDFLAG(IS_WIN)
+  if (classic::HasFlatMenus() && type_ != Type::kSeparator &&
+      !(GetMenuController() && GetMenuController()->IsCombobox()) &&
+      !dimensions.children_width && !vertical_margin_ && !top_margin_ &&
+      !bottom_margin_ && secondary_title().empty()) {
+    // Icons are smaller than that.
+    dimensions.height = classic::Numbers().flat_menu_row_height;
+  }
+#endif
 
   ApplyMinimumDimensions(&dimensions);
   return dimensions;
@@ -1845,7 +1857,23 @@ void MenuItemView::UpdateSelectionBasedState(bool paint_as_selected) {
   DCHECK(GetWidget());
   last_paint_as_selected_ = paint_as_selected;
   const Colors colors = CalculateColors(paint_as_selected);
-  if (submenu_arrow_image_view_) {
+  bool has_triangle = false;
+#if BUILDFLAG(IS_WIN)
+  if (submenu_arrow_image_view_ && classic::HasFlatMenus() &&
+      classic::Numbers().flat_menu_has_triangles) {
+    has_triangle = true;
+    const gfx::ImageSkia& triangle =
+        *ui::ResourceBundle::GetSharedInstance().GetImageSkiaNamed(
+            IDR_ERA47_MENU_ARROW);
+    submenu_arrow_image_view_->SetImage(ui::ImageModel::FromImageSkia(
+        paint_as_selected
+            ? gfx::ImageSkiaOperations::CreateColorMask(
+                  triangle, GetColorProvider()->GetColor(
+                                ui::kColorMenuItemForegroundSelected))
+            : triangle));
+  }
+#endif
+  if (submenu_arrow_image_view_ && !has_triangle) {
     submenu_arrow_image_view_->SetImage(ui::ImageModel::FromVectorIcon(
         features::IsRoundedIconsEnabled()
             ? vector_icons::kKeyboardArrowRightFlippableIcon

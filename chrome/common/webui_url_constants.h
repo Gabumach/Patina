@@ -101,6 +101,8 @@ inline constexpr char16_t kChromeUICookieSettingsURL[] =
 // Chrome 5: its new tab page (chrome/browser/ui/webui/classic_ntp).
 inline constexpr char kChromeUIClassicNtpHost[] = "classic-ntp";
 inline constexpr char kChromeUIClassicNtpUrl[] = "chrome://classic-ntp/";
+inline constexpr char kChromeUIClassicAppsUrl[] =
+    "chrome://classic-ntp/apps.html";
 inline constexpr char kChromeUICrashesHost[] = "crashes";
 inline constexpr char kChromeUICrashesUrl[] = "chrome://crashes";
 inline constexpr char kChromeUICreditsHost[] = "credits";

@@ -235,6 +235,7 @@ BrowserLayoutParams BrowserFrameViewWin::GetBrowserLayoutParams() const {
       }
     }
   }
+  AddClassicUserButton(params);
   return params;
 }
 

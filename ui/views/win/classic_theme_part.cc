@@ -105,7 +105,8 @@ class ClassicTextfieldBorder : public Border {
 void PaintFlatPushButton(gfx::Canvas* canvas,
                          const View& view,
                          Button::ButtonState state,
-                         bool is_blue) {
+                         bool is_default) {
+  const bool is_blue = is_default && classic::Numbers().default_button_is_blue;
   const bool disabled = state == Button::STATE_DISABLED;
   gfx::RectF rect(view.GetLocalBounds());
   cc::PaintFlags flags;

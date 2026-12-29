@@ -260,6 +260,14 @@ PropertyEffects MdTextButton::UpdateStyleToIndicateDefaultStatus() {
                ? ui::ButtonStyle::kProminent
                : ui::ButtonStyle::kDefault);
   UpdateColors();
+#if BUILDFLAG(IS_WIN)
+  if (classic::Numbers().dialogs_are_flat &&
+      !classic::Numbers().default_button_is_blue) {
+    label()->SetFontList(label()->font_list().DeriveWithWeight(
+        GetIsDefault() ? gfx::Font::Weight::BOLD : gfx::Font::Weight::NORMAL));
+    return PropertyEffects::kPreferredSizeChanged;
+  }
+#endif
   return PropertyEffects::kNone;
 }
 
@@ -319,7 +327,9 @@ void MdTextButton::UpdateTextColor() {
   if (!bg_color_id_override_ && !bg_color_override_) {
     const auto classic_colors = explicitly_set_colors();
     if (classic::Numbers().dialogs_are_flat) {
-      const bool blue = GetIsDefault() || style_ == ui::ButtonStyle::kProminent;
+      const bool blue =
+          classic::Numbers().default_button_is_blue &&
+          (GetIsDefault() || style_ == ui::ButtonStyle::kProminent);
       LabelButton::SetEnabledTextColors(blue ? SK_ColorWHITE
                                              : SkColorSetRGB(0x5A, 0x5A, 0x5A));
       LabelButton::SetTextColor(STATE_DISABLED,

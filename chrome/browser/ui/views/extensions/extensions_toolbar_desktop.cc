@@ -156,7 +156,8 @@ ExtensionsToolbarDesktop::DropInfo::DropInfo(
 ExtensionsToolbarDesktop::ExtensionsToolbarDesktop(
     BrowserWindowInterface* browser,
     DisplayMode display_mode)
-    : ToolbarIconContainerView(/*uses_highlight=*/true),
+    // 156 originally: true, a round line around all buttons under the mouse.
+    : ToolbarIconContainerView(/*uses_highlight=*/false),
       browser_(browser),
       model_(ToolbarActionsModel::Get(browser_->GetProfile())),
       display_mode_(display_mode),

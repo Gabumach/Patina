@@ -16,6 +16,7 @@ component("classic") {
     "classic_era.cc",
     "classic_era.h",
     "era_chrome25.cc",
+    "era_chrome47.cc",
     "era_chrome5.cc",
     "era_chrome66.cc",
     "era_files.h",

@@ -67,6 +67,8 @@ struct EraNumbers {
   // ---- Incognito's spy and the user's picture, left of the tabs
   // With more than one user, windows have a picture of theirs.
   bool has_user_picture;
+  // Or a button next to the minimize button instead, with a figure or a name.
+  bool has_user_button;
   // Between the spy and the first tab. Negative is under the tab.
   int incognito_avatar_gap;
   // The empty rows above it in a maximized window, where it's cut to fit.
@@ -92,6 +94,8 @@ struct EraNumbers {
   float extension_badge_text_size;
   float extension_badge_text_y;
   bool extension_badge_text_is_extra_bold;
+  // Before the page menu or, without one, the main menu.
+  int toolbar_menu_button_gap;
   // Before the address bar (or the star, if that comes first).
   int toolbar_address_bar_gap;
 
@@ -116,6 +120,8 @@ struct EraNumbers {
   int bookmark_button_height;
   // How far the bar reaches over the bottom of the toolbar.
   int bookmark_toolbar_overlap;
+  // "Apps" in front of the bookmarks. Right-click the bar to hide it.
+  bool has_apps_button;
 
   // How a tab shows that it plays sound, by the Chrome version that did it so:
   // 27: moving bars over its whole icon.
@@ -143,6 +149,8 @@ struct EraNumbers {
   // Dialogs are white and drawn by us, with flat buttons and text fields. If
   // not, they're windows with Windows' own buttons.
   bool dialogs_are_flat;
+  // In those: the button for the Enter key is blue. If not, its text is bold.
+  bool default_button_is_blue;
   // Which old developer tools: 66 is classic/devtools/66. 0: today's.
   // #classic-devtools in chrome://flags wins.
   int devtools_version;
@@ -247,6 +255,12 @@ struct EraNumbers {
   // Drawn by us instead: white and flat, and the main menu is the one of Chrome
   // 66, with rows for the zoom and for cut, copy and paste.
   bool menus_are_flat;
+  // In those: the height of a row, small triangles at submenus (and the old
+  // full screen picture) or today's arrows, and the row under the mouse.
+  int flat_menu_row_height;
+  bool flat_menu_has_triangles;
+  uint32_t flat_menu_selected_color;
+  uint32_t flat_menu_selected_text_color;
   // "Paste as plain text" when you right-click a text field.
   bool menu_has_plain_paste;
   // In menus without icons: the space with a line between two items, ...

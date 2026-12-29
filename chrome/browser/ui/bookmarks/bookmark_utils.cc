@@ -45,6 +45,8 @@
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/pointer/touch_ui_controller.h"
 #include "ui/base/ui_base_features.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "ui/color/color_variant.h"
 
 #if defined(TOOLKIT_VIEWS)
@@ -279,14 +281,21 @@ bool IsAppsShortcutEnabled(Profile* profile) {
   // Chrome OS uses the app list / app launcher.
   return false;
 #else
-  return search::IsInstantExtendedAPIEnabled() && !profile->IsOffTheRecord();
+  return classic::Numbers().has_apps_button &&
+         search::IsInstantExtendedAPIEnabled() && !profile->IsOffTheRecord();
 #endif
 }
 
 bool ShouldShowAppsShortcutInBookmarkBar(Profile* profile) {
-  return IsAppsShortcutEnabled(profile) &&
-         profile->GetPrefs()->GetBoolean(
-             bookmarks::prefs::kShowAppsShortcutInBookmarkBar);
+  if (!IsAppsShortcutEnabled(profile)) {
+    return false;
+  }
+  // Chrome 47 showed it until somebody hid it. 156 originally: hidden until
+  // somebody shows it.
+  const PrefService::Preference* const show =
+      profile->GetPrefs()->FindPreference(
+          bookmarks::prefs::kShowAppsShortcutInBookmarkBar);
+  return show->IsDefaultValue() || show->GetValue()->GetBool();
 }
 
 bool ShouldShowTabGroupsInBookmarkBar(Profile* profile) {

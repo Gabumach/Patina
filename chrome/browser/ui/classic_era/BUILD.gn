@@ -66,6 +66,8 @@ source_set("classic_era") {
     "dark_mode.h",
     "era_pictures.cc",
     "era_pictures.h",
+    "era_pictures_47.cc",
+    "era_pictures_47.h",
     "era_pictures_66.cc",
     "era_pictures_66.h",
     "windows_controls.cc",

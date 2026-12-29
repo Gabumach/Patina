@@ -115,7 +115,7 @@
   "IDS_MANAGE_EXTENSIONS": "Manage extensions...",
   "IDS_NETWORK_PREDICTION_ENABLED_DESCRIPTION": "Predict network actions to improve page load performance",
   "IDS_NEW_INCOGNITO_WINDOW": "New &incognito window",
-  "IDS_NEW_TAB_TITLE": "New tab",
+  "IDS_NEW_TAB_TITLE": "New Tab",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_ERROR": "However, this page includes other resources which are not secure. These resources can be viewed by others while in transit, and can be modified by an attacker to change the behavior of the page.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_WARNING": "However, this page includes other resources which are not secure. These resources can be viewed by others while in transit, and can be modified by an attacker to change the look of the page.",
   "IDS_PAGE_INFO_SECURITY_TAB_INSECURE_IDENTITY": "The identity of this website has not been verified.",

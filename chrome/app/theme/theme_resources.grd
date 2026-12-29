@@ -522,6 +522,41 @@
       <!-- Logos: which ones are used depends on the classic-brand switch,
            see era_pictures.cc. -->
       <!-- IDR_BRAND_(brand)(era)_(Chromium's name of the picture) -->
+      <!-- Chrome 47. Where it had the same picture as Chrome 25, that one is used. See era_pictures_47.cc. -->
+      <structure type="chrome_scaled_image" name="IDR_ERA47_APPS_SHORTCUT" file="classic/47/apps_shortcut.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA47_BLOCKED_SCRIPT" file="classic/47/blocked_script.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA47_CHEVRON" file="classic/47/chevron.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA47_DOWNLOADS_FAVICON" file="classic/47/downloads_favicon.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA47_EXTENSIONS_CHEVRON" file="classic/47/extensions_chevron.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA47_EXTENSIONS_CHEVRON_H" file="classic/47/extensions_chevron_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA47_EXTENSIONS_CHEVRON_P" file="classic/47/extensions_chevron_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA47_PLUGINS_FAVICON" file="classic/47/favicon_plugins.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA47_FULLSCREEN" file="classic/47/fullscreen.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA47_INFOBAR_GEOLOCATION" file="classic/47/infobar_geolocation.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA47_INFOBAR_NOTIFICATION" file="classic/47/infobar_notification.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA47_OMNIBOX_BORDER" file="classic/47/omnibox_border.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA47_SAD_FAVICON" file="classic/47/sad_favicon.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA47_TAB_CLOSE" file="classic/47/tab_close.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA47_TAB_CLOSE_H" file="classic/47/tab_close_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA47_TAB_CLOSE_MASK" file="classic/47/tab_close_mask.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA47_TAB_CLOSE_P" file="classic/47/tab_close_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA47_USER_BUTTON_FLAT" file="classic/47/user_button_flat.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA47_USER_BUTTON_FLAT_H" file="classic/47/user_button_flat_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA47_USER_BUTTON_FLAT_P" file="classic/47/user_button_flat_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA47_USER_BUTTON_GLASS" file="classic/47/user_button_glass.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA47_USER_BUTTON_GLASS_H" file="classic/47/user_button_glass_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA47_USER_BUTTON_GLASS_P" file="classic/47/user_button_glass_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA47_USER_BUTTON_THEMED" file="classic/47/user_button_themed.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA47_USER_BUTTON_THEMED_H" file="classic/47/user_button_themed_h.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA47_USER_BUTTON_THEMED_P" file="classic/47/user_button_themed_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA47_USER_FIGURE_FLAT" file="classic/47/user_figure_flat.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA47_USER_FIGURE_GLASS" file="classic/47/user_figure_glass.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA47_USER_FIGURE_THEMED" file="classic/47/user_figure_themed.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA47_USER_INCOGNITO" file="classic/47/user_incognito.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA47_USER_LARGE" file="classic/47/user_large.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA47_USERS_BOX" file="classic/47/users_box.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA47_ZOOM_MINUS" file="classic/47/zoom_minus.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA47_ZOOM_PLUS" file="classic/47/zoom_plus.png" />
       <!-- Chrome 66, Material Design 1. In the code it replaces the others, see era_pictures_66.cc. -->
       <structure type="chrome_scaled_image" name="IDR_ERA66_BACK" file="classic/66/back.png" />
       <structure type="chrome_scaled_image" name="IDR_ERA66_BACK_D" file="classic/66/back_d.png" />

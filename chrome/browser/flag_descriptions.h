@@ -4869,8 +4869,9 @@ inline constexpr char kForceGdiDescription[] =
 
 inline constexpr char kClassicEraName[] = "Look";
 inline constexpr char kClassicEraDescription[] =
-    "Which Chrome this browser looks like: 5, 25, 66, or the name of a folder "
-    "in classic/eras. Default is Chrome 5. chrome://eras shows pictures of "
+    "Which Chrome this browser looks like: 5, 25, 47, 66, or the name of a "
+    "folder in classic/eras. Default is Chrome 47. chrome://eras shows "
+    "pictures of "
     "them.";
 
 inline constexpr char kClassicBrandName[] = "Name and logo";
@@ -4882,9 +4883,10 @@ inline constexpr char kClassicBrandChrome[] = "Google Chrome";
 
 inline constexpr char kClassicAvatarName[] = "User picture";
 inline constexpr char kClassicAvatarDescription[] =
-    "The picture left of the tabs, with a menu to switch users. Default is "
-    "like the old ones: Chrome 25 has it if there's more than one user, "
-    "Chrome 5 never.";
+    "The picture left of the tabs or the button next to the minimize button, "
+    "with a menu to switch users. Default is like the old ones: Chrome 5 has "
+    "nothing, Chrome 25 the picture if there's more than one user, Chrome 47 "
+    "and 66 always the button.";
 inline constexpr char kClassicAvatarAlways[] = "Always";
 inline constexpr char kClassicAvatarNever[] = "Never";
 

@@ -24,6 +24,7 @@
 
 namespace classic {
 class AvatarButton;
+class UserButton;
 }
 
 class BrowserView;
@@ -204,6 +205,9 @@ class BrowserFrameView : public views::FrameView {
   Views GetChildrenInZOrder() override;
 
  protected:
+  // Chrome 45 to 68: the button for users is next to the window's own.
+  void AddClassicUserButton(BrowserLayoutParams& params) const;
+
   // Called when `frame_`'s "paint as active" state has changed.
   virtual void PaintAsActiveChanged();
 
@@ -273,6 +277,7 @@ class BrowserFrameView : public views::FrameView {
 
   // Chrome 25: the user's picture. Null if it's not a window with tabs.
   raw_ptr<classic::AvatarButton> classic_avatar_ = nullptr;
+  raw_ptr<classic::UserButton> classic_user_button_ = nullptr;
 
   // Subscription to receive notifications when the frame's PaintAsActive state
   // changes.

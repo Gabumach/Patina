@@ -98,7 +98,12 @@ ClassicNativeButton::ClassicNativeButton(PressedCallback callback,
   SetTextColor(STATE_DISABLED,
                skia::COLORREFToSkColor(::GetSysColor(COLOR_GRAYTEXT)));
   if (classic::Numbers().dialogs_are_flat && is_default) {
-    SetEnabledTextColors(SK_ColorWHITE);
+    if (classic::Numbers().default_button_is_blue) {
+      SetEnabledTextColors(SK_ColorWHITE);
+    } else {
+      label()->SetFontList(
+          label()->font_list().DeriveWithWeight(gfx::Font::Weight::BOLD));
+    }
   }
   SetBorder(views::CreateEmptyBorder(gfx::Insets::VH(3, 10)));
 }

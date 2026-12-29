@@ -1502,9 +1502,10 @@ void BookmarkBarView::Init() {
 
   // Child views are traversed in the order they are added. Make sure the order
   // they are added matches the visual order.
-  // Hidden for good, Chrome 5 didn't have it.
+  // Not every era has it.
   apps_page_shortcut_ = AddChildView(CreateAppsPageShortcutButton());
-  apps_page_shortcut_->SetVisible(false);
+  apps_page_shortcut_->SetVisible(
+      chrome::ShouldShowAppsShortcutInBookmarkBar(browser_->GetProfile()));
 
   managed_bookmarks_button_ = AddChildView(CreateManagedBookmarksButton());
   // Also re-enabled when the model is loaded.
@@ -2073,6 +2074,8 @@ void BookmarkBarView::UpdateAppearanceForTheme() {
   }
 
   apps_page_shortcut_->SetEnabledTextColors(color);
+  // The era can have changed.
+  SetAppsPageShortcutVisibility(true);
 
   // Chrome 5: the >> picture. (156 originally: the same arrows, drawn.)
   ui::ImageModel overflow_button_icon = ui::ImageModel::FromImageSkia(
@@ -2103,7 +2106,13 @@ bool BookmarkBarView::UpdateOtherAndManagedButtonsVisibility() {
 }
 
 void BookmarkBarView::SetAppsPageShortcutVisibility(bool visible) {
-  // 156 originally: showed or hid `apps_page_shortcut_`. See Init().
+  // `visible` is only what's in the settings.
+  visible = chrome::ShouldShowAppsShortcutInBookmarkBar(browser_->GetProfile());
+  if (apps_page_shortcut_->GetVisible() == visible) {
+    return;
+  }
+  apps_page_shortcut_->SetVisible(visible);
+  LayoutAndPaint();
 }
 
 void BookmarkBarView::SetSavedTabGroupsVisibility(bool visible) {

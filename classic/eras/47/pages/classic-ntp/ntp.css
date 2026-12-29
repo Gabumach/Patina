@@ -1,0 +1,63 @@
+/* Copyright 2026 The Chromium Authors
+ * Use of this source code is governed by a BSD-style license that can be
+ * found in the LICENSE file. */
+
+/* Sizes and colors: chrome/browser/resources/local_ntp/ in Chromium 47. */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html {
+  background-attachment: fixed;
+  background-color: var(--theme-ntp-background, white);
+  background-image: var(--theme-ntp-background-image, none);
+  background-position: var(--theme-ntp-background-position, 0 0);
+  background-repeat: var(--theme-ntp-background-repeat, no-repeat);
+  height: 100%;
+}
+body { color: var(--theme-ntp-text, black); font: 13px arial, sans-serif;
+  height: 100%; margin: 0; overflow: auto; }
+#center { margin: 0 auto; padding-top: 50px; width: 672px; }
+@media (max-width: 720px) { #center { width: 500px; } }
+#logo { display: block; height: 92px; margin: 107px auto 27px; width: 272px; }
+/* On a theme the logo is white. */
+.themed #logo { filter: brightness(0) invert(1); }
+#box { background: white; border: 1px solid rgb(185, 185, 185);
+  border-radius: 1px; border-top-color: rgb(160, 160, 160); height: 38px;
+  margin: 0 8px 24px; }
+#box:hover { border-color: rgb(144, 144, 144) rgb(169, 169, 169) rgb(169, 169, 169); }
+#box:focus-within { border-color: rgb(77, 144, 254); }
+#query { background: none; border: 0; color: #222; font: 16px arial, sans-serif;
+  height: 100%; outline: 0; padding: 0 8px; width: 100%; }
+#query::placeholder { color: #bbb; opacity: 1; }
+#sites { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center;
+  margin: 0 auto; }
+.site { background: rgb(242, 242, 242); border: 1px solid transparent;
+  border-radius: 2px; color: #323232; display: block; height: 128px; outline: 0;
+  position: relative; text-decoration: none; width: 154px;
+  transition: border 200ms, box-shadow 200ms, filter 200ms; }
+.site:hover { border-color: rgba(0, 0, 0, .12);
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, .1), 0 4px 8px 0 rgba(0, 0, 0, .2); }
+.site:focus-visible:not(:hover) { filter: brightness(75%);
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, .1), 0 4px 8px 0 rgba(0, 0, 0, .2); }
+.site .title { background: no-repeat 7px center / 16px; display: block; font-size: 12px;
+  height: 30px; line-height: 30px; overflow: hidden; padding-block: 0; padding-inline: 31px 4px;
+  text-overflow: ellipsis; white-space: nowrap; }
+.site .picture { background: white;
+  display: block; height: 94px; inset-inline-start: 2px; overflow: hidden;
+  position: absolute; inset-inline-end: 2px; top: 30px; }
+.site .picture img { display: block; height: 100%; object-fit: cover;
+  object-position: top; width: 100%; }
+/* No picture of this site yet: its icon on white. */
+.site .picture .icon { background: no-repeat center / 32px; height: 100%; }
+.site button { background: linear-gradient(to left, #f2f2f2 60%, transparent);
+  border: 0; height: 28px; opacity: 0; position: absolute; inset-inline-end: 0;
+  top: 2px; transition: opacity 150ms; width: 40px; }
+.site:hover button, .site button:focus-visible { opacity: 1; }
+.site button::before, #close::before { background:
+  linear-gradient(45deg, transparent 45%, #757575 45% 55%, transparent 55%),
+  linear-gradient(-45deg, transparent 45%, #757575 45% 55%, transparent 55%);
+  content: ''; display: block; height: 10px; margin-inline-start: auto; width: 10px; }
+#notice { bottom: 0; font-size: 12px; inset-inline-start: 0; padding: 14px;
+  position: fixed; inset-inline-end: 0; text-align: center; }
+#notice button { background: none; border: 0; color: rgb(17, 85, 204);
+  cursor: pointer; font: inherit; padding: 0 8px; }
+#notice #close::before { display: inline-block; }

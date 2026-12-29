@@ -263,7 +263,7 @@ void SetRefreshMargins(views::View* button, bool expanded) {
   (void)expanded;
   button->SetProperty(
       views::kMarginsKey,
-      gfx::Insets::TLBR(0, classic::Numbers().has_page_menu ? 0 : 3, 0, 0));
+      gfx::Insets::TLBR(0, classic::Numbers().toolbar_menu_button_gap, 0, 0));
 }
 
 // 156 originally:

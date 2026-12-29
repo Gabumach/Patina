@@ -114,7 +114,12 @@ cr.define('ntp', function() {
    * Invoked at startup once the DOM is available to initialize the app.
    */
   function onLoad() {
+    // apps.html of Chrome 47: only the apps, sites and closed tabs are on its
+    // new tab page.
+    var appsOnly = !!window.APPS_ONLY;
     sectionsToWaitFor = loadTimeData.getBoolean('showApps') ? 2 : 1;
+    if (appsOnly)
+      sectionsToWaitFor = 1;
     if (loadTimeData.getBoolean('isDiscoveryInNTPEnabled'))
       sectionsToWaitFor++;
     measureNavDots();
@@ -137,15 +142,17 @@ cr.define('ntp', function() {
       otherSessionsButton.initialize(loadTimeData.getBoolean('isUserSignedIn'));
     }
 
-    var mostVisited = new ntp.MostVisitedPage();
-    // Move the footer into the most visited page if we are in "bare minimum"
-    // mode.
-    if (document.body.classList.contains('bare-minimum'))
-      mostVisited.appendFooter(getRequiredElement('footer'));
-    newTabView.appendTilePage(mostVisited,
-                              loadTimeData.getString('mostvisited'),
-                              false);
-    chrome.send('getMostVisited');
+    if (!appsOnly) {
+      var mostVisited = new ntp.MostVisitedPage();
+      // Move the footer into the most visited page if we are in "bare minimum"
+      // mode.
+      if (document.body.classList.contains('bare-minimum'))
+        mostVisited.appendFooter(getRequiredElement('footer'));
+      newTabView.appendTilePage(mostVisited,
+                                loadTimeData.getString('mostvisited'),
+                                false);
+      chrome.send('getMostVisited');
+    }
 
     if (loadTimeData.getBoolean('isDiscoveryInNTPEnabled')) {
       var suggestions_script = document.createElement('script');

@@ -4,6 +4,7 @@
 var KNOWN = {
   '5': ['Chrome 5', '2010. Blue, page and wrench menus.'],
   '25': ['Chrome 25', '2013. Gray, one menu, apps on the new tab page.'],
+  '47': ['Chrome 47', '2015. Flat menus, users in the title bar.'],
   '66': ['Chrome 66', '2018. Material Design.'],
   '0-2': ['Chrome 0.2', '2008. The very first beta.'],
   '1': ['Chrome 1', '2008. The first real version.'],

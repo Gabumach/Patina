@@ -258,6 +258,9 @@ constexpr Replacement kPictures[] = {
     {IDR_CLASSIC_EXTENSIONS_CHEVRON, IDR_ERA66_EXTENSIONS_CHEVRON},
     {IDR_CLASSIC_EXTENSIONS_CHEVRON_H, IDR_ERA66_EXTENSIONS_CHEVRON_H},
     {IDR_CLASSIC_EXTENSIONS_CHEVRON_P, IDR_ERA66_EXTENSIONS_CHEVRON_P},
+};
+
+constexpr Replacement kBubblePictures[] = {
     {IDR_CLASSIC_BUBBLE_ARROW_BOTTOM, IDR_ERA66_BUBBLE_ARROW_BOTTOM},
     {IDR_CLASSIC_BUBBLE_ARROW_LEFT, IDR_ERA66_BUBBLE_ARROW_LEFT},
     {IDR_CLASSIC_BUBBLE_ARROW_RIGHT, IDR_ERA66_BUBBLE_ARROW_RIGHT},
@@ -290,7 +293,14 @@ constexpr Replacement kChromiumLogos[] = {
 
 }  // namespace
 
+void AddBubblePictures66(EraData& era) {
+  for (const auto& [id, era_id] : kBubblePictures) {
+    era.pictures[id] = era_id;
+  }
+}
+
 void AddPictures66(EraData& era) {
+  AddBubblePictures66(era);
   for (const auto& [id, era_id] : kPictures) {
     era.pictures[id] = era_id;
   }

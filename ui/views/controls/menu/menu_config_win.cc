@@ -8,6 +8,8 @@
 
 #include <Vssym32.h>
 
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "ui/classic/look.h"
 #include "ui/gfx/system_fonts_win.h"
 
@@ -60,7 +62,7 @@ void MenuConfig::InitPlatform() {
     item_horizontal_border_padding = 0;
     use_outer_border = true;
     arrow_size = 9;
-    arrow_to_edge_padding = 5;
+    arrow_to_edge_padding = classic::Numbers().flat_menu_has_triangles ? 7 : 5;
     always_reserve_check_region = true;
   }
 

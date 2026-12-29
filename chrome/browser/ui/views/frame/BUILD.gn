@@ -2482,7 +2482,10 @@ source_set("browser_view_tabbed_layout_impl") {
 }
 
 source_set("classic_avatar") {
-  public = [ "classic_avatar.h" ]
+  public = [
+    "classic_avatar.h",
+    "classic_user_button.h",
+  ]
   public_deps = [
     "//base",
     "//chrome/browser/profiles:profile",
@@ -2493,7 +2496,10 @@ source_set("classic_avatar") {
 }
 
 source_set("classic_avatar_impl") {
-  sources = [ "classic_avatar.cc" ]
+  sources = [
+    "classic_avatar.cc",
+    "classic_user_button.cc",
+  ]
   public_deps = [
     ":classic_avatar",
     "//chrome/browser:browser_public_dependencies",

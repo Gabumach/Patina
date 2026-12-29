@@ -35,7 +35,8 @@ const EraNumbers kChrome66Numbers = {
     .has_tabs_for_drawn_frame = true,
 
     // Incognito
-    .has_user_picture = true,
+    .has_user_picture = false,
+    .has_user_button = true,
     .incognito_avatar_gap = -2,
     .incognito_avatar_top_maximized = 0,
 
@@ -52,6 +53,7 @@ const EraNumbers kChrome66Numbers = {
     .extension_badge_text_size = 10.0f,
     .extension_badge_text_y = 9.0f,
     .extension_badge_text_is_extra_bold = true,
+    .toolbar_menu_button_gap = 3,
     .toolbar_address_bar_gap = 4,
 
     // Address bar
@@ -66,6 +68,7 @@ const EraNumbers kChrome66Numbers = {
     // Bookmark bar
     .bookmark_button_height = 28,
     .bookmark_toolbar_overlap = 3,
+    .has_apps_button = true,
 
     // Find bar
     .tab_audio_sign = 32,
@@ -79,6 +82,7 @@ const EraNumbers kChrome66Numbers = {
     .dialog_title_has_http = false,
     .install_icon_on_the_right = false,
     .dialogs_are_flat = true,
+    .default_button_is_blue = true,
     .devtools_version = 66,
     .sad_tab_has_button = true,
     .bubble_corner_radius = 2,
@@ -127,6 +131,10 @@ const EraNumbers kChrome66Numbers = {
     // Menus
     .has_old_menus = true,
     .menus_are_flat = true,
+    .flat_menu_row_height = 24,
+    .flat_menu_has_triangles = false,
+    .flat_menu_selected_color = Rgb(235, 235, 235),
+    .flat_menu_selected_text_color = Rgb(0, 0, 0),
     .menu_has_plain_paste = true,
     .menu_line_height = 6,
     .menu_space_after_text = 10,

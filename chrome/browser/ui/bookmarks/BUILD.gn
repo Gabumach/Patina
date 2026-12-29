@@ -112,6 +112,7 @@ source_set("impl") {
     "//components/user_education/common",
     "//components/user_prefs",
     "//components/version_info",
+    "//ui/classic",
   ]
 
   if (is_mac) {

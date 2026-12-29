@@ -32,6 +32,8 @@
 #include "content/public/browser/render_process_host.h"
 #include "content/public/browser/security_principal.h"
 #include "content/public/browser/web_contents.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "url/gurl.h"
 
 #if BUILDFLAG(IS_ANDROID)
@@ -406,6 +408,15 @@ bool HandleNewTabURLRewrite(GURL* url,
     return false;
   }
 
+  // Chrome 47: the page of the "Apps" button is made of the same files as the
+  // new tab page.
+  if (*url == GURL(chrome::kChromeUIAppsURL) &&
+      classic::Numbers().has_apps_button &&
+      !Profile::FromBrowserContext(browser_context)->IsOffTheRecord()) {
+    *url = GURL(chrome::kChromeUIClassicAppsUrl);
+    return true;
+  }
+
   if (!(url->SchemeIs(content::kChromeUIScheme) &&
         url->host() == chrome::kChromeUINewTabHost)) {
     return false;
@@ -433,6 +444,11 @@ bool HandleNewTabURLReverseRewrite(GURL* url,
   DCHECK(profile);
   if (profile->IsOffTheRecord()) {
     return false;
+  }
+
+  if (*url == GURL(chrome::kChromeUIClassicAppsUrl)) {
+    *url = GURL(chrome::kChromeUIAppsURL);
+    return true;
   }
 
   if (IsInstantNTPURL(*url, profile)) {

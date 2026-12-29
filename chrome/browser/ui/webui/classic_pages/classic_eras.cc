@@ -42,7 +42,7 @@ namespace {
 constexpr char kEraJson[] = "era.json";
 
 bool IsBuiltIn(std::string_view name) {
-  return name == "5" || name == "25" || name == "66";
+  return name == "5" || name == "25" || name == "47" || name == "66";
 }
 
 // The name is a folder's and ends up in addresses.

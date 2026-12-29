@@ -11,6 +11,7 @@ namespace classic {
 
 // The pictures of Chrome 66, Material Design 1. For era_pictures.cc.
 void AddPictures66(EraData& era);
+void AddBubblePictures66(EraData& era);
 void AddChromiumLogos66(EraData& era);
 
 }  // namespace classic
