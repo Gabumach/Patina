@@ -20,6 +20,9 @@ HICON GetSmallAppIcon();
 gfx::Size GetAppIconSize();
 gfx::Size GetSmallAppIconSize();
 
+// Another number for every logo, to see that a saved icon is out of date.
+int GetAppIconVersion();
+
 // Retrieve the application icon for the current process. This returns all of
 // the different sizes of the icon as an ImageFamily.
 std::unique_ptr<gfx::ImageFamily> GetAppIconImageFamily();

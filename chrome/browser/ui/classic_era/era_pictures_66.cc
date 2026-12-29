@@ -4,6 +4,7 @@
 
 #include "chrome/browser/ui/classic_era/era_pictures_66.h"
 
+#include "base/containers/span.h"
 #include "chrome/grit/browser_resources.h"
 #include "chrome/grit/chrome_unscaled_resources.h"
 #include "chrome/grit/theme_resources.h"
@@ -292,6 +293,23 @@ constexpr Replacement kChromiumLogos[] = {
     {IDR_PRODUCT_LOGO_128, IDR_BRAND_CHROMIUM66_PRODUCT_LOGO_256},
     {IDR_PRODUCT_LOGO_256, IDR_BRAND_CHROMIUM66_PRODUCT_LOGO_256},
     {IDR_PRODUCT_LOGO_NAME_22, IDR_BRAND_CHROMIUM66_PRODUCT_LOGO_NAME_22},
+    {IDR_PRODUCT_LOGO_SVG, IDR_BRAND_CHROMIUM66_PRODUCT_LOGO_SVG},
+    {IDR_PRODUCT_LOGO_ANIMATION_SVG, IDR_BRAND_CHROMIUM66_PRODUCT_LOGO_SVG},
+};
+
+// Google Chrome's.
+constexpr Replacement kChromeLogos[] = {
+    {IDR_PRODUCT_LOGO_16, IDR_BRAND_CHROME66_PRODUCT_LOGO_16},
+    {IDR_PRODUCT_LOGO_32, IDR_BRAND_CHROME66_PRODUCT_LOGO_32},
+    {IDR_BRAND_CHROMIUM5_PRODUCT_LOGO_48, IDR_BRAND_CHROME66_PRODUCT_LOGO_48},
+    {IDR_PRODUCT_LOGO_64, IDR_BRAND_CHROME66_PRODUCT_LOGO_48},
+    {IDR_PRODUCT_LOGO_128, IDR_BRAND_CHROME66_PRODUCT_LOGO_256},
+    {IDR_PRODUCT_LOGO_256, IDR_BRAND_CHROME66_PRODUCT_LOGO_256},
+    {IDR_PRODUCT_LOGO_SVG, IDR_BRAND_CHROME66_PRODUCT_LOGO_SVG},
+    {IDR_PRODUCT_LOGO_ANIMATION_SVG, IDR_BRAND_CHROME66_PRODUCT_LOGO_SVG},
+};
+
+constexpr Replacement kChromiumStoreIcons[] = {
     {IDR_WEBSTORE_ICON, IDR_BRAND_CHROMIUM66_WEBSTORE_ICON},
     {IDR_WEBSTORE_ICON_16, IDR_BRAND_CHROMIUM66_WEBSTORE_ICON_16},
     {IDR_WEBSTORE_ICON_32, IDR_BRAND_CHROMIUM66_WEBSTORE_ICON_32},
@@ -312,8 +330,16 @@ void AddPictures66(EraData& era) {
   }
 }
 
-void AddChromiumLogos66(EraData& era) {
-  for (const auto& [id, era_id] : kChromiumLogos) {
+void AddLogos66(EraData& era, bool chrome) {
+  for (const auto& [id, era_id] :
+       chrome ? base::span<const Replacement>(kChromeLogos)
+              : base::span<const Replacement>(kChromiumLogos)) {
+    era.pictures[id] = era_id;
+  }
+}
+
+void AddChromiumStoreIcons66(EraData& era) {
+  for (const auto& [id, era_id] : kChromiumStoreIcons) {
     era.pictures[id] = era_id;
   }
 }

@@ -41,6 +41,7 @@
 #include "components/policy/core/common/policy_pref_names.h"
 #include "components/prefs/pref_service.h"
 #include "content/public/browser/browser_thread.h"
+#include "skia/ext/image_operations.h"
 #include "ui/base/mojom/menu_source_type.mojom-shared.h"
 #include "ui/base/mojom/window_show_state.mojom.h"
 #include "ui/base/theme_provider.h"
@@ -722,15 +723,29 @@ void BrowserDesktopWindowTreeHostWin::SetWindowIcon(bool badged) {
   // Hold onto the previous icon so that the currently displayed
   // icon is valid until replaced with the new icon.
   base::win::ScopedGDIObject<HICON> previous_icon = std::move(icon_handle_);
+  base::win::ScopedGDIObject<HICON> previous_small_icon =
+      std::move(small_icon_handle_);
   if (badged) {
     CHECK(browser_view_);
-    icon_handle_ = IconUtil::CreateHICONFromSkBitmap(
-        GetBadgedIconBitmapForProfile(browser_view_->browser()->GetProfile()));
+    const SkBitmap badged_icon =
+        GetBadgedIconBitmapForProfile(browser_view_->browser()->GetProfile());
+    icon_handle_ = IconUtil::CreateHICONFromSkBitmap(badged_icon);
+    // 156 originally: the same for both, and Windows squeezes 48 px into 16.
+    const gfx::Size small_size = GetSmallAppIconSize();
+    if (!badged_icon.isNull()) {
+      small_icon_handle_ =
+          IconUtil::CreateHICONFromSkBitmap(skia::ImageOperations::Resize(
+              badged_icon, skia::ImageOperations::RESIZE_LANCZOS3,
+              small_size.width(), small_size.height()));
+    }
   } else {
     icon_handle_.reset(GetAppIcon());
+    small_icon_handle_.reset(GetSmallAppIcon());
   }
   SendMessage(GetHWND(), WM_SETICON, ICON_SMALL,
-              reinterpret_cast<LPARAM>(icon_handle_.get()));
+              reinterpret_cast<LPARAM>(small_icon_handle_.get()
+                                           ? small_icon_handle_.get()
+                                           : icon_handle_.get()));
   SendMessage(GetHWND(), WM_SETICON, ICON_BIG,
               reinterpret_cast<LPARAM>(icon_handle_.get()));
 }

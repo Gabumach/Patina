@@ -6,6 +6,7 @@
 
 #include <memory>
 
+#include "base/hash/hash.h"
 #include "base/memory/ref_counted_memory.h"
 #include "chrome/common/chrome_constants.h"
 #include "chrome/grit/chrome_unscaled_resources.h"
@@ -57,6 +58,21 @@ HICON GetBrandIcon(const gfx::Size& size) {
 }
 
 }  // namespace
+
+int GetAppIconVersion() {
+  // 156 originally: a number that somebody has to raise.
+  uint32_t hash = 0;
+  if (ui::ResourceBundle::HasSharedInstance()) {
+    for (int id : {IDR_PRODUCT_LOGO_16, IDR_PRODUCT_LOGO_32,
+                   IDR_BRAND_CHROMIUM5_PRODUCT_LOGO_48, IDR_PRODUCT_LOGO_256}) {
+      const scoped_refptr<base::RefCountedMemory> png =
+          ui::ResourceBundle::GetSharedInstance().LoadDataResourceBytes(id);
+      hash = hash * 31 + (png ? base::PersistentHash(*png) : 0);
+    }
+  }
+  // Not one of 156's own small numbers.
+  return static_cast<int>((hash & 0x3fffffff) | 0x40000000);
+}
 
 HICON GetAppIcon() {
   if (HICON icon = GetBrandIcon(GetAppIconSize())) {

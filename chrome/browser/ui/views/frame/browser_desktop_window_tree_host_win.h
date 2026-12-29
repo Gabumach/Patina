@@ -112,6 +112,7 @@ class BrowserDesktopWindowTreeHostWin
       profile_observation_{this};
 
   base::win::ScopedGDIObject<HICON> icon_handle_;
+  base::win::ScopedGDIObject<HICON> small_icon_handle_;
 
   // This will be null pre Win10.
   scoped_refptr<VirtualDesktopHelper> virtual_desktop_helper_;

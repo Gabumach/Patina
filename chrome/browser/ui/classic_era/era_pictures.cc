@@ -147,14 +147,7 @@ void AddLogos(EraData& era) {
       break;
     case Era::kChrome25:
     case Era::kChrome47:
-      if (chrome) {
-        USE_LOGOS(CHROME25, 256);
-      } else {
-        USE_LOGOS(CHROMIUM25, 256);
-      }
-      break;
     case Era::kChrome66:
-      // Google's logo of that time isn't in Chromium's source.
       if (chrome) {
         USE_LOGOS(CHROME25, 256);
       } else {
@@ -163,6 +156,10 @@ void AddLogos(EraData& era) {
       break;
   }
 #undef USE_LOGOS
+  // The flat ones, since 2015.
+  if (era.built_in == Era::kChrome47 || era.built_in == Era::kChrome66) {
+    AddLogos66(era, chrome);
+  }
 
   // Chrome 5 had no store yet.
   if (chrome) {
@@ -174,7 +171,7 @@ void AddLogos(EraData& era) {
     ReplacePicture(IDR_WEBSTORE_ICON_16, IDR_BRAND_CHROMIUM25_WEBSTORE_ICON_16);
     ReplacePicture(IDR_WEBSTORE_ICON_32, IDR_BRAND_CHROMIUM25_WEBSTORE_ICON_32);
     if (era.built_in == Era::kChrome66) {
-      AddChromiumLogos66(era);
+      AddChromiumStoreIcons66(era);
     }
   }
 }

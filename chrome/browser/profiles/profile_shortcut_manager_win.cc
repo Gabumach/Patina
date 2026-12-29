@@ -78,7 +78,7 @@ const int kMaxProfileShortcutFileNameLength = 64;
 // Incrementing this number will cause profile icons to be regenerated on
 // profile startup (it should be incremented whenever the product/avatar icons
 // change, etc).
-const int kCurrentProfileIconVersion = 10;
+// Now it's GetAppIconVersion(), which is another one for every logo.
 
 bool disabled_for_unit_tests = false;
 bool disable_unpinning_for_unit_tests = false;
@@ -94,7 +94,7 @@ void OnProfileIconCreateSuccess(base::FilePath profile_path) {
       g_browser_process->profile_manager()->GetProfileByPath(profile_path);
   if (profile) {
     profile->GetPrefs()->SetInteger(prefs::kProfileIconVersion,
-                                    kCurrentProfileIconVersion);
+                                    GetAppIconVersion());
     profile->GetPrefs()->SetBoolean(
         prefs::kProfileIconWin11Format,
         base::win::GetVersion() >= base::win::Version::WIN11);
@@ -151,11 +151,9 @@ base::FilePath CreateOrUpdateShortcutIconForProfile(
   }
 
   // If we have no badged bitmaps, we should just use the default chrome icon.
+  // 156 originally: only its 48 and 256 px, and the small ones made from 48.
   if (badged_bitmaps.empty()) {
-    badged_bitmaps.Add(gfx::Image::CreateFrom1xBitmap(app_icon_bitmap));
-    if (!large_app_icon_bitmap.isNull()) {
-      badged_bitmaps.Add(gfx::Image::CreateFrom1xBitmap(large_app_icon_bitmap));
-    }
+    badged_bitmaps = std::move(*family);
   }
   // Finally, write the .ico file containing this new bitmap.
   const base::FilePath icon_path =
@@ -1050,8 +1048,8 @@ void ProfileShortcutManagerWin::OnProfileAdded(Profile* profile) {
   // profile icon was Win11 format.
   if ((base::win::GetVersion() >= base::win::Version::WIN11 &&
        !profile->GetPrefs()->GetBoolean(prefs::kProfileIconWin11Format)) ||
-      (profile->GetPrefs()->GetInteger(prefs::kProfileIconVersion) <
-       kCurrentProfileIconVersion)) {
+      (profile->GetPrefs()->GetInteger(prefs::kProfileIconVersion) !=
+       GetAppIconVersion())) {
     const base::FilePath profile_path = profile->GetPath();
     // Ensure the profile's icon file has been created.
     CreateOrUpdateProfileIcon(profile_path);

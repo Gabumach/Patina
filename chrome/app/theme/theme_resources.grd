@@ -758,6 +758,10 @@
       <structure type="chrome_scaled_image" name="IDR_ERA66_EXTENSIONS_CHEVRON" file="classic/66/extensions_chevron.png" />
       <structure type="chrome_scaled_image" name="IDR_ERA66_EXTENSIONS_CHEVRON_H" file="classic/66/extensions_chevron_h.png" />
       <structure type="chrome_scaled_image" name="IDR_ERA66_EXTENSIONS_CHEVRON_P" file="classic/66/extensions_chevron_p.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROME66_PRODUCT_LOGO_16" file="classic/66/chrome/product_logo_16.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROME66_PRODUCT_LOGO_256" file="classic/66/chrome/product_logo_256.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROME66_PRODUCT_LOGO_32" file="classic/66/chrome/product_logo_32.png" />
+      <structure type="chrome_scaled_image" name="IDR_BRAND_CHROME66_PRODUCT_LOGO_48" file="classic/66/chrome/product_logo_48.png" />
       <structure type="chrome_scaled_image" name="IDR_BRAND_CHROMIUM66_PRODUCT_LOGO" file="classic/66/chromium/product_logo.png" />
       <structure type="chrome_scaled_image" name="IDR_BRAND_CHROMIUM66_PRODUCT_LOGO_16" file="classic/66/chromium/product_logo_16.png" />
       <structure type="chrome_scaled_image" name="IDR_BRAND_CHROMIUM66_PRODUCT_LOGO_256" file="classic/66/chromium/product_logo_256.png" />

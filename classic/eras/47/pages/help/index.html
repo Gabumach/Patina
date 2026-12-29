@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html i18n-values="dir:textdirection;">
+<head>
+  <meta charset="utf-8">
+  <title i18n-content="helpTitle"></title>
+  <link rel="stylesheet" href="shared/css/chrome_shared.css">
+  <link rel="stylesheet" href="shared/css/uber_shared.css">
+  <link rel="stylesheet" href="shared/css/nav.css">
+  <link rel="stylesheet" href="help.css">
+  <link rel="icon" href="icon.png">
+  <script src="shared/translations.js"></script>
+  <script src="shared/js/bridge.js"></script>
+  <script src="bridge.js"></script>
+  <script src="shared/js/cr.js"></script>
+  <script src="shared/js/load_time_data.js"></script>
+  <script src="shared/js/util.js"></script>
+  <script src="help.js"></script>
+</head>
+<body class="uber-frame"
+    i18n-values=".style.fontFamily:fontfamily;.style.fontSize:fontsize">
+  <div class="page">
+    <header>
+      <h1 i18n-content="aboutTitle"></h1>
+    </header>
+    <div id="about-container">
+      <img src="product_logo_32.png">
+      <div id="product-description">
+        <h2 i18n-content="aboutProductTitle"></h2>
+        <span i18n-content="aboutProductDescription"></span>
+      </div>
+    </div>
+    <div id="help-container">
+      <button id="get-help" i18n-content="getHelpWithChrome"></button>
+      <button id="report-issue" i18n-content="reportAnIssue"></button>
+    </div>
+    <div id="version-container">
+      <div i18n-content="browserVersion" dir="ltr"></div>
+    </div>
+    <div id="product-container">
+      <div i18n-content="productName"></div>
+      <div i18n-content="productCopyright"></div>
+      <div id="product-license"></div>
+    </div>
+  </div>
+<script src="shared/js/nav.js"></script>
+</body>
+<script src="strings.js"></script>
+<script src="shared/js/i18n_template2.js"></script>
+</html>
