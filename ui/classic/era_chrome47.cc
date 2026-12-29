@@ -120,6 +120,7 @@ const EraNumbers kChrome47Numbers = {
     .about_is_window = false,
     .options_is_window = false,
     .hung_window_has_picture = true,
+    .cookie_window_style = 47,
 
     // Info bars
     .info_bar_height = 36,

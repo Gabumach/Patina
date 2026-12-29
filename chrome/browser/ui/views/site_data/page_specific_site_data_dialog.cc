@@ -25,6 +25,7 @@
 #include "chrome/browser/ui/collected_cookies_infobar_delegate.h"
 #include "chrome/browser/ui/ui_features.h"
 #include "chrome/browser/ui/views/chrome_layout_provider.h"
+#include "chrome/browser/ui/views/site_data/classic_cookie_window.h"
 #include "chrome/browser/ui/views/site_data/page_specific_site_data_dialog_controller.h"
 #include "chrome/browser/ui/views/site_data/related_app_row_view.h"
 #include "chrome/browser/ui/views/site_data/site_data_row_view.h"
@@ -586,6 +587,11 @@ DEFINE_ELEMENT_IDENTIFIER_VALUE(kPageSpecificSiteDataDialogRelatedAppsSection);
 // static
 views::Widget* ShowPageSpecificSiteDataDialog(
     content::WebContents* web_contents) {
+  if (views::Widget* const classic =
+          MaybeShowClassicCookieWindow(web_contents)) {
+    return classic;
+  }
+
   auto delegate_unique =
       std::make_unique<PageSpecificSiteDataDialogModelDelegate>(web_contents);
   PageSpecificSiteDataDialogModelDelegate* delegate = delegate_unique.get();

@@ -9,6 +9,7 @@ assert(toolkit_views)
 source_set("controls") {
   public = [
     "classic_native_controls.h",
+    "classic_tabs.h",
     "hover_button.h",
     "hover_button_controller.h",
     "page_switcher_view.h",
@@ -19,6 +20,7 @@ source_set("controls") {
   ]
   sources = [
     "classic_native_controls.cc",
+    "classic_tabs.cc",
     "hover_button.cc",
     "hover_button_controller.cc",
     "page_switcher_view.cc",

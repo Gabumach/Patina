@@ -7885,6 +7885,93 @@ Keep your key file in a safe place. You will need it to create new versions of y
       <message name="IDS_CLASSIC_HUNG_KILL" desc="Chrome 5 to 47: the window about pages that hang" translateable="false">
         Kill pages
       </message>
+      <message name="IDS_CLASSIC_COOKIES_TITLE" desc="Chrome 25 to 66: the cookies of a page" translateable="false">
+        Cookies set by this page
+      </message>
+      <message name="IDS_CLASSIC_COOKIES_ALLOWED_LABEL" desc="Chrome 25 to 66: the cookies of a page" translateable="false">
+        The following cookies were set when you viewed this page:
+      </message>
+      <message name="IDS_CLASSIC_COOKIES_BLOCKED_LABEL" desc="Chrome 25 to 66: the cookies of a page" translateable="false">
+        The following cookies were blocked:
+      </message>
+      <message name="IDS_CLASSIC_COOKIES_BLOCKED_THIRD_PARTY_LABEL" desc="Chrome 25 to 66: the cookies of a page" translateable="false">
+        The following cookies were blocked (third-party cookies are being blocked without exception):
+      </message>
+      <message name="IDS_CLASSIC_COOKIES_ALLOW" desc="Chrome 25 to 66: the cookies of a page" translateable="false">
+        Allow
+      </message>
+      <message name="IDS_CLASSIC_COOKIES_SESSION_ONLY" desc="Chrome 25 to 66: the cookies of a page" translateable="false">
+        Clear on exit
+      </message>
+      <message name="IDS_CLASSIC_COOKIES_BLOCK" desc="Chrome 25 to 66: the cookies of a page" translateable="false">
+        Block
+      </message>
+      <message name="IDS_CLASSIC_COOKIES_REMOVE" desc="Chrome 25 to 66: the cookies of a page" translateable="false">
+        Remove
+      </message>
+      <message name="IDS_CLASSIC_COOKIES_ALLOW_CREATED" desc="Chrome 25 to 66: the cookies of a page" translateable="false">
+        Cookies from <ph name="DOMAIN">$1<ex>example.com</ex></ph> allowed.
+      </message>
+      <message name="IDS_CLASSIC_COOKIES_BLOCK_CREATED" desc="Chrome 25 to 66: the cookies of a page" translateable="false">
+        Cookies from <ph name="DOMAIN">$1<ex>example.com</ex></ph> blocked.
+      </message>
+      <message name="IDS_CLASSIC_COOKIES_SESSION_CREATED" desc="Chrome 25 to 66: the cookies of a page" translateable="false">
+        Cookies from <ph name="DOMAIN">$1<ex>example.com</ex></ph> will be cleared on exit.
+      </message>
+      <message name="IDS_CLASSIC_COOKIES_ALLOWED_TAB" desc="Chrome 25 to 66: the cookies of a page" translateable="false">
+        Allowed
+      </message>
+      <message name="IDS_CLASSIC_COOKIES_BLOCKED_TAB" desc="Chrome 25 to 66: the cookies of a page" translateable="false">
+        Blocked
+      </message>
+      <message name="IDS_CLASSIC_COOKIES_NAME" desc="Chrome 25 to 66: the cookies of a page" translateable="false">
+        Name:
+      </message>
+      <message name="IDS_CLASSIC_COOKIES_CONTENT" desc="Chrome 25 to 66: the cookies of a page" translateable="false">
+        Content:
+      </message>
+      <message name="IDS_CLASSIC_COOKIES_DOMAIN" desc="Chrome 25 to 66: the cookies of a page" translateable="false">
+        Domain:
+      </message>
+      <message name="IDS_CLASSIC_COOKIES_PATH" desc="Chrome 25 to 66: the cookies of a page" translateable="false">
+        Path:
+      </message>
+      <message name="IDS_CLASSIC_COOKIES_SEND_FOR" desc="Chrome 25 to 66: the cookies of a page" translateable="false">
+        Send for:
+      </message>
+      <message name="IDS_CLASSIC_COOKIES_CREATED" desc="Chrome 25 to 66: the cookies of a page" translateable="false">
+        Created:
+      </message>
+      <message name="IDS_CLASSIC_COOKIES_EXPIRES" desc="Chrome 25 to 66: the cookies of a page" translateable="false">
+        Expires:
+      </message>
+      <message name="IDS_CLASSIC_COOKIES_EXPIRES_SESSION" desc="Chrome 25 to 66: the cookies of a page" translateable="false">
+        When the browsing session ends
+      </message>
+      <message name="IDS_CLASSIC_COOKIES_SEND_FOR_ANY" desc="Chrome 25 to 66: the cookies of a page" translateable="false">
+        Any kind of connection
+      </message>
+      <message name="IDS_CLASSIC_COOKIES_SEND_FOR_SECURE" desc="Chrome 25 to 66: the cookies of a page" translateable="false">
+        Secure connections only
+      </message>
+      <message name="IDS_CLASSIC_COOKIES_NONE_SELECTED" desc="Chrome 25 to 66: the cookies of a page" translateable="false">
+        &lt;no cookie selected&gt;
+      </message>
+      <message name="IDS_CLASSIC_COOKIES_COOKIES" desc="Chrome 25 to 66: the cookies of a page" translateable="false">
+        Cookies
+      </message>
+      <message name="IDS_CLASSIC_COOKIES_LOCAL_STORAGE" desc="Chrome 25 to 66: the cookies of a page" translateable="false">
+        Local storage
+      </message>
+      <message name="IDS_CLASSIC_COOKIES_SESSION_STORAGE" desc="Chrome 25 to 66: the cookies of a page" translateable="false">
+        Session storage
+      </message>
+      <message name="IDS_CLASSIC_COOKIES_INDEXED_DBS" desc="Chrome 25 to 66: the cookies of a page" translateable="false">
+        Indexed databases
+      </message>
+      <message name="IDS_CLASSIC_COOKIES_FILE_SYSTEMS" desc="Chrome 25 to 66: the cookies of a page" translateable="false">
+        File systems
+      </message>
       <message name="IDS_CLASSIC_CLEAR_DATA_TITLE" desc="Chrome 5: the window for clearing browsing data" translateable="false">
         Clear Browsing Data
       </message>

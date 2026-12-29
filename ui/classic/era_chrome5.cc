@@ -121,6 +121,7 @@ const EraNumbers kChrome5Numbers = {
     .about_is_window = true,
     .options_is_window = true,
     .hung_window_has_picture = true,
+    .cookie_window_style = 25,  // Chrome 5.0 had none.
 
     // Info bars
     .info_bar_height = 36,

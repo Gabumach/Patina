@@ -201,6 +201,11 @@ If it isn't pinned: `"new_tab_bar_is_box": true` is the box with round corners o
 `"sad_tab_style"`: 5, 25 (with a button), 47 or 66 (gray). `"full_screen_message_style"`: 5, 25
 or 66 ("Press F11 to exit full screen" on a dark box).
 
+## Windows for a page that hangs, and for its cookies
+
+`"hung_window_has_picture": true`: the frozen tab. `"cookie_window_style"`: 25 or 47, or 0 for
+156's own (`site_data/classic_cookie_window.cc`).
+
 ## Browser themes
 
 Themes from the Chrome Web Store look like they did in Chrome 5 and 25, incognito windows

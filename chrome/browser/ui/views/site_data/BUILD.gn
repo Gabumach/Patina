@@ -11,6 +11,7 @@ assert(toolkit_views)
 # split).
 source_set("site_data") {
   public = [
+    "classic_cookie_window.h",
     "page_specific_site_data_dialog.h",
     "page_specific_site_data_dialog_controller.h",
     "related_app_row_view.h",
@@ -18,6 +19,7 @@ source_set("site_data") {
   ]
 
   sources = [
+    "classic_cookie_window.cc",
     "page_specific_site_data_dialog.cc",
     "page_specific_site_data_dialog_controller.cc",
     "related_app_row_view.cc",
@@ -38,6 +40,7 @@ source_set("site_data") {
 
   deps = [
     "//chrome/app:generated_resources",
+    "//chrome/app/theme:theme_resources",
     "//chrome/app/vector_icons",
     "//chrome/browser:browser_process",
     "//chrome/browser/content_settings:content_settings_factory",
@@ -52,6 +55,7 @@ source_set("site_data") {
     "//chrome/browser/ui/browser_window",
     "//chrome/browser/ui/views:layout_provider",
     "//chrome/browser/ui/views/accessibility",
+    "//chrome/browser/ui/views/controls",
     "//chrome/browser/ui/web_applications",
     "//chrome/common",
     "//components/browsing_data/core",
@@ -66,7 +70,9 @@ source_set("site_data") {
     "//components/web_modal",
     "//components/webapps/common",
     "//net",
+    "//ui/classic",
     "//ui/gfx",
+    "//ui/resources",
   ]
 }
 

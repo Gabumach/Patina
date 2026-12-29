@@ -237,6 +237,11 @@ struct EraNumbers {
   // Pages that hang: a window with a frozen folder, "Wait" and "Kill pages". If
   // not: today's.
   bool hung_window_has_picture;
+  // The cookies of a page, from page info or the icon in the address bar.
+  // 25: two tabs, a tree and what's in a cookie. 47: also a button to remove
+  // them. 0: today's list of sites.
+  int cookie_window_style;
+
   // ---- Info bars, the bars between the toolbar and a page
   int info_bar_height;
   // How much further right the text of a bar without an icon starts.
