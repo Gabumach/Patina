@@ -92,9 +92,9 @@ DownloadShelfView::DownloadShelfView(BrowserWindowInterface* browser,
 
   arrow_image_ = AddChildView(std::make_unique<views::ImageView>());
 
-  // Chrome 5: "Show all downloads...", 156's text has no dots.
+  // The old looks have their own text for it, with dots until Chrome 47.
   show_all_view_ = AddChildView(std::make_unique<views::Link>(
-      l10n_util::GetStringUTF16(IDS_SHOW_ALL_DOWNLOADS) + u"..."));
+      l10n_util::GetStringUTF16(IDS_SHOW_ALL_DOWNLOADS)));
   show_all_view_->SetCallback(base::BindRepeating(
       [](BrowserWindowInterface* browser, const ui::Event&) {
         chrome::ShowDownloads(browser);
