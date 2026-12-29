@@ -575,6 +575,9 @@ Download.prototype.update = function(download) {
                                   Download.Progress.centerY);
       this.canvasProgress_.fill();
       this.canvasProgress_.closePath();
+      // 156: a canvas can't be a mask by itself, so its picture is sent again.
+      this.nodeProgressForeground_.style.webkitMask =
+          'url(' + this.canvasProgress_.canvas.toDataURL() + ')';
     } else if (this.nodeProgressBackground_) {
       this.nodeProgressForeground_.style.display = 'none';
       this.nodeProgressBackground_.style.display = 'none';
