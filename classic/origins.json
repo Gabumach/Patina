@@ -10,12 +10,18 @@
     "commit": "20e6f01a987b3a70070bb8d5cdebc9ef1bfc7619",
     "from": "bart-oski, https://gist.github.com/bart-oski/8ada98da488e2fdd64e9e7b79764668c (version of 2026-11-01, for 157.0.8103.15)",
     "license": "Not stated (checked 2026-12-26). Ask before sharing a build or the patch.",
-    "on update": "Look for a newer version at the link first. Skia's part is classic/skia/gdi-text.patch, put it back with: python classic/update.py skia"
+    "on update": "Look for a newer version at the link first. Skia's part is classic/skia/gdi-text.patch, put it back with: python classic/update.py deps"
   },
   "thorium-download-shelf": {
     "commit": "481b9afa1586c893c3238b4a804cff2c43e2b374",
     "from": "Thorium by Alexander Frick (Alex313031), https://github.com/Alex313031/thorium/blob/main/other/restore_download_shelf.patch (commit a006c4ed4f)",
     "license": "BSD-3-Clause. Copyright (c) 2021-2026, Alexander Frick <alex313031>. Keep this notice when sharing a build.",
     "on update": "Look for a newer version at the link first, it's kept up to date there. Leave out its IsThorium2024() check. The Chrome 5 and 25 look is ours, in the commit after it."
+  },
+  "windows-7-rework": {
+    "commit": "8925b9586ea0898075479a2962d3b53bf3fd4427",
+    "from": "Chromium-for-windows-7-REWORK by e3kskoy7wqk, https://github.com/e3kskoy7wqk/Chromium-for-windows-7-REWORK (patches for 156.0.8071.0). Widevine on Windows 7 in it is by mjd7989.",
+    "license": "Not stated (checked 2026-12-28). Ask before sharing a build or the patch.",
+    "on update": "Look for their patches for the new version first. We use 160 of 345, with changes. Parts for other repositories are in classic/deps, put them back with: python classic/update.py deps"
   }
 }

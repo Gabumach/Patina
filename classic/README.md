@@ -243,6 +243,7 @@ windows right away and stay after a restart. All other flags count from the next
 | `#classic-zoom` (Zoom) | `--classic-zoom=icon`, `bubble` or `none` |
 | `#classic-controls` (Controls in pages) | `--classic-controls=windows`, `chrome` or `modern` |
 | `#classic-flash` (Flash) | `--classic-flash=ask`, `always` or `off` |
+| `#classic-drm` (Widevine) | `--classic-drm` |
 
 - The switches win from the flags, until you choose something else on the page.
 - What's chosen is in `ui/classic/look.h`. `look_flags.cc` (next to `flags_ui_handler.cc`)
@@ -295,6 +296,31 @@ The wrench then opens 156's menu too. In the code: `HasOldMenus()` is the look,
   `SyncMessage::EnableMessagePumping()` keeps Flash awake meanwhile.
 - Not there: printing, and Adobe's page for Global Settings.
 
+## DRM (Widevine)
+
+- `chrome://flags/#classic-drm`, off by default, needs a restart. Some paid video sites want it.
+- Nothing of it is in a build. With the flag on, the browser gets Widevine from Google, like
+  Chrome does. With it off it isn't downloaded, and one from before isn't used.
+- Sites that only accept browsers Google approved still refuse, or show low quality.
+- On Windows 7, `media/cdm/cdm_module.cc` stands in for two Windows functions that Widevine
+  looks for and 7 doesn't have.
+
+## Windows 7, 8 and 8.1
+
+- 64-bit only, Windows 7 with Service Pack 1. XP and Vista: no.
+- Chromium needs Windows 10 since 110. What makes it run is by e3kskoy7wqk and others (see
+  `origins.json`), 160 of their 345 patches. Left out: 32-bit, their own looks, and what turned
+  protection off for everybody.
+- Rule: Windows 10 and 11 do what Chromium does. The other way is only taken when the version is
+  older or the function is missing (`base::win::GetVersion()`, `GetProcAddress()`).
+- Weaker on old Windows, because Windows itself lacks it: parts of the sandbox (blocking
+  `win32k`, app containers).
+- Not there on 7: Windows Hello, Bluetooth LE,
+  notifications of Windows itself.
+- Emoji need a font that has them; Windows 7 comes without one unless it's updated.
+- To see what a new version needs that Windows 7 hasn't got, compare the imports of the built
+  files with the DLLs of a real Windows 7. One missing name there and nothing starts.
+
 ## 360EE optimizations
 
 `chrome://flags/#360ee-optimizations`, off by default, needs a restart. What 360 does to look
@@ -316,7 +342,7 @@ Ten busy tabs, right after loading: 4.2 GB to 2.9 GB in RAM, 1.65 to 1.44 GB pri
   (`SkFontHost_win.cpp`). Letters and line heights are those of Chrome 25.
 - For that, pages get access to `win32k` and may load fonts from anywhere, so their sandbox is
   weaker (`IsGdiFontRenderer()` in `sandbox_win.cc`).
-- Skia is a repository of its own: its part is in `classic/skia`.
+- Skia is a repository of its own: its part is in `classic/skia`. `update.py deps` puts it back.
 
 ## Printing
 
@@ -399,8 +425,9 @@ An update only hurts in files that are Chromium's *and* changed by us. So:
 and look at everything once: code that merges and builds can still look wrong.
 The `classic` branch stays as it was, so there's always a way back.
 
-Skia, the library that draws, is a git repository of its own inside ours, and
-`gclient sync` can undo changes there. Ours are kept in `classic/skia/`. If the
-build says `SkCreateGdiTypefaceFromData` doesn't exist, this puts them back:
+Skia (draws), V8 (JavaScript), Rust and five others are repositories or downloads of their
+own, and `gclient sync` can undo changes there. Ours are kept in `classic/skia/` and
+`classic/deps/`. If the build says `SkCreateGdiTypefaceFromData` doesn't exist, or it no longer
+starts on Windows 7, this puts them back:
 
-    python classic/update.py skia
+    python classic/update.py deps

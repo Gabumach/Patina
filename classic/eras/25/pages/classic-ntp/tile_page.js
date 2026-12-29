@@ -487,7 +487,8 @@ cr.define('ntp', function() {
      * @type {number}
      */
     get sideMargin() {
-      return this.layoutValues_.leftMargin;
+      // Not laid out yet: 0.
+      return this.layoutValues_ ? this.layoutValues_.leftMargin : 0;
     },
 
     /**

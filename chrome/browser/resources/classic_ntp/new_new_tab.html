@@ -37,7 +37,14 @@
         // classic_ntp_ui.cc with the other texts.
         var i = Number(localStorage.getItem('tip') || 0) % 7;
         localStorage.setItem('tip', String(i + 1));
-        window.tips([{tip_html_text: localStrings.getString('tip' + i)}]);
+        // The page may ask before its script with the texts has run.
+        (function answer() {
+          if (!window.localStrings) {
+            setTimeout(answer, 10);
+            return;
+          }
+          window.tips([{tip_html_text: localStrings.getString('tip' + i)}]);
+        })();
         return;
     }
     realSend.call(chrome, name, args || []);

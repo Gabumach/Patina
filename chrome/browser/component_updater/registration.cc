@@ -88,7 +88,9 @@
 #endif  // BUILDFLAG(ENABLE_ON_DEVICE_TRANSLATION)
 
 #if BUILDFLAG(ENABLE_WIDEVINE_CDM_COMPONENT)
+#include "base/command_line.h"
 #include "chrome/browser/component_updater/widevine_cdm_component_installer.h"
+#include "ui/classic/look.h"
 #endif  // BUILDFLAG(ENABLE_WIDEVINE_CDM_COMPONENT)
 
 #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX) || \
@@ -149,7 +151,10 @@ void RegisterComponentsForUpdate() {
 #endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
 
 #if BUILDFLAG(ENABLE_WIDEVINE_CDM_COMPONENT)
-  RegisterWidevineCdmComponent(cus);
+  // Off until #classic-drm in chrome://flags is on.
+  if (base::CommandLine::ForCurrentProcess()->HasSwitch(classic::kDrmSwitch)) {
+    RegisterWidevineCdmComponent(cus);
+  }
 #endif  // BUILDFLAG(ENABLE_WIDEVINE_CDM_COMPONENT)
 
   RegisterSubresourceFilterComponent(cus);

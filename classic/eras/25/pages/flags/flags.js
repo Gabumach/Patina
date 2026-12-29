@@ -16,7 +16,7 @@ var TEXT = {
 var FIRST = ['classic-era', 'classic-brand', 'window-frame', 'classic-avatar',
              'classic-menus', 'classic-zoom', 'classic-devtools', 'classic-flash',
              'classic-controls',
-             'force-gdi', '360ee-optimizations'];
+             'classic-drm', 'force-gdi', '360ee-optimizations'];
 
 var rows = {};  // By internal name: {element, data as text}.
 

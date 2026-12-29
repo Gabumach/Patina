@@ -5,8 +5,9 @@
   python classic/update.py export               writes everything to ../../classic-patches
   python C:/src/classic-patches/update.py apply run it in the *new* version, in its src
                                                 folder: puts everything back
-  python classic/update.py skia                 puts our changes to Skia back, for
-                                                when gclient sync removed them
+  python classic/update.py deps                 puts our changes to Skia, V8 and other
+                                                repositories back, for when gclient
+                                                sync removed them
 
 Only committed work counts.
 """
@@ -155,32 +156,45 @@ def apply(out):
               'our patch:')
         print('\n'.join('  ' + os.path.join(out, 'patches', p + '.patch')
                         for p in gone))
-    skia()
+    deps()
 
 
-def skia():
-    """Skia (third_party/skia) is a git repository of its own, so our commits
-    don't hold what we changed there. Those changes are in classic/skia."""
-    folder = os.path.join(SRC, 'classic', 'skia')
-    repo = os.path.join(SRC, 'third_party', 'skia')
-    for name in sorted(os.listdir(folder)):
+def deps():
+    """Skia, V8 and a few others are git repositories of their own, so our commits
+    don't hold what we changed there. Those changes are in classic/skia (GDI text)
+    and classic/deps (Windows 7 and 8; where.txt says which folder)."""
+    skia = os.path.join('third_party', 'skia')
+    todo = [(os.path.join('skia', name), skia)
+            for name in sorted(os.listdir(os.path.join(SRC, 'classic', 'skia')))]
+    with open(os.path.join(SRC, 'classic', 'deps', 'where.txt'),
+              encoding='utf-8') as f:
+        for line in f:
+            if line.strip():
+                name, folder = line.split()
+                todo.append((os.path.join('deps', name), folder))
+    for name, folder in todo:
+        # The Rust folder isn't a repository, and git would skip its files
+        # without a word if it found Chromium's above it.
+        env = dict(os.environ, GIT_CEILING_DIRECTORIES=os.path.dirname(
+            os.path.join(SRC, folder)))
         def run(*args):
             return subprocess.run(['git', 'apply', '--whitespace=nowarn', *args,
-                                   os.path.join(folder, name)],
-                                  cwd=repo, capture_output=True)
+                                   os.path.join(SRC, 'classic', name)],
+                                  cwd=os.path.join(SRC, folder), env=env,
+                                  capture_output=True)
         if run('--check', '-R').returncode == 0:
-            print('skia: %s is already in.' % name)
+            print('%s: %s is already in.' % (folder, name))
         elif run().returncode == 0:
-            print('skia: %s put back.' % name)
+            print('%s: %s put back.' % (folder, name))
         else:
-            print("skia: %s doesn't fit this version. Look for a newer one from "
-                  'its author, see classic/origins.json.' % name)
+            print("%s: %s doesn't fit this version. Look for a newer one from its "
+                  'author, see classic/origins.json.' % (folder, name))
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('what', choices=('check', 'export', 'apply', 'skia'))
+    p.add_argument('what', choices=('check', 'export', 'apply', 'deps'))
     p.add_argument('version', nargs='?')
     p.add_argument('--out', default=HERE if os.path.exists(
         os.path.join(HERE, 'manifest.json')) else PATCHES)
@@ -191,8 +205,8 @@ def main():
         check(a.version)
     elif a.what == 'export':
         export(os.path.abspath(a.out))
-    elif a.what == 'skia':
-        skia()
+    elif a.what == 'deps':
+        deps()
     else:
         apply(os.path.abspath(a.out))
 

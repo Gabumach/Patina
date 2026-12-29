@@ -244,6 +244,7 @@
 #include "media/media_buildflags.h"
 #include "media/midi/midi_features.h"
 #include "media/webrtc/webrtc_features.h"
+#include "mojo/core/embedder/features.h"
 #include "net/base/features.h"
 #include "net/base/switches.h"
 #include "net/net_buildflags.h"
@@ -282,6 +283,7 @@
 #include "ui/events/blink/blink_features.h"
 #include "ui/events/event_switches.h"
 #include "ui/gfx/switches.h"
+#include "third_party/widevine/cdm/buildflags.h"
 #include "ui/gl/buildflags.h"
 #include "ui/gl/gl_features.h"
 #include "ui/gl/gl_switches.h"
@@ -354,6 +356,7 @@
 #endif  // BUILDFLAG(IS_MAC)
 
 #if BUILDFLAG(IS_WIN)
+#include "base/win/windows_version.h"
 #include "chrome/browser/startup/startup_features.h"
 #include "chrome/browser/tracing/tracing_features.h"
 #include "components/stylus_handwriting/win/features.h"
@@ -8588,6 +8591,11 @@ const FeatureEntry kFeatureEntries[] = {
     {"classic-controls", flag_descriptions::kClassicControlsName,
      flag_descriptions::kClassicControlsDescription, kOsWin,
      MULTI_VALUE_TYPE(kClassicControlsChoices)},
+#if BUILDFLAG(ENABLE_WIDEVINE_CDM_COMPONENT)
+    {"classic-drm", flag_descriptions::kClassicDrmName,
+     flag_descriptions::kClassicDrmDescription, kOsDesktop,
+     SINGLE_VALUE_TYPE(classic::kDrmSwitch)},
+#endif  // BUILDFLAG(ENABLE_WIDEVINE_CDM_COMPONENT)
     {"360ee-optimizations", flag_descriptions::kSaveMemoryName,
      flag_descriptions::kSaveMemoryDescription, kOsDesktop,
      SINGLE_VALUE_TYPE(classic::kSaveMemorySwitch)},
@@ -14579,6 +14587,14 @@ bool ShouldSkipConditionalFeatureEntry(const flags_ui::FlagsStorage* storage,
            channel != version_info::Channel::UNKNOWN;
   }
 #endif
+#if BUILDFLAG(IS_WIN)
+  // HDR mode works, but displays everything horribly wrong prior to windows 10.
+  if (!strcmp("enable-hdr", entry.internal_name) &&
+      base::win::GetVersion() < base::win::Version::WIN10) {
+    return true;
+  }
+#endif  // BUILDFLAG(IS_WIN)
+
 
 #if BUILDFLAG(IS_ANDROID)
   // Only show the payments test flag to disable merchant allowlists if channel

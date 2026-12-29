@@ -69,6 +69,8 @@ inline constexpr char kFlashFlagSwitch[] = "classic-flash-flag";
 inline constexpr char kFlashSwitch[] = "classic-flash";
 inline constexpr char kControlsFlagSwitch[] = "classic-controls-flag";
 inline constexpr char kControlsSwitch[] = "classic-controls";
+// Not a look: #classic-drm, for films that need Widevine.
+inline constexpr char kDrmSwitch[] = "classic-drm";
 
 // The look for the next LoadEra(). On any thread.
 COMPONENT_EXPORT(UI_CLASSIC) Look GetLook();

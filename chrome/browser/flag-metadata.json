@@ -1990,6 +1990,11 @@
     "expiry_milestone": -1
   },
   {
+    "name": "classic-drm",
+    "owners": [ "//chrome/browser/ui/OWNERS" ],
+    "expiry_milestone": -1
+  },
+  {
     "name": "classic-era",
     "owners": [ "//chrome/browser/ui/OWNERS" ],
     "expiry_milestone": -1

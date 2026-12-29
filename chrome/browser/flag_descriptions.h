@@ -4922,6 +4922,11 @@ inline constexpr char kClassicControlsWindows[] = "Windows'";
 inline constexpr char kClassicControlsChrome[] = "Old Chrome's own";
 inline constexpr char kClassicControlsModern[] = "Today's";
 
+inline constexpr char kClassicDrmName[] = "DRM (Widevine)";
+inline constexpr char kClassicDrmDescription[] =
+    "For films and music on sites like Netflix and Spotify. Downloads "
+    "Widevine from Google, which is closed source. Default is off.";
+
 inline constexpr char kClassicFlashName[] = "Flash";
 inline constexpr char kClassicFlashDescription[] =
     "Plays Flash with the Flash Player for Chrome (PPAPI) that's installed in "
