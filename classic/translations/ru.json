@@ -237,6 +237,7 @@
   "IDS_CLASSIC_PAGE_INFO_VISITED": "Дата первого посещения этого сайта: $1.",
   "IDS_CLASSIC_PAGE_INFO_WINDOW_TITLE": "Информация о безопасности",
   "IDS_CLASSIC_PASTE": "&Вставить",
+  "IDS_CLASSIC_PRESS_KEY_EXIT_FULL_SCREEN": "Чтобы выйти из полноэкранного режима, нажмите |$1|",
   "IDS_CLASSIC_PRINT": "&Печать...",
   "IDS_CLASSIC_REPORT_BUG": "&Сообщить о неполадке на сайте",
   "IDS_CLASSIC_SAD_TAB_HELP_LINK": "этой статьей",

@@ -83,6 +83,7 @@
   "IDS_CLASSIC_ENCODING_MENU": "Kódování",
   "IDS_CLASSIC_EXIT": "Konec",
   "IDS_CLASSIC_EXIT_FULL_SCREEN": "Ukončit režim celé obrazovky ($1)",
+  "IDS_CLASSIC_PRESS_KEY_EXIT_FULL_SCREEN": "Režim celé obrazovky ukončíte stisknutím klávesy |$1|",
   "IDS_CLASSIC_EXTENSIONS_CHEVRON": "Rozšíření",
   "IDS_CLASSIC_EXTENSION_HIDE_BUTTON": "Skrýt tlačítko",
   "IDS_CLASSIC_EXTENSION_INSTALL_BUTTON": "Instalovat",

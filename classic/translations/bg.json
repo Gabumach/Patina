@@ -83,6 +83,7 @@
   "IDS_CLASSIC_ENCODING_MENU": "&Кодиране",
   "IDS_CLASSIC_EXIT": "Из&ход",
   "IDS_CLASSIC_EXIT_FULL_SCREEN": "Изход от цял екран ($1)",
+  "IDS_CLASSIC_PRESS_KEY_EXIT_FULL_SCREEN": "Натиснете |$1| за изход от режима на цял екран",
   "IDS_CLASSIC_EXTENSIONS_CHEVRON": "Разширения",
   "IDS_CLASSIC_EXTENSION_HIDE_BUTTON": "Скриване на бутона",
   "IDS_CLASSIC_EXTENSION_INSTALL_BUTTON": "Инсталиране",

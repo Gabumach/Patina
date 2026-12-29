@@ -238,6 +238,7 @@
   "IDS_CLASSIC_PAGE_INFO_VISITED": "$1에 이 사이트에 처음 방문하셨습니다.",
   "IDS_CLASSIC_PAGE_INFO_WINDOW_TITLE": "보안 정보",
   "IDS_CLASSIC_PASTE": "붙여넣기(&P)",
+  "IDS_CLASSIC_PRESS_KEY_EXIT_FULL_SCREEN": "전체화면을 종료하려면 |$1|을(를) 누르세요.",
   "IDS_CLASSIC_PRINT": "인쇄(&P)",
   "IDS_CLASSIC_REPORT_BUG": "버그 및 깨진 웹사이트 신고하기(&R)...",
   "IDS_CLASSIC_SAD_TAB_HELP_LINK": "참조 자료",

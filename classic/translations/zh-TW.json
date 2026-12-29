@@ -240,6 +240,7 @@
   "IDS_CLASSIC_PAGE_INFO_VISITED": "您首次瀏覽此網站的日期為 $1。",
   "IDS_CLASSIC_PAGE_INFO_WINDOW_TITLE": "安全性資訊",
   "IDS_CLASSIC_PASTE": "貼上(&P)",
+  "IDS_CLASSIC_PRESS_KEY_EXIT_FULL_SCREEN": "按下 |$1| 即可結束全螢幕模式",
   "IDS_CLASSIC_PRINT": "列印(&P)...",
   "IDS_CLASSIC_REPORT_BUG": "回報錯誤或毀損的網站(&R)...",
   "IDS_CLASSIC_SAD_TAB_HELP_LINK": "這些建議",

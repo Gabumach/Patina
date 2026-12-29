@@ -196,6 +196,11 @@ Only without a theme, and menus and dialogs stay light. Icons get their light co
 If it isn't pinned: `"new_tab_bar_is_box": true` is the box with round corners of Chrome 5 to
 25; without it, it's the flat, lower bar of 47 and 66. More numbers start with `new_tab_bar`.
 
+## Crashed pages and full screen
+
+`"sad_tab_style"`: 5, 25 (with a button), 47 or 66 (gray). `"full_screen_message_style"`: 5, 25
+or 66 ("Press F11 to exit full screen" on a dark box).
+
 ## Browser themes
 
 Themes from the Chrome Web Store look like they did in Chrome 5 and 25, incognito windows

@@ -7784,6 +7784,9 @@ Keep your key file in a safe place. You will need it to create new versions of y
       <message name="IDS_CLASSIC_EXIT_FULL_SCREEN" desc="Chrome 5 and 25: question in a bar, or full screen message" translateable="false">
         Exit full screen (<ph name="KEY">$1<ex>F11</ex></ph>)
       </message>
+      <message name="IDS_CLASSIC_PRESS_KEY_EXIT_FULL_SCREEN" desc="Chrome 66: full screen message. What's between the | is drawn as a key" translateable="false">
+        Press |<ph name="ACCELERATOR">$1<ex>F11</ex></ph>| to exit full screen
+      </message>
       <!-- Names in the menu of a page that 156 has changed since. -->
       <message name="IDS_CLASSIC_CONTEXT_DELETE" desc="Chrome 5: item of the menu of a page" translateable="false">
         &amp;Delete

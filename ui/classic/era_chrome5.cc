@@ -106,7 +106,7 @@ const EraNumbers kChrome5Numbers = {
     .dialogs_are_flat = false,
     .default_button_is_blue = false,
     .devtools_version = 5,
-    .sad_tab_has_button = false,
+    .sad_tab_style = 5,
     .bubble_corner_radius = 4,
     .bubble_arrow_height = 7,
     .bubble_overlap = 10,
@@ -144,7 +144,7 @@ const EraNumbers kChrome5Numbers = {
     // Small things in the address bar and around the page
     .has_zoom_icon = false,
     .shows_blocked_text = false,
-    .full_screen_message_is_black = true,
+    .full_screen_message_style = 5,
 
     // Form controls in pages
     .windows_controls = true,

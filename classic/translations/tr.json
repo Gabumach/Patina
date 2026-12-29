@@ -237,6 +237,7 @@
   "IDS_CLASSIC_PAGE_INFO_VISITED": "Bu siteyi ilk kez $1 tarihinde ziyaret ettiniz.",
   "IDS_CLASSIC_PAGE_INFO_WINDOW_TITLE": "Güvenlik Bilgileri",
   "IDS_CLASSIC_PASTE": "&Yapıştır",
+  "IDS_CLASSIC_PRESS_KEY_EXIT_FULL_SCREEN": "Tam ekrandan çıkmak için |$1| tuşuna basın",
   "IDS_CLASSIC_PRINT": "Ya&zdır...",
   "IDS_CLASSIC_REPORT_BUG": "&Hata veya bozuk web sitesi bildir...",
   "IDS_CLASSIC_SAD_TAB_HELP_LINK": "bu öneriler",

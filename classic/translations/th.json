@@ -237,6 +237,7 @@
   "IDS_CLASSIC_PAGE_INFO_VISITED": "คุณเข้าชมเว็บไซต์นี้เป็นครั้งแรกเมื่อ $1",
   "IDS_CLASSIC_PAGE_INFO_WINDOW_TITLE": "ข้อมูลด้านความปลอดภัย",
   "IDS_CLASSIC_PASTE": "&วาง",
+  "IDS_CLASSIC_PRESS_KEY_EXIT_FULL_SCREEN": "กด |$1| เพื่อออกจากโหมดเต็มหน้าจอ",
   "IDS_CLASSIC_PRINT": "&พิมพ์...",
   "IDS_CLASSIC_REPORT_BUG": "&รายงานข้อบกพร่องหรือเว็บไซต์ที่ใช้งานไม่ได้...",
   "IDS_CLASSIC_SAD_TAB_HELP_LINK": "คำแนะนำเหล่านี้",

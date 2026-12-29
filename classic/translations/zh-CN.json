@@ -239,6 +239,7 @@
   "IDS_CLASSIC_PAGE_INFO_VISITED": "您首次访问此网址是在 $1。",
   "IDS_CLASSIC_PAGE_INFO_WINDOW_TITLE": "安全信息",
   "IDS_CLASSIC_PASTE": "粘贴(&P)",
+  "IDS_CLASSIC_PRESS_KEY_EXIT_FULL_SCREEN": "按 |$1| 即可退出全屏模式",
   "IDS_CLASSIC_PRINT": "打印(&P)...",
   "IDS_CLASSIC_REPORT_BUG": "报告错误或损坏的网站(&R)...",
   "IDS_CLASSIC_SAD_TAB_HELP_LINK": "这些建议",

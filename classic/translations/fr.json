@@ -237,6 +237,7 @@
   "IDS_CLASSIC_PAGE_INFO_VISITED": "Vous avez visité ce site pour la première fois le $1.",
   "IDS_CLASSIC_PAGE_INFO_WINDOW_TITLE": "Informations sur la sécurité",
   "IDS_CLASSIC_PASTE": "C&oller",
+  "IDS_CLASSIC_PRESS_KEY_EXIT_FULL_SCREEN": "Appuyez sur |$1| pour quitter le mode plein écran.",
   "IDS_CLASSIC_PRINT": "Im&primer...",
   "IDS_CLASSIC_REPORT_BUG": "Signale&r un bug ou un site Web hors service...",
   "IDS_CLASSIC_SAD_TAB_HELP_LINK": "ces suggestions",

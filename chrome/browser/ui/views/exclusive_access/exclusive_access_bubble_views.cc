@@ -360,10 +360,9 @@ void ExclusiveAccessBubbleViews::UpdateViewContent(
                             ->context()
                             ->GetProfile(),
                         params_.origin);
-  const std::u16string text =
-      exclusive_access_bubble::GetInstructionTextForType(
-          params_.type, accelerator, site, params_.has_download,
-          notify_overridden_);
+  std::u16string text = exclusive_access_bubble::GetInstructionTextForType(
+      params_.type, accelerator, site, params_.has_download,
+      notify_overridden_);
 
   std::u16string message;
   std::u16string link =
@@ -375,7 +374,10 @@ void ExclusiveAccessBubbleViews::UpdateViewContent(
     link = l10n_util::GetStringFUTF16(IDS_CLASSIC_EXIT_FULL_SCREEN,
                                       browser_fullscreen_exit_accelerator_);
     // Chrome 5: only the link.
-    if (!classic::Numbers().full_screen_message_is_black) {
+    if (classic::Numbers().full_screen_message_style >= 66) {
+      text = l10n_util::GetStringFUTF16(IDS_CLASSIC_PRESS_KEY_EXIT_FULL_SCREEN,
+                                        browser_fullscreen_exit_accelerator_);
+    } else if (classic::Numbers().full_screen_message_style != 5) {
       message = l10n_util::GetStringUTF16(IDS_CLASSIC_GONE_FULL_SCREEN);
     }
   } else if (!params_.has_download &&
@@ -427,8 +429,13 @@ void ExclusiveAccessBubbleViews::AnimationProgressed(
     }
     popup_->Show();
     // It slides out from the top. 156 originally: it fades.
-    popup_->SetOpacity(ClassicFullscreenMessage::GetOpacity());
-    view_->SetY(static_cast<int>((opacity - 1) * view_->height()));
+    if (ClassicFullscreenMessage::Fades()) {
+      popup_->SetOpacity(opacity);
+      view_->SetY(0);
+    } else {
+      popup_->SetOpacity(ClassicFullscreenMessage::GetOpacity());
+      view_->SetY(static_cast<int>((opacity - 1) * view_->height()));
+    }
   }
 }
 

@@ -197,8 +197,10 @@ struct EraNumbers {
   // Which old developer tools: 66 is classic/devtools/66. 0: today's.
   // #classic-devtools in chrome://flags wins.
   int devtools_version;
-  // A crashed page has a "Reload" button and is violet if the page was killed.
-  bool sad_tab_has_button;
+  // A crashed page. 5: white on dark blue, everything in the middle. 25: also a
+  // "Reload" button, and violet if the page was killed. 47: gray on the color
+  // of dialogs, from the left. 66: the same with less space.
+  int sad_tab_style;
 
   // ---- Bubbles
   int bubble_corner_radius;
@@ -282,8 +284,9 @@ struct EraNumbers {
   bool has_zoom_icon;
   // "Pop-up blocked" next to the icon for a moment.
   bool shows_blocked_text;
-  // The full screen message: black at the top edge, or white below it.
-  bool full_screen_message_is_black;
+  // The full screen message. 5: black at the top edge. 25: white below it. 66:
+  // dark, with the key in a box.
+  int full_screen_message_style;
 
   // ---- Form controls in pages
   // Colors and sizes are in the era's pages/controls/controls.css.

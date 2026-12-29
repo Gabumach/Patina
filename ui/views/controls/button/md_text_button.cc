@@ -89,6 +89,11 @@ MdTextButton::MdTextButton(
   SetAnimateOnStateChange(false);
   FocusRing::Get(this)->SetHasFocusPredicate(
       base::BindRepeating([](const View*) { return false; }));
+  if (classic::Numbers().default_button_is_blue) {
+    // Chrome 66: all of them.
+    label()->SetFontList(
+        label()->font_list().DeriveWithWeight(gfx::Font::Weight::BOLD));
+  }
 #else
   // Paint to a layer so that the canvas is snapped to pixel boundaries (useful
   // for fractional DSF).

@@ -239,6 +239,7 @@
   "IDS_CLASSIC_PAGE_INFO_VISITED": "Ви вперше відвідали цей сайт $1.",
   "IDS_CLASSIC_PAGE_INFO_WINDOW_TITLE": "Інформація про безпеку",
   "IDS_CLASSIC_PASTE": "&Вставити",
+  "IDS_CLASSIC_PRESS_KEY_EXIT_FULL_SCREEN": "Натисніть |$1|, щоб вийти з повноекранного режиму",
   "IDS_CLASSIC_PRINT": "&Друк...",
   "IDS_CLASSIC_REPORT_BUG": "&Повідомити про помилку або недіючий сайт",
   "IDS_CLASSIC_SAD_TAB_HELP_LINK": "ці пропозиції",

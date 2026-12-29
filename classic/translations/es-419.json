@@ -82,6 +82,7 @@
   "IDS_CLASSIC_ENCODING_MENU": "&Codificación",
   "IDS_CLASSIC_EXIT": "&Salir",
   "IDS_CLASSIC_EXIT_FULL_SCREEN": "Salir de pantalla completa ($1)",
+  "IDS_CLASSIC_PRESS_KEY_EXIT_FULL_SCREEN": "Presiona |$1| para salir de la pantalla completa",
   "IDS_CLASSIC_EXTENSIONS_CHEVRON": "Extensiones",
   "IDS_CLASSIC_EXTENSION_HIDE_BUTTON": "Ocultar botón",
   "IDS_CLASSIC_EXTENSION_INSTALL_BUTTON": "Instalar",

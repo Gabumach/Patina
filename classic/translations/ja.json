@@ -237,6 +237,7 @@
   "IDS_CLASSIC_PAGE_INFO_VISITED": "このサイトに初めてアクセスしたのは $1です。",
   "IDS_CLASSIC_PAGE_INFO_WINDOW_TITLE": "セキュリティ情報",
   "IDS_CLASSIC_PASTE": "貼り付け(&P)",
+  "IDS_CLASSIC_PRESS_KEY_EXIT_FULL_SCREEN": "全画面表示を終了するには |$1| を押します",
   "IDS_CLASSIC_PRINT": "印刷(&P)...",
   "IDS_CLASSIC_REPORT_BUG": "問題のあるサイトやバグを報告(&R)...",
   "IDS_CLASSIC_SAD_TAB_HELP_LINK": "推奨の対応策",

@@ -81,6 +81,7 @@
   "IDS_CLASSIC_ENCODING_MENU": "&এনকোডিং",
   "IDS_CLASSIC_EXIT": "ব&ন্ধ",
   "IDS_CLASSIC_EXIT_FULL_SCREEN": "পূর্ণ স্ক্রীন থেকে প্রস্থান করুন ($1)",
+  "IDS_CLASSIC_PRESS_KEY_EXIT_FULL_SCREEN": "পূর্ণ স্ক্রীন থেকে বেরিয়ে যেতে |$1| চাপুন",
   "IDS_CLASSIC_EXTENSIONS_CHEVRON": "এক্সটেনশনস",
   "IDS_CLASSIC_EXTENSION_HIDE_BUTTON": "বোতাম লুকান",
   "IDS_CLASSIC_EXTENSION_INSTALL_BUTTON": "ইনস্টল করুন",

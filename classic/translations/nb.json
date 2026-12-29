@@ -237,6 +237,7 @@
   "IDS_CLASSIC_PAGE_INFO_VISITED": "Du besøkte dette nettstedet første gang den $1.",
   "IDS_CLASSIC_PAGE_INFO_WINDOW_TITLE": "Sikkerhetsinformasjon",
   "IDS_CLASSIC_PASTE": "&Lim inn",
+  "IDS_CLASSIC_PRESS_KEY_EXIT_FULL_SCREEN": "Trykk på |$1| for å avslutte fullskjerm",
   "IDS_CLASSIC_PRINT": "&Skriv ut...",
   "IDS_CLASSIC_REPORT_BUG": "&Rapporter feil eller ødelagt nettsted...",
   "IDS_CLASSIC_SAD_TAB_HELP_LINK": "disse forslagene",

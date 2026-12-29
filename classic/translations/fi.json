@@ -239,6 +239,7 @@
   "IDS_CLASSIC_PAGE_INFO_VISITED": "Kävit tässä sivustossa ensimmäisen kerran $1.",
   "IDS_CLASSIC_PAGE_INFO_WINDOW_TITLE": "Turvallisuustiedot",
   "IDS_CLASSIC_PASTE": "&Liitä",
+  "IDS_CLASSIC_PRESS_KEY_EXIT_FULL_SCREEN": "Poistu koko näytön tilasta painikkeella |$1|.",
   "IDS_CLASSIC_PRINT": "Tulo&sta...",
   "IDS_CLASSIC_REPORT_BUG": "Il&moita virheestä tai viallisesta verkkosivustosta...",
   "IDS_CLASSIC_SAD_TAB_HELP_LINK": "näitä ehdotuksia",

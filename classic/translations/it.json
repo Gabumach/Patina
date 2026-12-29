@@ -236,6 +236,7 @@
   "IDS_CLASSIC_PAGE_INFO_VISITED": "Hai visitato per la prima volta questo sito in data $1.",
   "IDS_CLASSIC_PAGE_INFO_WINDOW_TITLE": "Informazioni di protezione",
   "IDS_CLASSIC_PASTE": "&Incolla",
+  "IDS_CLASSIC_PRESS_KEY_EXIT_FULL_SCREEN": "Premi |$1| per uscire dalla modalità a schermo intero",
   "IDS_CLASSIC_PRINT": "&Stampa...",
   "IDS_CLASSIC_REPORT_BUG": "&Segnala bug o sito web non funzionante...",
   "IDS_CLASSIC_SAD_TAB_HELP_LINK": "questi suggerimenti",

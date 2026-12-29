@@ -238,6 +238,7 @@
   "IDS_CLASSIC_PAGE_INFO_VISITED": "Du besökte den här webbplatsen första gången den $1.",
   "IDS_CLASSIC_PAGE_INFO_WINDOW_TITLE": "Säkerhetsinformation",
   "IDS_CLASSIC_PASTE": "K&listra in",
+  "IDS_CLASSIC_PRESS_KEY_EXIT_FULL_SCREEN": "Tryck på |$1| om du vill stänga helskärmen",
   "IDS_CLASSIC_PRINT": "Skriv &ut...",
   "IDS_CLASSIC_REPORT_BUG": "&Rapportera fel eller trasig webbplats...",
   "IDS_CLASSIC_SAD_TAB_HELP_LINK": "dessa förslag",

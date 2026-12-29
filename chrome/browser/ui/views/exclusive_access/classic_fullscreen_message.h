@@ -36,14 +36,18 @@ class ClassicFullscreenMessage : public SubtleNotificationView {
   // Of the window, the room for the shadow included.
   static int GetDistanceFromTop();
   static float GetOpacity();
+  // If not, it slides in from the top.
+  static bool Fades();
 
   // views::View:
   void OnPaint(gfx::Canvas* canvas) override;
 
  private:
+  // Chrome 66: the base class draws everything.
+  const bool is_newer_;
   const bool is_black_;
-  raw_ptr<views::Label> message_;
-  raw_ptr<views::Link> link_;
+  raw_ptr<views::Label> message_ = nullptr;
+  raw_ptr<views::Link> link_ = nullptr;
 };
 
 #endif  // CHROME_BROWSER_UI_VIEWS_EXCLUSIVE_ACCESS_CLASSIC_FULLSCREEN_MESSAGE_H_

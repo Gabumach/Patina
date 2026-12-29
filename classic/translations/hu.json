@@ -239,6 +239,7 @@
   "IDS_CLASSIC_PAGE_INFO_VISITED": "Ezt az oldalt először a következő napon látogatta meg:$1.",
   "IDS_CLASSIC_PAGE_INFO_WINDOW_TITLE": "Biztonsági információ",
   "IDS_CLASSIC_PASTE": "&Beillesztés",
+  "IDS_CLASSIC_PRESS_KEY_EXIT_FULL_SCREEN": "A teljes képernyős nézetből való kilépéshez nyomja meg a következő billentyűt: |$1|",
   "IDS_CLASSIC_PRINT": "&Nyomtatás...",
   "IDS_CLASSIC_REPORT_BUG": "&Hiba vagy nem működő webhely jelentése...",
   "IDS_CLASSIC_SAD_TAB_HELP_LINK": "ezeket a javaslatokat",

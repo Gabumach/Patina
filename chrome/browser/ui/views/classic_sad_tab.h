@@ -15,11 +15,13 @@
 
 namespace views {
 class Label;
+class Link;
 class MdTextButton;
 }  // namespace views
 
 // "Aw, Snap!" as it was: white text on dark blue (SadTabView in Chrome 5 and
-// Chrome 25). SadTabView fills itself with this.
+// Chrome 25), or gray and from the left (47 and 66). SadTabView fills itself
+// with this.
 class ClassicSadTab : public views::View {
   METADATA_HEADER(ClassicSadTab, views::View)
 
@@ -52,9 +54,17 @@ class ClassicSadTab : public views::View {
   void Layout(PassKey) override;
 
  private:
+  // Chrome 47 and 66.
+  void InitGray(const Contents& contents,
+                base::RepeatingClosure button_callback,
+                base::RepeatingClosure help_callback);
+  void LayoutGray();
+
   raw_ptr<views::Label> title_ = nullptr;
   raw_ptr<views::Label> message_ = nullptr;
   raw_ptr<views::MdTextButton> button_ = nullptr;
+  // Only for Chrome 47 and 66.
+  raw_ptr<views::Link> link_ = nullptr;
   raw_ptr<views::Label> error_code_ = nullptr;
   // From top to bottom, without the error code.
   std::vector<raw_ptr<views::View>> rows_;

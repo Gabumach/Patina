@@ -108,6 +108,12 @@ int LayoutProvider::GetDistanceMetric(int metric) const {
       return 6;
     case DISTANCE_DIALOG_BUTTON_MINIMUM_WIDTH:
       // Windows' smallest button. 156 originally: 32 plus the padding.
+#if BUILDFLAG(IS_WIN)
+      if (classic::Numbers().dialogs_are_flat) {
+        // Chrome 66: kMinButtonWidthDp. Chrome 47: LabelButton's.
+        return classic::Numbers().default_button_is_blue ? 64 : 70;
+      }
+#endif
       return 87;
     case DISTANCE_DIALOG_CONTENT_MARGIN_BOTTOM_CONTROL:
       // Chrome 5: kRelatedControlVerticalSpacing and kPanelVertMargin.

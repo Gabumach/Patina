@@ -40,10 +40,17 @@ constexpr int kWhiteDistanceFromTop = 15;
 constexpr int kWhiteCorner = 4;
 constexpr int kWhiteFontDelta = 3;  // ResourceBundle::MediumFont.
 
+// Chrome 66, the dark one.
+constexpr int kNewerDistanceFromTop = 45;
+
 }  // namespace
 
 ClassicFullscreenMessage::ClassicFullscreenMessage(base::RepeatingClosure exit)
-    : is_black_(classic::Numbers().full_screen_message_is_black) {
+    : is_newer_(classic::Numbers().full_screen_message_style >= 66),
+      is_black_(classic::Numbers().full_screen_message_style == 5) {
+  if (is_newer_) {
+    return;
+  }
   SetBackground(nullptr);
   SetBorder(
       views::CreateEmptyBorder(gfx::Insets(is_black_ ? 0 : kWhiteShadow)));
@@ -76,6 +83,9 @@ void ClassicFullscreenMessage::SetTexts(const std::u16string& all,
                                         const std::u16string& message,
                                         const std::u16string& link) {
   UpdateContent(all);
+  if (is_newer_) {
+    return;
+  }
   // 156's own text, with keys drawn as boxes.
   children()[0]->SetVisible(false);
   message_->SetText(message);
@@ -87,17 +97,30 @@ void ClassicFullscreenMessage::SetTexts(const std::u16string& all,
 
 // static
 int ClassicFullscreenMessage::GetDistanceFromTop() {
-  return classic::Numbers().full_screen_message_is_black
+  if (Fades()) {
+    return kNewerDistanceFromTop;
+  }
+  return classic::Numbers().full_screen_message_style == 5
              ? 0
              : kWhiteDistanceFromTop;
 }
 
 // static
 float ClassicFullscreenMessage::GetOpacity() {
-  return classic::Numbers().full_screen_message_is_black ? kBlackOpacity : 1.0f;
+  return classic::Numbers().full_screen_message_style == 5 ? kBlackOpacity
+                                                           : 1.0f;
+}
+
+// static
+bool ClassicFullscreenMessage::Fades() {
+  return classic::Numbers().full_screen_message_style >= 66;
 }
 
 void ClassicFullscreenMessage::OnPaint(gfx::Canvas* canvas) {
+  if (is_newer_) {
+    SubtleNotificationView::OnPaint(canvas);
+    return;
+  }
   cc::PaintFlags flags;
   flags.setAntiAlias(true);
   gfx::RectF box(GetLocalBounds());

@@ -237,6 +237,7 @@
   "IDS_CLASSIC_PAGE_INFO_VISITED": "Први пут сте посетили овај сајт дана $1.",
   "IDS_CLASSIC_PAGE_INFO_WINDOW_TITLE": "Безбедносне информације",
   "IDS_CLASSIC_PASTE": "&Налепи",
+  "IDS_CLASSIC_PRESS_KEY_EXIT_FULL_SCREEN": "Притисните |$1| да бисте изашли из режима целог екрана",
   "IDS_CLASSIC_PRINT": "&Одштампај...",
   "IDS_CLASSIC_REPORT_BUG": "&Пријави грешку или оштећени веб сајт...",
   "IDS_CLASSIC_SAD_TAB_HELP_LINK": "ови предлози",

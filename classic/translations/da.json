@@ -83,6 +83,7 @@
   "IDS_CLASSIC_ENCODING_MENU": "&Kodning",
   "IDS_CLASSIC_EXIT": "Af&slut",
   "IDS_CLASSIC_EXIT_FULL_SCREEN": "Afslut fuld skærm ($1)",
+  "IDS_CLASSIC_PRESS_KEY_EXIT_FULL_SCREEN": "Tryk på |$1| for at afslutte fuld skærm",
   "IDS_CLASSIC_EXTENSIONS_CHEVRON": "Udvidelser",
   "IDS_CLASSIC_EXTENSION_HIDE_BUTTON": "Skjul knap",
   "IDS_CLASSIC_EXTENSION_INSTALL_BUTTON": "Installer",

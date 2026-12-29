@@ -236,6 +236,7 @@
   "IDS_CLASSIC_PAGE_INFO_VISITED": "Prvi ste put posjetili ovu web lokaciju na datum $1.",
   "IDS_CLASSIC_PAGE_INFO_WINDOW_TITLE": "Sigurnosne informacije",
   "IDS_CLASSIC_PASTE": "&Zalijepi",
+  "IDS_CLASSIC_PRESS_KEY_EXIT_FULL_SCREEN": "Pritisnite |$1| da biste zatvorili prikaz na cijelom zaslonu",
   "IDS_CLASSIC_PRINT": "&Ispis...",
   "IDS_CLASSIC_REPORT_BUG": "&Prijava pogreške ili neispravne web lokacije...",
   "IDS_CLASSIC_SAD_TAB_HELP_LINK": "ovi prijedlozi",

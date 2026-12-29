@@ -82,6 +82,7 @@
   "IDS_CLASSIC_ENCODING_MENU": "&Codificació",
   "IDS_CLASSIC_EXIT": "S&urt",
   "IDS_CLASSIC_EXIT_FULL_SCREEN": "Surt de la pantalla completa ($1)",
+  "IDS_CLASSIC_PRESS_KEY_EXIT_FULL_SCREEN": "Premeu |$1| per sortir de la pantalla completa",
   "IDS_CLASSIC_EXTENSION_HIDE_BUTTON": "Amaga el botó",
   "IDS_CLASSIC_EXTENSION_INSTALL_BUTTON": "Instal·la",
   "IDS_CLASSIC_EXTENSION_INSTALL_BUTTON_25": "Afegeix",
