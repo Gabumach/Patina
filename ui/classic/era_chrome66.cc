@@ -118,6 +118,7 @@ const EraNumbers kChrome66Numbers = {
     .task_manager_shows_process_id = true,
     .about_is_window = false,
     .options_is_window = false,
+    .hung_window_has_picture = false,
 
     // Info bars
     .info_bar_height = 40,

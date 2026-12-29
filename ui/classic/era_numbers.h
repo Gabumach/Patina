@@ -234,6 +234,9 @@ struct EraNumbers {
   // chrome://settings.
   bool options_is_window;
 
+  // Pages that hang: a window with a frozen folder, "Wait" and "Kill pages". If
+  // not: today's.
+  bool hung_window_has_picture;
   // ---- Info bars, the bars between the toolbar and a page
   int info_bar_height;
   // How much further right the text of a bar without an icon starts.

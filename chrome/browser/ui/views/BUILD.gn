@@ -426,6 +426,7 @@ source_set("hung_renderer_view") {
     "//components/constrained_window",
     "//components/favicon/content",
     "//components/web_modal",
+    "//ui/classic",
     "//ui/gfx",
   ]
 }

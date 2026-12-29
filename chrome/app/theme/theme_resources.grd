@@ -519,6 +519,7 @@
       <structure type="chrome_scaled_image" name="IDR_INFOBAR_NOTIFICATION" file="classic/25/infobar_notification.png" />
       <structure type="chrome_scaled_image" name="IDR_CLASSIC_ZOOM_MINUS" file="classic/25/zoom_minus.png" />
       <structure type="chrome_scaled_image" name="IDR_CLASSIC_ZOOM_PLUS" file="classic/25/zoom_plus.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_FROZEN_TAB" file="classic/25/frozen_tab.png" />
       <!-- Logos: which ones are used depends on the classic-brand switch,
            see era_pictures.cc. -->
       <!-- IDR_BRAND_(brand)(era)_(Chromium's name of the picture) -->

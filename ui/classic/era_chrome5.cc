@@ -120,6 +120,7 @@ const EraNumbers kChrome5Numbers = {
     .task_manager_shows_process_id = false,
     .about_is_window = true,
     .options_is_window = true,
+    .hung_window_has_picture = true,
 
     // Info bars
     .info_bar_height = 36,

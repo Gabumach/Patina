@@ -236,6 +236,11 @@ class HungRendererDialogView : public views::DialogDelegateView,
   const raw_ptr<content::WebContents, AcrossTasksDanglingUntriaged>
       web_contents_;
 
+  // Chrome 5 to 47: with a picture, and "Kill pages" at the left.
+  void AddOldContents(std::unique_ptr<views::Label> info_label,
+                      std::unique_ptr<views::TableView> table);
+  const bool is_old_;
+
   // The label describing the list.
   raw_ptr<views::Label> info_label_ = nullptr;
 

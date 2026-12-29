@@ -41,12 +41,15 @@
 #include "ui/base/mojom/dialog_button.mojom.h"
 #include "ui/base/mojom/ui_base_types.mojom-shared.h"
 #include "ui/base/resource/resource_bundle.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "ui/gfx/canvas.h"
 #include "ui/views/controls/button/md_text_button.h"
 #include "ui/views/controls/image_view.h"
 #include "ui/views/controls/label.h"
 #include "ui/views/controls/scroll_view.h"
 #include "ui/views/layout/box_layout.h"
+#include "ui/views/layout/box_layout_view.h"
 #include "ui/views/widget/widget.h"
 
 using content::WebContents;
@@ -231,6 +234,11 @@ void HungPagesTableModel::WebContentsObserverImpl::WebContentsDestroyed() {
 namespace {
 constexpr int kTableViewWidth = 300;
 constexpr int kTableViewHeight = 80;
+// Chrome 25: hung_renderer_view.cc and layout_constants.h.
+constexpr int kOldTableViewHeight = 100;
+constexpr int kOldPictureSpacing = 20;
+constexpr int kOldTableSpacing = 8;
+constexpr int kOldMargin = 13;
 }  // namespace
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -305,7 +313,8 @@ bool HungRendererDialogView::IsShowingForWebContents(WebContents* contents) {
 }
 
 HungRendererDialogView::HungRendererDialogView(WebContents* web_contents)
-    : web_contents_(web_contents) {
+    : web_contents_(web_contents),
+      is_old_(classic::Numbers().hung_window_has_picture) {
   SetModalType(ui::mojom::ModalType::kChild);
   set_margins(ChromeLayoutProvider::Get()->GetDialogInsetsForContentType(
       views::DialogContentType::kText, views::DialogContentType::kControl));
@@ -333,6 +342,11 @@ HungRendererDialogView::HungRendererDialogView(WebContents* web_contents)
   SetCloseCallback(base::BindOnce(&HungRendererDialogView::OnDialogClosed,
                                   base::Unretained(this)));
 
+  if (is_old_) {
+    AddOldContents(std::move(info_label), std::move(hung_pages_table));
+    return;
+  }
+
   DialogModelChanged();
 
   ChromeLayoutProvider* provider = ChromeLayoutProvider::Get();
@@ -345,6 +359,51 @@ HungRendererDialogView::HungRendererDialogView(WebContents* web_contents)
   AddChildView(
       views::TableView::CreateScrollViewWithTable(std::move(hung_pages_table)))
       ->SetPreferredSize(gfx::Size(kTableViewWidth, kTableViewHeight));
+}
+
+void HungRendererDialogView::AddOldContents(
+    std::unique_ptr<views::Label> info_label,
+    std::unique_ptr<views::TableView> table) {
+  const gfx::ImageSkia& picture =
+      *ui::ResourceBundle::GetSharedInstance().GetImageSkiaNamed(
+          IDR_CLASSIC_FROZEN_TAB);
+  set_margins(gfx::Insets(kOldMargin));
+  // The X of the window waits, too.
+  SetButtons(static_cast<int>(ui::mojom::DialogButton::kOk));
+  SetButtonLabel(ui::mojom::DialogButton::kOk,
+                 l10n_util::GetStringUTF16(IDS_CLASSIC_HUNG_WAIT));
+  auto kill = std::make_unique<views::BoxLayoutView>();
+  // Below the list.
+  kill->SetInsideBorderInsets(
+      gfx::Insets::TLBR(0, picture.width() + kOldPictureSpacing, 0, 0));
+  kill->AddChildView(std::make_unique<views::MdTextButton>(
+      base::BindRepeating(&HungRendererDialogView::CancelDialog,
+                          base::Unretained(this)),
+      l10n_util::GetStringUTF16(IDS_CLASSIC_HUNG_KILL)));
+  SetExtraView(std::move(kill));
+  DialogModelChanged();
+
+  auto* const layout = SetLayoutManager(std::make_unique<views::BoxLayout>(
+      views::BoxLayout::Orientation::kHorizontal, gfx::Insets(),
+      kOldPictureSpacing));
+  layout->set_cross_axis_alignment(
+      views::BoxLayout::CrossAxisAlignment::kStretch);
+  auto* const image = AddChildView(std::make_unique<views::ImageView>(
+      ui::ImageModel::FromImageSkia(picture)));
+  image->SetVerticalAlignment(views::ImageView::Alignment::kLeading);
+  auto* const column = AddChildView(std::make_unique<views::BoxLayoutView>());
+  column->SetOrientation(views::BoxLayout::Orientation::kVertical);
+  column->SetCrossAxisAlignment(views::BoxLayout::CrossAxisAlignment::kStretch);
+  column->SetBetweenChildSpacing(kOldTableSpacing);
+  layout->SetFlexForView(column, 1);
+  info_label->SetText(l10n_util::GetStringUTF16(IDS_CLASSIC_HUNG_TEXT));
+  info_label->SetTextStyle(views::style::STYLE_PRIMARY);
+  info_label->SetMaximumWidth(kTableViewWidth);
+  info_label_ = column->AddChildView(std::move(info_label));
+  column
+      ->AddChildView(
+          views::TableView::CreateScrollViewWithTable(std::move(table)))
+      ->SetPreferredSize(gfx::Size(kTableViewWidth, kOldTableViewHeight));
 }
 
 HungRendererDialogView::~HungRendererDialogView() {
@@ -419,13 +478,16 @@ void HungRendererDialogView::OnDialogClosed() {
 // HungRendererDialogView, views::DialogDelegate implementation:
 
 std::u16string HungRendererDialogView::GetWindowTitle() const {
+  if (is_old_) {
+    return l10n_util::GetStringUTF16(IDS_CLASSIC_HUNG_TITLE);
+  }
   return l10n_util::GetPluralStringFUTF16(
       IDS_BROWSER_HANGMONITOR_RENDERER_TITLE,
       hung_pages_table_model_->RowCount());
 }
 
 bool HungRendererDialogView::ShouldShowCloseButton() const {
-  return false;
+  return is_old_;
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -471,6 +533,9 @@ void HungRendererDialogView::ResetWebContentsAssociation() {
 
 void HungRendererDialogView::UpdateLabels() {
   GetWidget()->UpdateWindowTitle();
+  if (is_old_) {
+    return;
+  }
   info_label_->SetText(l10n_util::GetPluralStringFUTF16(
       IDS_BROWSER_HANGMONITOR_RENDERER, hung_pages_table_model_->RowCount()));
   SetButtonLabel(

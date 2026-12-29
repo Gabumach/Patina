@@ -7873,6 +7873,18 @@ Keep your key file in a safe place. You will need it to create new versions of y
       <message name="IDS_CLASSIC_PAGE_INFO_COOKIES" desc="Chrome 5 or 25: page info" translateable="false">
         Cookies and site data
       </message>
+      <message name="IDS_CLASSIC_HUNG_TITLE" desc="Chrome 5 to 47: the window about pages that hang" translateable="false">
+        Page(s) Unresponsive
+      </message>
+      <message name="IDS_CLASSIC_HUNG_TEXT" desc="Chrome 5 to 47: the window about pages that hang" translateable="false">
+        The following page(s) have become unresponsive. You can wait for them to become responsive or kill them.
+      </message>
+      <message name="IDS_CLASSIC_HUNG_WAIT" desc="Chrome 5 to 47: the window about pages that hang" translateable="false">
+        Wait
+      </message>
+      <message name="IDS_CLASSIC_HUNG_KILL" desc="Chrome 5 to 47: the window about pages that hang" translateable="false">
+        Kill pages
+      </message>
       <message name="IDS_CLASSIC_CLEAR_DATA_TITLE" desc="Chrome 5: the window for clearing browsing data" translateable="false">
         Clear Browsing Data
       </message>
