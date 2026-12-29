@@ -145,6 +145,8 @@ struct EraNumbers {
   int bookmark_button_height;
   // Between the icon and the name.
   int bookmark_icon_gap;
+  // Names that are too long fade out. If not, they end with "...".
+  bool bookmark_names_fade;
   // Before the first button and after the last one.
   int bookmark_bar_left;
   int bookmark_bar_right;
@@ -402,6 +404,17 @@ struct EraNumbers {
   uint32_t bookmark_text_color;
   // The line around the bookmark bar on a new tab. A theme's ntp_header wins.
   uint32_t new_tab_bar_outline_color;
+  // There, the bar is a box with round corners. If not: a flat bar with these
+  // two colors, and the space around the buttons is empty.
+  bool new_tab_bar_is_box;
+  uint32_t new_tab_bar_flat_color;
+  uint32_t new_tab_bar_flat_line_color;
+  // How high it is there, and the space around the box.
+  int new_tab_bar_height;
+  int new_tab_bar_margin_x;
+  int new_tab_bar_margin_y;
+  // How much of the toolbar it covers there.
+  int new_tab_bar_toolbar_overlap;
   // The address bar on secure pages, and the word "https" there.
   uint32_t secure_background_color;
   uint32_t secure_scheme_color;

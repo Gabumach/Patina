@@ -912,6 +912,7 @@
       <structure type="chrome_scaled_image" name="IDR_CLASSIC_BOOKMARK_BAR_FOLDER" file="classic/5/bookmark_bar_folder.png" />
       <structure type="chrome_scaled_image" name="IDR_CLASSIC_BOOKMARK_BAR_CHEVRONS" file="classic/5/chevron.png" />
       <structure type="chrome_scaled_image" name="IDR_CLASSIC_DEFAULT_FAVICON" file="classic/5/classic_default_favicon.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_DEFAULT_FAVICON" file="classic/25/default_favicon.png" />
       <structure type="chrome_scaled_image" name="IDR_CLASSIC_FOLDER_OPEN" file="classic/5/folder_open.png" />
       <structure type="chrome_scaled_image" name="IDR_CLASSIC_FOLDER_CLOSED" file="classic/5/folder_closed.png" />
       <structure type="chrome_scaled_image" name="IDR_BUBBLE_L" file="classic/5/bubble_l.png" />

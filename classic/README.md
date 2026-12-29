@@ -191,6 +191,11 @@ era: Chrome 25's new tab page with only the apps.
 Only without a theme, and menus and dialogs stay light. Icons get their light color from
 `classic::GetWindowIcon()`, so a new era needs no second set of pictures.
 
+## Bookmark bar on the new tab page
+
+If it isn't pinned: `"new_tab_bar_is_box": true` is the box with round corners of Chrome 5 to
+25; without it, it's the flat, lower bar of 47 and 66. More numbers start with `new_tab_bar`.
+
 ## Browser themes
 
 Themes from the Chrome Web Store look like they did in Chrome 5 and 25, incognito windows

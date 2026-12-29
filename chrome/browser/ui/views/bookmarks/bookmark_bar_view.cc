@@ -51,6 +51,7 @@
 #include "chrome/browser/ui/browser_element_identifiers.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/chrome_pages.h"
+#include "chrome/browser/ui/classic_era/theme_pictures.h"
 #include "chrome/browser/ui/color/chrome_color_id.h"
 #include "chrome/browser/ui/layout_constants.h"
 #include "chrome/browser/ui/tabs/saved_tab_groups/saved_tab_group_utils.h"
@@ -510,7 +511,7 @@ double BookmarkBarView::GetDetachedAmount() const {
 
 int BookmarkBarView::GetToolbarOverlap() const {
   return IsDetached()
-             ? 0
+             ? classic::Numbers().new_tab_bar_toolbar_overlap
              : static_cast<int>(classic::Numbers().bookmark_toolbar_overlap *
                                 size_animation_.GetCurrentValue());
 }
@@ -641,7 +642,8 @@ int BookmarkBarView::GetLeadingMargin() const {
   // Chrome 5: kLeftMargin, and on the new tab page the space beside the box.
   // (156 originally: 6)
   return classic::Numbers().bookmark_bar_left +
-         static_cast<int>(kNewTabHorizontalPadding * GetDetachedAmount());
+         static_cast<int>(classic::Numbers().new_tab_bar_margin_x *
+                          GetDetachedAmount());
 }
 
 const views::MenuItemView* BookmarkBarView::GetMenu() const {
@@ -698,9 +700,11 @@ gfx::Size BookmarkBarView::CalculatePreferredSize(
   int preferred_height = GetLayoutConstant(LayoutConstant::kBookmarkBarHeight);
   if (on_new_tab_page_) {
     // From the height of a pinned bar to that of the box.
-    prefsize.set_height(preferred_height +
-                        static_cast<int>((kNewTabBarHeight - preferred_height) *
-                                         GetDetachedAmount()));
+    prefsize.set_height(
+        preferred_height +
+        static_cast<int>(
+            (classic::Numbers().new_tab_bar_height - preferred_height) *
+            GetDetachedAmount()));
     return prefsize;
   }
   prefsize.set_height(
@@ -766,13 +770,15 @@ void BookmarkBarView::Layout(PassKey) {
   constexpr int kTopMargin = 1;
   constexpr int kBottomMargin = 2;
   const double detached = GetDetachedAmount();
-  const int box_y = static_cast<int>(kNewTabVerticalPadding * detached);
+  const int box_y =
+      static_cast<int>(classic::Numbers().new_tab_bar_margin_y * detached);
 
   int x = GetLeadingMargin();
   const int y = classic::Numbers().bookmark_bar_top + box_y;
-  const int button_height = std::max(
-      0, height() - kTopMargin - kBottomMargin -
-             static_cast<int>(kNewTabVerticalPadding * 2 * detached));
+  const int button_height =
+      std::max(0, height() - kTopMargin - kBottomMargin -
+                      static_cast<int>(classic::Numbers().new_tab_bar_margin_y *
+                                       2 * detached));
 
   gfx::Size all_bookmarks_pref = all_bookmarks_button_->GetPreferredSize();
   gfx::Size overflow_pref = overflow_button_->GetPreferredSize();
@@ -788,10 +794,11 @@ void BookmarkBarView::Layout(PassKey) {
 
   // Where the bookmarks have to end: before the overflow button (>>), the line
   // and "Other bookmarks". They get their space even when >> isn't needed.
-  int max_x = View::width() - classic::Numbers().bookmark_bar_right - 1 -
-              static_cast<int>(kNewTabHorizontalPadding * detached) -
-              all_bookmarks_pref.width() - overflow_pref.width() -
-              bookmarks_separator_pref.width();
+  int max_x =
+      View::width() - classic::Numbers().bookmark_bar_right - 1 -
+      static_cast<int>(classic::Numbers().new_tab_bar_margin_x * detached) -
+      all_bookmarks_pref.width() - overflow_pref.width() -
+      bookmarks_separator_pref.width();
 
   // Start with the apps page shortcut button.
   if (apps_page_shortcut_->GetVisible()) {
@@ -1701,6 +1708,9 @@ BookmarkBarView::CreateAppsPageShortcutButton() {
 void BookmarkBarView::ConfigureButton(const BookmarkNode* node,
                                       views::LabelButton* button) {
   button->SetText(node->GetTitle());
+  button->SetElideBehavior(classic::Numbers().bookmark_names_fade
+                               ? gfx::FADE_TAIL
+                               : gfx::ELIDE_TAIL);
   button->GetViewAccessibility().SetName(std::u16string(node->GetTitle()));
   button->SetID(VIEW_ID_BOOKMARK_BAR_ELEMENT);
   // We don't always have a color provider (ui tests, for example).
@@ -2077,7 +2087,7 @@ void BookmarkBarView::UpdateAppearanceForTheme() {
 
   // Chrome 5: the >> picture. (156 originally: the same arrows, drawn.)
   ui::ImageModel overflow_button_icon = ui::ImageModel::FromImageSkia(
-      *GetImageSkiaNamed(IDR_CLASSIC_BOOKMARK_BAR_CHEVRONS));
+      classic::GetWindowIcon(*this, IDR_CLASSIC_BOOKMARK_BAR_CHEVRONS));
 
   overflow_button_->SetImageModel(views::Button::STATE_NORMAL,
                                   overflow_button_icon);

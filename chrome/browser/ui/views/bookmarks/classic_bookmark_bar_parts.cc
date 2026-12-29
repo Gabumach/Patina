@@ -10,6 +10,7 @@
 #include "cc/paint/paint_flags.h"
 #include "cc/paint/paint_shader.h"
 #include "chrome/browser/themes/theme_properties.h"
+#include "chrome/browser/ui/classic_era/theme_pictures.h"
 #include "chrome/browser/ui/color/chrome_color_id.h"
 #include "chrome/browser/ui/views/bookmarks/bookmark_bar_view.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
@@ -25,6 +26,7 @@
 #include "ui/classic/classic_era.h"
 #include "ui/color/color_provider.h"
 #include "ui/gfx/canvas.h"
+#include "ui/gfx/color_utils.h"
 #include "ui/gfx/geometry/insets.h"
 #include "ui/gfx/geometry/point_f.h"
 #include "ui/gfx/geometry/rect.h"
@@ -189,6 +191,31 @@ void ClassicBookmarkBarBackground::Paint(gfx::Canvas* canvas,
     return;
   }
 
+  const double detached = bar->GetDetachedAmount();
+  if (!classic::Numbers().new_tab_bar_is_box) {
+    // Chrome 47 and 66: PaintDetachedBookmarkBar(). A theme's toolbar color
+    // wins.
+    const bool is_dark = classic::IsDarkWindow(*view);
+    const ui::ThemeProvider* const theme = view->GetThemeProvider();
+    const SkColor toolbar = colors->GetColor(kColorToolbar);
+    const bool has_theme = theme && theme->HasCustomImage(IDR_THEME_TOOLBAR);
+    const SkColor flat =
+        has_theme ? toolbar
+        : is_dark ? SkColorSetRGB(0x32, 0x32, 0x32)
+                  : SkColor{classic::Numbers().new_tab_bar_flat_color};
+    const SkColor flat_line =
+        has_theme
+            ? SkColorSetA(colors->GetColor(kColorBookmarkBarForeground), 0x26)
+        : is_dark ? SkColorSetRGB(0x4C, 0x4C, 0x4C)
+                  : SkColor{classic::Numbers().new_tab_bar_flat_line_color};
+    canvas->FillRect(
+        view->GetLocalBounds(),
+        color_utils::AlphaBlend(flat, toolbar, static_cast<float>(detached)));
+    canvas->FillRect(gfx::Rect(0, 0, width, 1), line_color);
+    canvas->FillRect(gfx::Rect(0, height - 1, width, 1), flat_line);
+    return;
+  }
+
   // The page behind the box.
   canvas->FillRect(view->GetLocalBounds(),
                    colors->GetColor(kColorNewTabPageBackground));
@@ -196,11 +223,10 @@ void ClassicBookmarkBarBackground::Paint(gfx::Canvas* canvas,
 
   // The box. `detached` goes from 1 to 0 when the bar gets pinned (Ctrl+B),
   // which makes the box grow until it fills the bar.
-  const double detached = bar->GetDetachedAmount();
   gfx::RectF box(view->GetLocalBounds());
   box.Inset(
-      gfx::InsetsF::VH(BookmarkBarView::kNewTabVerticalPadding * detached,
-                       BookmarkBarView::kNewTabHorizontalPadding * detached));
+      gfx::InsetsF::VH(classic::Numbers().new_tab_bar_margin_y * detached,
+                       classic::Numbers().new_tab_bar_margin_x * detached));
   // Half a pixel to the side, so the line covers whole pixels.
   box.Offset(-0.5f, -0.5f);
   const float roundness = kNewTabBarRoundness * detached;

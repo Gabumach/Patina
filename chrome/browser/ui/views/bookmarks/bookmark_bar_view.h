@@ -89,12 +89,6 @@ class BookmarkBarView : public views::AccessiblePaneView,
  public:
   class ButtonSeparatorView;
 
-  // Chrome 5: on the new tab page, the space around the box, and the height of
-  // the bar with the box and that space.
-  static constexpr int kNewTabHorizontalPadding = 8;
-  static constexpr int kNewTabVerticalPadding = 12;
-  static constexpr int kNewTabBarHeight = 57;
-
   // |browser_view| can be NULL during tests.
   BookmarkBarView(BrowserWindowInterface* browser,
                   std::unique_ptr<BookmarkBarUIController> controller,

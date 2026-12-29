@@ -16,5 +16,6 @@ source_set("classic_theme") {
     "//extensions/browser",
     "//extensions/common",
     "//ui/base",
+    "//ui/classic",
   ]
 }

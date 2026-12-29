@@ -25,17 +25,13 @@
 #include "extensions/browser/extension_registry.h"
 #include "extensions/common/extension.h"
 #include "ui/base/theme_provider.h"
+#include "ui/classic/classic_era.h"
 
 namespace classic {
 
 namespace {
 
 using TP = ThemeProperties;
-
-// Chrome 5: BookmarkBarView::kNewtabBarHeight. The bar floats over the top of
-// the page and shows that part of the picture itself, see
-// classic_bookmark_bar_parts.cc.
-constexpr int kNewTabBarHeight = 57;
 
 // [r, g, b] or [r, g, b, opacity] in the manifest.
 std::optional<std::string> ColorToCss(const base::Value& value) {
@@ -112,9 +108,12 @@ std::string GetThemeCss(Profile* profile) {
     std::string position = TP::AlignmentToString(alignment);
     if ((alignment & TP::ALIGN_TOP) &&
         !profile->GetPrefs()->GetBoolean(bookmarks::prefs::kShowBookmarkBar)) {
+      // The bar floats over the top of the page and shows that part of the
+      // picture itself, see classic_bookmark_bar_parts.cc.
       // "right top" -> "right -57px"
-      position = base::StrCat({position.substr(0, position.find(' ')), " -",
-                               base::NumberToString(kNewTabBarHeight), "px"});
+      position = base::StrCat(
+          {position.substr(0, position.find(' ')), " -",
+           base::NumberToString(classic::Numbers().new_tab_bar_height), "px"});
     }
     add("ntp-background-position", position);
   }
