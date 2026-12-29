@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<!-- Warnings stay warnings: all texts and buttons are the real ones, only the looks
+     are the comic's. Made from Chrome 5's ssl_roadblock.html and ssl_error.html: they only differed in
+     their buttons. All other warnings of today's Chrome, except for malware,
+     use this page too, with their own texts. -->
+<html>
+<head>
+<meta charset="utf-8">
+<title></title>
+<style>
+body { background: #e8251f repeating-linear-gradient(45deg, #111 0 26px, #ffd400 26px 52px); font: 15px/1.5 'Comic Sans MS', 'Segoe UI', sans-serif; margin: 0; min-height: 100vh; }
+[hidden] { display: none !important; }
+.cell { padding: 40px; }
+.box { background: #fff; border: 6px solid #111; box-shadow: 8px 8px 0 rgba(17, 17, 17, .6); color: #111; margin: auto; max-width: 760px; padding: 20px 26px; text-align: left; }
+html[dir='rtl'] .box { text-align: right; }
+.caption { background: #e8251f; border: 3px solid #111; color: #fff; display: table; font: 900 17px 'Arial Black', Impact, sans-serif; margin: -26px 0 0 -32px; padding: 4px 14px; }
+.title { font: 900 26px/1.2 'Arial Black', Impact, sans-serif; margin: 14px 0 10px; }
+.submission { margin: 18px 0 6px; }
+button { background: #fff; border: 3px solid #111; box-shadow: 3px 3px 0 #111; color: #111; cursor: pointer; font: bold 14px 'Comic Sans MS', sans-serif; margin: 0 10px 8px 0; padding: 5px 14px; }
+button[data-do='goBack'], button[data-do='main'] { background: #ffd400; }
+button:active { box-shadow: none; transform: translate(3px, 3px); }
+.example { border-top: 3px solid #111; margin-top: 18px; padding-top: 8px; }
+.example > a { color: #0b6fa0; }
+</style>
+<script src="texts.js"></script>
+<script>
+function toggleMoreInfo(open) {
+  document.getElementById('more_info_long').hidden = !open;
+  document.getElementById('more_info_short').hidden = open;
+  if (open) {
+    classic.commands.openedMore();
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const page = classic.warning();
+  const certificate = classic.certificate(TEXTS);
+  const {overridable} = classic.data;
+  if (certificate) {
+    Object.assign(page, certificate, {
+      title: overridable ? TEXTS.SSL_BLOCKING_PAGE_TITLE :
+                           TEXTS.SSL_ERROR_PAGE_TITLE,
+      mainButton: '',
+      backButton: overridable ? TEXTS.SSL_BLOCKING_PAGE_EXIT :
+                                TEXTS.SSL_ERROR_PAGE_BACK,
+    });
+  }
+  if (overridable) {
+    page.proceedButton ||= TEXTS.SSL_BLOCKING_PAGE_PROCEED;
+  }
+  page.moreInfoTitle = TEXTS.EXTRA_INFO_TITLE;
+  page.more = page.more.map((text) => `<p>${text}</p>`).join('');
+  classic.fill(page);
+
+  const rtl = classic.data.textdirection === 'rtl';
+  document.documentElement.dir = rtl ? 'rtl' : 'ltr';
+  document.getElementById('twisty_closed').hidden = rtl;
+  document.getElementById('twisty_closed_rtl').hidden = !rtl;
+  document.getElementById('more_info_long').hidden = true;
+});
+</script>
+</head>
+<body oncontextmenu="return false;">
+<table width="100%" cellspacing="0" cellpadding="0">
+  <td class="cell" valign="middle" align="center">
+    <div class="box">
+      <div class="caption">STOP! DANGER AHEAD!</div>
+      <div class="title" data-html="headLine"></div>
+      <div class="main" data-html="description"></div>
+      <div class="main">
+        <div class="submission">
+          <button data-do="proceed" data-if="proceedButton" data-text="proceedButton"></button><button data-do="goBack" data-if="backButton" data-text="backButton"></button><button data-do="main" data-if="mainButton" data-text="mainButton"></button>
+        </div>
+      </div>
+      <div data-if="more">
+        <div class="example" id="more_info_short">
+          <a href="#" onclick="toggleMoreInfo(true)" onmousedown="return false;"><span id="twisty_closed">+</span><span id="twisty_closed_rtl" hidden>+</span><span data-text="moreInfoTitle" class="moreinfotitle"></span></a>
+        </div>
+        <div class="example" id="more_info_long" hidden>
+          <a href="#" onclick="toggleMoreInfo(false)" onmousedown="return false;"><span>-</span><span data-text="moreInfoTitle" class="moreinfotitle"></span></a>
+          <div data-html="more"></div>
+        </div>
+      </div>
+    </div>
+  </td>
+</table>
+</body>
+</html>

@@ -1,0 +1,12 @@
+.strip { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.scene { background: #fff; height: 190px; }
+.scene:nth-child(5n+1), .scene:nth-child(5n+4) { background: #fff radial-gradient(#cfeaf6 28%, transparent 30%) 0 0 / 12px 12px; }
+.scene:nth-child(5n+3) { background: #fff3b0; }
+.scene .caption { left: -3px; position: absolute; top: -3px; z-index: 1; }
+.scene .bubble { display: -webkit-box; font-size: 13px; left: 88px; max-height: 88px; max-width: 142px; overflow-wrap: anywhere; position: absolute; text-decoration: none; top: 34px; padding: 5px 10px; }
+.scene .bubble span { display: -webkit-box; max-height: 72px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
+.scene .bubble:hover { background: #ffd400; }
+.scene .bubble::before, .scene .bubble::after { left: 10px; }
+.scene .hero { bottom: -22px; left: 4px; position: absolute; }
+.scene .site { bottom: 5px; font-size: 12px; font-weight: bold; max-width: 130px; overflow: hidden; position: absolute; right: 8px; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
+.scene button { box-shadow: none; height: 25px; margin: 0; padding: 0; position: absolute; right: -3px; top: -3px; width: 27px; }

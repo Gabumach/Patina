@@ -1,0 +1,9 @@
+#intro { align-items: center; display: flex; gap: 20px; padding: 14px 20px; }
+#intro p { margin: 6px 0; }
+#parts { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.part { padding: 12px 14px; }
+.part b { font-family: 'Arial Black', Impact, sans-serif; }
+.part code { background: #ffd400; font-size: 12px; padding: 0 5px; }
+.part:nth-child(3n+2) { background: #e4f4fb; }
+.part:nth-child(3n) { background: #fff3b0; }
+#source { font: 12px Consolas, monospace; max-height: 420px; overflow: auto; padding: 12px; tab-size: 2; }

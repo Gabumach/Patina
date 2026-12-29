@@ -1,0 +1,374 @@
+/* Copyright 2009 The Chromium Authors
+   Use of this source code is governed by a BSD-style license that can be
+   found in the LICENSE file. */
+
+/* A comic book player for <audio controls> and <video controls>.
+   Chrome 5's (from WebKit's mediaControlsChromium.css), with other colors and pictures:
+   what's different is at the end.
+
+   This replaces Chromium's mediaControls.css. What's in the player:
+
+     -webkit-media-controls                    all of it, as big as the video
+       -webkit-media-controls-enclosure        at the bottom of the video
+         -webkit-media-controls-panel          the bar. Class "transparent": hidden
+           (-internal-media-controls-button-panel, only around those of a video)
+           -webkit-media-controls-play-button             class "pause": it's paused
+           -webkit-media-controls-timeline
+           -webkit-media-controls-current-time-display
+           -webkit-media-controls-time-remaining-display  the length
+           -webkit-media-controls-volume-control-container
+             -webkit-media-controls-mute-button
+                 classes "muted", "volume-zero", "volume-low", "volume-middle"
+             -webkit-media-controls-volume-slider
+           -webkit-media-controls-toggle-closed-captions-button  class "visible"
+           -webkit-media-controls-fullscreen-button
+
+   -webkit-media-controls has the classes "state-no-source", "state-playing" and so on,
+   and "started" once it was played. Don't use !important: the code hides parts by
+   itself. Buttons and the bar need "appearance: -internal-media-control": without it
+   they have no pictures. How high an <audio> is, is in the era's numbers: player_audio_height. */
+
+@namespace "http://www.w3.org/1999/xhtml";
+
+audio::-webkit-media-controls,
+video::-webkit-media-controls {
+  display: flex; /* It has to be, or it's not shown at all. */
+  position: relative;
+  width: inherit;
+  height: inherit;
+  direction: ltr;
+  writing-mode: horizontal-tb;
+  text-indent: 0;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-transform: none;
+  text-shadow: none;
+  -webkit-user-modify: read-only !important;
+}
+
+/* To WebKit an <audio> was a picture that isn't there, and those have a gray frame. The
+   bar is drawn over it. */
+audio::-webkit-media-controls {
+  box-shadow: inset 0 0 0 1px #c0c0c0;
+}
+
+audio::-webkit-media-controls-enclosure,
+video::-webkit-media-controls-enclosure {
+  display: block;
+}
+
+audio::-webkit-media-controls-panel,
+video::-webkit-media-controls-panel {
+  appearance: -internal-media-control;
+  display: block;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 32px;
+  user-select: none;
+  /* The lines left and right of the timeline. */
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.2))
+      31px 0 / 1px 32px no-repeat,
+    linear-gradient(rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.2))
+      right 34px top 0 / 1px 32px no-repeat,
+    rgba(0, 0, 0, 0.6);
+  opacity: 1;
+  transition: opacity 0.1s linear;
+}
+
+audio::-webkit-media-controls-panel.transparent,
+video::-webkit-media-controls-panel.transparent {
+  opacity: 0;
+  transition: opacity 0.3s linear;
+}
+
+video::-internal-media-controls-button-panel {
+  display: block;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 32px;
+}
+
+/* Buttons */
+
+audio::-webkit-media-controls-play-button,
+video::-webkit-media-controls-play-button,
+audio::-webkit-media-controls-mute-button,
+video::-webkit-media-controls-mute-button {
+  appearance: -internal-media-control;
+  display: block;
+  position: absolute;
+  box-sizing: border-box;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background: transparent no-repeat;
+}
+
+audio::-webkit-media-controls-play-button,
+video::-webkit-media-controls-play-button {
+  left: 7px;
+  bottom: 7px;
+  width: 18px;
+  height: 19px;
+  background-image: url(pause.png);
+}
+
+audio::-webkit-media-controls-play-button.pause,
+video::-webkit-media-controls-play-button.pause {
+  background-image: url(play.png);
+}
+
+audio::-webkit-media-controls-play-button:disabled,
+video::-webkit-media-controls-play-button:disabled {
+  background-image: url(play_disabled.png);
+}
+
+audio::-webkit-media-controls-mute-button,
+video::-webkit-media-controls-mute-button {
+  right: 0;
+  bottom: 0;
+  width: 34px;
+  height: 32px;
+  background-image: url(sound_full.png);
+}
+
+audio::-webkit-media-controls-mute-button.muted:not(.volume-zero),
+video::-webkit-media-controls-mute-button.muted:not(.volume-zero) {
+  background-image: url(sound_none.png);
+}
+
+audio::-webkit-media-controls-mute-button:disabled,
+video::-webkit-media-controls-mute-button:disabled {
+  background-image: url(sound_disabled.png);
+}
+
+/* The time */
+
+audio::-webkit-media-controls-current-time-display,
+video::-webkit-media-controls-current-time-display {
+  display: block;
+  position: absolute;
+  right: 35px;
+  bottom: 6px;
+  width: 58px;
+  height: 20px;
+  overflow: hidden;
+  cursor: default;
+  text-align: center;
+  font: bold 16px/21px Arial, sans-serif;
+  color: white;
+}
+
+/* The timeline. What's loaded is blue. */
+
+audio::-webkit-media-controls-timeline,
+video::-webkit-media-controls-timeline {
+  appearance: none;
+  display: block;
+  position: absolute;
+  left: 37px;
+  bottom: 7px;
+  width: calc(100% - 137px);
+  height: 18px;
+  box-sizing: border-box;
+  margin: 0;
+  border: 1px solid rgba(255, 255, 255, 0.198);
+  padding: 0;
+  background: rgba(255, 255, 255, 0.145);
+}
+
+input[pseudo="-webkit-media-controls-timeline" i]::-webkit-slider-container {
+  height: 16px;
+  box-sizing: border-box;
+  padding: 0 2px;
+}
+
+input[pseudo="-webkit-media-controls-timeline" i]::-internal-media-controls-segmented-track,
+input[pseudo="-webkit-media-controls-volume-slider" i]::-internal-media-controls-segmented-track {
+  display: block;
+  flex: 1;
+  align-self: center;
+}
+
+input[pseudo="-webkit-media-controls-timeline" i]::-internal-track-segment-background {
+  position: absolute;
+  inset: 0;
+}
+
+input[pseudo="-webkit-media-controls-timeline" i]::-internal-track-segment-highlight-before {
+  display: none;
+}
+
+input[pseudo="-webkit-media-controls-timeline" i]::-internal-track-segment-highlight-after {
+  /* How much is loaded, in blue. It was in Chrome 5's code, but the real thing never
+     showed it. Remove this line to have it. */
+  display: none;
+  position: absolute;
+  left: 0;
+  max-width: 100%;
+  height: 100%;
+  background: linear-gradient(rgb(50, 140, 223), rgb(25, 70, 111));
+}
+
+input[pseudo="-webkit-media-controls-timeline" i]::-webkit-slider-thumb {
+  appearance: none;
+  position: relative;
+  z-index: 1; /* Over the blue. */
+  width: 9px;
+  height: 29px;
+  background: url(slider_thumb.png);
+}
+
+.state-no-source input[pseudo="-webkit-media-controls-timeline" i]::-webkit-slider-thumb {
+  visibility: hidden;
+}
+
+/* The volume, in a popup above its button. Class "at-top": there's no space above. */
+
+audio::-webkit-media-controls-volume-control-container,
+video::-webkit-media-controls-volume-control-container {
+  display: block;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 34px;
+  height: 32px;
+}
+
+audio::-webkit-media-controls-volume-slider,
+video::-webkit-media-controls-volume-slider {
+  appearance: none;
+  display: none;
+  writing-mode: vertical-lr;
+  direction: rtl; /* From the bottom to the top. */
+  position: absolute;
+  left: 0;
+  bottom: 32px;
+  width: 34px;
+  height: 100px;
+  box-sizing: border-box;
+  margin: 0;
+  border: 0;
+  padding: 10px 12px;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+div[pseudo="-webkit-media-controls-volume-control-container" i]:hover > input[pseudo="-webkit-media-controls-volume-slider" i] {
+  display: block;
+}
+
+div[pseudo="-webkit-media-controls-volume-control-container" i].at-top > input[pseudo="-webkit-media-controls-volume-slider" i] {
+  bottom: auto;
+  top: 32px;
+}
+
+input[pseudo="-webkit-media-controls-volume-slider" i]::-webkit-slider-container {
+  width: 10px;
+  height: 80px;
+}
+
+input[pseudo="-webkit-media-controls-volume-slider" i]::-internal-media-controls-segmented-track {
+  width: 2px;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+input[pseudo="-webkit-media-controls-volume-slider" i]::-internal-track-segment-background {
+  display: none;
+}
+
+input[pseudo="-webkit-media-controls-volume-slider" i]::-webkit-slider-thumb {
+  appearance: none;
+  position: relative;
+  left: -6px;
+  width: 14px;
+  height: 7px;
+  background: url(volume_slider_thumb.png);
+}
+
+/* With the keyboard. Chrome 5 couldn't do that and showed nothing. */
+
+audio::-webkit-media-controls input,
+video::-webkit-media-controls input {
+  outline: none;
+}
+
+audio::-webkit-media-controls input:focus-visible,
+video::-webkit-media-controls input:focus-visible {
+  outline: 1px dotted white;
+}
+
+/* What Chrome 5 didn't have. */
+
+audio::-webkit-media-controls-time-remaining-display,
+video::-webkit-media-controls-time-remaining-display,
+audio::-webkit-media-controls-fullscreen-button,
+video::-webkit-media-controls-fullscreen-button,
+video::-webkit-media-controls-toggle-closed-captions-button,
+audio::-webkit-media-controls-volume-control-hover-background,
+video::-webkit-media-controls-volume-control-hover-background,
+video::-webkit-media-controls-overlay-enclosure,
+audio::-webkit-media-controls-overlay-enclosure,
+video::-internal-media-controls-loading-panel {
+  display: none;
+}
+
+/* ---- From here on it's the comic book's. ---- */
+
+audio::-webkit-media-controls {
+  box-shadow: none;
+}
+
+audio::-webkit-media-controls-panel,
+video::-webkit-media-controls-panel {
+  background: #ffd400 radial-gradient(#ffb300 28%, transparent 30%) 0 0 / 8px 8px;
+  box-shadow: inset 0 0 0 3px #111;
+}
+
+audio::-webkit-media-controls-current-time-display,
+video::-webkit-media-controls-current-time-display {
+  color: #111;
+  font: bold 13px/21px 'Comic Sans MS', sans-serif;
+}
+
+audio::-webkit-media-controls-timeline,
+video::-webkit-media-controls-timeline {
+  background: #fff;
+  border: 3px solid #111;
+}
+
+input[pseudo="-webkit-media-controls-timeline" i]::-webkit-slider-container {
+  height: 12px;
+}
+
+input[pseudo="-webkit-media-controls-timeline" i]::-internal-track-segment-highlight-before {
+  background: #e8251f;
+  display: block;
+  height: 100%;
+  left: 0;
+  position: absolute;
+}
+
+input[pseudo="-webkit-media-controls-timeline" i]::-webkit-slider-thumb {
+  height: 26px;
+  width: 26px;
+}
+
+audio::-webkit-media-controls-volume-slider,
+video::-webkit-media-controls-volume-slider {
+  background: #ffd400;
+  box-shadow: inset 0 0 0 3px #111;
+}
+
+input[pseudo="-webkit-media-controls-volume-slider" i]::-internal-media-controls-segmented-track {
+  background: #111;
+}
+
+audio::-webkit-media-controls input:focus-visible,
+video::-webkit-media-controls input:focus-visible {
+  outline: 3px solid #19a7e0;
+}

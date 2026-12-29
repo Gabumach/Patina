@@ -1,0 +1,67 @@
+// The whole browser as a comic book, to show how far an era can go. Only files:
+// numbers, colors, pictures, a name and logo, texts, a player, form controls and
+// pages, four of them new: chrome://kaboom, cast, arcade and studio.
+// Every picture is drawn by us, see chrome://kaboom.
+{
+  "title": "KABOOM!",
+  "about": "The browser as a comic book. How far an era can go.",
+  "based_on": "47",
+  "brand": {"name": "Kaboom", "long_name": "Kaboom!"},
+
+  // Slanted panels.
+  "tab_width": 206,
+  "tab_overlap": 21,
+  "tab_strip_indent": -4,
+  "tab_left_padding": 20,
+  "tab_right_padding": 17,
+  "tab_top_padding": 9,
+  "new_tab_button_x": -13,
+  "new_tab_button_y": 7,
+  "space_above_tabs": 8,
+
+  // Pictures that turn, see pictures/classic_throbber.png.
+  "tab_loading_icon": 5,
+
+  // The Go button is as wide as its picture.
+  "has_go_button": true,
+  "toolbar_left": 5,
+  "toolbar_button_gap": 3,
+  "toolbar_address_bar_gap": 6,
+  "address_bar_edge_padding": 5,
+  "has_apps_button": false,
+  "has_security_text": false,
+  "hides_http": true,
+  "suggestions_are_gray": true,
+  "bookmark_button_height": 26,
+
+  "flat_menu_row_height": 27,
+  "flat_menu_selected_color": "#E8251F",
+  "flat_menu_selected_text_color": "#FFFFFF",
+  "bubble_corner_radius": 0,
+
+  // With both of these pages/controls is used.
+  "old_chrome_controls": true,
+  "windows_controls": false,
+  "player_audio_height": 32,
+  "player_time_format": 5,
+  "player_time_min_width": 239,
+  "player_hides_under_still_mouse": false,
+
+  "toolbar_color": "#FFD400",
+  "toolbar_line_color": "#111111",
+  "download_shelf_line_color": "#111111",
+  "frame_color": "#19A7E0",
+  "frame_inactive_color": "#96C4D6",
+  "background_tab_text_color": "#111111",
+  "bookmark_text_color": "#111111",
+  "new_tab_bar_outline_color": "#111111",
+  "text_selection_color": "#E8251F",
+  "text_selection_text_color": "#FFFFFF",
+  "find_bar_count_color": "#E8251F",
+  "info_bar_warning_top_color": "#FF6A5E",
+  "info_bar_warning_bottom_color": "#FF8D80",
+  "info_bar_notice_top_color": "#FFFFFF",
+  "info_bar_notice_bottom_color": "#E4F4FB",
+  "info_bar_permission_top_color": "#8FD8F5",
+  "info_bar_permission_bottom_color": "#BDE9FA"
+}

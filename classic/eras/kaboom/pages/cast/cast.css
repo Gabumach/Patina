@@ -1,0 +1,11 @@
+.group { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
+.actor { background: #19a7e0 radial-gradient(#0f86ba 28%, transparent 30%) 0 0 / 12px 12px; cursor: pointer; height: 262px; text-align: center; }
+.actor.active { background: #ffd400; }
+.actor.active::before { background: repeating-conic-gradient(from 0deg at 50% 45%, #ffd400 0 9deg, #ffb300 9deg 18deg); content: ''; inset: 0; position: absolute; }
+.actor > * { position: relative; }
+.actor .bubble { font-size: 12px; margin: 8px 6px 6px; max-height: 50px; overflow: hidden; overflow-wrap: anywhere; padding: 4px 10px; }
+.actor .bubble::before, .actor .bubble::after { display: none; }
+.actor .hero { display: block; margin: 0 auto; }
+.actor .tools { bottom: 6px; left: 0; position: absolute; right: 0; }
+.actor .tools button { margin: 0 3px; padding: 1px 9px; }
+.actor.out { transform: rotate(80deg) translateY(300px); transition: transform .35s ease-in; }

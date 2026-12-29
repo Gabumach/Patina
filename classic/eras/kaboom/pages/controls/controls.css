@@ -1,0 +1,60 @@
+/* Form controls for every web page, as in a comic book. Added to html.css: what the
+   browser says about every page's look, before the page says anything itself. So a page
+   with buttons of its own keeps those.
+
+   light-dark(): the second color is for pages that asked for dark controls. */
+
+@namespace "http://www.w3.org/1999/xhtml";
+
+input[type="button" i],
+input[type="submit" i],
+input[type="reset" i],
+input[type="file" i]::-webkit-file-upload-button,
+button {
+  appearance: none;
+  background-color: light-dark(#ffd400, #8a7200);
+  padding: 2px 9px;
+  border: 2px solid light-dark(#111, #eee);
+  border-radius: 0;
+  box-shadow: 2px 2px 0 light-dark(#111, #eee);
+  color: light-dark(#111, #fff);
+  font-weight: bold;
+}
+
+input:is([type="button" i], [type="submit" i], [type="reset" i]):hover:enabled,
+button:hover:enabled {
+  background-color: #e8251f;
+  color: #fff;
+}
+
+input:is([type="button" i], [type="submit" i], [type="reset" i]):active:enabled,
+button:active:enabled {
+  box-shadow: none;
+  transform: translate(2px, 2px);
+}
+
+input[type="button" i]:disabled,
+input[type="submit" i]:disabled,
+input[type="reset" i]:disabled,
+button:disabled {
+  background-color: light-dark(#e8e2cc, #444);
+  box-shadow: none;
+  color: light-dark(#8a8470, #999);
+}
+
+input:is(:not([type]), [type="email" i], [type="number" i], [type="password" i],
+    [type="search" i], [type="tel" i], [type="text" i], [type="url" i], [type="date" i],
+    [type="datetime-local" i], [type="month" i], [type="time" i], [type="week" i]),
+textarea,
+select {
+  background-color: light-dark(#fff, #222);
+  border: 2px solid light-dark(#111, #eee);
+  border-radius: 0;
+}
+
+input[type="checkbox" i],
+input[type="radio" i],
+input[type="range" i],
+progress {
+  accent-color: #e8251f;
+}

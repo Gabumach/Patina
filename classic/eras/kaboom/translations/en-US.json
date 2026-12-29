@@ -1,0 +1,21 @@
+{
+  "IDS_NEW_TAB_TITLE": "Issue #1",
+  "IDS_CLASSIC_NEW_TAB": "New &tab: turn the page",
+  "IDS_CLASSIC_NEW_WINDOW": "&New window: spin-off series",
+  "IDS_CLASSIC_NEW_INCOGNITO_WINDOW": "New &incognito window: secret identity",
+  "IDS_CLASSIC_SHOW_HISTORY": "&History: previously...",
+  "IDS_CLASSIC_SHOW_DOWNLOADS": "&Downloads: the loot",
+  "IDS_NEW_TAB": "New &tab: turn the page",
+  "IDS_NEW_WINDOW": "&New window: spin-off series",
+  "IDS_NEW_INCOGNITO_WINDOW": "New &incognito window: secret identity",
+  "IDS_SHOW_DOWNLOADS": "&Downloads: the loot",
+  "IDS_TAB_CXMENU_CLOSETAB": "Close: the end",
+  "IDS_TAB_CXMENU_CLOSEOTHERTABS": "Close other tabs: solo adventure",
+  "IDS_TAB_CXMENU_DUPLICATE": "Duplicate: evil twin",
+  "IDS_TAB_CXMENU_PIN_TAB": "Pin: join the team",
+  "IDS_TOOLTIP_BACK": "Back: flashback! Hold for more",
+  "IDS_TOOLTIP_FORWARD": "Forward: flash-forward! Hold for more",
+  "IDS_TOOLTIP_RELOAD": "Reload: once more, with feeling",
+  "IDS_CLASSIC_SAD_TAB_TITLE": "K.O.! This page went down.",
+  "IDS_CLASSIC_BOOKMARK_BUBBLE_ADDED": "A new sidekick!"
+}
