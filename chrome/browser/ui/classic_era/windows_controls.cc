@@ -32,6 +32,20 @@ namespace classic {
 
 namespace {
 
+// How wide a scrollbar is at 100%.
+int ScrollbarSize() {
+  static const auto for_dpi =
+      reinterpret_cast<decltype(&::GetSystemMetricsForDpi)>(::GetProcAddress(
+          ::GetModuleHandleW(L"user32.dll"), "GetSystemMetricsForDpi"));
+  if (for_dpi) {
+    return for_dpi(SM_CXVSCROLL, 96);
+  }
+  // Before Windows 10 there's one scale for all screens.
+  base::win::ScopedGetDC screen(nullptr);
+  return ::MulDiv(::GetSystemMetrics(SM_CXVSCROLL), 96,
+                  ::GetDeviceCaps(screen, LOGPIXELSX));
+}
+
 // Where in Windows' theme a control is.
 struct Control {
   const char* name;
@@ -306,7 +320,7 @@ void AddControl(chrome::mojom::ClassicControls& controls,
       // A scrollbar's arrow is bigger on a bigger button, so that one has to
       // have the real size.
       const int big_size = std::string_view(control.name).starts_with("scroll_")
-                               ? ::GetSystemMetricsForDpi(SM_CXVSCROLL, 96) | 1
+                               ? ScrollbarSize() | 1
                                : 61;
       AddWithArrow(controls, control.name, state_name, theme, control.part,
                    state, size, edges, big_size);
@@ -327,7 +341,7 @@ void AddWindowsControls(chrome::mojom::ClassicControls& controls) {
   for (const Control& control : kControls) {
     AddControl(controls, control);
   }
-  controls.scrollbar_size = ::GetSystemMetricsForDpi(SM_CXVSCROLL, 96);
+  controls.scrollbar_size = ScrollbarSize();
 }
 
 }  // namespace classic

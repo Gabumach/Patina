@@ -109,6 +109,11 @@ void BubbleExample::CreateExampleView(View* container) {
   auto* const box_layout =
       container->SetLayoutManager(std::make_unique<BoxLayout>(
           BoxLayout::Orientation::kHorizontal, gfx::Insets(), 10));
+  no_shadow_legacy_ = container->AddChildView(std::make_unique<LabelButton>(
+      base::BindRepeating(&BubbleExample::ShowBubble, base::Unretained(this),
+                          &no_shadow_legacy_, BubbleBorder::NO_SHADOW_LEGACY,
+                          false),
+      u"No Shadow Legacy"));
   box_layout->set_cross_axis_alignment(BoxLayout::CrossAxisAlignment::kCenter);
   box_layout->set_main_axis_alignment(BoxLayout::MainAxisAlignment::kCenter);
 
@@ -123,7 +128,7 @@ void BubbleExample::CreateExampleView(View* container) {
       u"No Shadow"));
   persistent_ = container->AddChildView(std::make_unique<LabelButton>(
       base::BindRepeating(&BubbleExample::ShowBubble, base::Unretained(this),
-                          &persistent_, BubbleBorder::NO_SHADOW, true),
+                          &persistent_, BubbleBorder::NO_SHADOW_LEGACY, true),
       u"Persistent"));
 }
 

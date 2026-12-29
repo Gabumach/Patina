@@ -105,7 +105,7 @@ bool ShouldHideStoragePermission(const std::string& app_id) {
 // will be shown instead.
 bool CanShowDefaultAppAssociationsUi() {
 #if BUILDFLAG(IS_WIN)
-  return true;
+  return base::win::CanLaunchDefaultAppsSettingsModernDialog();
 #else
   return false;
 #endif

@@ -33,6 +33,9 @@ class ScopedOSInfoOverride {
     kWin10Pro,
     kWin10Home,
     kWinServer2016,
+    kWin81Pro,
+    kWinServer2012R2,
+    kWin7ProSP1,
     kWinServer2019,
     kWin11HomeN,
   };

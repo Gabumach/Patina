@@ -103,7 +103,14 @@ base::circular_deque<QueuedPinFlow>& GetQueuedPinFlows() {
 // `g_pin_task_runner` for why this is restricted to the pin sequence.
 void SetProcessAppUserModelId(const std::wstring& app_user_model_id) {
   CHECK(g_pin_task_runner.Get()->RunsTasksInCurrentSequence());
-  ::SetCurrentProcessExplicitAppUserModelID(app_user_model_id.c_str());
+typedef HRESULT(WINAPI *pfnSetCurrentProcessExplicitAppUserModelID)(PCWSTR AppID);
+    pfnSetCurrentProcessExplicitAppUserModelID fnSetCurrentProcessExplicitAppUserModelID =
+        (pfnSetCurrentProcessExplicitAppUserModelID)GetProcAddress(GetModuleHandleW(L"Shell32.dll"),
+                                                                   "SetCurrentProcessExplicitAppUserModelID");
+
+    if (fnSetCurrentProcessExplicitAppUserModelID != NULL) {
+  fnSetCurrentProcessExplicitAppUserModelID(app_user_model_id.c_str());
+    }
 }
 
 void ReleaseProcessAppUserModelId();

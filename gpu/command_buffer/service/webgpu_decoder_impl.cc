@@ -1704,11 +1704,15 @@ wgpu::Adapter WebGPUDecoderImpl::CreatePreferredAdapter(
   }
 
   Microsoft::WRL::ComPtr<IDXGIDevice> dxgi_device;
-  HRESULT hr = d3d11_device.As(&dxgi_device);
-  CHECK_EQ(hr, S_OK);
+  if (!SUCCEEDED(d3d11_device.As(&dxgi_device))) {
+    LOG(ERROR) << "Failed to get IDXGIDevice from ANGLE.";
+    return nullptr;
+  }
   Microsoft::WRL::ComPtr<IDXGIAdapter> dxgi_adapter;
-  hr = dxgi_device->GetAdapter(&dxgi_adapter);
-  CHECK_EQ(hr, S_OK);
+  if (!SUCCEEDED(dxgi_device->GetAdapter(&dxgi_adapter))) {
+    LOG(ERROR) << "Failed to get IDXGIAdapter from ANGLE.";
+    return nullptr;
+  }
 
   DXGI_ADAPTER_DESC adapter_desc;
   if (!SUCCEEDED(dxgi_adapter->GetDesc(&adapter_desc))) {

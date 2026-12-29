@@ -24,9 +24,11 @@
 #include "ui/views/widget/desktop_aura/desktop_native_widget_aura.h"
 #include "ui/views/win/hwnd_util.h"
 
-ChromeNativeAppWindowViewsWin::ChromeNativeAppWindowViewsWin() = default;
+ChromeNativeAppWindowViewsWin::ChromeNativeAppWindowViewsWin()
+    : frame_view_(nullptr), is_translucent_(false) {}
 
-ChromeNativeAppWindowViewsWin::~ChromeNativeAppWindowViewsWin() = default;
+ChromeNativeAppWindowViewsWin::~ChromeNativeAppWindowViewsWin() {
+}
 
 HWND ChromeNativeAppWindowViewsWin::GetNativeAppWindowHWND() const {
   return views::HWNDForWidget(widget()->GetTopLevelWidget());
@@ -80,9 +82,14 @@ void ChromeNativeAppWindowViewsWin::InitializeDefaultWindow(
 
 std::unique_ptr<views::FrameView>
 ChromeNativeAppWindowViewsWin::CreateStandardDesktopAppFrame() {
-  auto frame_view = std::make_unique<AppWindowFrameViewWin>(widget());
-  frame_view_ = frame_view.get();
-  return frame_view;
+  if (ui::win::IsAeroGlassEnabled()) {
+    auto frame_view =
+        std::make_unique<AppWindowFrameViewWin>(widget());
+    frame_view_ = frame_view.get();
+    return frame_view;
+  }
+  frame_view_ = nullptr;
+  return ChromeNativeAppWindowViewsAura::CreateStandardDesktopAppFrame();
 }
 
 bool ChromeNativeAppWindowViewsWin::CanMinimize() const {

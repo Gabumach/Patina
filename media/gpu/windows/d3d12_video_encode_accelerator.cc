@@ -211,13 +211,15 @@ void GenerateResourceOnSynTokenReleased(
 
   Microsoft::WRL::ComPtr<IDXGIResource1> dxgi_resource;
   HRESULT hr = input_texture.texture.As(&dxgi_resource);
-  CHECK_EQ(hr, S_OK);
+  RETURN_ON_FAILURE_WITH_CALLBACK(
+      hr, "Failed to query IDXGIResource1 from input texture.");
 
   Microsoft::WRL::ComPtr<ID3D11DeviceContext> d3d11_context;
   d3d11_device->GetImmediateContext(&d3d11_context);
   Microsoft::WRL::ComPtr<IDXGIDevice2> dxgi_device2;
   hr = d3d11_device.As(&dxgi_device2);
-  CHECK_EQ(hr, S_OK);
+  RETURN_ON_FAILURE_WITH_CALLBACK(
+      hr, "Failed to query IDXGIDevice2 from D3D11 device");
 
   base::win::ScopedHandle shared_handle;
   if (!is_texture_array) {
@@ -268,7 +270,8 @@ void GenerateResourceOnSynTokenReleased(
                                          input_texture.array_index, nullptr);
 
     hr = shared_texture.As(&dxgi_resource);
-    CHECK_EQ(hr, S_OK);
+    RETURN_ON_FAILURE_WITH_CALLBACK(
+        hr, "Failed to query DXGI resource from shared texture");
 
     HANDLE copied_handle = nullptr;
     hr = dxgi_resource->CreateSharedHandle(nullptr, DXGI_SHARED_RESOURCE_READ,

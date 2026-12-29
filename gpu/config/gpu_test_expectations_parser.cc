@@ -32,7 +32,11 @@ enum LineParserStage {
 
 enum Token {
   // os
-  kConfigWin10 = 0,
+  kConfigWinXP = 0,
+  kConfigWinVista,
+  kConfigWin7,
+  kConfigWin8,
+  kConfigWin10,
   kConfigWin,
   kConfigMacLion,
   kConfigMacMountainLion,
@@ -94,7 +98,11 @@ struct TokenInfo {
   int32_t flag;
 };
 
-const std::array<TokenInfo, 42> kTokenData = {{
+const std::array<TokenInfo, 46> kTokenData = {{
+    {"xp", GPUTestConfig::kOsWinXP},
+    {"vista", GPUTestConfig::kOsWinVista},
+    {"win7", GPUTestConfig::kOsWin7},
+    {"win8", GPUTestConfig::kOsWin8},
     {"win10", GPUTestConfig::kOsWin10},
     {"win", GPUTestConfig::kOsWin},
     {"lion", GPUTestConfig::kOsMacLion},
@@ -266,6 +274,10 @@ bool GPUTestExpectationsParser::ParseConfig(
   for (size_t i = 0; i < tokens.size(); ++i) {
     Token token = ParseToken(tokens[i]);
     switch (token) {
+      case kConfigWinXP:
+      case kConfigWinVista:
+      case kConfigWin7:
+      case kConfigWin8:
       case kConfigWin10:
       case kConfigWin:
       case kConfigMacLion:
@@ -333,6 +345,10 @@ bool GPUTestExpectationsParser::ParseLine(
       case kTokenComment:
         comments_encountered = true;
         break;
+      case kConfigWinXP:
+      case kConfigWinVista:
+      case kConfigWin7:
+      case kConfigWin8:
       case kConfigWin10:
       case kConfigWin:
       case kConfigMacLion:
@@ -463,6 +479,10 @@ bool GPUTestExpectationsParser::UpdateTestConfig(GPUTestConfig* config,
                                                  size_t line_number) {
   DCHECK(config);
   switch (token) {
+    case kConfigWinXP:
+    case kConfigWinVista:
+    case kConfigWin7:
+    case kConfigWin8:
     case kConfigWin10:
     case kConfigWin:
     case kConfigMacLion:

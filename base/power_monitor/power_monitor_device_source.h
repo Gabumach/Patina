@@ -85,9 +85,9 @@ class BASE_EXPORT PowerMonitorDeviceSource : public PowerMonitorSource {
                                          LPARAM lparam);
 
     // Instance of the module containing the window procedure.
-    HMODULE instance_ = nullptr;
+    HMODULE instance_;
     // A hidden message-only window.
-    HWND message_hwnd_ = nullptr;
+    HWND message_hwnd_;
     // A handle, returned when we register for power setting notification
     HPOWERNOTIFY power_notify_handle_ = nullptr;
   };

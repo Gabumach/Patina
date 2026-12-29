@@ -97,6 +97,9 @@ SystemGeolocationSourceWin::AppCapabilityFactory& GetFactoryStorage() {
 
 // Create an AppCapability object for the capability named `name`.
 ComPtr<IAppCapability> CreateAppCapability(std::string_view name) {
+  if (!base::win::ScopedHString::ResolveCoreWinRTStringDelayload())
+    return nullptr;
+
   if (GetFactoryStorage()) {
     return GetFactoryStorage().Run(name);
   }
@@ -348,6 +351,9 @@ void SystemGeolocationSourceWin::OpenSystemPermissionSetting() {
   if (launch_uri_op_) {
     return;
   }
+  if (!base::win::ScopedHString::ResolveCoreWinRTStringDelayload())
+    return;
+
   ComPtr<IUriRuntimeClassFactory> uri_runtime_class_factory;
   HRESULT hr =
       base::win::GetActivationFactory<IUriRuntimeClassFactory,
@@ -406,6 +412,9 @@ void SystemGeolocationSourceWin::RequestPermission() {
   if (request_location_access_op_) {
     return;
   }
+  if (!base::win::ScopedHString::ResolveCoreWinRTStringDelayload())
+    return;
+
   ComPtr<IGeolocatorStatics> geolocator_statics;
   HRESULT hr = base::win::GetActivationFactory<
       IGeolocatorStatics, RuntimeClass_Windows_Devices_Geolocation_Geolocator>(

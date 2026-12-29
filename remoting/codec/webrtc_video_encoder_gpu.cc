@@ -57,6 +57,14 @@ constexpr VideoCodecProfile kH264Profile = VideoCodecProfile::H264PROFILE_MAIN;
 
 constexpr int kH264MinimumTargetBitrateKbpsPerMegapixel = 1800;
 
+gpu::GpuPreferences CreateGpuPreferences() {
+  gpu::GpuPreferences gpu_preferences;
+#if BUILDFLAG(IS_WIN)
+  gpu_preferences.enable_media_foundation_vea_on_windows7 = true;
+#endif
+  return gpu_preferences;
+}
+
 gpu::GpuDriverBugWorkarounds CreateGpuWorkarounds() {
   gpu::GpuDriverBugWorkarounds gpu_workarounds;
   return gpu_workarounds;
@@ -374,7 +382,7 @@ void WebrtcVideoEncoderGpu::Core::BeginInitialization() {
       media::VideoEncodeAccelerator::Config::ContentType::kDisplay);
   auto accelerator_or_error =
       media::GpuVideoEncodeAcceleratorFactory::CreateVEA(
-          config, this, gpu::GpuPreferences(), CreateGpuWorkarounds(),
+          config, this, CreateGpuPreferences(), CreateGpuWorkarounds(),
           CreateGpuDevice());
   video_encode_accelerator_ = accelerator_or_error.has_value()
                                   ? std::move(accelerator_or_error).value()
@@ -427,7 +435,7 @@ bool WebrtcVideoEncoderGpu::IsSupportedByH264(const Profile& profile) {
 
   media::VideoEncodeAccelerator::SupportedProfiles profiles =
       media::GpuVideoEncodeAcceleratorFactory::GetSupportedProfiles(
-          gpu::GpuPreferences(), CreateGpuWorkarounds(), CreateGpuDevice());
+          CreateGpuPreferences(), CreateGpuWorkarounds(), CreateGpuDevice());
   for (const auto& supported_profile : profiles) {
     if (supported_profile.profile != kH264Profile) {
       continue;

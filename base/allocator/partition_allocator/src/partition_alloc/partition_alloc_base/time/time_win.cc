@@ -79,7 +79,14 @@ FILETIME MicrosecondsToFileTime(int64_t us) {
 
 int64_t CurrentWallclockMicroseconds() {
   FILETIME ft;
-  ::GetSystemTimePreciseAsFileTime(&ft);
+typedef void(WINAPI* GetSystemTimeAsFileTimePtr)(LPFILETIME);
+
+  GetSystemTimeAsFileTimePtr fp;
+    fp = (GetSystemTimeAsFileTimePtr)(void*)GetProcAddress(
+        GetModuleHandleW(L"kernel32.dll"), "GetSystemTimePreciseAsFileTime");
+    if (fp == nullptr)
+      fp = GetSystemTimeAsFileTime;
+  fp(&ft);
   return FileTimeToMicroseconds(ft);
 }
 

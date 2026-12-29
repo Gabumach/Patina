@@ -30,6 +30,7 @@
 #include "base/win/registry.h"
 #include "base/win/win_util.h"
 #include "base/win/windows_types.h"
+#include "base/win/windows_version.h"
 
 BASE_FEATURE(kEmitWindowsParentalControlsHistograms,
              base::FEATURE_ENABLED_BY_DEFAULT);
@@ -158,7 +159,8 @@ class WinParentalControlsValue {
 
     // Parental controls APIs are not fully supported in Win10 and beyond, so
     // check registry properties for restrictions.
-    UpdateParentalControlsFromRegistry(controls);
+    if (base::win::GetVersion() >= base::win::Version::WIN10)
+      UpdateParentalControlsFromRegistry(controls);
 
     if (base::FeatureList::IsEnabled(kEmitWindowsParentalControlsHistograms)) {
       const bool success = controls.has_value();

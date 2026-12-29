@@ -446,7 +446,7 @@ ProcessExitResult InstallerMain(HMODULE module,
                                 std::u16string& bundle_name) {
   EnableProcessHeapMetadataProtection();
 
-  if (base::win::GetVersion() < base::win::Version::WIN10) {
+  if (base::win::GetVersion() < base::win::Version::WIN7) {
     return ProcessExitResult(UNSUPPORTED_WINDOWS_VERSION);
   }
 

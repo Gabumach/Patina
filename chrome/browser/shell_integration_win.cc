@@ -39,14 +39,15 @@
 #include "base/task/single_thread_task_runner.h"
 #include "base/task/thread_pool.h"
 #include "base/threading/platform_thread.h"
+#include "base/threading/scoped_blocking_call.h"
 #include "base/time/time.h"
 #include "base/timer/timer.h"
 #include "base/win/com_init_util.h"
 #include "base/win/registry.h"
-#include "base/win/scoped_co_mem.h"
 #include "base/win/scoped_propvariant.h"
 #include "base/win/shlwapi.h"
 #include "base/win/shortcut.h"
+#include "base/win/windows_version.h"
 #include "chrome/browser/policy/policy_path_parser.h"
 #include "chrome/browser/shell_integration.h"
 #include "chrome/browser/shortcuts/platform_util_win.h"
@@ -58,6 +59,7 @@
 #include "chrome/common/chrome_switches.h"
 #include "chrome/install_static/install_util.h"
 #include "chrome/installer/util/install_util.h"
+#include "chrome/installer/util/scoped_user_protocol_entry.h"
 #include "chrome/installer/util/shell_util.h"
 #include "chrome/installer/util/taskbar_util.h"
 #include "chrome/services/util_win/public/mojom/util_win.mojom.h"
@@ -260,7 +262,8 @@ class OpenSystemSettingsHelper {
  private:
   OpenSystemSettingsHelper(base::span<const std::wstring_view> schemes,
                            base::OnceClosure on_finished_callback)
-      : on_finished_callback_(std::move(on_finished_callback)) {
+      : scoped_user_protocol_entry_(schemes[0].data()),
+        on_finished_callback_(std::move(on_finished_callback)) {
     for (const std::wstring_view scheme : schemes) {
       AddRegistryWatcher(base::StrCat({L"SOFTWARE\\Microsoft\\Windows\\Shell"
                                        L"\\Associations\\UrlAssociations\\",
@@ -326,6 +329,10 @@ class OpenSystemSettingsHelper {
 
   // Used to make sure only one instance is alive at the same time.
   static OpenSystemSettingsHelper* instance_;
+
+  // This is needed to make sure that Windows displays an entry for the scheme
+  // inside the "Choose default apps by protocol" settings page.
+  ScopedUserProtocolEntry scoped_user_protocol_entry_;
 
   // The function to call when the interaction with the system settings is
   // finished.
@@ -558,19 +565,12 @@ void MigrateChromeAndChromeProxyShortcuts(
 }
 
 std::wstring GetHttpSchemeUserChoiceProgId() {
-  Microsoft::WRL::ComPtr<IApplicationAssociationRegistration> registration;
-  HRESULT hr = ::SHCreateAssociationRegistration(IID_PPV_ARGS(&registration));
-  if (FAILED(hr)) {
-    return std::wstring();
-  }
-
-  base::win::ScopedCoMem<wchar_t> prog_id;
-  hr = registration->QueryCurrentDefault(L"http", AT_URLPROTOCOL, AL_EFFECTIVE,
-                                         &prog_id);
-  if (FAILED(hr)) {
-    return std::wstring();
-  }
-  return prog_id.get();
+  std::wstring prog_id;
+  base::win::RegKey key(HKEY_CURRENT_USER, ShellUtil::kRegVistaUrlPrefs,
+                        KEY_QUERY_VALUE);
+  if (key.Valid())
+    key.ReadValue(L"ProgId", &prog_id);
+  return prog_id;
 }
 
 // Checks if any shortcut in `directory` points to `chrome_exe` and is confirmed
@@ -626,11 +626,53 @@ bool CheckImplicitAppShortcutsForPin(const base::FilePath& implicit_apps_path,
 }  // namespace
 
 bool SetAsDefaultBrowser() {
-  return false;
+  base::ScopedBlockingCall scoped_blocking_call(FROM_HERE,
+                                                base::BlockingType::MAY_BLOCK);
+
+  base::FilePath chrome_exe;
+  if (!base::PathService::Get(base::FILE_EXE, &chrome_exe)) {
+    LOG(ERROR) << "Error getting app exe path";
+    return false;
+  }
+
+  // From UI currently we only allow setting default browser for current user.
+  if (!ShellUtil::MakeChromeDefault(ShellUtil::CURRENT_USER, chrome_exe,
+                                    true /* elevate_if_not_admin */)) {
+    LOG(ERROR) << "Chrome could not be set as default browser.";
+    return false;
+  }
+
+  VLOG(1) << "Chrome registered as default browser.";
+  return true;
 }
 
 bool SetAsDefaultClientForScheme(const std::string& scheme) {
-  return false;
+  base::ScopedBlockingCall scoped_blocking_call(FROM_HERE,
+                                                base::BlockingType::MAY_BLOCK);
+
+  if (scheme.empty()) {
+    return false;
+  }
+
+  base::FilePath chrome_exe;
+  if (!base::PathService::Get(base::FILE_EXE, &chrome_exe)) {
+    LOG(ERROR) << "Error getting app exe path";
+    return false;
+  }
+
+  std::wstring wscheme(base::UTF8ToWide(scheme));
+  if (!ShellUtil::MakeChromeDefaultProtocolClient(chrome_exe, wscheme)) {
+    LOG(ERROR) << "Chrome could not be set as default handler for " << scheme
+               << ".";
+    return false;
+  }
+
+  VLOG(1) << "Chrome registered as default handler for " << scheme << ".";
+  return true;
+}
+
+bool IsElevationNeededForSettingDefaultSchemeClient() {
+  return base::win::GetVersion() < base::win::Version::WIN8;
 }
 
 std::u16string GetApplicationNameForScheme(const GURL& url) {
@@ -638,10 +680,13 @@ std::u16string GetApplicationNameForScheme(const GURL& url) {
   // that will be invoked given the provided URL spec. This is used only to
   // populate the external scheme dialog box the user sees when invoking
   // an unknown external scheme.
-  std::u16string application_name =
-      GetForSchemeUsingAssocQuery(url, ASSOCSTR_FRIENDLYAPPNAME);
-  if (!application_name.empty()) {
-    return application_name;
+  // Windows 8 or above has a new scheme association query.
+  if (base::win::GetVersion() >= base::win::Version::WIN8) {
+    std::u16string application_name =
+        GetForSchemeUsingAssocQuery(url, ASSOCSTR_FRIENDLYAPPNAME);
+    if (!application_name.empty()) {
+      return application_name;
+    }
   }
 
   return GetAppForSchemeUsingRegistry(url);
@@ -703,13 +748,36 @@ DefaultWebClientSetPermission GetPlatformSpecificDefaultWebClientSetPermission(
   if (!install_static::SupportsSetAsDefaultBrowser()) {
     return SET_DEFAULT_NOT_ALLOWED;
   }
-  // Setting the default web client generally requires user interaction.
+  if (ShellUtil::CanMakeChromeDefaultUnattended()) {
+    return SET_DEFAULT_UNATTENDED;
+  }
+  // Setting the default web client generally requires user interaction in
+  // Windows 8+ with permitted exceptions above.
   return SET_DEFAULT_INTERACTIVE;
 }
 
 }  // namespace internal
 
 namespace win {
+
+bool SetAsDefaultBrowserUsingIntentPicker() {
+  base::ScopedBlockingCall scoped_blocking_call(FROM_HERE,
+                                                base::BlockingType::MAY_BLOCK);
+
+  base::FilePath chrome_exe;
+  if (!base::PathService::Get(base::FILE_EXE, &chrome_exe)) {
+    NOTREACHED() << "Error getting app exe path";
+    return false;
+  }
+
+  if (!ShellUtil::ShowMakeChromeDefaultSystemUI(chrome_exe)) {
+    LOG(ERROR) << "Failed to launch the set-default-browser Windows UI.";
+    return false;
+  }
+
+  VLOG(1) << "Set-default-browser Windows UI completed.";
+  return true;
+}
 
 void SetAsDefaultBrowserUsingSystemSettings(
     base::OnceClosure on_finished_callback) {
@@ -723,6 +791,27 @@ void SetAsDefaultBrowserUsingSystemSettings(
   OpenSystemSettingsHelper::Begin(kSchemes, std::move(on_finished_callback));
 
   ShellUtil::ShowMakeChromeDefaultSystemUI(chrome_exe);
+}
+
+bool SetAsDefaultClientForSchemeUsingIntentPicker(const std::string& scheme) {
+  base::ScopedBlockingCall scoped_blocking_call(FROM_HERE,
+                                                base::BlockingType::MAY_BLOCK);
+
+  base::FilePath chrome_exe;
+  if (!base::PathService::Get(base::FILE_EXE, &chrome_exe)) {
+    NOTREACHED() << "Error getting app exe path";
+    return false;
+  }
+
+  std::wstring wscheme(base::UTF8ToWide(scheme));
+  if (!ShellUtil::ShowMakeChromeDefaultProtocolClientSystemUI(chrome_exe,
+                                                              wscheme)) {
+    LOG(ERROR) << "Failed to launch the set-default-client Windows UI.";
+    return false;
+  }
+
+  VLOG(1) << "Set-default-client Windows UI completed.";
+  return true;
 }
 
 void SetAsDefaultClientForSchemeUsingSystemSettings(

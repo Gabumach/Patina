@@ -31,10 +31,14 @@
 #include "base/time/time.h"
 #include "base/trace_event/trace_event.h"
 #include "content/browser/renderer_host/dwrite_font_file_util_win.h"
+#include "content/common/features.h"
 #include "mojo/public/cpp/bindings/callback_helpers.h"
 #include "mojo/public/cpp/bindings/self_owned_receiver.h"
 #include "third_party/blink/public/common/font_unique_name_lookup/font_unique_name_table.pb.h"
 #include "third_party/blink/public/common/font_unique_name_lookup/icu_fold_case_util.h"
+#include "third_party/skia/include/core/SkFontMgr.h"
+#include "third_party/skia/include/core/SkTypeface.h"
+#include "third_party/skia/include/ports/SkTypeface_win.h"
 #include "ui/gfx/win/direct_write.h"
 #include "ui/gfx/win/text_analysis_source.h"
 
@@ -68,10 +72,6 @@ struct RequiredFontStyle {
   DWRITE_FONT_STRETCH required_stretch;
   DWRITE_FONT_STYLE required_style;
 };
-
-// Used in tests to allow a known font to masquerade as a locally installed
-// font. Usually this is the Ahem.ttf font. Leaked at shutdown.
-std::vector<base::FilePath>* g_sideloaded_fonts = nullptr;
 
 const RequiredFontStyle kRequiredStyles[] = {
     // The regular version of Gill Sans is actually in the Gill Sans MT family,
@@ -123,73 +123,6 @@ bool CheckRequiredStylesPresent(IDWriteFontCollection* collection,
   return true;
 }
 
-HRESULT GetLocalFontCollection(mswr::ComPtr<IDWriteFactory3>& factory,
-                               IDWriteFontCollection** collection) {
-  if (!g_sideloaded_fonts) {
-    // Normal path - use the system's font collection with no sideloading.
-    return factory->GetSystemFontCollection(collection);
-  }
-  // If sideloading - build a font set with sideloads then add the system font
-  // collection.
-  mswr::ComPtr<IDWriteFontSetBuilder> font_set_builder;
-  HRESULT hr = factory->CreateFontSetBuilder(&font_set_builder);
-  if (!SUCCEEDED(hr)) {
-    return hr;
-  }
-  for (auto& path : *g_sideloaded_fonts) {
-    mswr::ComPtr<IDWriteFontFile> font_file;
-    hr = factory->CreateFontFileReference(path.value().c_str(), nullptr,
-                                          &font_file);
-    if (!SUCCEEDED(hr)) {
-      return hr;
-    }
-    BOOL supported;
-    DWRITE_FONT_FILE_TYPE file_type;
-    UINT32 n_fonts;
-    hr = font_file->Analyze(&supported, &file_type, nullptr, &n_fonts);
-    if (!SUCCEEDED(hr)) {
-      return hr;
-    }
-    for (UINT32 font_index = 0; font_index < n_fonts; ++font_index) {
-      mswr::ComPtr<IDWriteFontFaceReference> font_face;
-      hr = factory->CreateFontFaceReference(font_file.Get(), font_index,
-                                            DWRITE_FONT_SIMULATIONS_NONE,
-                                            &font_face);
-      if (!SUCCEEDED(hr)) {
-        return hr;
-      }
-      hr = font_set_builder->AddFontFaceReference(font_face.Get());
-      if (!SUCCEEDED(hr)) {
-        return hr;
-      }
-    }
-  }
-  // Now add the system fonts.
-  mswr::ComPtr<IDWriteFontSet> system_font_set;
-  hr = factory->GetSystemFontSet(&system_font_set);
-  if (!SUCCEEDED(hr)) {
-    return hr;
-  }
-  hr = font_set_builder->AddFontSet(system_font_set.Get());
-  if (!SUCCEEDED(hr)) {
-    return hr;
-  }
-  // Make the set.
-  mswr::ComPtr<IDWriteFontSet> font_set;
-  hr = font_set_builder->CreateFontSet(&font_set);
-  if (!SUCCEEDED(hr)) {
-    return hr;
-  }
-  // Make the collection.
-  mswr::ComPtr<IDWriteFontCollection1> collection1;
-  hr = factory->CreateFontCollectionFromFontSet(font_set.Get(), &collection1);
-  if (!SUCCEEDED(hr)) {
-    return hr;
-  }
-  hr = collection1->QueryInterface(collection);
-  return hr;
-}
-
 }  // namespace
 
 DWriteFontProxyImpl::DWriteFontProxyImpl()
@@ -202,15 +135,6 @@ void DWriteFontProxyImpl::Create(
     mojo::PendingReceiver<blink::mojom::DWriteFontProxy> receiver) {
   mojo::MakeSelfOwnedReceiver(std::make_unique<DWriteFontProxyImpl>(),
                               std::move(receiver));
-}
-
-// static
-void DWriteFontProxyImpl::SideLoadFontForTesting(base::FilePath path) {
-  if (!g_sideloaded_fonts) {
-    // Note: this list is leaked.
-    g_sideloaded_fonts = new std::vector<base::FilePath>();
-  }
-  g_sideloaded_fonts->push_back(path);
 }
 
 void DWriteFontProxyImpl::SetWindowsFontsPathForTesting(std::u16string path) {
@@ -479,6 +403,20 @@ void DWriteFontProxyImpl::MapCharacters(
   CHECK_GT(result->mapped_length, 0u, base::NotFatalUntil::M152);
 }
 
+void DWriteFontProxyImpl::GetUniqueNameLookupTableIfAvailable(
+    GetUniqueNameLookupTableIfAvailableCallback callback) {
+  /* Table is not synchronously available, return immediately. */
+  if (!DWriteFontLookupTableBuilder::GetInstance()
+           ->FontUniqueNameTableReady()) {
+    std::move(callback).Run(false, base::ReadOnlySharedMemoryRegion());
+    return;
+  }
+
+  std::move(callback).Run(
+      true,
+      DWriteFontLookupTableBuilder::GetInstance()->DuplicateMemoryRegion());
+}
+
 void DWriteFontProxyImpl::MatchUniqueFont(
     const std::u16string& unique_font_name,
     MatchUniqueFontCallback callback) {
@@ -486,22 +424,15 @@ void DWriteFontProxyImpl::MatchUniqueFont(
   base::UmaHistogramEnumeration("Chrome.DWriteFontProxy.InvokedIPC",
                                 DWriteFontProxyIPC::kMatchUniqueFont);
 
+  DCHECK(base::FeatureList::IsEnabled(features::kFontSrcLocalMatching));
   callback = mojo::WrapCallbackWithDefaultInvokeIfNotRun(std::move(callback),
                                                          base::File(), 0);
   InitializeDirectWrite();
 
   // We must not get here if this version of DWrite can't handle performing the
   // search.
-  CHECK(factory3_.Get(), base::NotFatalUntil::M152);
-  CHECK(collection_, base::NotFatalUntil::M152);
-  Microsoft::WRL::ComPtr<IDWriteFontCollection1> collection1;
-  HRESULT hr = collection_.As(&collection1);
-  if (FAILED(hr)) {
-    return;
-  }
-  // In non-testing cases this is identical to factory3_->GetSystemFontSet().
   mswr::ComPtr<IDWriteFontSet> system_font_set;
-  hr = collection1->GetFontSet(&system_font_set);
+  HRESULT hr = factory3_->GetSystemFontSet(&system_font_set);
   if (FAILED(hr))
     return;
 
@@ -576,6 +507,68 @@ void DWriteFontProxyImpl::MatchUniqueFont(
   std::move(callback).Run(std::move(font_file), ttc_index);
 }
 
+void DWriteFontProxyImpl::GetUniqueFontLookupMode(
+    GetUniqueFontLookupModeCallback callback) {
+  InitializeDirectWrite();
+  // If factory3_ is available, that means we can use IDWriteFontSet to filter
+  // for PostScript name and full font name directly and do not need to build
+  // the lookup table.
+  blink::mojom::UniqueFontLookupMode lookup_mode =
+      factory3_.Get() ? blink::mojom::UniqueFontLookupMode::kSingleLookups
+                      : blink::mojom::UniqueFontLookupMode::kRetrieveTable;
+  std::move(callback).Run(lookup_mode);
+}
+
+void DWriteFontProxyImpl::GetUniqueNameLookupTable(
+    GetUniqueNameLookupTableCallback callback) {
+  DWriteFontLookupTableBuilder::GetInstance()->QueueShareMemoryRegionWhenReady(
+      base::SequencedTaskRunner::GetCurrentDefault(), std::move(callback));
+}
+
+void DWriteFontProxyImpl::FallbackFamilyAndStyleForCodepoint(
+    const std::string& base_family_name,
+    const std::string& locale_name,
+    uint32_t codepoint,
+    FallbackFamilyAndStyleForCodepointCallback callback) {
+  InitializeDirectWrite();
+  callback = mojo::WrapCallbackWithDefaultInvokeIfNotRun(
+      std::move(callback),
+      blink::mojom::FallbackFamilyAndStyle::New("",
+                                                /* weight */ 0,
+                                                /* width */ 0,
+                                                /* slant */ 0));
+
+  if (!codepoint || !collection_ || !factory_)
+    return;
+
+  sk_sp<SkFontMgr> font_mgr(
+      SkFontMgr_New_DirectWrite(factory_.Get(), collection_.Get()));
+
+  if (!font_mgr)
+    return;
+
+  const char* bcp47_locales[] = {locale_name.c_str()};
+  int num_locales = locale_name.empty() ? 0 : 1;
+  const char** locales = locale_name.empty() ? nullptr : bcp47_locales;
+
+  sk_sp<SkTypeface> typeface(font_mgr->matchFamilyStyleCharacter(
+      base_family_name.c_str(), SkFontStyle(), locales, num_locales,
+      codepoint));
+
+  if (!typeface)
+    return;
+
+  SkString family_name;
+  typeface->getFamilyName(&family_name);
+
+  SkFontStyle font_style = typeface->fontStyle();
+
+  auto result_fallback_and_style = blink::mojom::FallbackFamilyAndStyle::New(
+      family_name.c_str(), font_style.weight(), font_style.width(),
+      font_style.slant());
+  std::move(callback).Run(std::move(result_fallback_and_style));
+}
+
 void DWriteFontProxyImpl::InitializeDirectWrite() {
   if (direct_write_initialized_)
     return;
@@ -590,19 +583,16 @@ void DWriteFontProxyImpl::InitializeDirectWrite() {
     return;
   }
 
-  // QueryInterface for IDWriteFactory2. This should succeed since we only
-  // support >= Win10.
+  // QueryInterface for IDWriteFactory2. It's ok for this to fail if we are
+  // running an older version of DirectWrite (earlier than Win8.1).
   factory_.As<IDWriteFactory2>(&factory2_);
-  CHECK(factory2_, base::NotFatalUntil::M152);
 
-  // QueryInterface for IDwriteFactory3, needed for MatchUniqueFont on Windows.
-  // This should succeed since we only support >= Win10.
+  // QueryInterface for IDwriteFactory3, needed for MatchUniqueFont on Windows
+  // 10. May fail on older versions, in which case, unique font matching must be
+  // done through indexing system fonts using DWriteFontLookupTableBuilder.
   factory_.As<IDWriteFactory3>(&factory3_);
-  CHECK(factory3_, base::NotFatalUntil::M152);
 
-  // Normally identical to factory_->GetSystemFontCollection() unless a
-  // sideloaded font has been added using SideLoadFontForTesting().
-  HRESULT hr = GetLocalFontCollection(factory3_, &collection_);
+  HRESULT hr = factory_->GetSystemFontCollection(&collection_);
   CHECK(SUCCEEDED(hr), base::NotFatalUntil::M152);
 
   if (!collection_) {

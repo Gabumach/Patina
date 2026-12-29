@@ -631,4 +631,42 @@ std::optional<FilePath> GetLatestTemporaryFileWithNamePrefix(
   return latest_path;
 }
 
+namespace internal {
+
+bool PreReadFileSlow(const FilePath& file_path, int64_t max_bytes) {
+  DCHECK_GE(max_bytes, 0);
+
+  File file(file_path, File::FLAG_OPEN | File::FLAG_READ |
+                           File::FLAG_WIN_SEQUENTIAL_SCAN |
+                           File::FLAG_WIN_SHARE_DELETE);
+  if (!file.IsValid())
+    return false;
+
+  constexpr int kBufferSize = 1024 * 1024;
+  // Ensures the buffer is deallocated at function exit.
+  std::vector<uint8_t> buffer(kBufferSize);
+
+  while (max_bytes > 0) {
+    // The static_cast<int> is safe because kBufferSize is int, and both values
+    // are non-negative. So, the minimum is guaranteed to fit in int.
+    const int read_size =
+        static_cast<int>(std::min<int64_t>(max_bytes, kBufferSize));
+    DCHECK_GE(read_size, 0);
+    DCHECK_LE(read_size, kBufferSize);
+
+    std::optional<size_t> read_bytes = file.ReadAtCurrentPos(
+        base::as_writable_byte_span(buffer).first(static_cast<size_t>(read_size)));
+    if (!read_bytes.has_value())
+      return false;
+    if (*read_bytes == 0)
+      break;
+
+    max_bytes -= *read_bytes;
+  }
+
+  return true;
+}
+
+}  // namespace internal
+
 }  // namespace base

@@ -30,6 +30,14 @@
 #include "media/gpu/windows/d3d_video_decoder.h"
 #include "media/gpu/windows/mf_audio_encoder.h"
 
+namespace {
+bool ShouldUseD3D11VideoDecoder(
+    const gpu::GpuDriverBugWorkarounds& gpu_workarounds) {
+  return !gpu_workarounds.disable_d3d11_video_decoder &&
+         base::win::GetVersion() > base::win::Version::WIN7;
+}
+}  // namespace
+
 namespace media {
 
 class GpuMojoMediaClientWin final : public GpuMojoMediaClient {
@@ -48,7 +56,7 @@ class GpuMojoMediaClientWin final : public GpuMojoMediaClient {
  protected:
   std::unique_ptr<VideoDecoder> CreatePlatformVideoDecoder(
       VideoDecoderTraits& traits) final {
-    if (gpu_workarounds_.disable_d3d11_video_decoder) {
+  if (!ShouldUseD3D11VideoDecoder(gpu_workarounds_)) {
       return nullptr;
     }
 
@@ -116,7 +124,7 @@ class GpuMojoMediaClientWin final : public GpuMojoMediaClient {
     if (gpu_preferences_.disable_accelerated_video_decode) {
       return supported_configs;
     }
-    if (!gpu_workarounds_.disable_d3d11_video_decoder) {
+    if (ShouldUseD3D11VideoDecoder(gpu_workarounds_)) {
       supported_configs = D3DVideoDecoder::GetSupportedVideoDecoderConfigs(
           gpu_workarounds_, GetD3DDeviceCallback());
     }
@@ -130,7 +138,8 @@ class GpuMojoMediaClientWin final : public GpuMojoMediaClient {
   }
 
   VideoDecoderType GetPlatformDecoderImplementationType() final {
-    return VideoDecoderType::kD3D11;
+  return ShouldUseD3D11VideoDecoder(gpu_workarounds_) ? VideoDecoderType::kD3D11
+                                                     : VideoDecoderType::kVda;
   }
 
  private:

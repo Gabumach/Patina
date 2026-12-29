@@ -54,6 +54,9 @@ inline constexpr char kQtVersionFlag[] = "qt-version";
 inline constexpr char kDisableGtkIme[] = "disable-gtk-ime";
 #endif
 
+// Disables use of DWM composition for top level windows.
+inline constexpr char kDisableDwmComposition[] = "disable-dwm-composition";
+
 // Treats DRM virtual connector as external to enable display mode change in VM.
 inline constexpr char kDRMVirtualConnectorIsExternal[] =
     "drm-virtual-connector-is-external";

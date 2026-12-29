@@ -20,6 +20,7 @@
 #include "device/gamepad/gamepad_platform_data_fetcher_android.h"
 #elif BUILDFLAG(IS_WIN)
 #include "base/win/windows_version.h"
+#include "base/win/windows_version.h"
 #include "device/gamepad/gameinput_data_fetcher.h"
 #include "device/gamepad/nintendo_data_fetcher.h"
 #include "device/gamepad/raw_input_data_fetcher_win.h"
@@ -49,8 +50,11 @@ void AddGamepadPlatformDataFetchers(GamepadDataFetcherManager* manager) {
       base::FeatureList::IsEnabled(
           features::kEnableWindowsGameInputDataFetcher)) {
     manager->AddFactory(new GameInputDataFetcher::Factory());
-  } else {
+  // Windows.Gaming.Input is available in Windows 10.0.10240.0 and later.
+  } else if (base::win::GetVersion() >= base::win::Version::WIN10) {
     manager->AddFactory(new WgiDataFetcherWin::Factory());
+  } else {
+    manager->AddFactory(new XInputDataFetcherWin::Factory());
   }
   manager->AddFactory(new NintendoDataFetcher::Factory());
   manager->AddFactory(new RawInputDataFetcher::Factory());

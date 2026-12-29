@@ -14,6 +14,7 @@
 #include "build/build_config.h"
 
 #if BUILDFLAG(IS_WIN)
+#include "base/win/windows_version.h"
 #include "remoting/host/win/evaluate_3d_display_mode.h"
 #include "remoting/host/win/evaluate_d3d.h"
 #endif
@@ -109,8 +110,20 @@ std::string GetHostAttributes() {
     }
   }
 #if BUILDFLAG(IS_WIN)
-  GetD3DCapabilities(&result);
-  result.push_back("Win10+");
+  {
+    GetD3DCapabilities(&result);
+
+    auto version = base::win::GetVersion();
+    if (version >= base::win::Version::WIN8) {
+      result.push_back("Win8+");
+    }
+    if (version >= base::win::Version::WIN8_1) {
+      result.push_back("Win81+");
+    }
+    if (version >= base::win::Version::WIN10) {
+      result.push_back("Win10+");
+    }
+  }
 #endif
 
   return base::JoinString(result, kSeparator);

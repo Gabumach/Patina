@@ -26,6 +26,9 @@ void VerifyHSTRINGEquals(HSTRING hstring, const wchar_t* test_string) {
 }  // namespace
 
 TEST(HStringReferenceTest, Init) {
+  EXPECT_TRUE(HStringReference::ResolveCoreWinRTStringDelayload());
+  EXPECT_TRUE(ScopedHString::ResolveCoreWinRTStringDelayload());
+
   const HStringReference string(kTestString);
   EXPECT_NE(string.Get(), nullptr);
   VerifyHSTRINGEquals(string.Get(), kTestString);
@@ -35,8 +38,8 @@ TEST(HStringReferenceTest, Init) {
   EXPECT_EQ(empty_string.Get(), nullptr);
   VerifyHSTRINGEquals(empty_string.Get(), kEmptyString);
 
-  // Passing a null string should also return a null HSTRING.
-  const HStringReference null_string(nullptr);
+  // Passing a zero length and null string should also return a null HSTRING.
+  const HStringReference null_string(nullptr, 0);
   EXPECT_EQ(null_string.Get(), nullptr);
   VerifyHSTRINGEquals(null_string.Get(), kEmptyString);
 }

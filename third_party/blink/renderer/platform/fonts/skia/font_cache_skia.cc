@@ -55,6 +55,7 @@
 #include "third_party/blink/renderer/platform/fonts/skia/sktypeface_factory.h"
 #include "third_party/blink/renderer/platform/language.h"
 #include "third_party/blink/renderer/platform/runtime_enabled_features.h"
+#include "third_party/blink/renderer/platform/runtime_enabled_features.h"
 #include "third_party/blink/renderer/platform/wtf/text/atomic_string.h"
 #include "third_party/blink/renderer/platform/wtf/wtf.h"
 #include "third_party/skia/include/core/SkFontMgr.h"
@@ -331,8 +332,9 @@ const FontPlatformData* FontCache::CreateFontPlatformData(
            FontFaceCreationType::kCreateFontByFamily &&
        creation_params.Family() == kNotoColorEmojiCompat);
 #endif
-  if (alternate_name == AlternateFontName::kLocalUniqueFace ||
-      noto_color_emoji_from_gmscore) {
+  if (RuntimeEnabledFeatures::FontSrcLocalMatchingEnabled() &&
+      (alternate_name == AlternateFontName::kLocalUniqueFace ||
+       noto_color_emoji_from_gmscore)) {
     typeface = CreateTypefaceFromUniqueName(creation_params);
   } else {
     typeface = CreateTypeface(font_description, creation_params, name);

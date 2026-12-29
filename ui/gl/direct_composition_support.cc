@@ -529,12 +529,16 @@ void QueryVideoProcessorCustomExtForHDR() {
   }
 
   Microsoft::WRL::ComPtr<IDXGIDevice> dxgi_device;
-  HRESULT hr = d3d11_device.As(&dxgi_device);
-  CHECK_EQ(hr, S_OK);
+  if (FAILED(d3d11_device.As(&dxgi_device))) {
+    DLOG(ERROR) << "Failed to retrieve DXGI device";
+    return;
+  }
 
   Microsoft::WRL::ComPtr<IDXGIAdapter> dxgi_adapter;
-  hr = dxgi_device->GetAdapter(&dxgi_adapter);
-  CHECK_EQ(hr, S_OK);
+  if (FAILED(dxgi_device->GetAdapter(&dxgi_adapter))) {
+    DLOG(ERROR) << "Failed to retrieve DXGI adapter";
+    return;
+  }
 
   DXGI_ADAPTER_DESC adapter_desc;
   if (FAILED(dxgi_adapter->GetDesc(&adapter_desc))) {
@@ -581,7 +585,7 @@ void QueryVideoProcessorCustomExtForHDR() {
   desc.Usage = D3D11_VIDEO_USAGE_PLAYBACK_NORMAL;
 
   Microsoft::WRL::ComPtr<ID3D11VideoProcessorEnumerator> d3d11_video_enumerator;
-  hr = d3d11_video_device->CreateVideoProcessorEnumerator(
+  HRESULT hr = d3d11_video_device->CreateVideoProcessorEnumerator(
       &desc, &d3d11_video_enumerator);
   if (FAILED(hr)) {
     LOG(ERROR) << "CreateVideoProcessorEnumerator failed: "
@@ -755,13 +759,12 @@ void InitializeDirectComposition(
   }
 
   Microsoft::WRL::ComPtr<IDXGIDevice> dxgi_device;
-  HRESULT hr = d3d11_device.As(&dxgi_device);
-  CHECK_EQ(hr, S_OK);
+  d3d11_device.As(&dxgi_device);
 
   // TODO(crbug.com/487755329) Create the DComp device without DXGI device when
   // the Graphite Dawn backend is D3D12 since DComp surface will not be used.
   Microsoft::WRL::ComPtr<IDCompositionDesktopDevice> desktop_device;
-  hr =
+  HRESULT hr =
       create_device3_function(dxgi_device.Get(), IID_PPV_ARGS(&desktop_device));
   if (FAILED(hr)) {
     LOG(ERROR) << "DCompositionCreateDevice3 failed: "
@@ -1140,11 +1143,11 @@ bool DXGISwapChainTearingSupported() {
       return false;
     }
     Microsoft::WRL::ComPtr<IDXGIDevice> dxgi_device;
-    HRESULT hr = d3d11_device.As(&dxgi_device);
-    CHECK_EQ(hr, S_OK);
+    d3d11_device.As(&dxgi_device);
+    DCHECK(dxgi_device);
     Microsoft::WRL::ComPtr<IDXGIAdapter> dxgi_adapter;
-    hr = dxgi_device->GetAdapter(&dxgi_adapter);
-    CHECK_EQ(hr, S_OK);
+    dxgi_device->GetAdapter(&dxgi_adapter);
+    DCHECK(dxgi_adapter);
     Microsoft::WRL::ComPtr<IDXGIFactory5> dxgi_factory;
     if (FAILED(dxgi_adapter->GetParent(IID_PPV_ARGS(&dxgi_factory)))) {
       LOG(ERROR) << "Not using swap chain tearing because failed to retrieve "
@@ -1171,7 +1174,9 @@ bool DirectCompositionSwapChainTearingEnabled() {
 }
 
 bool DXGIWaitableSwapChainEnabled() {
-  return base::FeatureList::IsEnabled(features::kDXGIWaitableSwapChain);
+  // Waitable swap chains were first enabled in Win 8.1/DXGI 1.3
+  return (base::win::GetVersion() >= base::win::Version::WIN8_1) &&
+         base::FeatureList::IsEnabled(features::kDXGIWaitableSwapChain);
 }
 
 UINT GetDXGIWaitableSwapChainMaxQueuedFrames() {

@@ -1,0 +1,381 @@
+diff --git a/modules/desktop_capture/desktop_capture_options.h b/modules/desktop_capture/desktop_capture_options.h
+index 010e5e1..6f0903f 100644
+--- a/modules/desktop_capture/desktop_capture_options.h
++++ b/modules/desktop_capture/desktop_capture_options.h
+@@ -226,20 +226,6 @@ class RTC_EXPORT DesktopCaptureOptions {
+   bool wgc_require_border() const { return wgc_require_border_; }
+   void set_wgc_require_border(bool require) { wgc_require_border_ = require; }
+ 
+-  // For window capture, set to true to include more application content like
+-  // tool tips and drop downs. From the Microsoft developer docs:
+-  //
+-  // "Secondary Windows are considered to be windows that have either the
+-  // WS_POPUP or WS_EX_TOOLWINDOW styles that intersect the main window. The
+-  // windows are drawn into the texture the app receives and are clipped if they
+-  // go outside the bounds of the main top level window."
+-  bool wgc_include_secondary_windows() const {
+-    return wgc_include_secondary_windows_;
+-  }
+-  void set_wgc_include_secondary_windows(bool include) {
+-    wgc_include_secondary_windows_ = include;
+-  }
+-
+   // This flag enables native texture of frame with the WGC capturer.
+   // The flag has no effect if the allow_wgc_capturer flag is false.
+   bool allow_wgc_using_texture() const { return allow_wgc_using_texture_; }
+@@ -308,7 +294,6 @@ class RTC_EXPORT DesktopCaptureOptions {
+   bool allow_wgc_capturer_fallback_ = false;
+   bool allow_wgc_zero_hertz_ = false;
+   bool wgc_require_border_ = false;
+-  bool wgc_include_secondary_windows_ = false;
+   bool allow_wgc_using_texture_ = false;
+   LUID d3d_device_luid_ = {};
+ #endif
+diff --git a/modules/desktop_capture/win/dxgi_output_duplicator.cc b/modules/desktop_capture/win/dxgi_output_duplicator.cc
+index 946401a..de45ee1 100644
+--- a/modules/desktop_capture/win/dxgi_output_duplicator.cc
++++ b/modules/desktop_capture/win/dxgi_output_duplicator.cc
+@@ -442,11 +442,43 @@ int64_t DxgiOutputDuplicator::num_frames_captured() const {
+ 
+ std::optional<float> DxgiOutputDuplicator::device_scale_factor() const {
+   DEVICE_SCALE_FACTOR device_scale_factor = DEVICE_SCALE_FACTOR_INVALID;
+-  HRESULT hr = GetScaleFactorForMonitor(monitor_, &device_scale_factor);
+-  if (FAILED(hr)) {
+-    RTC_LOG(LS_ERROR) << "Failed to get scale factor for monitor: " << hr;
+-    return std::nullopt;
+-  }
++#define GETPERCENT(dpi) ((dpi * 100 + 50) / 96)
++typedef HRESULT (* LPFNDLLFUNC1)(HMONITOR,DEVICE_SCALE_FACTOR *);
++HINSTANCE hDLL;               // Handle to DLL
++LPFNDLLFUNC1 lpfnDllFunc1;    // Function pointer
++hDLL = LoadLibrary(TEXT("Shcore.dll"));
++if (hDLL != NULL)
++{
++   lpfnDllFunc1 = (LPFNDLLFUNC1)GetProcAddress(hDLL,
++                                           "GetScaleFactorForMonitor");
++   if (!lpfnDllFunc1)
++   {
++      // handle the error
++      FreeLibrary(hDLL);
++        //---- set screen dpi (per session) ----
++        HDC hdc = GetWindowDC(NULL);
++        if (! hdc)
++        {
++           RTC_LOG(LS_ERROR) << "Failed to get scale factor for monitor: ";
++           return std::nullopt;
++        }
++        else
++        {
++            int iDpi = GetDeviceCaps(hdc, LOGPIXELSX);
++            ReleaseDC(NULL, hdc);
++            device_scale_factor = (DEVICE_SCALE_FACTOR) GETPERCENT(iDpi);
++        }
++   }
++   else
++   {
++      // call the function
++      HRESULT hr = lpfnDllFunc1(monitor_, &device_scale_factor);
++      if (FAILED(hr)) {
++        RTC_LOG(LS_ERROR) << "Failed to get scale factor for monitor: " << hr;
++        return std::nullopt;
++      }
++   }
++}
+   RTC_DCHECK(device_scale_factor != DEVICE_SCALE_FACTOR_INVALID);
+   return static_cast<float>(device_scale_factor) / 100.0f;
+ }
+diff --git a/modules/desktop_capture/win/screen_capture_utils.cc b/modules/desktop_capture/win/screen_capture_utils.cc
+index 2850965..8b5f1b8 100644
+--- a/modules/desktop_capture/win/screen_capture_utils.cc
++++ b/modules/desktop_capture/win/screen_capture_utils.cc
+@@ -28,6 +28,28 @@
+ 
+ namespace webrtc {
+ 
++// See Bug 1837647 - upstream commit 60795e8c7a added a method using
++// ::GetDpiForMonitor which is not available on Win7 machines.  For Win7,
++// fail as to provoke it to get the system DPI.
++HRESULT TryGetDpiForMonitor(HMONITOR hmonitor,
++                            MONITOR_DPI_TYPE dpiType,
++                            UINT* dpiX,
++                            UINT* dpiY) {
++  static HRESULT (WINAPI* plat_fn)(HMONITOR, MONITOR_DPI_TYPE, UINT*, UINT*);
++  // Grab a pointer to ::GetDpiForMonitor if that has been loaded.
++  // It is available in Windows 8.1 and up. Can we drop the version check? It
++  // would make upstreaming easier.
++  if (!plat_fn) {
++    if (auto* module = ::GetModuleHandle(L"Shcore.dll"); module) {
++      plat_fn = reinterpret_cast<decltype(plat_fn)>(
++          ::GetProcAddress(module, "GetDpiForMonitor"));
++    }
++  }
++  // Call the function we got or return a failure value in the case that
++  // we didn't manage to get a pointer to ::GetDpiForMonitor
++  return plat_fn ? ((*plat_fn)(hmonitor, dpiType, dpiX, dpiY)) : -1;
++}
++
+ bool HasActiveDisplay() {
+   DesktopCapturer::SourceList screens;
+ 
+@@ -147,7 +169,7 @@ DesktopRect GetFullscreenRect() {
+ DesktopVector GetDpiForMonitor(HMONITOR monitor) {
+   UINT dpi_x, dpi_y;
+   // MDT_EFFECTIVE_DPI includes the scale factor as well as the system DPI.
+-  HRESULT hr = ::GetDpiForMonitor(monitor, MDT_EFFECTIVE_DPI, &dpi_x, &dpi_y);
++  HRESULT hr = TryGetDpiForMonitor(monitor, MDT_EFFECTIVE_DPI, &dpi_x, &dpi_y);
+   if (SUCCEEDED(hr)) {
+     return {static_cast<INT>(dpi_x), static_cast<INT>(dpi_y)};
+   }
+diff --git a/modules/desktop_capture/win/wgc_capture_session.cc b/modules/desktop_capture/win/wgc_capture_session.cc
+index 9a887d7..90ecc1c 100644
+--- a/modules/desktop_capture/win/wgc_capture_session.cc
++++ b/modules/desktop_capture/win/wgc_capture_session.cc
+@@ -316,18 +316,6 @@ HRESULT WgcCaptureSession::StartCapture(const DesktopCaptureOptions& options) {
+     session3->put_IsBorderRequired(options.wgc_require_border());
+   }
+ 
+-  // Windows 11 24H2 (10.0.26100.0) added
+-  // `IGraphicsCaptureSession6::put_IncludeSecondaryWindows()`. See
+-  // `wgc_include_secondary_windows()` in
+-  // /modules/desktop_capture/desktop_capture_options.h for more details.
+-  ComPtr<ABI::Windows::Graphics::Capture::IGraphicsCaptureSession6> session6;
+-  if (SUCCEEDED(session_->QueryInterface(
+-          ABI::Windows::Graphics::Capture::IID_IGraphicsCaptureSession6,
+-          &session6))) {
+-    session6->put_IncludeSecondaryWindows(
+-        options.wgc_include_secondary_windows());
+-  }
+-
+   hr = session_->StartCapture();
+   if (FAILED(hr)) {
+     RTC_LOG(LS_ERROR) << "Failed to start CaptureSession: " << hr;
+@@ -678,10 +666,42 @@ HRESULT WgcCaptureSession::ProcessFrame() {
+   // values are some distinct numbers in the range of [1,5], for example,
+   // 1, 1.5, 2.5, etc.
+   DEVICE_SCALE_FACTOR device_scale_factor = DEVICE_SCALE_FACTOR_INVALID;
+-  HRESULT scale_factor_hr =
+-      GetScaleFactorForMonitor(monitor_.value(), &device_scale_factor);
+-  RTC_LOG_IF(LS_ERROR, FAILED(scale_factor_hr))
+-      << "Failed to get scale factor for monitor: " << scale_factor_hr;
++#define GETPERCENT(dpi) ((dpi * 100 + 50) / 96)
++typedef HRESULT (* LPFNDLLFUNC1)(HMONITOR,DEVICE_SCALE_FACTOR *);
++HINSTANCE hDLL;               // Handle to DLL
++LPFNDLLFUNC1 lpfnDllFunc1;    // Function pointer
++hDLL = LoadLibrary(TEXT("Shcore.dll"));
++if (hDLL != NULL)
++{
++   lpfnDllFunc1 = (LPFNDLLFUNC1)GetProcAddress(hDLL,
++                                           "GetScaleFactorForMonitor");
++   if (!lpfnDllFunc1)
++   {
++      // handle the error
++      FreeLibrary(hDLL);
++        //---- set screen dpi (per session) ----
++        HDC hdc = GetWindowDC(NULL);
++        if (! hdc)
++        {
++           RTC_LOG(LS_ERROR)
++               << "Failed to get scale factor for monitor: ";
++        }
++        else
++        {
++            int iDpi = GetDeviceCaps(hdc, LOGPIXELSX);
++            ReleaseDC(NULL, hdc);
++            device_scale_factor = (DEVICE_SCALE_FACTOR) GETPERCENT(iDpi);
++        }
++   }
++   else
++   {
++      // call the function
++      HRESULT scale_factor_hr =
++          lpfnDllFunc1(monitor_.value(), &device_scale_factor);
++      RTC_LOG_IF(LS_ERROR, FAILED(scale_factor_hr))
++          << "Failed to get scale factor for monitor: " << scale_factor_hr;
++   }
++}
+   if (device_scale_factor != DEVICE_SCALE_FACTOR_INVALID) {
+     current_frame->set_device_scale_factor(
+         static_cast<float>(device_scale_factor) / 100.0f);
+@@ -816,8 +836,39 @@ HRESULT WgcCaptureSession::ProcessTexture(ComPtr<ID3D11Texture2D> texture,
+ 
+   if (monitor_.has_value()) {
+     DEVICE_SCALE_FACTOR device_scale_factor = DEVICE_SCALE_FACTOR_INVALID;
+-    HRESULT hr =
+-        GetScaleFactorForMonitor(monitor_.value(), &device_scale_factor);
++    HRESULT           hr           = S_OK;
++#define GETPERCENT(dpi) ((dpi * 100 + 50) / 96)
++typedef HRESULT (* LPFNDLLFUNC1)(HMONITOR,DEVICE_SCALE_FACTOR *);
++HINSTANCE hDLL;               // Handle to DLL
++LPFNDLLFUNC1 lpfnDllFunc1;    // Function pointer
++hDLL = LoadLibrary(TEXT("Shcore.dll"));
++if (hDLL != NULL)
++{
++   lpfnDllFunc1 = (LPFNDLLFUNC1)GetProcAddress(hDLL,
++                                           "GetScaleFactorForMonitor");
++   if (!lpfnDllFunc1)
++   {
++      // handle the error
++      FreeLibrary(hDLL);
++        //---- set screen dpi (per session) ----
++        HDC hdc = GetWindowDC(NULL);
++        if (! hdc)
++        {
++        }
++        else
++        {
++            int iDpi = GetDeviceCaps(hdc, LOGPIXELSX);
++            ReleaseDC(NULL, hdc);
++            device_scale_factor = (DEVICE_SCALE_FACTOR) GETPERCENT(iDpi);
++        }
++   }
++   else
++   {
++      // call the function
++    hr =
++        lpfnDllFunc1(monitor_.value(), &device_scale_factor);
++   }
++}
+     if (SUCCEEDED(hr) && device_scale_factor != DEVICE_SCALE_FACTOR_INVALID) {
+       texture_frame->set_device_scale_factor(
+           static_cast<float>(device_scale_factor) / 100.0f);
+diff --git a/modules/desktop_capture/win/window_capture_utils.cc b/modules/desktop_capture/win/window_capture_utils.cc
+index fcfa927..d5e88a4 100644
+--- a/modules/desktop_capture/win/window_capture_utils.cc
++++ b/modules/desktop_capture/win/window_capture_utils.cc
+@@ -163,11 +163,24 @@ bool GetWindowRect(HWND window, DesktopRect* result) {
+   return true;
+ }
+ 
++typedef HRESULT(WINAPI* DwmGetWindowAttributeFunc)(HWND hwnd,
++                                                   DWORD flag,
++                                                   PVOID result_ptr,
++                                                   DWORD result_size);
+ bool GetCroppedWindowRect(HWND window,
+                           bool avoid_cropping_border,
+                           DesktopRect* cropped_rect,
+                           DesktopRect* original_rect) {
+   DesktopRect window_rect;
++  HMODULE dwmapi_library_ = nullptr;
++  DwmGetWindowAttributeFunc dwm_get_window_attribute_func_ = nullptr;
++  dwmapi_library_ = LoadLibraryW(L"dwmapi.dll");
++  if (dwmapi_library_) {
++    dwm_get_window_attribute_func_ =
++        reinterpret_cast<DwmGetWindowAttributeFunc>(
++            GetProcAddress(dwmapi_library_, "DwmGetWindowAttribute"));
++  }
++
+   if (!GetWindowRect(window, &window_rect)) {
+     return false;
+   }
+@@ -189,12 +202,14 @@ bool GetCroppedWindowRect(HWND window,
+     // Only apply this cropping to windows with a resize border (otherwise,
+     // it'd clip the edges of captured pop-up windows without this border).
+     RECT rect;
+-    DwmGetWindowAttribute(window, DWMWA_EXTENDED_FRAME_BOUNDS, &rect,
++    if (dwm_get_window_attribute_func_) {
++    dwm_get_window_attribute_func_(window, DWMWA_EXTENDED_FRAME_BOUNDS, &rect,
+                           sizeof(RECT));
+     // it's means that the window edge is not transparent
+     if (original_rect && rect.left == original_rect->left()) {
+       return true;
+     }
++    }
+     LONG style = GetWindowLong(window, GWL_STYLE);
+     if (style & WS_THICKFRAME || style & DS_MODALFRAME) {
+       int width = GetSystemMetrics(SM_CXSIZEFRAME);
+diff --git a/rtc_base/async_dns_resolver.cc b/rtc_base/async_dns_resolver.cc
+index 1353059..763263a 100644
+--- a/rtc_base/async_dns_resolver.cc
++++ b/rtc_base/async_dns_resolver.cc
+@@ -158,7 +158,26 @@ AsyncDnsResolver::~AsyncDnsResolver() {
+   if (state_) {
+ #if defined(WEBRTC_WIN)
+     RTC_DCHECK(cancel_);
+-    GetAddrInfoExCancel(&cancel_);
++typedef INT (WSAAPI *lpfnGetAddrInfoExCancel)(_In_ LPHANDLE lpHandle);
++  HINSTANCE hWs2_32Dll{ NULL };
++  lpfnGetAddrInfoExCancel fnGetAddrInfoExCancel{ NULL };
++  //load library
++  if ((hWs2_32Dll = LoadLibraryW(L"ws2_32.dll")) != 0)
++  {
++      fnGetAddrInfoExCancel = (lpfnGetAddrInfoExCancel)::GetProcAddress(hWs2_32Dll, "GetAddrInfoExCancel");
++    if (fnGetAddrInfoExCancel == NULL )
++    {
++      fnGetAddrInfoExCancel = NULL;
++
++      ::FreeLibrary(hWs2_32Dll);
++      hWs2_32Dll = NULL;
++    }
++  }
++  if (fnGetAddrInfoExCancel != NULL)
++    fnGetAddrInfoExCancel(&cancel_);
++  //free library
++  if (hWs2_32Dll != NULL)
++    ::FreeLibrary(hWs2_32Dll);
+ #endif
+     state_->Cancel();
+   }
+@@ -168,7 +187,26 @@ AsyncDnsResolver::~AsyncDnsResolver() {
+     worker_.Finalize();
+   }
+   if (addr_info_) {
+-    FreeAddrInfoExW(addr_info_);
++typedef void (WSAAPI *lpfnFreeAddrInfoExW)(PADDRINFOEXW pAddrInfoEx);
++  HINSTANCE hWs2_32Dll{ NULL };
++  lpfnFreeAddrInfoExW fnFreeAddrInfoExW{ NULL };
++  //load library
++  if ((hWs2_32Dll = LoadLibraryW(L"ws2_32.dll")) != 0)
++  {
++    fnFreeAddrInfoExW = (lpfnFreeAddrInfoExW)::GetProcAddress(hWs2_32Dll, "FreeAddrInfoExW");
++    if (fnFreeAddrInfoExW == NULL )
++    {
++      fnFreeAddrInfoExW = NULL;
++
++      ::FreeLibrary(hWs2_32Dll);
++      hWs2_32Dll = NULL;
++    }
++  }
++  if (fnFreeAddrInfoExW != NULL)
++    fnFreeAddrInfoExW(addr_info_);
++  //free library
++  if (hWs2_32Dll != NULL)
++    ::FreeLibrary(hWs2_32Dll);
+   }
+   if (ol_.hEvent) {
+     ::CloseHandle(ol_.hEvent);
+@@ -203,8 +241,34 @@ void AsyncDnsResolver::Start(const SocketAddress& addr,
+   std::wstring hostname = ToUtf16(addr.hostname());
+   ol_.hEvent = CreateEvent(nullptr, true, false, nullptr);
+   ADDRINFOEXW hints = {.ai_flags = AI_ADDRCONFIG, .ai_family = family};
+-  int ret = GetAddrInfoExW(hostname.c_str(), nullptr, NS_ALL, nullptr, &hints,
++typedef INT (WSAAPI *lpfnGetAddrInfoExW)(_In_opt_ PCWSTR pName, _In_opt_ PCWSTR pServiceName, _In_ DWORD dwNameSpace,
++                                         _In_opt_ LPGUID lpNspId, _In_opt_ const ADDRINFOEXW *hints,
++                                         _Outptr_ PADDRINFOEXW *ppResult, _In_opt_ struct timeval *timeout,
++                                         _In_opt_ LPOVERLAPPED lpOverlapped, _In_opt_ LPVOID lpCompletionRoutine,
++                                         _Out_opt_ LPHANDLE lpNameHandle);
++  HMODULE hWs2_32Dll{ NULL };
++  lpfnGetAddrInfoExW fnGetAddrInfoExW{ NULL };
++  //load library
++  if ((hWs2_32Dll = LoadLibraryW(L"ws2_32.dll")) != 0)
++  {
++    fnGetAddrInfoExW = (lpfnGetAddrInfoExW)::GetProcAddress(hWs2_32Dll, "GetAddrInfoExW");
++    if (fnGetAddrInfoExW == NULL )
++    {
++      fnGetAddrInfoExW = NULL;
++
++      ::FreeLibrary(hWs2_32Dll);
++      hWs2_32Dll = NULL;
++    }
++  }
++  int ret;
++  if (fnGetAddrInfoExW != NULL)
++  ret = fnGetAddrInfoExW(hostname.c_str(), nullptr, NS_ALL, nullptr, &hints,
+                            &addr_info_, nullptr, &ol_, nullptr, &cancel_);
++  if (fnGetAddrInfoExW == NULL)
++    ret = ERROR_NOT_SUPPORTED;
++  //free library
++  if (hWs2_32Dll != NULL)
++    ::FreeLibrary(hWs2_32Dll);
+ 
+   // Check if the operation is done, continues asynchronously, or failed.
+   if (ret == ERROR_IO_PENDING) {  // Async.

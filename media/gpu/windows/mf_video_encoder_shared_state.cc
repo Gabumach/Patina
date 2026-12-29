@@ -103,9 +103,10 @@ bool SupportsSharedImageEncoding(
 // static
 MediaFoundationVideoEncoderSharedState*
 MediaFoundationVideoEncoderSharedState::GetInstance(
-    const gpu::GpuDriverBugWorkarounds& workarounds) {
+    const gpu::GpuDriverBugWorkarounds& workarounds,
+                                   bool compatible_with_win7) {
   static MediaFoundationVideoEncoderSharedState* instance =
-      new MediaFoundationVideoEncoderSharedState(workarounds);
+      new MediaFoundationVideoEncoderSharedState(workarounds, compatible_with_win7);
   return instance;
 }
 
@@ -113,8 +114,9 @@ MediaFoundationVideoEncoderSharedState::
     ~MediaFoundationVideoEncoderSharedState() = default;
 
 MediaFoundationVideoEncoderSharedState::MediaFoundationVideoEncoderSharedState(
-    const gpu::GpuDriverBugWorkarounds& workarounds)
-    : workarounds_(workarounds) {
+    const gpu::GpuDriverBugWorkarounds& workarounds,
+                                   bool compatible_with_win7)
+    : compatible_with_win7_(compatible_with_win7), workarounds_(workarounds) {
   GetSupportedProfilesInternal();
 }
 
@@ -148,7 +150,7 @@ void MediaFoundationVideoEncoderSharedState::GetSupportedProfilesInternal() {
 #endif
 
   for (auto codec : supported_codecs) {
-    auto activates = EnumerateHardwareEncoders(codec);
+    auto activates = EnumerateHardwareEncoders(codec, compatible_with_win7_);
     if (activates.empty()) {
       continue;
     }

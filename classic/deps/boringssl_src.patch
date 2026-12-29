@@ -1,0 +1,47 @@
+diff --git a/crypto/rand/windows.cc b/crypto/rand/windows.cc
+index ebd0d4afd..116baf135 100644
+--- a/crypto/rand/windows.cc
++++ b/crypto/rand/windows.cc
+@@ -60,14 +60,38 @@ void bssl::CRYPTO_sysrand(uint8_t *out, size_t requested) {
+ typedef BOOL(WINAPI *ProcessPrngFunction)(PBYTE pbData, SIZE_T cbData);
+ static ProcessPrngFunction g_processprng_fn = nullptr;
+ 
++// RtlGenRandom()
++typedef BOOLEAN(NTAPI *RtlGenRandomFunction)(PVOID buffer, ULONG size);
++static RtlGenRandomFunction g_rtlgenrandom_fn = nullptr;
++
++static BOOL WINAPI rtlgenrandom_as_processprng(PBYTE data, SIZE_T size) {
++  while (size > 0) {
++    ULONG part = size < ULONG_MAX ? (ULONG)size : ULONG_MAX;
++    if (!g_rtlgenrandom_fn(data, part)) {
++      return FALSE;
++    }
++    data += part;
++    size -= part;
++  }
++  return TRUE;
++}
++
+ static void init_processprng() {
+   HMODULE hmod = LoadLibraryW(L"bcryptprimitives");
+-  if (hmod == nullptr) {
+-    abort();
++  if (hmod != nullptr) {
++    g_processprng_fn = (ProcessPrngFunction)GetProcAddress(hmod, "ProcessPrng");
+   }
+-  g_processprng_fn = (ProcessPrngFunction)GetProcAddress(hmod, "ProcessPrng");
+   if (g_processprng_fn == nullptr) {
+-    abort();
++    // Windows 7 only has the older one.
++    HMODULE advapi = LoadLibraryW(L"advapi32");
++    if (advapi != nullptr) {
++      g_rtlgenrandom_fn =
++          (RtlGenRandomFunction)GetProcAddress(advapi, "SystemFunction036");
++    }
++    if (g_rtlgenrandom_fn == nullptr) {
++      abort();
++    }
++    g_processprng_fn = rtlgenrandom_as_processprng;
+   }
+ }
+ 

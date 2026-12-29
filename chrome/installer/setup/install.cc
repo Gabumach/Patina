@@ -25,6 +25,7 @@
 #include "base/time/time.h"
 #include "base/version_info/channel.h"
 #include "chrome/common/chrome_switches.h"
+#include "base/win/windows_version.h"
 #include "chrome/install_static/install_util.h"
 #include "chrome/installer/setup/install_params.h"
 #include "chrome/installer/setup/install_worker.h"
@@ -127,6 +128,7 @@ void ExecuteAndLogShortcutOperation(
   // For Start Menu shortcut creation on versions of Win10 that support
   // pinning, record whether or not the installer pinned Chrome.
   if (location == ShellUtil::SHORTCUT_LOCATION_START_MENU_ROOT &&
+      base::win::GetVersion() >= base::win::Version::WIN10 &&
       CanPinShortcutToTaskbar()) {
     SetInstallerPinnedChromeToTaskbar(properties.pin_to_taskbar && pinned);
   }
@@ -367,8 +369,13 @@ void CreateOrUpdateShortcuts(const base::FilePath& target,
                                  start_menu_properties, shortcut_operation);
 }
 
-// Registers Chrome on the system.
+// Registers Chrome on this machine.
+// If |make_chrome_default|, also attempts to make Chrome default where doing so
+// requires no more user interaction than a UAC prompt. In practice, this means
+// on versions of Windows prior to Windows 8.
+// |version| the current version of this install.
 void RegisterChromeOnMachine(const InstallerState& installer_state,
+                             bool make_chrome_default,
                              const base::Version& version) {
   // Try to add Chrome to Media Player shim inclusion list. We don't do any
   // error checking here because this operation will fail if user doesn't
@@ -380,11 +387,20 @@ void RegisterChromeOnMachine(const InstallerState& installer_state,
   if (installer_state.system_install())
     RegisterEventLogProvider(installer_state.target_path(), version);
 
-  // Register Chrome as a browser with Windows.
+  // Make Chrome the default browser if desired when possible. Otherwise, only
+  // register it with Windows.
   const base::FilePath chrome_exe(
       installer_state.target_path().Append(kChromeExe));
   VLOG(1) << "Registering Chrome as browser: " << chrome_exe.value();
-  ShellUtil::RegisterChromeBrowserBestEffort(chrome_exe);
+  if (make_chrome_default && install_static::SupportsSetAsDefaultBrowser() &&
+      ShellUtil::CanMakeChromeDefaultUnattended()) {
+    int level = ShellUtil::CURRENT_USER;
+    if (installer_state.system_install())
+      level = level | ShellUtil::SYSTEM_LEVEL;
+    ShellUtil::MakeChromeDefault(level, chrome_exe, true);
+  } else {
+    ShellUtil::RegisterChromeBrowserBestEffort(chrome_exe);
+  }
 }
 
 // Run a child process that will create/update a shortcut for an
@@ -484,10 +500,27 @@ InstallStatus InstallOrUpdateProduct(const InstallParams& install_params,
                           : std::nullopt,
         install_level, install_operation);
 
-    // Register Chrome on the system.
+    // Register Chrome and, if requested, make Chrome the default browser.
     installer_state.SetStage(REGISTERING_CHROME);
 
-    RegisterChromeOnMachine(installer_state, new_version);
+    bool make_chrome_default = false;
+    prefs.GetBool(initial_preferences::kMakeChromeDefault,
+                  &make_chrome_default);
+
+    // If this is not the user's first Chrome install, but they have chosen
+    // Chrome to become their default browser on the download page, we must
+    // force it here because the initial preferences file will not get copied
+    // into the build.
+    bool force_chrome_default_for_user = false;
+    if (result == NEW_VERSION_UPDATED || result == INSTALL_REPAIRED ||
+        result == OLD_VERSION_DOWNGRADE || result == IN_USE_DOWNGRADE) {
+      prefs.GetBool(initial_preferences::kMakeChromeDefaultForUser,
+                    &force_chrome_default_for_user);
+    }
+
+    RegisterChromeOnMachine(
+        installer_state, make_chrome_default || force_chrome_default_for_user,
+        new_version);
 
     if (!installer_state.system_install()) {
       UpdateDefaultBrowserBeaconForPath(
@@ -554,7 +587,7 @@ void HandleOsUpgradeForBrowser(const InstallerState& installer_state,
       INSTALL_SHORTCUT_REPLACE_EXISTING);
 
   // Adapt Chrome registrations to this new OS.
-  RegisterChromeOnMachine(installer_state, installed_version);
+  RegisterChromeOnMachine(installer_state, false, installed_version);
 
   // Active Setup registrations are sometimes lost across OS update, make sure
   // they're back in place. Note: when Active Setup registrations in HKLM are
@@ -598,6 +631,13 @@ void HandleOsUpgradeForBrowser(const InstallerState& installer_state,
 void HandleActiveSetupForBrowser(const InstallerState& installer_state,
                                  const base::FilePath& setup_path,
                                  bool force) {
+  std::unique_ptr<WorkItemList> cleanup_list(WorkItem::CreateWorkItemList());
+  cleanup_list->set_log_message("Cleanup deprecated per-user registrations");
+  cleanup_list->set_rollback_enabled(false);
+  cleanup_list->set_best_effort(true);
+  AddCleanupDeprecatedPerUserRegistrationsWorkItems(cleanup_list.get());
+  cleanup_list->Do();
+
   // Only create shortcuts on Active Setup if the first run sentinel is not
   // present for this user (as some shortcuts used to be installed on first
   // run and this could otherwise re-install shortcuts for users that have

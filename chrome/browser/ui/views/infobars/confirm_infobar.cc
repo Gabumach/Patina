@@ -12,6 +12,7 @@
 #include "base/functional/bind.h"
 #include "build/build_config.h"
 #include "chrome/browser/ui/ui_features.h"
+#include "chrome/browser/ui/views/elevation_icon_setter.h"
 #include "chrome/browser/ui/views/infobars/classic_infobar.h"
 #include "chrome/browser/ui/views/infobars/confirm_infobar_with_normal_label.h"
 #include "chrome/browser/ui/views/infobars/confirm_infobar_with_styled_label.h"
@@ -159,7 +160,10 @@ ConfirmInfoBar::ConfirmInfoBar(std::unique_ptr<ConfirmInfoBarDelegate> delegate)
   }
 }
 
-ConfirmInfoBar::~ConfirmInfoBar() = default;
+ConfirmInfoBar::~ConfirmInfoBar() {
+  // Ensure |elevation_icon_setter_| is destroyed before |ok_button_|.
+  elevation_icon_setter_.reset();
+}
 
 void ConfirmInfoBar::Layout(PassKey) {
   LayoutSuperclass<InfoBarView>(this);

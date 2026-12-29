@@ -126,17 +126,9 @@ if (is_win) {
   # ldflags in GN aren't automatically inherited.
   config("base_win_linker_flags") {
     ldflags = [
-      # Linking with shcore.lib causes the shcore api forwarder dll to load.
-      "/DELAYLOAD:api-ms-win-shcore-scaling-l1-1-1.dll",
-
-      # Linking with OneCore.lib causes the next three dlls to load.
-      "/DELAYLOAD:api-ms-win-core-realtime-l1-1-1.dll",
-      "/DELAYLOAD:api-ms-win-power-base-l1-1-0.dll",
-      "/DELAYLOAD:api-ms-win-power-setting-l1-1-0.dll",
       "/DELAYLOAD:cfgmgr32.dll",
       "/DELAYLOAD:powrprof.dll",
       "/DELAYLOAD:setupapi.dll",
-      "/DELAYLOAD:shcore.dll",
       "/DELAYLOAD:tbs.dll",
     ]
   }
@@ -1961,6 +1953,8 @@ component("base") {
       "win/event_trace_controller.h",
       "win/event_trace_provider.cc",
       "win/event_trace_provider.h",
+      "win/hstring_compare.cc",
+      "win/hstring_compare.h",
       "win/hardware_check.cc",
       "win/hardware_check.h",
       "win/hstring_reference.cc",
@@ -2077,13 +2071,10 @@ component("base") {
       "cfgmgr32.lib",
       "crypt32.lib",
       "ntdll.lib",
-      "onecore.lib",
       "pdh.lib",
       "powrprof.lib",
       "propsys.lib",
       "setupapi.lib",
-      "shcore.lib",
-      "tbs.lib",
       "userenv.lib",
       "wbemuuid.lib",
       "winmm.lib",
@@ -4354,6 +4345,7 @@ test("base_unittests") {
       "win/com_init_balancer_unittest.cc",
       "win/com_init_check_hook_unittest.cc",
       "win/com_init_util_unittest.cc",
+      "win/core_winrt_util_unittest.cc",
       "win/dark_mode_support_unittest.cc",
       "win/delayload_helpers_unittest.cc",
       "win/dispatch_stub.cc",
@@ -4410,7 +4402,6 @@ test("base_unittests") {
     libs = [
       "esent.lib",
       "ntdll.lib",
-      "onecore.lib",
     ]
     configs += [ ":delayload_esent_dll" ]
   }

@@ -124,6 +124,10 @@ class ConfirmInfoBarDelegate : public infobars::InfoBarDelegate {
   // custom layout to show the link text before the button.
   virtual bool ShouldShowLinkBeforeButton() const;
 
+  // Returns whether or not the OK button will trigger a UAC elevation prompt on
+  // Windows.
+  virtual bool OKButtonTriggersUACPrompt() const;
+
   // Returns spacing which is to be used when the link shows before the button
   // on the infobar.
   virtual int GetLinkSpacingWhenPositionedBeforeButton() const;

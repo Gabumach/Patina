@@ -337,6 +337,22 @@ DevicesInfo::const_iterator FindNonDirectShowDeviceInfoByNameAndModel(
       });
 }
 
+bool IsEnclosureLocationSupported() {
+  // DeviceInformation class is only available in Win10 onwards (v10.0.10240.0).
+  if (base::win::GetVersion() < base::win::Version::WIN10) {
+    DVLOG(1) << "DeviceInformation not supported before Windows 10";
+    return false;
+  }
+
+  if (!(base::win::ResolveCoreWinRTDelayload() &&
+        ScopedHString::ResolveCoreWinRTStringDelayload())) {
+    DLOG(ERROR) << "Failed loading functions from combase.dll";
+    return false;
+  }
+
+  return true;
+}
+
 void FindAndSetDefaultVideoCamera(
     std::vector<VideoCaptureDeviceInfo>* devices_info) {
   // When available, the default video camera should be external with
@@ -873,7 +889,15 @@ void VideoCaptureDeviceFactoryWin::ComThreadData::GetDevicesInfoOnComThread(
     devices_info = factory->GetDevicesInfoDirectShow(devices_info);
   }
 
-  EnumerateDevicesUWP(std::move(devices_info), std::move(result_callback));
+  if (IsEnclosureLocationSupported()) {
+    EnumerateDevicesUWP(std::move(devices_info), std::move(result_callback));
+  } else {
+    origin_task_runner_->PostTask(
+        FROM_HERE,
+        base::BindOnce(&VideoCaptureDeviceFactoryWin::DeviceInfoReady,
+                       device_factory_, std::move(devices_info),
+                       std::move(result_callback)));
+  }
 }
 
 void VideoCaptureDeviceFactoryWin::ComThreadData::EnumerateDevicesUWP(

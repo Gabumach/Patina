@@ -18,6 +18,7 @@
 #include "base/stl_util.h"
 #include "base/task/sequenced_task_runner.h"
 #include "base/task/single_thread_task_runner.h"
+#include "base/win/windows_version.h"
 #include "device/base/features.h"
 #include "device/bluetooth/bluetooth_adapter_winrt.h"
 #include "device/bluetooth/bluetooth_classic_win.h"
@@ -38,7 +39,10 @@ scoped_refptr<BluetoothAdapter> BluetoothAdapter::CreateAdapter() {
 
 // static
 scoped_refptr<BluetoothAdapter> BluetoothAdapterWin::CreateAdapter() {
-  return base::WrapRefCounted(new BluetoothAdapterWinrt());
+  if (UseNewBLEWinImplementation())
+    return base::WrapRefCounted(new BluetoothAdapterWinrt());
+
+  return BluetoothAdapterWin::CreateClassicAdapter();
 }
 
 // static
@@ -46,7 +50,18 @@ scoped_refptr<BluetoothAdapter> BluetoothAdapterWin::CreateClassicAdapter() {
   return base::WrapRefCounted(new BluetoothAdapterWin());
 }
 
-BluetoothAdapterWin::BluetoothAdapterWin() = default;
+// static
+bool BluetoothAdapterWin::UseNewBLEWinImplementation() {
+  return base::FeatureList::IsEnabled(kNewBLEWinImplementation) &&
+         base::win::GetVersion() >= base::win::Version::WIN10;
+}
+
+BluetoothAdapterWin::BluetoothAdapterWin()
+    : BluetoothAdapter(),
+      initialized_(false),
+      powered_(false),
+      discovery_status_(NOT_DISCOVERING),
+      force_update_device_for_test_(false) {}
 
 BluetoothAdapterWin::~BluetoothAdapterWin() {
   if (task_manager_.get())
@@ -318,6 +333,7 @@ void BluetoothAdapterWin::Initialize(base::OnceClosure init_callback) {
 void BluetoothAdapterWin::InitForTest(
     base::OnceClosure init_callback,
     std::unique_ptr<win::BluetoothClassicWrapper> classic_wrapper,
+    std::unique_ptr<win::BluetoothLowEnergyWrapper> le_wrapper,
     scoped_refptr<base::SingleThreadTaskRunner> ui_task_runner,
     scoped_refptr<base::SequencedTaskRunner> bluetooth_task_runner) {
   init_callback_ = std::move(init_callback);
@@ -325,7 +341,7 @@ void BluetoothAdapterWin::InitForTest(
   if (!ui_task_runner_)
     ui_task_runner_ = base::SingleThreadTaskRunner::GetCurrentDefault();
   task_manager_ = BluetoothTaskManagerWin::CreateForTesting(
-      std::move(classic_wrapper), ui_task_runner_);
+      std::move(classic_wrapper), std::move(le_wrapper), ui_task_runner_);
   task_manager_->AddObserver(this);
   task_manager_->InitializeWithBluetoothTaskRunner(bluetooth_task_runner);
 }

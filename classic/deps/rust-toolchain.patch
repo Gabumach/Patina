@@ -1,0 +1,1099 @@
+diff --git a/lib/rustlib/src/rust/library/backtrace/src/symbolize/dbghelp.rs b/lib/rustlib/src/rust/library/backtrace/src/symbolize/dbghelp.rs
+index 62ce30c..c628a86 100644
+--- a/lib/rustlib/src/rust/library/backtrace/src/symbolize/dbghelp.rs
++++ b/lib/rustlib/src/rust/library/backtrace/src/symbolize/dbghelp.rs
+@@ -79,26 +79,6 @@ impl Symbol<'_> {
+ #[repr(C, align(8))]
+ struct Aligned8<T>(T);
+ 
+-#[cfg(not(target_vendor = "win7"))]
+-pub unsafe fn resolve(what: ResolveWhat<'_>, cb: &mut dyn FnMut(&super::Symbol)) {
+-    // Ensure this process's symbols are initialized
+-    let dbghelp = match dbghelp::init() {
+-        Ok(dbghelp) => dbghelp,
+-        Err(()) => return, // oh well...
+-    };
+-    unsafe {
+-        match what {
+-            ResolveWhat::Address(_) => {
+-                resolve_with_inline(&dbghelp, what.address_or_ip(), None, cb)
+-            }
+-            ResolveWhat::Frame(frame) => {
+-                resolve_with_inline(&dbghelp, frame.ip(), frame.inner.inline_context(), cb)
+-            }
+-        };
+-    }
+-}
+-
+-#[cfg(target_vendor = "win7")]
+ pub unsafe fn resolve(what: ResolveWhat<'_>, cb: &mut dyn FnMut(&super::Symbol)) {
+     // Ensure this process's symbols are initialized
+     let dbghelp = match dbghelp::init() {
+@@ -129,7 +109,6 @@ pub unsafe fn resolve(what: ResolveWhat<'_>, cb: &mut dyn FnMut(&super::Symbol))
+ ///
+ /// This should work all the way down to Windows XP. The inline context is
+ /// ignored, since this concept was only introduced in dbghelp 6.2+.
+-#[cfg(target_vendor = "win7")]
+ unsafe fn resolve_legacy(
+     dbghelp: &dbghelp::Init,
+     addr: *mut c_void,
+diff --git a/lib/rustlib/src/rust/library/std/src/fs/tests.rs b/lib/rustlib/src/rust/library/std/src/fs/tests.rs
+index dab1df3..34c09da 100644
+--- a/lib/rustlib/src/rust/library/std/src/fs/tests.rs
++++ b/lib/rustlib/src/rust/library/std/src/fs/tests.rs
+@@ -1701,18 +1701,6 @@ fn file_try_clone() {
+     check!(f1.write_all(b"!"));
+ }
+ 
+-#[test]
+-#[cfg(not(target_vendor = "win7"))]
+-fn unlink_readonly() {
+-    let tmpdir = tmpdir();
+-    let path = tmpdir.join("file");
+-    check!(File::create(&path));
+-    let mut perm = check!(fs::metadata(&path)).permissions();
+-    perm.set_readonly(true);
+-    check!(fs::set_permissions(&path, perm));
+-    check!(fs::remove_file(&path));
+-}
+-
+ #[test]
+ fn mkdir_trailing_slash() {
+     let tmpdir = tmpdir();
+@@ -2082,19 +2070,16 @@ fn test_eq_windows_file_type() {
+     let mut perms = file1.metadata().unwrap().permissions();
+     perms.set_readonly(true);
+     file1.set_permissions(perms.clone()).unwrap();
+-    #[cfg(target_vendor = "win7")]
+     let _g = ReadonlyGuard { file: &file1, perms };
+     assert_eq!(file1.metadata().unwrap().file_type(), file2.metadata().unwrap().file_type());
+ 
+     // Reset the attribute before the `TmpDir`'s drop that removes the
+     // associated directory, which fails with a `PermissionDenied` error when
+     // running under Windows 7.
+-    #[cfg(target_vendor = "win7")]
+     struct ReadonlyGuard<'f> {
+         file: &'f File,
+         perms: fs::Permissions,
+     }
+-    #[cfg(target_vendor = "win7")]
+     impl<'f> Drop for ReadonlyGuard<'f> {
+         fn drop(&mut self) {
+             self.perms.set_readonly(false);
+@@ -2308,7 +2293,6 @@ fn test_hidden_file_truncation() {
+ // See https://github.com/rust-lang/rust/pull/131072 for more details about why
+ // these two tests are disabled under Windows 7 here.
+ #[test]
+-#[cfg_attr(target_vendor = "win7", ignore = "Unsupported under Windows 7.")]
+ fn test_rename_file_over_open_file() {
+     // Make sure that std::fs::rename works if the target file is already opened with FILE_SHARE_DELETE. See #123985.
+     let tmpdir = tmpdir();
+@@ -2332,7 +2316,6 @@ fn test_rename_file_over_open_file() {
+ }
+ 
+ #[test]
+-#[cfg_attr(target_vendor = "win7", ignore = "Unsupported under Windows 7.")]
+ fn test_rename_directory_to_non_empty_directory() {
+     // Renaming a directory over a non-empty existing directory should fail.
+     let tmpdir: TempDir = tmpdir();
+diff --git a/lib/rustlib/src/rust/library/std/src/sys/net/hostname/mod.rs b/lib/rustlib/src/rust/library/std/src/sys/net/hostname/mod.rs
+index 65fcd6b..127f9a0 100644
+--- a/lib/rustlib/src/rust/library/std/src/sys/net/hostname/mod.rs
++++ b/lib/rustlib/src/rust/library/std/src/sys/net/hostname/mod.rs
+@@ -3,11 +3,6 @@ cfg_select! {
+         mod unix;
+         pub use unix::hostname;
+     }
+-    // `GetHostNameW` is only available starting with Windows 8.
+-    all(target_os = "windows", not(target_vendor = "win7")) => {
+-        mod windows;
+-        pub use windows::hostname;
+-    }
+     _ => {
+         mod unsupported;
+         pub use unsupported::hostname;
+diff --git a/lib/rustlib/src/rust/library/std/src/sys/pal/windows/c.rs b/lib/rustlib/src/rust/library/std/src/sys/pal/windows/c.rs
+index c2ddb49..e1ebda2 100644
+--- a/lib/rustlib/src/rust/library/std/src/sys/pal/windows/c.rs
++++ b/lib/rustlib/src/rust/library/std/src/sys/pal/windows/c.rs
+@@ -19,9 +19,9 @@ pub const INVALID_HANDLE_VALUE: HANDLE = ::core::ptr::without_provenance_mut(-1i
+ pub const EXIT_SUCCESS: u32 = 0;
+ pub const EXIT_FAILURE: u32 = 1;
+ 
+-#[cfg(target_vendor = "win7")]
++#[allow(dead_code)]
+ pub const CONDITION_VARIABLE_INIT: CONDITION_VARIABLE = CONDITION_VARIABLE { Ptr: ptr::null_mut() };
+-#[cfg(target_vendor = "win7")]
++#[allow(dead_code)]
+ pub const SRWLOCK_INIT: SRWLOCK = SRWLOCK { Ptr: ptr::null_mut() };
+ #[cfg(not(target_thread_local))]
+ pub const INIT_ONCE_STATIC_INIT: INIT_ONCE = INIT_ONCE { Ptr: ptr::null_mut() };
+@@ -98,17 +98,6 @@ pub struct MOUNT_POINT_REPARSE_BUFFER {
+ #[cfg(not(target_vendor = "uwp"))]
+ pub const EXCEPTION_CONTINUE_SEARCH: i32 = 0;
+ 
+-// Use raw-dylib to import ProcessPrng as we can't rely on there being an import library.
+-#[cfg(not(target_vendor = "win7"))]
+-#[cfg_attr(
+-    target_arch = "x86",
+-    link(name = "bcryptprimitives", kind = "raw-dylib", import_name_type = "undecorated")
+-)]
+-#[cfg_attr(not(target_arch = "x86"), link(name = "bcryptprimitives", kind = "raw-dylib"))]
+-unsafe extern "system" {
+-    pub fn ProcessPrng(pbdata: *mut u8, cbdata: usize) -> BOOL;
+-}
+-
+ windows_link::link!("ntdll.dll" "system" fn NtCreateNamedPipeFile(
+     filehandle: *mut HANDLE,
+     desiredaccess: FILE_ACCESS_RIGHTS,
+@@ -131,6 +120,68 @@ windows_link::link!("ntdll.dll" "system" fn NtCreateNamedPipeFile(
+ compat_fn_with_fallback! {
+     pub static KERNEL32: &CStr = c"kernel32";
+ 
++    pub fn SetThreadErrorMode(_dwNewMode: u32,
++                              _lpOldMode: *mut u32) -> c_uint {
++        unsafe { SetLastError(ERROR_CALL_NOT_IMPLEMENTED as u32); 0 }
++    }
++    pub fn SleepConditionVariableSRW(ConditionVariable: *mut CONDITION_VARIABLE,
++                                     SRWLock: *mut SRWLOCK,
++                                     dwMilliseconds: u32,
++                                     Flags: u32) -> BOOL {
++        panic!("condition variables not available")
++    }
++    pub fn WakeConditionVariable(ConditionVariable: *mut CONDITION_VARIABLE)
++                                 -> () {
++        panic!("condition variables not available")
++    }
++    pub fn WakeAllConditionVariable(ConditionVariable: *mut CONDITION_VARIABLE)
++                                    -> () {
++        panic!("condition variables not available")
++    }
++    pub fn AcquireSRWLockExclusive(SRWLock: *mut SRWLOCK) -> () {
++        panic!("rwlocks not available")
++    }
++    pub fn AcquireSRWLockShared(SRWLock: *mut SRWLOCK) -> () {
++        panic!("rwlocks not available")
++    }
++    pub fn ReleaseSRWLockExclusive(SRWLock: *mut SRWLOCK) -> () {
++        panic!("rwlocks not available")
++    }
++    pub fn ReleaseSRWLockShared(SRWLock: *mut SRWLOCK) -> () {
++        panic!("rwlocks not available")
++    }
++    pub fn TryAcquireSRWLockExclusive(SRWLock: *mut SRWLOCK) -> u8 {
++        panic!("rwlocks not available")
++    }
++    pub fn TryAcquireSRWLockShared(SRWLock: *mut SRWLOCK) -> u8 {
++        panic!("rwlocks not available")
++    }
++    pub fn IsThreadAFiber() -> BOOL {
++        let ptr: usize;
++        unsafe {
++            cfg_select! {
++                any(target_arch = "x86") => {
++                    core::arch::asm!("mov {}, fs:[0x10]", out(reg) ptr, options(nostack, preserves_flags, readonly));
++                }
++                any(target_arch = "x86_64") => {
++                    core::arch::asm!("mov {}, gs:[0x20]", out(reg) ptr, options(nostack, preserves_flags, readonly));
++                }
++                _ => {
++                    core::intrinsics::abort();
++                }
++            }
++        }
++        if ptr != 0 && ptr != 0x1E00 { 1 } else { 0 }
++    }
++    pub fn FlsAlloc(lpcallback : PFLS_CALLBACK_FUNCTION) -> u32 {
++        unsafe { TlsAlloc() }
++    }
++    pub fn FlsFree(dwflsindex : u32) -> BOOL {
++        unsafe { TlsFree(dwflsindex) }
++    }
++    pub fn FlsSetValue(dwflsindex : u32, lpflsdata : *const ::core::ffi::c_void) -> BOOL {
++        unsafe { TlsSetValue(dwflsindex, lpflsdata) }
++    }
+     // >= Win10 1607
+     // https://docs.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-setthreaddescription
+     pub fn SetThreadDescription(hthread: HANDLE, lpthreaddescription: PCWSTR) -> HRESULT {
+@@ -145,7 +196,6 @@ compat_fn_with_fallback! {
+ 
+     // >= Win8 / Server 2012
+     // https://docs.microsoft.com/en-us/windows/win32/api/sysinfoapi/nf-sysinfoapi-getsystemtimepreciseasfiletime
+-    #[cfg(target_vendor = "win7")]
+     pub fn GetSystemTimePreciseAsFileTime(lpsystemtimeasfiletime: *mut FILETIME) -> () {
+         unsafe { GetSystemTimeAsFileTime(lpsystemtimeasfiletime) }
+     }
+@@ -157,33 +207,6 @@ compat_fn_with_fallback! {
+     }
+ }
+ 
+-#[cfg(not(target_vendor = "win7"))]
+-// Use raw-dylib to import synchronization functions to workaround issues with the older mingw import library.
+-#[cfg_attr(
+-    target_arch = "x86",
+-    link(
+-        name = "api-ms-win-core-synch-l1-2-0",
+-        kind = "raw-dylib",
+-        import_name_type = "undecorated"
+-    )
+-)]
+-#[cfg_attr(
+-    not(target_arch = "x86"),
+-    link(name = "api-ms-win-core-synch-l1-2-0", kind = "raw-dylib")
+-)]
+-unsafe extern "system" {
+-    pub fn WaitOnAddress(
+-        address: *const c_void,
+-        compareaddress: *const c_void,
+-        addresssize: usize,
+-        dwmilliseconds: u32,
+-    ) -> BOOL;
+-    pub fn WakeByAddressSingle(address: *const c_void);
+-    pub fn WakeByAddressAll(address: *const c_void);
+-}
+-
+-// These are loaded by `load_synch_functions`.
+-#[cfg(target_vendor = "win7")]
+ compat_fn_optional! {
+     pub fn WaitOnAddress(
+         address: *const c_void,
+@@ -194,11 +217,9 @@ compat_fn_optional! {
+     pub fn WakeByAddressSingle(address: *const c_void);
+ }
+ 
+-#[cfg(any(target_vendor = "win7"))]
+ compat_fn_with_fallback! {
+     pub static NTDLL: &CStr = c"ntdll";
+ 
+-    #[cfg(target_vendor = "win7")]
+     pub fn NtCreateKeyedEvent(
+         KeyedEventHandle: *mut HANDLE,
+         DesiredAccess: u32,
+@@ -207,7 +228,6 @@ compat_fn_with_fallback! {
+     ) -> NTSTATUS {
+         panic!("keyed events not available")
+     }
+-    #[cfg(target_vendor = "win7")]
+     pub fn NtReleaseKeyedEvent(
+         EventHandle: HANDLE,
+         Key: *const c_void,
+@@ -216,7 +236,6 @@ compat_fn_with_fallback! {
+     ) -> NTSTATUS {
+         panic!("keyed events not available")
+     }
+-    #[cfg(target_vendor = "win7")]
+     pub fn NtWaitForKeyedEvent(
+         EventHandle: HANDLE,
+         Key: *const c_void,
+@@ -238,10 +257,6 @@ cfg_select! {
+     _ => {}
+ }
+ 
+-// Only available starting with Windows 8.
+-#[cfg(not(target_vendor = "win7"))]
+-windows_link::link!("ws2_32.dll" "system" fn GetHostNameW(name : PWSTR, namelen : i32) -> i32);
+-
+ unsafe extern "C" {
+     pub fn atexit(cb: unsafe extern "C" fn()) -> c_int;
+ }
+diff --git a/lib/rustlib/src/rust/library/std/src/sys/pal/windows/c/windows_sys.rs b/lib/rustlib/src/rust/library/std/src/sys/pal/windows/c/windows_sys.rs
+index c3c5e19..ee22974 100644
+--- a/lib/rustlib/src/rust/library/std/src/sys/pal/windows/c/windows_sys.rs
++++ b/lib/rustlib/src/rust/library/std/src/sys/pal/windows/c/windows_sys.rs
+@@ -41,6 +41,13 @@ windows_link::link!("kernel32.dll" "system" fn GetConsoleOutputCP() -> u32);
+ windows_link::link!("kernel32.dll" "system" fn GetCurrentDirectoryW(nbufferlength : u32, lpbuffer : PWSTR) -> u32);
+ windows_link::link!("kernel32.dll" "system" fn GetCurrentProcess() -> HANDLE);
+ windows_link::link!("kernel32.dll" "system" fn GetCurrentProcessId() -> u32);
++windows_link::link!("kernel32.dll" "system" fn InitializeCriticalSection(CriticalSection: *mut CRITICAL_SECTION));
++windows_link::link!("kernel32.dll" "system" fn EnterCriticalSection(CriticalSection: *mut CRITICAL_SECTION));
++windows_link::link!("kernel32.dll" "system" fn TryEnterCriticalSection(CriticalSection: *mut CRITICAL_SECTION) -> BOOL);
++windows_link::link!("kernel32.dll" "system" fn LeaveCriticalSection(CriticalSection: *mut CRITICAL_SECTION));
++windows_link::link!("kernel32.dll" "system" fn DeleteCriticalSection(CriticalSection: *mut CRITICAL_SECTION));
++windows_link::link!("kernel32.dll" "system" fn SetEvent(hEvent : HANDLE) -> BOOL);
++windows_link::link!("kernel32.dll" "system" fn ResetEvent(hEvent : HANDLE) -> BOOL);
+ windows_link::link!("kernel32.dll" "system" fn GetCurrentThread() -> HANDLE);
+ windows_link::link!("kernel32.dll" "system" fn GetCurrentThreadId() -> u32);
+ windows_link::link!("kernel32.dll" "system" fn GetEnvironmentStringsW() -> PWSTR);
+@@ -3246,6 +3253,17 @@ impl Default for SRWLOCK {
+         unsafe { core::mem::zeroed() }
+     }
+ }
++#[repr(C)]
++#[derive(Clone, Copy)]
++pub struct CRITICAL_SECTION {
++    CriticalSectionDebug: *mut core::ffi::c_void,
++    LockCount: i32,
++    RecursionCount: i32,
++    OwningThread: HANDLE,
++    LockSemaphore: HANDLE,
++    SpinCount: usize,
++}
++
+ pub const STACK_SIZE_PARAM_IS_A_RESERVATION: THREAD_CREATION_FLAGS = 65536u32;
+ pub const STANDARD_RIGHTS_ALL: FILE_ACCESS_RIGHTS = 2031616u32;
+ pub const STANDARD_RIGHTS_EXECUTE: FILE_ACCESS_RIGHTS = 131072u32;
+diff --git a/lib/rustlib/src/rust/library/std/src/sys/pal/windows/compat.rs b/lib/rustlib/src/rust/library/std/src/sys/pal/windows/compat.rs
+index c465ceb..32e4da2 100644
+--- a/lib/rustlib/src/rust/library/std/src/sys/pal/windows/compat.rs
++++ b/lib/rustlib/src/rust/library/std/src/sys/pal/windows/compat.rs
+@@ -37,7 +37,6 @@ use crate::sys::c;
+ // file an issue for discussion; currently we don't guarantee any functionality
+ // before main.
+ // See https://docs.microsoft.com/en-us/cpp/c-runtime-library/crt-initialization?view=msvc-170
+-#[cfg(target_vendor = "win7")]
+ #[used]
+ #[unsafe(link_section = ".CRT$XCT")]
+ static INIT_TABLE_ENTRY: unsafe extern "C" fn() = init;
+@@ -52,7 +51,6 @@ static INIT_TABLE_ENTRY: unsafe extern "C" fn() = init;
+ /// negative performance impact in practical situations.
+ ///
+ /// Currently we only preload `WaitOnAddress` and `WakeByAddressSingle`.
+-#[cfg(target_vendor = "win7")]
+ unsafe extern "C" fn init() {
+     // In an exe this code is executed before main() so is single threaded.
+     // In a DLL the system's loader lock will be held thereby synchronizing
+@@ -182,6 +180,20 @@ macro_rules! compat_fn_with_fallback {
+                 $fallback_body
+             }
+ 
++            #[allow(dead_code)]
++            pub fn is_available() -> bool {
++                let mut ptr = PTR.load(Ordering::Relaxed);
++                if ptr == load as *mut _ {
++                    ptr = load_from_module(unsafe { Module::new($module) }) as *mut _;
++                }
++
++                if ptr != fallback as *mut _ {
++                    true
++                } else {
++                    false
++                }
++            }
++
+             #[inline(always)]
+             pub unsafe fn call($($argname: $argtype),*) -> $rettype {
+                 unsafe {
+@@ -199,7 +211,6 @@ macro_rules! compat_fn_with_fallback {
+ /// Optionally loaded functions.
+ ///
+ /// Relies on the functions being pre-loaded elsewhere.
+-#[cfg(target_vendor = "win7")]
+ macro_rules! compat_fn_optional {
+     ($(
+         $(#[$meta:meta])*
+@@ -232,7 +243,6 @@ macro_rules! compat_fn_optional {
+ }
+ 
+ /// Load all needed functions from "api-ms-win-core-synch-l1-2-0".
+-#[cfg(target_vendor = "win7")]
+ pub(super) fn load_synch_functions() {
+     fn try_load() -> Option<()> {
+         use crate::sync::atomic::Ordering;
+diff --git a/lib/rustlib/src/rust/library/std/src/sys/paths/windows.rs b/lib/rustlib/src/rust/library/std/src/sys/paths/windows.rs
+index cfdc938..7a985fe 100644
+--- a/lib/rustlib/src/rust/library/std/src/sys/paths/windows.rs
++++ b/lib/rustlib/src/rust/library/std/src/sys/paths/windows.rs
+@@ -115,33 +115,6 @@ pub fn temp_dir() -> PathBuf {
+     fill_utf16_buf(|buf, sz| unsafe { c::GetTempPath2W(sz, buf) }, os2path).unwrap()
+ }
+ 
+-#[cfg(all(not(target_vendor = "uwp"), not(target_vendor = "win7")))]
+-fn home_dir_crt() -> Option<PathBuf> {
+-    unsafe {
+-        // Defined in processthreadsapi.h.
+-        const CURRENT_PROCESS_TOKEN: usize = -4_isize as usize;
+-
+-        fill_utf16_buf(
+-            |buf, mut sz| {
+-                // GetUserProfileDirectoryW does not quite use the usual protocol for
+-                // negotiating the buffer size, so we have to translate.
+-                match c::GetUserProfileDirectoryW(
+-                    ptr::without_provenance_mut(CURRENT_PROCESS_TOKEN),
+-                    buf,
+-                    &mut sz,
+-                ) {
+-                    0 if api::get_last_error() != WinError::INSUFFICIENT_BUFFER => 0,
+-                    0 => sz,
+-                    _ => sz - 1, // sz includes the null terminator
+-                }
+-            },
+-            os2path,
+-        )
+-        .ok()
+-    }
+-}
+-
+-#[cfg(target_vendor = "win7")]
+ fn home_dir_crt() -> Option<PathBuf> {
+     unsafe {
+         use crate::sys::handle::Handle;
+diff --git a/lib/rustlib/src/rust/library/std/src/sys/random/windows.rs b/lib/rustlib/src/rust/library/std/src/sys/random/windows.rs
+index f5da637..6bdd048 100644
+--- a/lib/rustlib/src/rust/library/std/src/sys/random/windows.rs
++++ b/lib/rustlib/src/rust/library/std/src/sys/random/windows.rs
+@@ -1,15 +1,5 @@
+ use crate::sys::c;
+ 
+-#[cfg(not(target_vendor = "win7"))]
+-#[inline]
+-pub fn fill_bytes(bytes: &mut [u8]) {
+-    let ret = unsafe { c::ProcessPrng(bytes.as_mut_ptr(), bytes.len()) };
+-    // ProcessPrng is documented as always returning `TRUE`.
+-    // https://learn.microsoft.com/en-us/windows/win32/seccng/processprng#return-value
+-    debug_assert_eq!(ret, c::TRUE);
+-}
+-
+-#[cfg(target_vendor = "win7")]
+ pub fn fill_bytes(mut bytes: &mut [u8]) {
+     while !bytes.is_empty() {
+         let len = bytes.len().try_into().unwrap_or(u32::MAX);
+diff --git a/lib/rustlib/src/rust/library/std/src/sys/stdio/windows.rs b/lib/rustlib/src/rust/library/std/src/sys/stdio/windows.rs
+index 48df73a..4acb157 100644
+--- a/lib/rustlib/src/rust/library/std/src/sys/stdio/windows.rs
++++ b/lib/rustlib/src/rust/library/std/src/sys/stdio/windows.rs
+@@ -84,13 +84,6 @@ fn is_console(handle: c::HANDLE) -> bool {
+     unsafe { c::GetConsoleMode(handle, &mut mode) != 0 }
+ }
+ 
+-/// Returns true if the attached console's code page is currently UTF-8.
+-#[cfg(not(target_vendor = "win7"))]
+-fn is_utf8_console() -> bool {
+-    unsafe { c::GetConsoleOutputCP() == c::CP_UTF8 }
+-}
+-
+-#[cfg(target_vendor = "win7")]
+ fn is_utf8_console() -> bool {
+     // Windows 7 has a fun "feature" where WriteFile on a console handle will return
+     // the number of UTF-16 code units written and not the number of bytes from the input string.
+diff --git a/lib/rustlib/src/rust/library/std/src/sys/sync/condvar/mod.rs b/lib/rustlib/src/rust/library/std/src/sys/sync/condvar/mod.rs
+index 615781e..32e31b5 100644
+--- a/lib/rustlib/src/rust/library/std/src/sys/sync/condvar/mod.rs
++++ b/lib/rustlib/src/rust/library/std/src/sys/sync/condvar/mod.rs
+@@ -1,6 +1,5 @@
+ cfg_select! {
+     any(
+-        all(target_os = "windows", not(target_vendor = "win7")),
+         target_os = "linux",
+         target_os = "android",
+         target_os = "freebsd",
+@@ -19,7 +18,7 @@ cfg_select! {
+         mod pthread;
+         pub use pthread::Condvar;
+     }
+-    all(target_os = "windows", target_vendor = "win7") => {
++    target_os = "windows" => {
+         mod windows7;
+         pub use windows7::Condvar;
+     }
+diff --git a/lib/rustlib/src/rust/library/std/src/sys/sync/condvar/windows7.rs b/lib/rustlib/src/rust/library/std/src/sys/sync/condvar/windows7.rs
+index c3f680b..94ebeee 100644
+--- a/lib/rustlib/src/rust/library/std/src/sys/sync/condvar/windows7.rs
++++ b/lib/rustlib/src/rust/library/std/src/sys/sync/condvar/windows7.rs
+@@ -1,49 +1,277 @@
+-use crate::cell::UnsafeCell;
++use core::ptr;
++use crate::cell::{Cell, UnsafeCell};
+ use crate::sys::c;
++use crate::sync::atomic::{AtomicUsize, Ordering};
++use crate::mem::{self, MaybeUninit};
+ use crate::sys::sync::{Mutex, mutex};
+ use crate::time::Duration;
+ 
+ pub struct Condvar {
+-    inner: UnsafeCell<c::CONDITION_VARIABLE>,
++    // This is either directly an CONDITION_VARIABLE (if supported), or a Box<Inner> otherwise.
++    inner: AtomicUsize,
+ }
+ 
+ unsafe impl Send for Condvar {}
+ unsafe impl Sync for Condvar {}
+ 
++const SIGNAL: usize = 0;
++const BROADCAST: usize = 1;
++const MAX_EVENTS: usize = 2;
++
++struct Inner {
++    waiting: Cell<u32> ,
++    lock_waiting: ReentrantMutex ,
++    events: [UnsafeCell<c::HANDLE>; MAX_EVENTS],
++    broadcast_block_event: UnsafeCell<c::HANDLE> ,
++}
++
++#[derive(Clone, Copy)]
++enum Kind {
++    SRWLock,
++    CriticalSection,
++}
++
++#[inline]
++pub unsafe fn raw(m: &Condvar) -> *mut c::CONDITION_VARIABLE {
++    debug_assert!(mem::size_of::<c::CONDITION_VARIABLE>() <= mem::size_of_val(&m.inner));
++    &m.inner as *const _ as *mut _
++}
++
+ impl Condvar {
+     #[inline]
+     pub const fn new() -> Condvar {
+-        Condvar { inner: UnsafeCell::new(c::CONDITION_VARIABLE_INIT) }
++        Condvar {
++            // This works because SRWLOCK_INIT is 0 (wrapped in a struct), so we are also properly
++            // initializing an SRWLOCK here.
++            inner: AtomicUsize::new(0),
++        }
+     }
+ 
+     #[inline]
+     pub unsafe fn wait(&self, mutex: &Mutex) {
+-        let r = c::SleepConditionVariableSRW(self.inner.get(), mutex::raw(mutex), c::INFINITE, 0);
+-        debug_assert!(r != 0);
++        match kind() {
++            Kind::SRWLock => {
++                let r = c::SleepConditionVariableSRW(raw(self), mutex::raw(mutex), c::INFINITE, 0);
++                debug_assert!(r != 0);
++            },
++            Kind::CriticalSection => {
++                let inner = &*self.inner();
++                /* 
++                  Block access if previous broadcast hasn't finished.
++                  This is just for safety and should normally not
++                  affect the total time spent in this function.
++                */
++                c::WaitForSingleObject(*inner.broadcast_block_event.get(), c::INFINITE);
++
++                inner.lock_waiting.lock();
++                inner.waiting.set(inner.waiting.get() + 1);
++                inner.lock_waiting.unlock();
++
++                mutex.unlock();
++                c::WaitForMultipleObjects(2, inner.events.as_ptr() as *const c::HANDLE, c::FALSE, c::INFINITE);
++  
++                inner.lock_waiting.lock();
++                inner.waiting.set(inner.waiting.get() - 1);
++  
++                if inner.waiting.get() == 0
++                {
++                  /*
++                    We're the last waiter to be notified or to stop waiting, so
++                    reset the manual event. 
++                  */
++                  /* Close broadcast gate */
++                  c::ResetEvent(*inner.events.get(BROADCAST).unwrap().get());
++                  /* Open block gate */
++                  c::SetEvent(*inner.broadcast_block_event.get());
++                }
++                inner.lock_waiting.unlock();
++  
++                mutex.lock();
++            }
++        }
+     }
+ 
+     pub unsafe fn wait_timeout(&self, mutex: &Mutex, dur: Duration) -> bool {
+-        let r = c::SleepConditionVariableSRW(
+-            self.inner.get(),
+-            mutex::raw(mutex),
+-            crate::sys::pal::dur2timeout(dur),
+-            0,
+-        );
+-        if r == 0 {
+-            debug_assert_eq!(crate::sys::io::errno() as usize, c::ERROR_TIMEOUT as usize);
+-            false
+-        } else {
+-            true
++        match kind() {
++            Kind::SRWLock => {
++                let r = c::SleepConditionVariableSRW(
++                    raw(self),
++                    mutex::raw(mutex),
++                    crate::sys::pal::dur2timeout(dur),
++                    0,
++                );
++                if r == 0 {
++                    debug_assert_eq!(crate::sys::io::errno() as usize, c::ERROR_TIMEOUT as usize);
++                    false
++                } else {
++                    true
++                }
++            },
++            Kind::CriticalSection => {
++                let inner = &*self.inner();
++                /* 
++                  Block access if previous broadcast hasn't finished.
++                  This is just for safety and should normally not
++                  affect the total time spent in this function.
++                */
++                c::WaitForSingleObject(*inner.broadcast_block_event.get(), c::INFINITE);
++
++                inner.lock_waiting.lock();
++                inner.waiting.set(inner.waiting.get() + 1);
++                inner.lock_waiting.unlock();
++
++                mutex.unlock();
++                let result= c::WaitForMultipleObjects(2, inner.events.as_ptr() as *const c::HANDLE, c::FALSE, crate::sys::pal::dur2timeout(dur));
++  
++                inner.lock_waiting.lock();
++                inner.waiting.set(inner.waiting.get() - 1);
++  
++                if inner.waiting.get() == 0
++                {
++                  /*
++                    We're the last waiter to be notified or to stop waiting, so
++                    reset the manual event. 
++                  */
++                  /* Close broadcast gate */
++                  c::ResetEvent(*inner.events.get(BROADCAST).unwrap().get());
++                  /* Open block gate */
++                  c::SetEvent(*inner.broadcast_block_event.get());
++                }
++                inner.lock_waiting.unlock();
++  
++                mutex.lock();
++
++                if result == c::ERROR_TIMEOUT {
++                    false
++                } else {
++                    true
++                }
++            }
+         }
+     }
+ 
+     #[inline]
+     pub fn notify_one(&self) {
+-        unsafe { c::WakeConditionVariable(self.inner.get()) }
++        match kind() {
++            Kind::SRWLock => unsafe { c::WakeConditionVariable(raw(self)) },
++            Kind::CriticalSection => unsafe {
++                let inner = &*self.inner();
++                inner.lock_waiting.lock();
++  
++                if inner.waiting.get() > 0 {
++                  c::SetEvent(*inner.events.get(SIGNAL).unwrap().get());
++                }
++
++                inner.lock_waiting.unlock();
++            }
++        }
+     }
+ 
+     #[inline]
+     pub fn notify_all(&self) {
+-        unsafe { c::WakeAllConditionVariable(self.inner.get()) }
++        match kind() {
++            Kind::SRWLock => unsafe { c::WakeAllConditionVariable(raw(self)) },
++            Kind::CriticalSection => unsafe {
++                let inner = &*self.inner();
++                inner.lock_waiting.lock();
++                /*
++                   The mutex protect us from broadcasting if
++                   there isn't any thread waiting to open the
++                   block gate after this call has closed it.
++                 */
++                if inner.waiting.get() > 0
++                {
++                  /* Close block gate */
++                  c::ResetEvent(*inner.broadcast_block_event.get()); 
++                  /* Open broadcast gate */
++                  c::SetEvent(*inner.events.get(BROADCAST).unwrap().get());
++                }
++
++                inner.lock_waiting.unlock();
++            }
++        }
++    }
++    unsafe fn inner(&self) -> *const Inner {
++        match self.inner.load(Ordering::SeqCst) {
++            0 => {}
++            n => return core::ptr::with_exposed_provenance(n) as *const _,
++        }
++        let h_event= c::CreateEventW(ptr::null_mut(),  /* no security */
++                                          c::FALSE, /* auto-reset event */
++                                          c::FALSE, /* non-signaled initially */
++                                          ptr::null_mut()); /* unnamed */
++
++        /* Create a manual-reset event. */
++        let h_event2 = c::CreateEventW(ptr::null_mut(),  /* no security */
++                                             c::TRUE,  /* manual-reset */
++                                             c::FALSE, /* non-signaled initially */
++                                             ptr::null_mut()); /* unnamed */
++
++
++        let broadcast_block_event= c::CreateEventW(ptr::null_mut(),  /* no security */
++                                                 c::TRUE,  /* manual-reset */
++                                                 c::TRUE,  /* signaled initially */
++                                                 ptr::null_mut()); /* unnamed */
++  
++        let inner = Box::new(Inner { waiting: Cell::new(0), lock_waiting: ReentrantMutex::uninitialized(), events: [UnsafeCell::new(h_event), UnsafeCell::new(h_event2)], broadcast_block_event: UnsafeCell::new(broadcast_block_event) });
++        inner.lock_waiting.init();
++        let inner = Box::into_raw(inner);
++        match self.inner.compare_exchange(0, inner as usize, Ordering::SeqCst, Ordering::SeqCst) {
++            Ok(_) => inner,
++            Err(n) => {
++                Box::from_raw(inner).lock_waiting.destroy();
++                core::ptr::with_exposed_provenance(n) as *const _
++            }
++        }
++    }
++}
++
++fn kind() -> Kind {
++    if c::TryAcquireSRWLockExclusive::is_available() { Kind::SRWLock } else { Kind::CriticalSection }
++}
++
++impl Drop for Condvar {
++    fn drop(&mut self) {
++        match kind() {
++            Kind::SRWLock => {}
++            Kind::CriticalSection => match self.inner.load(Ordering::SeqCst) {
++                0 => {}
++                n => unsafe {
++                    let inner = Box::from_raw(core::ptr::with_exposed_provenance::<Inner>(n) as *mut Inner);
++                    inner.lock_waiting.destroy();
++                    c::CloseHandle(*inner.events.get(SIGNAL).unwrap().get());
++                    c::CloseHandle(*inner.events.get(BROADCAST).unwrap().get());
++                    c::CloseHandle(*inner.broadcast_block_event.get());
++                },
++            },
++        }
++    }
++}
++pub struct ReentrantMutex {
++    inner: MaybeUninit<UnsafeCell<c::CRITICAL_SECTION>>,
++}
++
++unsafe impl Send for ReentrantMutex {}
++unsafe impl Sync for ReentrantMutex {}
++
++impl ReentrantMutex {
++    pub const fn uninitialized() -> ReentrantMutex {
++        ReentrantMutex { inner: MaybeUninit::uninit() }
++    }
++
++    pub unsafe fn init(&self) {
++        c::InitializeCriticalSection(UnsafeCell::raw_get(self.inner.as_ptr()));
++    }
++
++    pub unsafe fn lock(&self) {
++        c::EnterCriticalSection(UnsafeCell::raw_get(self.inner.as_ptr()));
++    }
++
++    pub unsafe fn unlock(&self) {
++        c::LeaveCriticalSection(UnsafeCell::raw_get(self.inner.as_ptr()));
++    }
++
++    pub unsafe fn destroy(&self) {
++        c::DeleteCriticalSection(UnsafeCell::raw_get(self.inner.as_ptr()));
+     }
+ }
+diff --git a/lib/rustlib/src/rust/library/std/src/sys/sync/futex/mod.rs b/lib/rustlib/src/rust/library/std/src/sys/sync/futex/mod.rs
+index 0edb46c..4b86a8d 100644
+--- a/lib/rustlib/src/rust/library/std/src/sys/sync/futex/mod.rs
++++ b/lib/rustlib/src/rust/library/std/src/sys/sync/futex/mod.rs
+@@ -11,10 +11,6 @@ cfg_select! {
+         mod unix;
+         pub use unix::*;
+     }
+-    all(target_os = "windows", not(target_vendor = "win7")) => {
+-        mod windows;
+-        pub use windows::*;
+-    }
+     target_os = "hermit" => {
+         mod hermit;
+         pub use hermit::*;
+diff --git a/lib/rustlib/src/rust/library/std/src/sys/sync/mutex/mod.rs b/lib/rustlib/src/rust/library/std/src/sys/sync/mutex/mod.rs
+index 895ab9c..ac53233 100644
+--- a/lib/rustlib/src/rust/library/std/src/sys/sync/mutex/mod.rs
++++ b/lib/rustlib/src/rust/library/std/src/sys/sync/mutex/mod.rs
+@@ -1,6 +1,5 @@
+ cfg_select! {
+     any(
+-        all(target_os = "windows", not(target_vendor = "win7")),
+         target_os = "linux",
+         target_os = "android",
+         target_os = "freebsd",
+@@ -22,7 +21,7 @@ cfg_select! {
+         mod pthread;
+         pub use pthread::Mutex;
+     }
+-    all(target_os = "windows", target_vendor = "win7") => {
++    target_os = "windows" => {
+         mod windows7;
+         pub use windows7::{Mutex, raw};
+     }
+diff --git a/lib/rustlib/src/rust/library/std/src/sys/sync/mutex/windows7.rs b/lib/rustlib/src/rust/library/std/src/sys/sync/mutex/windows7.rs
+index 0b57de7..e1a1ef1 100644
+--- a/lib/rustlib/src/rust/library/std/src/sys/sync/mutex/windows7.rs
++++ b/lib/rustlib/src/rust/library/std/src/sys/sync/mutex/windows7.rs
+@@ -13,42 +13,159 @@
+ //!
+ //! 3. While CriticalSection is fair and SRWLock is not, the current Rust policy
+ //!    is that there are no guarantees of fairness.
++//!
++//! The downside of this approach, however, is that SRWLock is not available on
++//! Windows XP, so we continue to have a fallback implementation where
++//! CriticalSection is used and we keep track of who's holding the mutex to
++//! detect recursive locks.
+ 
+-use crate::cell::UnsafeCell;
++use crate::cell::{Cell, UnsafeCell};
++use crate::mem::{self, MaybeUninit};
++use crate::sync::atomic::{AtomicUsize, Ordering};
+ use crate::sys::c;
+ 
++
+ pub struct Mutex {
+-    srwlock: UnsafeCell<c::SRWLOCK>,
++    // This is either directly an SRWLOCK (if supported), or a Box<Inner> otherwise.
++    lock: AtomicUsize,
+ }
+ 
+ unsafe impl Send for Mutex {}
+ unsafe impl Sync for Mutex {}
+ 
++struct Inner {
++    remutex: ReentrantMutex,
++    held: Cell<bool>,
++}
++
++#[derive(Clone, Copy)]
++enum Kind {
++    SRWLock,
++    CriticalSection,
++}
++
+ #[inline]
+ pub unsafe fn raw(m: &Mutex) -> *mut c::SRWLOCK {
+-    m.srwlock.get()
++    debug_assert!(mem::size_of::<c::SRWLOCK>() <= mem::size_of_val(&m.lock));
++    &m.lock as *const _ as *mut _
+ }
+ 
+ impl Mutex {
+     #[inline]
+     pub const fn new() -> Mutex {
+-        Mutex { srwlock: UnsafeCell::new(c::SRWLOCK_INIT) }
++        Mutex {
++            // This works because SRWLOCK_INIT is 0 (wrapped in a struct), so we are also properly
++            // initializing an SRWLOCK here.
++            lock: AtomicUsize::new(0),
++        }
+     }
+ 
+-    #[inline]
+-    pub fn lock(&self) {
+-        unsafe {
+-            c::AcquireSRWLockExclusive(raw(self));
++    pub unsafe fn lock(&self) {
++        match kind() {
++            Kind::SRWLock => c::AcquireSRWLockExclusive(raw(self)),
++            Kind::CriticalSection => {
++                let inner = &*self.inner();
++                inner.remutex.lock();
++                if inner.held.replace(true) {
++                    // It was already locked, so we got a recursive lock which we do not want.
++                    inner.remutex.unlock();
++                    panic!("cannot recursively lock a mutex");
++                }
++            }
+         }
+     }
+ 
+-    #[inline]
+-    pub fn try_lock(&self) -> bool {
+-        unsafe { c::TryAcquireSRWLockExclusive(raw(self)) }
++    pub unsafe fn try_lock(&self) -> bool {
++        match kind() {
++            Kind::SRWLock => c::TryAcquireSRWLockExclusive(raw(self)) != 0,
++            Kind::CriticalSection => {
++                let inner = &*self.inner();
++                if !inner.remutex.try_lock() {
++                    false
++                } else if inner.held.replace(true) {
++                    // It was already locked, so we got a recursive lock which we do not want.
++                    inner.remutex.unlock();
++                    false
++                } else {
++                    true
++                }
++            }
++        }
++    }
++
++    pub unsafe fn unlock(&self) {
++        match kind() {
++            Kind::SRWLock => c::ReleaseSRWLockExclusive(raw(self)),
++            Kind::CriticalSection => {
++                let inner = &*(core::ptr::with_exposed_provenance::<Inner>(self.lock.load(Ordering::SeqCst)) as *const Inner);
++                inner.held.set(false);
++                inner.remutex.unlock();
++            }
++        }
++    }
++    unsafe fn inner(&self) -> *const Inner {
++        match self.lock.load(Ordering::SeqCst) {
++            0 => {}
++            n => return core::ptr::with_exposed_provenance(n) as *const _,
++        }
++        let inner = Box::new(Inner { remutex: ReentrantMutex::uninitialized(), held: Cell::new(false) });
++        inner.remutex.init();
++        let inner = Box::into_raw(inner);
++        match self.lock.compare_exchange(0, inner as usize, Ordering::SeqCst, Ordering::SeqCst) {
++            Ok(_) => inner,
++            Err(n) => {
++                Box::from_raw(inner).remutex.destroy();
++                core::ptr::with_exposed_provenance(n) as *const _
++            }
++        }
++    }
++}
++
++fn kind() -> Kind {
++    if c::TryAcquireSRWLockExclusive::is_available() { Kind::SRWLock } else { Kind::CriticalSection }
++}
++
++impl Drop for Mutex {
++    fn drop(&mut self) {
++        match kind() {
++            Kind::SRWLock => {}
++            Kind::CriticalSection => match self.lock.load(Ordering::SeqCst) {
++                0 => {}
++                n => unsafe { Box::from_raw(core::ptr::with_exposed_provenance::<Inner>(n) as *mut Inner).remutex.destroy() },
++            },
++        }
++    }
++}
++pub struct ReentrantMutex {
++    inner: MaybeUninit<UnsafeCell<c::CRITICAL_SECTION>>,
++}
++
++unsafe impl Send for ReentrantMutex {}
++unsafe impl Sync for ReentrantMutex {}
++
++impl ReentrantMutex {
++    pub const fn uninitialized() -> ReentrantMutex {
++        ReentrantMutex { inner: MaybeUninit::uninit() }
++    }
++
++    pub unsafe fn init(&self) {
++        c::InitializeCriticalSection(UnsafeCell::raw_get(self.inner.as_ptr()));
++    }
++
++    pub unsafe fn lock(&self) {
++        c::EnterCriticalSection(UnsafeCell::raw_get(self.inner.as_ptr()));
+     }
+ 
+     #[inline]
++    pub unsafe fn try_lock(&self) -> bool {
++        c::TryEnterCriticalSection(UnsafeCell::raw_get(self.inner.as_ptr())) != 0
++    }
++
+     pub unsafe fn unlock(&self) {
+-        c::ReleaseSRWLockExclusive(raw(self));
++        c::LeaveCriticalSection(UnsafeCell::raw_get(self.inner.as_ptr()));
++    }
++
++    pub unsafe fn destroy(&self) {
++        c::DeleteCriticalSection(UnsafeCell::raw_get(self.inner.as_ptr()));
+     }
+ }
+diff --git a/lib/rustlib/src/rust/library/std/src/sys/sync/once/mod.rs b/lib/rustlib/src/rust/library/std/src/sys/sync/once/mod.rs
+index eee7edf..9c82afa 100644
+--- a/lib/rustlib/src/rust/library/std/src/sys/sync/once/mod.rs
++++ b/lib/rustlib/src/rust/library/std/src/sys/sync/once/mod.rs
+@@ -9,7 +9,6 @@
+ 
+ cfg_select! {
+     any(
+-        all(target_os = "windows", not(target_vendor = "win7")),
+         target_os = "linux",
+         target_os = "android",
+         all(target_family = "wasm", target_feature = "atomics"),
+diff --git a/lib/rustlib/src/rust/library/std/src/sys/sync/rwlock/mod.rs b/lib/rustlib/src/rust/library/std/src/sys/sync/rwlock/mod.rs
+index 9991f29..54aa963 100644
+--- a/lib/rustlib/src/rust/library/std/src/sys/sync/rwlock/mod.rs
++++ b/lib/rustlib/src/rust/library/std/src/sys/sync/rwlock/mod.rs
+@@ -1,6 +1,5 @@
+ cfg_select! {
+     any(
+-        all(target_os = "windows", not(target_vendor = "win7")),
+         target_os = "linux",
+         target_os = "android",
+         target_os = "freebsd",
+@@ -17,7 +16,7 @@ cfg_select! {
+     }
+     any(
+         target_family = "unix",
+-        all(target_os = "windows", target_vendor = "win7"),
++        target_os = "windows",
+         all(target_vendor = "fortanix", target_env = "sgx"),
+         target_os = "xous",
+         target_os = "teeos",
+diff --git a/lib/rustlib/src/rust/library/std/src/sys/sync/thread_parking/mod.rs b/lib/rustlib/src/rust/library/std/src/sys/sync/thread_parking/mod.rs
+index f1385ef..d5ca7c8 100644
+--- a/lib/rustlib/src/rust/library/std/src/sys/sync/thread_parking/mod.rs
++++ b/lib/rustlib/src/rust/library/std/src/sys/sync/thread_parking/mod.rs
+@@ -1,6 +1,5 @@
+ cfg_select! {
+     any(
+-        all(target_os = "windows", not(target_vendor = "win7")),
+         target_os = "linux",
+         target_os = "android",
+         all(target_family = "wasm", target_feature = "atomics"),
+@@ -23,7 +22,7 @@ cfg_select! {
+         mod id;
+         pub use id::Parker;
+     }
+-    target_vendor = "win7" => {
++    target_os = "windows" => {
+         mod windows7;
+         pub use windows7::Parker;
+     }
+diff --git a/lib/rustlib/src/rust/library/std/src/sys/sync/thread_parking/windows7.rs b/lib/rustlib/src/rust/library/std/src/sys/sync/thread_parking/windows7.rs
+index 96e94a8..9c5ea0b 100644
+--- a/lib/rustlib/src/rust/library/std/src/sys/sync/thread_parking/windows7.rs
++++ b/lib/rustlib/src/rust/library/std/src/sys/sync/thread_parking/windows7.rs
+@@ -110,7 +110,6 @@ impl Parker {
+             return;
+         }
+ 
+-        #[cfg(target_vendor = "win7")]
+         if c::WaitOnAddress::option().is_none() {
+             return keyed_events::park(self);
+         }
+@@ -138,7 +137,6 @@ impl Parker {
+             return;
+         }
+ 
+-        #[cfg(target_vendor = "win7")]
+         if c::WaitOnAddress::option().is_none() {
+             return keyed_events::park_timeout(self, timeout);
+         }
+@@ -168,7 +166,6 @@ impl Parker {
+         // with park().
+         if self.state.swap(NOTIFIED, Release) == PARKED {
+             unsafe {
+-                #[cfg(target_vendor = "win7")]
+                 if c::WakeByAddressSingle::option().is_none() {
+                     return keyed_events::unpark(self);
+                 }
+@@ -182,7 +179,6 @@ impl Parker {
+     }
+ }
+ 
+-#[cfg(target_vendor = "win7")]
+ mod keyed_events {
+     use core::pin::Pin;
+     use core::ptr;
+diff --git a/lib/rustlib/src/rust/library/windows_link/src/lib.rs b/lib/rustlib/src/rust/library/windows_link/src/lib.rs
+index 3446e21..3ecf761 100644
+--- a/lib/rustlib/src/rust/library/windows_link/src/lib.rs
++++ b/lib/rustlib/src/rust/library/windows_link/src/lib.rs
+@@ -44,7 +44,7 @@ pub macro link($($tt:tt)*) {
+ 
+ #[cfg(not(feature = "windows_raw_dylib"))]
+ #[cfg(not(target_os = "cygwin"))] // Cygwin doesn't need these libs
+-#[cfg_attr(target_vendor = "win7", link(name = "advapi32"))]
++#[link(name = "advapi32")]
+ #[link(name = "ntdll")]
+ #[link(name = "userenv")]
+ #[link(name = "ws2_32")]

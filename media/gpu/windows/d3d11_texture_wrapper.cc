@@ -179,7 +179,13 @@ DefaultTexture2DWrapper::GpuResources::GpuResources(
   if (desc.MiscFlags & D3D11_RESOURCE_MISC_SHARED_NTHANDLE) {
     ComDXGIResource1 dxgi_resource;
     hr = texture.As(&dxgi_resource);
-    CHECK_EQ(hr, S_OK);
+    if (FAILED(hr)) {
+      DLOG(ERROR) << "QueryInterface for IDXGIResource failed with error "
+                  << std::hex << hr;
+      std::move(on_error_cb)
+          .Run(std::move(D3DStatus::Codes::kCreateSharedHandleFailed));
+      return;
+    }
 
     // WebGPU will potentially read directly from this texture.
     usage |= gpu::SHARED_IMAGE_USAGE_WEBGPU_READ;

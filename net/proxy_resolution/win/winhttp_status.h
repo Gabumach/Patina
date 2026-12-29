@@ -23,6 +23,9 @@ enum class WinHttpStatus {
   // Aborted by caller.
   kAborted = 1,
 
+  // WinHttp binary failed to load.
+  kFunctionsNotLoaded = 11,
+
   // WinHttpOpen() API failed.
   kWinHttpOpenFailed = 2,
 
@@ -50,7 +53,7 @@ enum class WinHttpStatus {
   // WinHttpGetProxyResult() API unexpectedly returned an empty list.
   kEmptyProxyList = 10,
 
-  kMaxValue = kEmptyProxyList,
+  kMaxValue = kFunctionsNotLoaded,
 };
 // LINT.ThenChange(//tools/metrics/histograms/metadata/net/enums.xml:WinHttpStatus)
 

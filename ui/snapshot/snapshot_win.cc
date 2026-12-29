@@ -21,6 +21,18 @@
 #include "ui/gfx/geometry/transform.h"
 #include "ui/gfx/image/image.h"
 
+#include "ui/snapshot/snapshot_aura.h"
+namespace {
+
+// Windows 8.1 is the first version that supports PW_RENDERFULLCONTENT.
+// Without that flag PrintWindow may not correctly capture what's actually
+// onscreen.
+bool UseAuraSnapshot() {
+  return (base::win::GetVersion() < base::win::Version::WIN8_1);
+}
+
+}  // namespace
+
 namespace ui {
 
 namespace {
@@ -77,6 +89,11 @@ void GrabHwndSnapshot(HWND window_handle,
 void GrabNativeWindowSnapshot(gfx::NativeWindow native_window,
                               const gfx::Rect& snapshot_bounds,
                               gfx::Image* image) {
+  if (UseAuraSnapshot()) {
+    // Not supported in Aura.  Callers should fall back to the async version.
+    return;
+  }
+
   DCHECK(native_window);
   gfx::Rect window_bounds = native_window->GetBoundsInRootWindow();
   aura::WindowTreeHost* host = native_window->GetHost();
@@ -103,6 +120,10 @@ void GrabNativeWindowSnapshot(gfx::NativeWindow native_window,
 void GrabWindowSnapshot(gfx::NativeWindow window,
                         const gfx::Rect& source_rect,
                         GrabSnapshotImageCallback callback) {
+  if (UseAuraSnapshot()) {
+    GrabWindowSnapshotAura(window, source_rect, std::move(callback));
+    return;
+  }
   gfx::Image image;
   GrabNativeWindowSnapshot(window, source_rect, &image);
   std::move(callback).Run(image);
@@ -111,6 +132,10 @@ void GrabWindowSnapshot(gfx::NativeWindow window,
 void GrabViewSnapshot(gfx::NativeView view,
                       const gfx::Rect& source_rect,
                       GrabSnapshotImageCallback callback) {
+  if (UseAuraSnapshot()) {
+    GrabWindowSnapshotAura(view, source_rect, std::move(callback));
+    return;
+  }
   gfx::Image image;
   GrabNativeWindowSnapshot(view, source_rect, &image);
   std::move(callback).Run(image);

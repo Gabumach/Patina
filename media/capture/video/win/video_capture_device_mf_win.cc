@@ -702,7 +702,11 @@ HRESULT CopyTextureToGpuMemoryBuffer(ID3D11Texture2D* texture,
 
   Microsoft::WRL::ComPtr<ID3D11Device1> device1;
   HRESULT hr = texture_device.As(&device1);
-  CHECK_EQ(hr, S_OK);
+  if (FAILED(hr)) {
+    DLOG(ERROR) << "Failed to get ID3D11Device1: "
+                << logging::SystemErrorCodeToString(hr);
+    return hr;
+  }
 
   // Open shared resource from GpuMemoryBuffer on source texture D3D11 device
   Microsoft::WRL::ComPtr<ID3D11Texture2D> target_texture;
@@ -729,7 +733,11 @@ HRESULT CopyTextureToGpuMemoryBuffer(ID3D11Texture2D* texture,
   // the same adapter.
   Microsoft::WRL::ComPtr<IDXGIDevice2> dxgi_device2;
   hr = texture_device.As(&dxgi_device2);
-  CHECK_EQ(hr, S_OK);
+    if (FAILED(hr)) {
+      LOG(ERROR) << "Failed to query IDXGIDevice2: "
+                 << logging::SystemErrorCodeToString(hr);
+      return hr;
+    }
   base::WaitableEvent event;
 
   hr = dxgi_device2->EnqueueSetEvent(event.handle());
@@ -2381,7 +2389,10 @@ HRESULT VideoCaptureDeviceMFWin::DeliverExternalBufferToClient(
     // It's failed to get valid |private_data|, create and set a new value.
     Microsoft::WRL::ComPtr<IDXGIResource1> dxgi_resource;
     hr = texture->QueryInterface(IID_PPV_ARGS(&dxgi_resource));
-    CHECK_EQ(hr, S_OK);
+    if (FAILED(hr)) {
+      DLOG(ERROR) << logging::SystemErrorCodeToString(hr);
+      return hr;
+    }
     HANDLE texture_handle;
     hr = dxgi_resource->CreateSharedHandle(
         nullptr, DXGI_SHARED_RESOURCE_READ | DXGI_SHARED_RESOURCE_WRITE,

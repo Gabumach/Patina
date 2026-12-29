@@ -59,6 +59,10 @@
 #include "device/vr/public/cpp/features.h"
 #endif
 
+#if BUILDFLAG(IS_WIN)
+#include "base/win/windows_version.h"
+#endif
+
 using blink::WebRuntimeFeatures;
 
 namespace {
@@ -273,6 +277,7 @@ void SetRuntimeFeaturesFromChromiumFeatures() {
           {"FencedFramesLocalUnpartitionedDataAccess",
            blink::features::kFencedFramesLocalUnpartitionedDataAccess},
 
+          {"FontSrcLocalMatching", features::kFontSrcLocalMatching},
 #if BUILDFLAG(IS_WIN)
           {"FontDataServiceForCSSLocalFonts",
            features::kFontDataServiceForCSSLocalFonts},
@@ -380,6 +385,11 @@ void SetRuntimeFeaturesFromCommandLine(const base::CommandLine& command_line) {
       mapping.feature_enabler(mapping.target_enabled_state);
     }
   }
+#if BUILDFLAG(IS_WIN)
+  if (base::win::GetVersion() >= base::win::Version::WIN10) {
+    WebRuntimeFeatures::EnableWebBluetooth(true);
+  }
+#endif
 
   // Set EnableAutomationControlled if the caller passes
   // --remote-debugging-port=0 on the command line. This means

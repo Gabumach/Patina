@@ -1767,6 +1767,7 @@ void BrowserCommandController::InitCommandState() {
           BrowserWindowInterface::Type::TYPE_PICTURE_IN_PICTURE);
   UpdateTabRestoreCommandState();
   command_updater_->UpdateCommandEnabled(IDC_EXIT, true);
+  command_updater_->UpdateCommandEnabled(IDC_DEBUG_FRAME_TOGGLE, true);
   command_updater_->UpdateCommandEnabled(IDC_NAME_WINDOW, true);
   command_updater_->UpdateCommandEnabled(IDC_TOGGLE_VERTICAL_TABS, true);
   command_updater_->UpdateCommandEnabled(IDC_VERTICAL_TABS_SEND_FEEDBACK, true);

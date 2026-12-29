@@ -268,6 +268,7 @@ class PA_COMPONENT_EXPORT(PARTITION_ALLOC) PartitionAddressSpace {
   static bool is_core_pool_size_reduced_;
 
  public:
+#if PA_BUILDFLAG(IS_IOS)
   PA_ALWAYS_INLINE static size_t CorePoolSize() {
     if (IsIOSTestProcess()) {
       return kCorePoolSizeForIOSTestProcess;
@@ -277,6 +278,13 @@ class PA_COMPONENT_EXPORT(PARTITION_ALLOC) PartitionAddressSpace {
     }
     return kCorePoolSize;
   }
+#else
+  static bool IsLegacyWindowsVersion();
+  static bool AskIsLegacyWindowsVersion();
+PA_ALWAYS_INLINE static size_t CorePoolSize() {
+  return IsLegacyWindowsVersion() ? kBRPPoolSizeForLegacyWindows : kCorePoolSize;
+}
+#endif  // PA_BUILDFLAG(IS_IOS)
 #else
   // The pool sizes should be as large as maximum whenever possible.
   PA_ALWAYS_INLINE static constexpr size_t CorePoolSize() {
@@ -326,6 +334,16 @@ class PA_COMPONENT_EXPORT(PARTITION_ALLOC) PartitionAddressSpace {
   static constexpr size_t kThreadIsolatedPoolSize = kGiB / 4;
   static_assert(std::has_single_bit(kThreadIsolatedPoolSize));
 #endif
+#if PA_CONFIG(DYNAMICALLY_SELECT_POOL_SIZE)
+  // We can't afford pool sizes as large as kPoolMaxSize on Windows <8.1 (see
+  // crbug.com/1101421 and crbug.com/1217759).
+  static constexpr size_t kRegularPoolSizeForLegacyWindows = 4 * kGiB;
+  static constexpr size_t kBRPPoolSizeForLegacyWindows = 4 * kGiB;
+  static_assert(kRegularPoolSizeForLegacyWindows < kCorePoolSize);
+  static_assert(kBRPPoolSizeForLegacyWindows < kCorePoolSize);
+  static_assert(std::has_single_bit(kRegularPoolSizeForLegacyWindows));
+  static_assert(std::has_single_bit(kBRPPoolSizeForLegacyWindows));
+#endif  // PA_CONFIG(DYNAMICALLY_SELECT_POOL_SIZE)
   static constexpr size_t kConfigurablePoolMaxSize = kPoolMaxSize;
   static constexpr size_t kConfigurablePoolMinSize = 1 * kGiB;
   static_assert(kConfigurablePoolMinSize <= kConfigurablePoolMaxSize);

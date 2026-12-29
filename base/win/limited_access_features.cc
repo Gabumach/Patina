@@ -43,6 +43,10 @@ namespace base::win {
 
 bool TryToUnlockLimitedAccessFeature(const std::wstring& feature,
                                      const std::wstring& token) {
+  if (!base::win::ResolveCoreWinRTDelayload() ||
+      !base::win::HStringReference::ResolveCoreWinRTStringDelayload()) {
+    return false;
+  }
   ComPtr<ILimitedAccessFeaturesStatics> limited_access_features;
   ComPtr<ILimitedAccessFeatureRequestResult> limited_access_features_result;
 

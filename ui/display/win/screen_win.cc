@@ -65,11 +65,20 @@ HMONITOR GetPrimaryMonitor() {
 
 // Gets the DPI for a particular monitor.
 std::optional<int> GetPerMonitorDPI(HMONITOR monitor) {
-  UINT dpi_x, dpi_y;
-  if (!SUCCEEDED(
-          ::GetDpiForMonitor(monitor, MDT_EFFECTIVE_DPI, &dpi_x, &dpi_y))) {
+  if (!base::win::IsProcessPerMonitorDpiAware())
     return std::nullopt;
-  }
+
+  static auto get_dpi_for_monitor_func = []() {
+    const HMODULE shcore_dll = ::LoadLibrary(L"shcore.dll");
+    return reinterpret_cast<decltype(&::GetDpiForMonitor)>(
+        shcore_dll ? ::GetProcAddress(shcore_dll, "GetDpiForMonitor")
+                   : nullptr);
+  }();
+  UINT dpi_x, dpi_y;
+  if (!get_dpi_for_monitor_func ||
+      !SUCCEEDED(
+          get_dpi_for_monitor_func(monitor, MDT_EFFECTIVE_DPI, &dpi_x, &dpi_y)))
+    return std::nullopt;
 
   DCHECK_EQ(dpi_x, dpi_y);
   return static_cast<int>(dpi_x);
@@ -910,13 +919,11 @@ std::optional<bool> ScreenWin::IsWindowOnCurrentVirtualDesktop(
   NOTREACHED();
 }
 
-ScreenWin::ScreenWin(bool initialize_from_system)
-    : per_process_dpi_awareness_disabled_for_testing_(!initialize_from_system) {
+ScreenWin::ScreenWin(bool initialize) {
   CHECK(!g_instance || FallbackScreenWin::IsActive());
   g_instance = this;
-  if (initialize_from_system) {
+  if (initialize)
     Initialize();
-  }
 }
 
 gfx::Point ScreenWin::GetCursorScreenPoint() {
@@ -1337,7 +1344,7 @@ ScreenWinDisplay ScreenWin::GetScreenWinDisplayVia(Getter getter,
 
 int ScreenWin::GetSystemMetricsForScaleFactor(float scale_factor,
                                               int metric) const {
-  if (!PerProcessDPIAwarenessDisabledForTesting()) {
+  if (base::win::IsProcessPerMonitorDpiAware()) {
     static const auto get_system_metrics_for_dpi =
         reinterpret_cast<decltype(&::GetSystemMetricsForDpi)>(
             base::win::GetUser32FunctionPointer("GetSystemMetricsForDpi"));
@@ -1347,7 +1354,7 @@ int ScreenWin::GetSystemMetricsForScaleFactor(float scale_factor,
     }
   }
 
-  // Versions < WIN10_RS1 don't support GetSystemMetricsForDpi, but do support
+  // Windows 8.1 doesn't support GetSystemMetricsForDpi(), yet does support
   // per-process dpi awareness.
   return base::ClampRound(GetSystemMetrics(metric) * scale_factor /
                           GetPrimaryDisplay().device_scale_factor());
@@ -1360,10 +1367,6 @@ void ScreenWin::OnUwpTextScaleFactorChanged() {
 void ScreenWin::OnUwpTextScaleFactorCleanup(UwpTextScaleFactor* source) {
   scale_factor_observation_.Reset();
   UwpTextScaleFactor::Observer::OnUwpTextScaleFactorCleanup(source);
-}
-
-bool ScreenWin::PerProcessDPIAwarenessDisabledForTesting() const {
-  return per_process_dpi_awareness_disabled_for_testing_;
 }
 
 // static

@@ -51,6 +51,10 @@ void DeviceHasBiometricsAvailableInternal(
                             BiometricAvailability::kAvailable);
     return;
   }
+  if (!base::win::ResolveCoreWinRTDelayload()) {
+    std::move(callback).Run(false);
+    return;
+  }
 
   ComPtr<IUserConsentVerifierStatics> factory;
   HRESULT hr = base::win::GetActivationFactory<

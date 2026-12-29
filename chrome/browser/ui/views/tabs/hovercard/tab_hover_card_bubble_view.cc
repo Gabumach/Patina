@@ -50,6 +50,10 @@
 #include "ui/views/view_class_properties.h"
 #include "ui/views/widget/widget.h"
 
+#if BUILDFLAG(IS_WIN)
+#include "ui/base/win/shell.h"
+#endif
+
 namespace {
 
 // Maximum number of lines that a title label occupies.
@@ -58,6 +62,14 @@ constexpr int kHoverCardTitleMaxLines = 2;
 constexpr int kTitleDomainSpacing = 4;
 // Margins space surrounding the text (title and domain) in the hover card.
 constexpr auto kTextMargins = gfx::Insets::VH(12, 12);
+
+bool CustomShadowsSupported() {
+#if BUILDFLAG(IS_WIN)
+  return ui::win::IsAeroGlassEnabled();
+#else
+  return true;
+#endif
+}
 
 // Border spacing for the tab group header hovercard.
 constexpr auto kGroupHovercardBorderMargins = gfx::Insets::VH(6, 12);
@@ -393,7 +405,7 @@ class TabHoverCardBubbleView::TabCardView : public views::View {
           AddChildView(std::make_unique<ThumbnailView>(bubble_view_));
       thumbnail_view_->SetAnimationEnabled(
           bubble_view_->bubble_params().use_animation);
-      thumbnail_view_->SetRoundedCorners(true, bubble_view_->corner_radius());
+      thumbnail_view_->SetRoundedCorners(true, bubble_view_->corner_radius().value_or(0));
     }
 
     footer_view_ = AddChildView(std::make_unique<FooterView>());
@@ -517,7 +529,7 @@ class TabHoverCardBubbleView::TabCardView : public views::View {
     if (thumbnail_view_) {
       // We only clip the corners of the fade image when there isn't a footer.
       thumbnail_view_->SetRoundedCorners(!show_footer,
-                                         bubble_view_->corner_radius());
+                                         bubble_view_->corner_radius().value_or(0));
     }
   }
 
@@ -648,6 +660,10 @@ TabHoverCardBubbleView::TabHoverCardBubbleView(
                                views::BubbleBorder::STANDARD_SHADOW),
       tab_style_(TabStyle::Get()),
       bubble_params_(params) {
+  if (CustomShadowsSupported()) {
+    corner_radius_ = ChromeLayoutProvider::Get()->GetCornerRadiusMetric(
+        views::Emphasis::kHigh);
+  }
   SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
 
   // Remove the accessible role so that hover cards are not read when they
@@ -802,7 +818,8 @@ void TabHoverCardBubbleView::AddedToWidget() {
       views::BubbleFrameView::PreferredArrowAdjustment::kOffset);
   GetBubbleFrameView()->set_hit_test_transparent(true);
 
-  GetBubbleFrameView()->SetRoundedCorners(gfx::RoundedCornersF(corner_radius_));
+  if (using_rounded_corners())
+    GetBubbleFrameView()->SetRoundedCorners(gfx::RoundedCornersF(corner_radius_.value()));
 
   // Start in the fully "faded-in" position so that whatever text we initially
   // display is visible. For TBD reasons, this needs to be done after the
@@ -818,6 +835,17 @@ gfx::Size TabHoverCardBubbleView::CalculatePreferredSize(
   const gfx::Size preferred_size(width, height);
   DCHECK(!preferred_size.IsEmpty());
   return preferred_size;
+}
+
+void TabHoverCardBubbleView::OnThemeChanged() {
+  BubbleDialogDelegateView::OnThemeChanged();
+
+  // Bubble closes if the theme changes to the point where the border has to be
+  // regenerated. See crbug.com/1140256
+  if (using_rounded_corners() != CustomShadowsSupported()) {
+    GetWidget()->Close();
+    return;
+  }
 }
 
 // While the hover card is sliding, we do not want it to reposition itself

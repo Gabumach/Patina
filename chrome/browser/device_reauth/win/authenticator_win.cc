@@ -62,6 +62,11 @@ using enum ABI::Windows::Security::Credentials::UI::
     UserConsentVerificationResult;
 using Microsoft::WRL::ComPtr;
 
+bool ResolveCoreWinRT() {
+  return base::win::ResolveCoreWinRTDelayload() &&
+         base::win::ScopedHString::ResolveCoreWinRTStringDelayload();
+}
+
 BiometricAuthenticationStatusWin ConvertUserConsentVerifierAvailability(
     UserConsentVerifierAvailability availability) {
   switch (availability) {
@@ -149,6 +154,16 @@ bool VectorToFirstElement(std::vector<bool> result) {
 void GetBiometricAvailabilityFromWindows(
     AvailabilityCallback callback,
     scoped_refptr<base::SequencedTaskRunner> thread) {
+  // UserConsentVerifier class is only available in Win 10 onwards.
+  if (base::win::GetVersion() < base::win::Version::WIN10) {
+    ReportCantCheckAvailability(thread, std::move(callback));
+    return;
+  }
+  if (!ResolveCoreWinRT()) {
+    ReportCantCheckAvailability(thread, std::move(callback));
+    return;
+  }
+
   // Mitigate the issues caused by loading DLLs on a background thread
   // (http://crbug.com/41464781).
   SCOPED_MAY_LOAD_LIBRARY_AT_BACKGROUND_PRIORITY();
@@ -242,6 +257,13 @@ void OnAuthenticationAsyncOpFail(
 void PerformWindowsHelloAuthenticationAsync(
     base::OnceCallback<void(bool)> callback,
     const std::u16string& message) {
+  if (!ResolveCoreWinRT()) {
+    RecordWindowsHelloAuthenticationResult(
+        AuthenticationResultStatusWin::kFailedToCreateFactory);
+    AuthenticateWithLegacyApi(message, std::move(callback));
+    return;
+  }
+
   ComPtr<IUserConsentVerifierStatics> factory;
   HRESULT hr = base::win::GetActivationFactory<
       IUserConsentVerifierStatics,

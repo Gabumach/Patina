@@ -57,6 +57,11 @@ using Microsoft::WRL::ComPtr;
 // API which will trigger an update.
 constexpr double kDefaultMovementThresholdMeters = 1.0;
 
+bool IsWinRTSupported() {
+  return base::win::ResolveCoreWinRTDelayload() &&
+         base::win::ScopedHString::ResolveCoreWinRTStringDelayload();
+}
+
 template <typename F>
 std::optional<DOUBLE> GetOptionalDouble(F&& getter) {
   DOUBLE value = 0;
@@ -615,7 +620,8 @@ void LocationProviderWinrt::SetSessionErrorIfNotSet(HRESULT error) {
 std::unique_ptr<LocationProvider> NewSystemLocationProvider() {
   // TODO: Remove IsSystemLocationSettingEnabled once
   // system permission manager support for `LocationProviderWinrt` is ready.
-  if (!IsSystemLocationSettingEnabled()) {
+  if (!IsWinRTSupported() ||
+      !IsSystemLocationSettingEnabled()) {
     return nullptr;
   }
 

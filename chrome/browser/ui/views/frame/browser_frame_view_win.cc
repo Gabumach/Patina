@@ -14,6 +14,7 @@
 #include "base/scoped_observation.h"
 #include "base/trace_event/common/trace_event_common.h"
 #include "base/trace_event/trace_event.h"
+#include "base/win/windows_version.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/app/chrome_dll_resource.h"
 #include "chrome/browser/themes/theme_properties.h"
@@ -449,6 +450,7 @@ int BrowserFrameViewWin::NonClientHitTest(const gfx::Point& point) {
   // corner of the window. This code ensures the mouse isn't set to a size
   // cursor while hovering over the caption buttons, thus giving the incorrect
   // impression that the user can resize the window.
+  if (base::win::GetVersion() >= base::win::Version::WIN8) {
   RECT button_bounds = {0};
   if (SUCCEEDED(DwmGetWindowAttribute(views::HWNDForWidget(browser_widget()),
                                       DWMWA_CAPTION_BUTTON_BOUNDS,
@@ -479,6 +481,7 @@ int BrowserFrameViewWin::NonClientHitTest(const gfx::Point& point) {
     if (buttons.Contains(point)) {
       return HTNOWHERE;
     }
+  }
   }
 
   // Fall back to the caption if no other component matches.
@@ -861,20 +864,20 @@ void BrowserFrameViewWin::TabletModeChanged() {
 }
 
 void BrowserFrameViewWin::SetSystemMicaTitlebarAttributes() {
-  CHECK(SystemTitlebarCanUseMicaMaterial());
-
   const BOOL dark_titlebar_enabled = browser_widget()->GetColorMode() ==
                                      ui::ColorProviderKey::ColorMode::kDark;
   DwmSetWindowAttribute(views::HWNDForWidget(browser_widget()),
                         DWMWA_USE_IMMERSIVE_DARK_MODE, &dark_titlebar_enabled,
                         sizeof(dark_titlebar_enabled));
 
+  if (SystemTitlebarCanUseMicaMaterial()) {
   const DWM_SYSTEMBACKDROP_TYPE dwm_backdrop_type =
       GetBrowserView()->GetTabStripVisible() ? DWMSBT_TABBEDWINDOW
                                              : DWMSBT_MAINWINDOW;
   DwmSetWindowAttribute(views::HWNDForWidget(browser_widget()),
                         DWMWA_SYSTEMBACKDROP_TYPE, &dwm_backdrop_type,
                         sizeof(dwm_backdrop_type));
+  }
 }
 
 SkColor BrowserFrameViewWin::GetTitlebarColor() const {

@@ -13,6 +13,8 @@
 #include "components/infobars/core/confirm_infobar_delegate.h"
 #include "ui/base/interaction/element_identifier.h"
 
+class ElevationIconSetter;
+
 namespace views {
 class Label;
 class MdTextButton;
@@ -73,6 +75,7 @@ class ConfirmInfoBar : public InfoBarView {
   raw_ptr<views::MdTextButton> ok_button_ = nullptr;
   raw_ptr<views::MdTextButton> cancel_button_ = nullptr;
   raw_ptr<views::Link> link_ = nullptr;
+  std::unique_ptr<ElevationIconSetter> elevation_icon_setter_;
 };
 
 #endif  // CHROME_BROWSER_UI_VIEWS_INFOBARS_CONFIRM_INFOBAR_H_

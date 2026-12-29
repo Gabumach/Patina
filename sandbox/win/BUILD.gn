@@ -177,7 +177,6 @@ static_library("sandbox") {
 
   libs = [
     "ntdll.lib",
-    "userenv.lib",
   ]
 }
 

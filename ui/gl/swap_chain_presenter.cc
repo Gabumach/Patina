@@ -866,9 +866,10 @@ bool SwapChainPresenter::PresentToDecodeSwapChain(
                swap_chain_size.ToString());
 
   Microsoft::WRL::ComPtr<IDXGIResource> decode_resource;
-  HRESULT hr = texture.As(&decode_resource);
-  CHECK_EQ(hr, S_OK);
+  texture.As(&decode_resource);
+  DCHECK(decode_resource);
 
+  HRESULT hr = S_OK;
   if (!decode_swap_chain_ || decode_resource_ != decode_resource) {
     TRACE_EVENT0(
         "gpu",
@@ -880,11 +881,11 @@ bool SwapChainPresenter::PresentToDecodeSwapChain(
     base::win::ScopedHandle swap_chain_handle = CreateDCompSurfaceHandle();
 
     Microsoft::WRL::ComPtr<IDXGIDevice> dxgi_device;
-    hr = d3d11_device_.As(&dxgi_device);
-    CHECK_EQ(hr, S_OK);
+    d3d11_device_.As(&dxgi_device);
+    DCHECK(dxgi_device);
     Microsoft::WRL::ComPtr<IDXGIAdapter> dxgi_adapter;
-    hr = dxgi_device->GetAdapter(&dxgi_adapter);
-    CHECK_EQ(hr, S_OK);
+    dxgi_device->GetAdapter(&dxgi_adapter);
+    DCHECK(dxgi_adapter);
     Microsoft::WRL::ComPtr<IDXGIFactoryMedia> media_factory;
     CHECK_EQ(dxgi_adapter->GetParent(IID_PPV_ARGS(&media_factory)), S_OK);
 
@@ -1184,8 +1185,8 @@ base::expected<void, CommitError> SwapChainPresenter::SetupPresentToSwapChain(
     // there still may be a black flicker when presenting expensive content
     // (e.g. 4k video).
     Microsoft::WRL::ComPtr<IDXGIDevice2> dxgi_device2;
-    hr = d3d11_device_.As(&dxgi_device2);
-    CHECK_EQ(hr, S_OK);
+    d3d11_device_.As(&dxgi_device2);
+    DCHECK(dxgi_device2);
     base::WaitableEvent event(base::WaitableEvent::ResetPolicy::AUTOMATIC,
                               base::WaitableEvent::InitialState::NOT_SIGNALED);
     hr = dxgi_device2->EnqueueSetEvent(event.handle());
@@ -1729,10 +1730,10 @@ base::expected<void, CommitError> SwapChainPresenter::ReallocateSwapChain(
 
   Microsoft::WRL::ComPtr<IDXGIDevice> dxgi_device;
   HRESULT hr = d3d11_device_.As(&dxgi_device);
-  CHECK_EQ(hr, S_OK);
+  DCHECK(dxgi_device);
   Microsoft::WRL::ComPtr<IDXGIAdapter> dxgi_adapter;
-  hr = dxgi_device->GetAdapter(&dxgi_adapter);
-  CHECK_EQ(hr, S_OK);
+  dxgi_device->GetAdapter(&dxgi_adapter);
+  DCHECK(dxgi_adapter);
   Microsoft::WRL::ComPtr<IDXGIFactoryMedia> media_factory;
   CHECK_EQ(dxgi_adapter->GetParent(IID_PPV_ARGS(&media_factory)), S_OK);
 

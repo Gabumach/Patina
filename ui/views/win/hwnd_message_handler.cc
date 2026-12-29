@@ -55,6 +55,7 @@
 #include "ui/base/win/lock_state.h"
 #include "ui/base/win/mouse_wheel_util.h"
 #include "ui/base/win/session_change_observer.h"
+#include "ui/base/win/shell.h"
 #include "ui/base/win/touch_input.h"
 #include "ui/base/win/win_cursor.h"
 #include "ui/classic/look.h"
@@ -249,6 +250,13 @@ BOOL CALLBACK EnumChildWindowsForRedraw(HWND hwnd, LPARAM lparam) {
 void EnableMenuItemByCommand(HMENU menu, UINT command, bool enabled) {
   UINT flags = MF_BYCOMMAND | (enabled ? MF_ENABLED : MF_DISABLED | MF_GRAYED);
   EnableMenuItem(menu, command, flags);
+}
+
+// Callback used to notify child windows that the top level window received a
+// DWMCompositionChanged message.
+BOOL CALLBACK SendDwmCompositionChanged(HWND window, LPARAM param) {
+  SendMessage(window, WM_DWMCOMPOSITIONCHANGED, 0, 0);
+  return TRUE;
 }
 
 // The thickness of an auto-hide taskbar in pixels.
@@ -482,9 +490,11 @@ HWNDMessageHandler::HWNDMessageHandler(HWNDMessageHandlerDelegate* delegate,
       touch_down_contexts_(0),
       last_mouse_hwheel_time_(0),
       dwm_transition_desired_(false),
+      dwm_composition_enabled_(ui::win::IsDwmCompositionEnabled()),
       sent_window_size_changing_(false),
       left_button_down_on_caption_(false),
-      background_fullscreen_hack_(false) {}
+      background_fullscreen_hack_(false),
+      pointer_events_for_touch_(::features::IsUsingWMPointerForTouch()) {}
 
 HWNDMessageHandler::~HWNDMessageHandler() {
   // Unhook MoveLoopMouseWatcher, to prevent call backs to this after deletion.
@@ -569,7 +579,25 @@ void HWNDMessageHandler::CloseNow() {
       // before destroying the window; see
       // https://learn.microsoft.com/en-us/windows/win32/api/uiautomationcoreapi/nf-uiautomationcoreapi-uiadisconnectprovider.
       auto ref = msg_handler_weak_factory_.GetWeakPtr();
-      ::UiaDisconnectProvider(ax_fragment_root_->GetProvider());
+typedef HRESULT (__cdecl *MYPROC)(IRawElementProviderSimple *); 
+ 
+    HINSTANCE hinstLib; 
+    MYPROC ProcAdd = NULL; 
+ 
+    // Get a handle to the DLL module.
+ 
+    hinstLib = LoadLibraryW(L"Uiautomationcore.dll"); 
+ 
+    // If the handle is valid, try to get the function address.
+ 
+    if (hinstLib != NULL) 
+    { 
+        ProcAdd = (MYPROC) GetProcAddress(hinstLib, "UiaDisconnectProvider"); 
+    } 
+
+    if (NULL != ProcAdd) {
+      ProcAdd(ax_fragment_root_->GetProvider());
+    }
       if (!ref) {
         return;
       }
@@ -1603,7 +1631,8 @@ bool HWNDMessageHandler::IsAXFragmentRootAControlElement() {
 // HWNDMessageHandler, private:
 
 void HWNDMessageHandler::InitExtras() {
-  if (!called_enable_non_client_dpi_scaling_ && delegate_->HasFrame()) {
+  if (!called_enable_non_client_dpi_scaling_ && delegate_->HasFrame() &&
+      base::win::IsProcessPerMonitorDpiAware()) {
     // Derived signature; not available in headers.
     // This call gets Windows to scale the non-client area when
     // WM_DPICHANGED is fired.
@@ -1903,6 +1932,20 @@ void HWNDMessageHandler::ResetWindowRegion(bool force, bool redraw) {
   }
 }
 
+void HWNDMessageHandler::UpdateDwmNcRenderingPolicy() {
+  if (IsFullscreen())
+    return;
+
+  DWMNCRENDERINGPOLICY policy =
+      custom_window_region_.is_valid() ||
+              delegate_->GetFrameMode() == FrameMode::CUSTOM_DRAWN
+          ? DWMNCRP_DISABLED
+          : DWMNCRP_ENABLED;
+
+  DwmSetWindowAttribute(hwnd(), DWMWA_NCRENDERING_POLICY, &policy,
+                        sizeof(DWMNCRENDERINGPOLICY));
+}
+
 LRESULT HWNDMessageHandler::DefWindowProcWithRedrawLock(UINT message,
                                                         WPARAM w_param,
                                                         LPARAM l_param) {
@@ -2039,6 +2082,9 @@ LRESULT HWNDMessageHandler::OnCreate(CREATESTRUCT* create_struct) {
   // Get access to a modifiable copy of the system menu.
   ::GetSystemMenu(hwnd(), false);
 
+  if (!pointer_events_for_touch_)
+    RegisterTouchWindow(hwnd(), TWF_WANTPALM);
+
   // We need to allow the delegate to size its contents since the window may not
   // receive a size notification when its initial bounds are specified at window
   // creation time.
@@ -2112,6 +2158,29 @@ void HWNDMessageHandler::OnDisplayChange(UINT bits_per_pixel,
   // Force a WM_NCCALCSIZE to occur to ensure that we handle auto hide
   // taskbars correctly.
   SendFrameChanged();
+}
+
+LRESULT HWNDMessageHandler::OnDwmCompositionChanged(UINT msg,
+                                                    WPARAM /* w_param */,
+                                                    LPARAM /* l_param */) {
+  TRACE_EVENT0("ui", "HWNDMessageHandler::OnDwmCompositionChanged");
+
+  if (!delegate_->HasNonClientView()) {
+    SetMsgHandled(FALSE);
+    return 0;
+  }
+
+  bool dwm_composition_enabled = ui::win::IsDwmCompositionEnabled();
+  if (dwm_composition_enabled_ != dwm_composition_enabled) {
+    // Do not cause the Window to be hidden and shown unless there was
+    // an actual change in the theme. This filter is necessary because
+    // Windows sends redundant WM_DWMCOMPOSITIONCHANGED messages when
+    // a laptop is reopened, and our theme change code causes wonky
+    // focus issues. See http://crbug.com/895855 for more information.
+    dwm_composition_enabled_ = dwm_composition_enabled;
+    FrameTypeChanged();
+  }
+  return 0;
 }
 
 LRESULT HWNDMessageHandler::OnDpiChanged(UINT msg,
@@ -2421,8 +2490,12 @@ LRESULT HWNDMessageHandler::OnMouseRange(UINT message,
 LRESULT HWNDMessageHandler::OnPointerActivate(UINT message,
                                               WPARAM w_param,
                                               LPARAM l_param) {
+  using GetPointerTypeFn = BOOL(WINAPI*)(UINT32, POINTER_INPUT_TYPE*);
+  UINT32 pointer_id = GET_POINTERID_WPARAM(w_param);
   POINTER_INPUT_TYPE pointer_type;
-  if (::GetPointerType(GET_POINTERID_WPARAM(w_param), &pointer_type) &&
+  static const auto get_pointer_type = reinterpret_cast<GetPointerTypeFn>(
+      base::win::GetUser32FunctionPointer("GetPointerType"));
+  if (get_pointer_type && get_pointer_type(pointer_id, &pointer_type) &&
       pointer_type == PT_TOUCHPAD) {
     return PA_NOACTIVATE;
   }
@@ -2433,11 +2506,21 @@ LRESULT HWNDMessageHandler::OnPointerActivate(UINT message,
 LRESULT HWNDMessageHandler::OnPointerEvent(UINT message,
                                            WPARAM w_param,
                                            LPARAM l_param) {
+  // WM_POINTER is not supported on Windows 7.
+  if (base::win::GetVersion() == base::win::Version::WIN7) {
+    SetMsgHandled(FALSE);
+    return -1;
+  }
+
+  UINT32 pointer_id = GET_POINTERID_WPARAM(w_param);
+  using GetPointerTypeFn = BOOL(WINAPI*)(UINT32, POINTER_INPUT_TYPE*);
   POINTER_INPUT_TYPE pointer_type;
+  static const auto get_pointer_type = reinterpret_cast<GetPointerTypeFn>(
+      base::win::GetUser32FunctionPointer("GetPointerType"));
   // If the WM_POINTER messages are not sent from a stylus device, then we do
   // not handle them to make sure we do not change the current behavior of
   // touch and mouse inputs.
-  if (!::GetPointerType(GET_POINTERID_WPARAM(w_param), &pointer_type)) {
+  if (!get_pointer_type || !get_pointer_type(pointer_id, &pointer_type)) {
     SetMsgHandled(FALSE);
     return -1;
   }
@@ -2458,7 +2541,11 @@ LRESULT HWNDMessageHandler::OnPointerEvent(UINT message,
     case PT_PEN:
       return HandlePointerEventTypePenClient(message, w_param, l_param);
     case PT_TOUCH:
-      return HandlePointerEventTypeTouchOrNonClient(message, w_param, l_param);
+      if (pointer_events_for_touch_) {
+        return HandlePointerEventTypeTouchOrNonClient(
+            message, w_param, l_param);
+      }
+      [[fallthrough]];
     default:
       break;
   }
@@ -2691,7 +2778,7 @@ LRESULT HWNDMessageHandler::OnNCCalcSize(BOOL mode, LPARAM l_param) {
 
 LRESULT HWNDMessageHandler::OnNCCreate(LPCREATESTRUCT lpCreateStruct) {
   SetMsgHandled(FALSE);
-  if (delegate_->HasFrame()) {
+  if (delegate_->HasFrame() && base::win::IsProcessPerMonitorDpiAware()) {
     using EnableNonClientDpiScalingPtr = decltype(::EnableNonClientDpiScaling)*;
     static const auto enable_non_client_dpi_scaling_func =
         reinterpret_cast<EnableNonClientDpiScalingPtr>(
@@ -2736,7 +2823,7 @@ LRESULT HWNDMessageHandler::OnNCHitTest(const gfx::Point& point) {
 
   // If the DWM is rendering the window controls, we need to give the DWM's
   // default window procedure first chance to handle hit testing.
-  if (HasSystemFrame() &&
+  if (HasSystemFrame() && ui::win::IsAeroGlassEnabled() &&
       delegate_->GetFrameMode() != FrameMode::SYSTEM_DRAWN_NO_CONTROLS) {
     LRESULT result;
     if (DwmDefWindowProc(hwnd(), WM_NCHITTEST, 0,
@@ -2849,6 +2936,12 @@ LRESULT HWNDMessageHandler::OnNCUAHDrawFrame(UINT message,
   // an explanation about why we need to handle this message.
   SetMsgHandled(delegate_->GetFrameMode() == FrameMode::CUSTOM_DRAWN);
   return 0;
+}
+
+LRESULT HWNDMessageHandler::OnNotify(int w_param, NMHDR* l_param) {
+  LRESULT l_result = 0;
+  SetMsgHandled(delegate_->HandleTooltipNotify(w_param, l_param, &l_result));
+  return l_result;
 }
 
 void HWNDMessageHandler::OnPaint(HDC dc) {
@@ -3165,11 +3258,96 @@ void HWNDMessageHandler::OnTimeChange() {
 LRESULT HWNDMessageHandler::OnTouchEvent(UINT message,
                                          WPARAM w_param,
                                          LPARAM l_param) {
-  // Release any associated memory with this event.
-  CloseTouchInputHandle(reinterpret_cast<HTOUCHINPUT>(l_param));
+  if (pointer_events_for_touch_) {
+    // Release any associated memory with this event.
+    CloseTouchInputHandle(reinterpret_cast<HTOUCHINPUT>(l_param));
 
-  // Claim the event is handled. This shouldn't ever happen because we don't
-  // register touch windows when we are using pointer events.
+    // Claim the event is handled. This shouldn't ever happen
+    // because we don't register touch windows when we are using
+    // pointer events.
+    return 0;
+  }
+
+  // Handle touch events only on Aura for now.
+  WORD num_points = LOWORD(w_param);
+  base::HeapArray<TOUCHINPUT> input =
+      base::HeapArray<TOUCHINPUT>::WithSize(num_points);
+  if (ui::GetTouchInputInfoWrapper(reinterpret_cast<HTOUCHINPUT>(l_param),
+                                   num_points, input.data(),
+                                   sizeof(TOUCHINPUT))) {
+    // input[i].dwTime doesn't necessarily relate to the system time at all,
+    // so use base::TimeTicks::Now().
+    const base::TimeTicks event_time = base::TimeTicks::Now();
+    TouchEvents touch_events;
+    TouchIDs stale_touches(touch_ids_);
+
+    for (size_t i = 0; i < num_points; ++i) {
+      stale_touches.erase(input[i].dwID);
+      POINT point;
+      point.x = TOUCH_COORD_TO_PIXEL(input[i].x);
+      point.y = TOUCH_COORD_TO_PIXEL(input[i].y);
+      ScreenToClient(hwnd(), &point);
+
+      last_touch_or_pen_message_time_ = ::GetMessageTime();
+
+      gfx::Point touch_point(point.x, point.y);
+      auto touch_id = static_cast<ui::PointerId>(
+          id_generator_.GetGeneratedID(input[i].dwID));
+
+      if (input[i].dwFlags & TOUCHEVENTF_DOWN) {
+        touch_ids_.insert(input[i].dwID);
+        GenerateTouchEvent(ui::EventType::kTouchPressed, touch_point, touch_id,
+                           event_time, &touch_events);
+        ui::ComputeEventLatencyOSFromTOUCHINPUT(ui::EventType::kTouchPressed,
+                                                input[i], event_time);
+        touch_down_contexts_++;
+        base::SingleThreadTaskRunner::GetCurrentDefault()->PostDelayedTask(
+            FROM_HERE,
+            base::BindOnce(&HWNDMessageHandler::ResetTouchDownContext,
+                           msg_handler_weak_factory_.GetWeakPtr()),
+            kTouchDownContextResetTimeout);
+      } else {
+        if (input[i].dwFlags & TOUCHEVENTF_MOVE) {
+          GenerateTouchEvent(ui::EventType::kTouchMoved, touch_point, touch_id,
+                             event_time, &touch_events);
+          ui::ComputeEventLatencyOSFromTOUCHINPUT(ui::EventType::kTouchMoved,
+                                                  input[i], event_time);
+        }
+
+        if (input[i].dwFlags & TOUCHEVENTF_UP) {
+          touch_ids_.erase(input[i].dwID);
+          GenerateTouchEvent(ui::EventType::kTouchReleased, touch_point,
+                             touch_id, event_time, &touch_events);
+          ui::ComputeEventLatencyOSFromTOUCHINPUT(ui::EventType::kTouchReleased,
+                                                  input[i], event_time);
+          id_generator_.ReleaseNumber(input[i].dwID);
+        }
+      }
+    }
+    // If a touch has been dropped from the list (without a TOUCH_EVENTF_UP)
+    // we generate a simulated TOUCHEVENTF_UP event.
+    for (auto touch_number : stale_touches) {
+      // Log that we've hit this code. When usage drops off, we can remove
+      // this "workaround". See https://crbug.com/811273
+      UMA_HISTOGRAM_BOOLEAN("TouchScreen.MissedTOUCHEVENTF_UP", true);
+      auto touch_id = static_cast<ui::PointerId>(
+          id_generator_.GetGeneratedID(touch_number));
+      touch_ids_.erase(touch_number);
+      GenerateTouchEvent(ui::EventType::kTouchReleased, gfx::Point(0, 0),
+                         touch_id, event_time, &touch_events);
+      id_generator_.ReleaseNumber(touch_number);
+    }
+
+    // Handle the touch events asynchronously. We need this because touch
+    // events on windows don't fire if we enter a modal loop in the context of
+    // a touch event.
+    base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(
+        FROM_HERE,
+        base::BindOnce(&HWNDMessageHandler::HandleTouchEvents,
+                       msg_handler_weak_factory_.GetWeakPtr(), touch_events));
+  }
+  CloseTouchInputHandle(reinterpret_cast<HTOUCHINPUT>(l_param));
+  SetMsgHandled(FALSE);
   return 0;
 }
 
@@ -3867,9 +4045,17 @@ void HWNDMessageHandler::PerformDwmTransition() {
   // frame. A theme's frame rounds its corners with a region, and Windows
   // doesn't draw glass on a window that has one. 156 only replaces it for the
   // next frame that needs one, so without this line glass never came back.
+  if (base::win::GetVersion() < base::win::Version::WIN10) {
+    UpdateDwmNcRenderingPolicy();
+  }
   ResetWindowRegion(/*force=*/true, /*redraw=*/false);
   SendFrameChanged();
   UpdateDwmFrame();
+  if (base::win::GetVersion() < base::win::Version::WIN8) {
+    // WM_DWMCOMPOSITIONCHANGED is only sent to top level windows, but our
+    // children may need to update their look too.
+    EnumChildWindows(hwnd(), &SendDwmCompositionChanged, 0);
+  }
 }
 
 void HWNDMessageHandler::UpdateDwmFrame() {
@@ -3890,6 +4076,22 @@ void HWNDMessageHandler::UpdateDwmFrame() {
                        insets.bottom()};
     DwmExtendFrameIntoClientArea(hwnd(), &margins);
   }
+}
+
+void HWNDMessageHandler::GenerateTouchEvent(ui::EventType event_type,
+                                            const gfx::Point& point,
+                                            ui::PointerId id,
+                                            base::TimeTicks time_stamp,
+                                            TouchEvents* touch_events) {
+  ui::TouchEvent event(event_type, point, time_stamp,
+                       ui::PointerDetails(ui::EventPointerType::kTouch, id));
+
+  event.SetFlags(ui::GetModifiersFromKeyState());
+
+  event.latency()->AddLatencyNumberWithTimestamp(
+      ui::INPUT_EVENT_LATENCY_ORIGINAL_COMPONENT, time_stamp);
+
+  touch_events->push_back(event);
 }
 
 bool HWNDMessageHandler::HandleMouseInputForCaption(unsigned int message,
@@ -3972,6 +4174,7 @@ bool HWNDMessageHandler::HandleMouseInputForCaption(unsigned int message,
       // If the DWM is rendering the window controls, we need to give the DWM's
       // default window procedure the chance to repaint the window border icons
       if (HasSystemFrame()) {
+      if (ui::win::IsAeroGlassEnabled())
         handled = DwmDefWindowProc(hwnd(), WM_NCMOUSELEAVE, 0, 0, nullptr) != 0;
       }
       break;

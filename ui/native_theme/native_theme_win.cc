@@ -1135,6 +1135,10 @@ void NativeThemeWin::RegisterClosedCaptionPropertiesChangedListener() {
   if (GetClosedCaptionPropertiesStaticsOverride()) {
     caption_statics2_ = GetClosedCaptionPropertiesStaticsOverride();
   } else {
+    if (!base::win::ResolveCoreWinRTDelayload()) {
+      return;
+    }
+
     base::win::HStringReference class_name(
         RuntimeClass_Windows_Media_ClosedCaptioning_ClosedCaptionProperties);
     hr = base::win::RoGetActivationFactory(class_name.Get(),

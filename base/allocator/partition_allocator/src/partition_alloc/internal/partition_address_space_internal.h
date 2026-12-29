@@ -135,7 +135,7 @@ PA_ALWAYS_INLINE uintptr_t PartitionAddressSpace::ConfigurablePoolBase() {
 // and configurable pools).
 #if PA_CONFIG(DYNAMICALLY_SELECT_POOL_SIZE)
 PA_ALWAYS_INLINE size_t PartitionAddressSpace::MetadataRegionSize() {
-  return metadata_region_size_;
+  return setup_.metadata_region_size_;
 }
 #else
 PA_ALWAYS_INLINE constexpr size_t PartitionAddressSpace::MetadataRegionSize() {

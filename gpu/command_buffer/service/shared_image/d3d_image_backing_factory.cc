@@ -65,11 +65,14 @@ class GpuMemoryBufferHandleSharedState {
 
       Microsoft::WRL::ComPtr<IDXGIDevice> angle_dxgi_device;
       HRESULT hr = angle_d3d11_device.As(&angle_dxgi_device);
-      CHECK_EQ(hr, S_OK);
+      CHECK(SUCCEEDED(hr));
 
       Microsoft::WRL::ComPtr<IDXGIAdapter> dxgi_adapter = nullptr;
       hr = angle_dxgi_device->GetAdapter(&dxgi_adapter);
-      CHECK_EQ(hr, S_OK);
+      if (FAILED(hr)) {
+        DLOG(ERROR) << "GetAdapter failed with error 0x" << std::hex << hr;
+        return nullptr;
+      }
 
       // If adapter is not null, driver type must be D3D_DRIVER_TYPE_UNKNOWN
       // otherwise D3D11CreateDevice will return E_INVALIDARG.
@@ -403,8 +406,9 @@ gfx::GpuMemoryBufferHandle D3DImageBackingFactory::CreateGpuMemoryBufferHandle(
   }
 
   Microsoft::WRL::ComPtr<IDXGIResource1> dxgi_resource;
-  const HRESULT hr = d3d11_texture.As(&dxgi_resource);
-  CHECK_EQ(hr, S_OK);
+  if (FAILED(d3d11_texture.As(&dxgi_resource))) {
+    return handle;
+  }
 
   HANDLE texture_handle;
   if (FAILED(dxgi_resource->CreateSharedHandle(
@@ -518,10 +522,10 @@ bool D3DImageBackingFactory::CreateSwapChainInternal(
 
   Microsoft::WRL::ComPtr<IDXGIDevice> dxgi_device;
   HRESULT hr = d3d11_device_.As(&dxgi_device);
-  CHECK_EQ(hr, S_OK);
+  DCHECK(dxgi_device);
   Microsoft::WRL::ComPtr<IDXGIAdapter> dxgi_adapter;
-  hr = dxgi_device->GetAdapter(&dxgi_adapter);
-  CHECK_EQ(hr, S_OK);
+  dxgi_device->GetAdapter(&dxgi_adapter);
+  DCHECK(dxgi_adapter);
   Microsoft::WRL::ComPtr<IDXGIFactory2> dxgi_factory;
   dxgi_adapter->GetParent(IID_PPV_ARGS(&dxgi_factory));
   DCHECK(dxgi_factory);
@@ -778,7 +782,11 @@ std::unique_ptr<SharedImageBacking> D3DImageBackingFactory::CreateSharedImage(
   if (needs_cross_device_synchronization) {
     Microsoft::WRL::ComPtr<IDXGIResource1> dxgi_resource;
     hr = d3d11_texture.As(&dxgi_resource);
-    CHECK_EQ(hr, S_OK);
+    if (FAILED(hr)) {
+      LOG(ERROR) << "QueryInterface for IDXGIResource failed with error "
+                 << std::hex << hr;
+      return nullptr;
+    }
 
     HANDLE shared_handle;
     hr = dxgi_resource->CreateSharedHandle(

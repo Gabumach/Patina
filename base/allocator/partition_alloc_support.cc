@@ -1324,6 +1324,7 @@ void PartitionAllocSupport::ReconfigureAfterFeatureListInit(
                         int(extras_size));
 
 #if PA_CONFIG(DYNAMICALLY_SELECT_POOL_SIZE)
+#if PA_BUILDFLAG(IS_IOS)
   // We don't care about the normal case... That is just daily sessions, we
   // don't want to record this if it isn't interesting to reduce impact on data
   // volume and sampling.
@@ -1332,6 +1333,7 @@ void PartitionAllocSupport::ReconfigureAfterFeatureListInit(
     base::UmaHistogramBoolean("Memory.PartitionAlloc.CorePoolSizeReduced",
                               true);
   }
+#endif  // PA_BUILDFLAG(IS_IOS)
 #endif
 
 #if !BUILDFLAG(IS_ANDROID)

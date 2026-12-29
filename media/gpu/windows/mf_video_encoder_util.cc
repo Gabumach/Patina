@@ -12,6 +12,7 @@
 #include "base/win/scoped_co_mem.h"
 #include "base/win/scoped_variant.h"
 #include "base/win/win_util.h"
+#include "base/win/windows_version.h"
 #include "build/build_config.h"
 #include "media/base/media_switches.h"
 #include "media/base/win/mf_helpers.h"
@@ -63,8 +64,13 @@ eAVEncH264VProfile GetH264VProfile(VideoCodecProfile profile,
                                  : eAVEncH264VProfile_Base;
     case H264PROFILE_MAIN:
       return eAVEncH264VProfile_Main;
-    case H264PROFILE_HIGH:
+    case H264PROFILE_HIGH: {
+      // eAVEncH264VProfile_High requires Windows 8.
+      if (base::win::GetVersion() < base::win::Version::WIN8) {
+        return eAVEncH264VProfile_unknown;
+      }
       return eAVEncH264VProfile_High;
+    }
     default:
       return eAVEncH264VProfile_unknown;
   }
@@ -345,8 +351,14 @@ EnumerateHardwareEncodersLegacy(VideoCodec codec) {
 }
 
 std::vector<Microsoft::WRL::ComPtr<IMFActivate>> EnumerateHardwareEncoders(
-    VideoCodec codec) {
+    VideoCodec codec,
+                                   bool compatible_with_win7) {
   std::vector<Microsoft::WRL::ComPtr<IMFActivate>> encoders;
+
+  if (!compatible_with_win7 &&
+      base::win::GetVersion() < base::win::Version::WIN8) {
+    return encoders;
+  }
 
   if (!InitializeMediaFoundation()) {
     return encoders;

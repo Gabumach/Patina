@@ -18,6 +18,7 @@
 #include "base/test/test_reg_util_win.h"
 #include "base/win/registry.h"
 #include "base/win/scoped_handle.h"
+#include "base/win/windows_version.h"
 #include "components/services/quarantine/common.h"
 #include "components/services/quarantine/common_win.h"
 
@@ -178,7 +179,11 @@ bool ZoneIdentifierPresentForFile(const base::FilePath& path,
 bool IsFileQuarantined(const base::FilePath& file,
                        const GURL& source_url,
                        const GURL& referrer_url) {
-  return ZoneIdentifierPresentForFile(file, source_url, referrer_url);
+  if (base::win::GetVersion() >= base::win::Version::WIN10)
+    return ZoneIdentifierPresentForFile(file, source_url, referrer_url);
+  else
+    return ZoneIdentifierPresentForFile(file, GURL::EmptyGURL(),
+                                        GURL::EmptyGURL());
 }
 
 }  // namespace quarantine

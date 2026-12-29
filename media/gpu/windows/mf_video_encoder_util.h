@@ -160,7 +160,7 @@ EnumerateHardwareEncodersLegacy(VideoCodec codec);
 // Adapter-based enumeration of HMFT. The adapter with lower index is enumerated
 // first.
 std::vector<Microsoft::WRL::ComPtr<IMFActivate>> EnumerateHardwareEncoders(
-    VideoCodec codec);
+    VideoCodec codec, bool);
 
 // Get the maximum supported framerate and resolution combinations for the given
 // codec and HMFT. If |allow_set_output_type| is true, it will try to set the

@@ -267,6 +267,10 @@ bool LegacyRenderWidgetHostHWND::InitOrDeleteSelf(HWND parent) {
   }
   ax_system_caret_ = std::move(ax_system_caret);
 
+  // Only register a touch window if we are using WM_TOUCH.
+  if (!features::IsUsingWMPointerForTouch())
+    RegisterTouchWindow(hwnd(), TWF_WANTPALM);
+
   // Ignore failure from this call. Some SKUs of Windows such as Hololens do not
   // support MSAA, and this call failing should not stop us from initializing
   // UI Automation support.
@@ -790,7 +794,25 @@ namespace {
 
 void UiaDisconnectProviderInTask(
     Microsoft::WRL::ComPtr<IRawElementProviderSimple> provider) {
-  ::UiaDisconnectProvider(provider.Get());
+typedef HRESULT (__cdecl *MYPROC)(IRawElementProviderSimple *); 
+ 
+    HINSTANCE hinstLib; 
+    MYPROC ProcAdd = NULL; 
+ 
+    // Get a handle to the DLL module.
+ 
+    hinstLib = LoadLibraryW(L"Uiautomationcore.dll"); 
+ 
+    // If the handle is valid, try to get the function address.
+ 
+    if (hinstLib != NULL) 
+    { 
+        ProcAdd = (MYPROC) GetProcAddress(hinstLib, "UiaDisconnectProvider"); 
+    } 
+
+    if (NULL != ProcAdd) {
+  ProcAdd(provider.Get());
+    }
 }
 
 }  // namespace

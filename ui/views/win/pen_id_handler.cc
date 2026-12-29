@@ -32,6 +32,10 @@ PenIdHandler::GetPenDeviceStatics get_pen_device_statics = nullptr;
 class PenIdStatics {
  public:
   PenIdStatics() {
+    if (!base::win::ResolveCoreWinRTDelayload() ||
+        !base::win::HStringReference::ResolveCoreWinRTStringDelayload()) {
+      return;
+    }
     SCOPED_MAY_LOAD_LIBRARY_AT_BACKGROUND_PRIORITY();
     base::win::AssertComInitialized();
     base::win::RoGetActivationFactory(

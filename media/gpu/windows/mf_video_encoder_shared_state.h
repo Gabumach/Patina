@@ -26,7 +26,8 @@ bool SupportsSharedImageEncoding(
 class MEDIA_GPU_EXPORT MediaFoundationVideoEncoderSharedState {
  public:
   static MediaFoundationVideoEncoderSharedState* GetInstance(
-      const gpu::GpuDriverBugWorkarounds& workarounds);
+      const gpu::GpuDriverBugWorkarounds& workarounds,
+                                   bool compatible_with_win7);
 
   MediaFoundationVideoEncoderSharedState(
       const MediaFoundationVideoEncoderSharedState&) = delete;
@@ -49,7 +50,9 @@ class MEDIA_GPU_EXPORT MediaFoundationVideoEncoderSharedState {
 
  private:
   MediaFoundationVideoEncoderSharedState(
-      const gpu::GpuDriverBugWorkarounds& workarounds);
+      const gpu::GpuDriverBugWorkarounds& workarounds,
+                                   bool compatible_with_win7);
+  const bool compatible_with_win7_;
   virtual ~MediaFoundationVideoEncoderSharedState();
 
   void GetSupportedProfilesInternal();

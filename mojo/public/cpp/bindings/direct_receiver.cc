@@ -18,6 +18,7 @@
 #include "base/task/single_thread_task_runner.h"
 #include "build/build_config.h"
 #include "mojo/buildflags.h"
+#include "mojo/core/embedder/embedder.h"
 #include "mojo/core/ipcz_api.h"
 #include "mojo/core/ipcz_driver/driver.h"
 #include "mojo/core/ipcz_driver/transport.h"
@@ -370,7 +371,7 @@ bool IsDirectReceiverSupported() {
   // ChannelPosix can only carry file descriptors. Affects tvOS only.
   return false;
 #else
-  return true;
+  return core::IsMojoIpczEnabled();
 #endif
 }
 

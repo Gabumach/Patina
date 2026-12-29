@@ -29,6 +29,7 @@
 #include "base/win/registry.h"
 #include "base/win/scoped_bstr.h"
 #include "base/win/scoped_handle.h"
+#include "base/win/windows_version.h"
 #include "base/win/trust_util.h"
 #include "remoting/base/auto_thread_task_runner.h"
 #include "remoting/host/base/screen_resolution.h"
@@ -74,9 +75,29 @@ const int kDefaultRdpScreenHeight = 768;
 const int kMinRdpScreenWidth = 800;
 const int kMinRdpScreenHeight = 600;
 
-// Windows supports dimensions up to 8192x8192.
-const int kMaxRdpScreenWidth = 8192;
-const int kMaxRdpScreenHeight = 8192;
+// Win7 SP1 (and Vista) supports dimensions up to 4096x2048.
+const int kMaxRdpScreenWidthForWin7 = 4096;
+const int kMaxRdpScreenHeightForWin7 = 2048;
+
+// Win8+ supports dimensions up to 8192x8192.
+const int kMaxRdpScreenWidthForWin8AndLater = 8192;
+const int kMaxRdpScreenHeightForWin8AndLater = 8192;
+
+int GetMaxRdpScreenWidth() {
+  static int max_rdp_screen_width =
+      base::win::GetVersion() >= base::win::Version::WIN8
+          ? kMaxRdpScreenWidthForWin8AndLater
+          : kMaxRdpScreenWidthForWin7;
+  return max_rdp_screen_width;
+}
+
+int GetMaxRdpScreenHeight() {
+  static int max_rdp_screen_height =
+      base::win::GetVersion() >= base::win::Version::WIN8
+          ? kMaxRdpScreenHeightForWin8AndLater
+          : kMaxRdpScreenHeightForWin7;
+  return max_rdp_screen_height;
+}
 
 // Default dots per inch used by RDP is 96 DPI.
 const int kDefaultRdpDpi = 96;
@@ -105,8 +126,8 @@ const wchar_t kSecurityLayerValueName[] = L"SecurityLayer";
 
 webrtc::DesktopSize GetBoundedRdpDesktopSize(int width, int height) {
   return webrtc::DesktopSize(
-      std::clamp(width, kMinRdpScreenWidth, kMaxRdpScreenWidth),
-      std::clamp(height, kMinRdpScreenHeight, kMaxRdpScreenHeight));
+      std::clamp(width, kMinRdpScreenWidth, GetMaxRdpScreenWidth()),
+      std::clamp(height, kMinRdpScreenHeight, GetMaxRdpScreenHeight()));
 }
 
 // DesktopSession implementation which attaches to the host's physical console.
@@ -644,12 +665,17 @@ void DesktopSessionWin::OnSessionAttached(uint32_t session_id) {
 
   ReportElapsedTime("attached");
 
-  // Get the name of the executable to run. `kDesktopBinaryName` specifies
-  // uiAccess="true" in its manifest.  Prefer kDesktopBinaryName but fall back
-  // to kHostBinaryName if there is a problem loading it.
-  base::FilePath desktop_binary;
-  bool result = GetInstalledBinaryPath(kDesktopBinaryName, &desktop_binary);
+  // Launch elevated on Win8+ to enable injection of Alt+Tab and Ctrl+Alt+Del.
+  bool launch_elevated = base::win::GetVersion() >= base::win::Version::WIN8;
 
+  // Get the name of the executable to run. |kDesktopBinaryName| specifies
+  // uiAccess="true" in its manifest.  Prefer kDesktopBinaryName for Win8+ but
+  // fall back to kHostBinaryName if there is a problem loading it.
+  base::FilePath desktop_binary;
+  bool result = false;
+  if (launch_elevated) {
+    result = GetInstalledBinaryPath(kDesktopBinaryName, &desktop_binary);
+  }
   if (!result || !base::win::IsBinaryTrusted(desktop_binary)) {
     result = GetInstalledBinaryPath(kHostBinaryName, &desktop_binary);
   }
@@ -670,10 +696,9 @@ void DesktopSessionWin::OnSessionAttached(uint32_t session_id) {
                            kCopiedSwitchNames);
 
   // Create a delegate capable of launching a process in a different session.
-  // Launch elevated to enable injection of Alt+Tab and Ctrl+Alt+Del.
   std::unique_ptr<WtsSessionProcessDelegate> delegate(
       new WtsSessionProcessDelegate(
-          io_task_runner_, std::move(target), /*launch_elevated=*/true,
+          io_task_runner_, std::move(target), launch_elevated,
           base::WideToUTF8(kDaemonIpcSecurityDescriptor)));
   if (!delegate->Initialize(session_id)) {
     TerminateSession(ErrorCode::HOST_CONFIGURATION_ERROR,

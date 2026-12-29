@@ -265,6 +265,8 @@ class MEDIA_GPU_EXPORT MediaFoundationVideoEncodeAccelerator
 
   bool InitMFVideoProcessor();
 
+  const bool compatible_with_win7_;
+
   // Used to post tasks from the IMFMediaEvent::Invoke() method.
   scoped_refptr<base::SingleThreadTaskRunner> task_runner_;
 

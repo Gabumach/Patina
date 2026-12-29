@@ -36,6 +36,7 @@ class VIEWS_EXAMPLES_EXPORT BubbleExample : public ExampleBase {
                   bool persistent,
                   const ui::Event& event);
 
+  raw_ptr<Button> no_shadow_legacy_;
   raw_ptr<Button> standard_shadow_;
   raw_ptr<Button> no_shadow_;
   raw_ptr<Button> persistent_;

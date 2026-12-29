@@ -17,6 +17,8 @@ EnumTraits<proxy_resolver::mojom::WinHttpStatus, net::WinHttpStatus>::ToMojom(
       return proxy_resolver::mojom::WinHttpStatus::kOk;
     case net::WinHttpStatus::kAborted:
       return proxy_resolver::mojom::WinHttpStatus::kAborted;
+    case net::WinHttpStatus::kFunctionsNotLoaded:
+      return proxy_resolver::mojom::WinHttpStatus::kFunctionsNotLoaded;
     case net::WinHttpStatus::kWinHttpOpenFailed:
       return proxy_resolver::mojom::WinHttpStatus::kWinHttpOpenFailed;
     case net::WinHttpStatus::kWinHttpSetTimeoutsFailed:
@@ -53,6 +55,8 @@ EnumTraits<proxy_resolver::mojom::WinHttpStatus, net::WinHttpStatus>::FromMojom(
       return net::WinHttpStatus::kOk;
     case proxy_resolver::mojom::WinHttpStatus::kAborted:
       return net::WinHttpStatus::kAborted;
+    case proxy_resolver::mojom::WinHttpStatus::kFunctionsNotLoaded:
+      return net::WinHttpStatus::kFunctionsNotLoaded;
     case proxy_resolver::mojom::WinHttpStatus::kWinHttpOpenFailed:
       return net::WinHttpStatus::kWinHttpOpenFailed;
     case proxy_resolver::mojom::WinHttpStatus::kWinHttpSetTimeoutsFailed:

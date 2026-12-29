@@ -26,6 +26,7 @@
 #include "base/synchronization/lock.h"
 #include "base/trace_event/trace_event.h"
 #include "base/win/iat_patch_function.h"
+#include "base/win/windows_version.h"
 #include "build/build_config.h"
 #include "third_party/skia/include/core/SkFontMgr.h"
 #include "third_party/skia/include/core/SkRefCnt.h"
@@ -389,7 +390,10 @@ void PatchServiceManagerCalls() {
   static bool is_patched = false;
   if (is_patched)
     return;
-  const char* service_provider_dll = "api-ms-win-service-management-l1-1-0.dll";
+  const char* service_provider_dll =
+      (base::win::GetVersion() >= base::win::Version::WIN8
+           ? "api-ms-win-service-management-l1-1-0.dll"
+           : "advapi32.dll");
 
   is_patched = true;
 

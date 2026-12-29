@@ -166,6 +166,7 @@
 #endif
 
 #if BUILDFLAG(IS_WIN)
+#include "base/win/windows_version.h"
 #include "chrome/browser/startup/startup_features.h"
 #include "device/fido/public/features.h"
 #include "device/fido/win/webauthn_api.h"
@@ -257,6 +258,11 @@ void AddCommonStrings(content::WebUIDataSource* html_source, Profile* profile) {
       {"veryLarge", IDS_SETTINGS_VERY_LARGE_FONT},
   };
   html_source->AddLocalizedStrings(kLocalizedStrings);
+
+#if BUILDFLAG(IS_WIN)
+  html_source->AddBoolean("isWindows10OrNewer",
+                          base::win::GetVersion() >= base::win::Version::WIN10);
+#endif
 
   html_source->AddBoolean(
       "isGuest",

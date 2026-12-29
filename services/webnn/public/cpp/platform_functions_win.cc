@@ -28,18 +28,25 @@ struct ScopedWcharTypeTraits {
 using ScopedWcharType = base::ScopedGeneric<wchar_t*, ScopedWcharTypeTraits>;
 
 base::FilePath GetPackagePath(const wchar_t* package_full_name) {
+    typedef LONG(WINAPI * PFN_GetPackagePathByFullName)(PCWSTR, UINT32 *, PWSTR);
+    PFN_GetPackagePathByFullName fpGetPackagePathByFullName =
+        (PFN_GetPackagePathByFullName)(void *)GetProcAddress(GetModuleHandle(TEXT("kernel32.dll")), "GetPackagePathByFullName");
+    if (!fpGetPackagePathByFullName) {
+        return base::FilePath();
+    }
+
   uint32_t path_length = 0;
 
   // Get the required path length.
   LONG result =
-      GetPackagePathByFullName(package_full_name, &path_length, nullptr);
+      fpGetPackagePathByFullName(package_full_name, &path_length, nullptr);
   if (result != ERROR_INSUFFICIENT_BUFFER) {
     return base::FilePath();
   }
 
   // Get the actual path.
   std::wstring path_buffer;
-  result = GetPackagePathByFullName(package_full_name, &path_length,
+  result = fpGetPackagePathByFullName(package_full_name, &path_length,
                                     base::WriteInto(&path_buffer, path_length));
   if (result != ERROR_SUCCESS) {
     return base::FilePath();

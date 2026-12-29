@@ -22,6 +22,7 @@
 
 #include "base/callback_list.h"
 #include "base/win/win_util.h"
+#include "base/win/windows_version.h"
 #include "ui/gfx/win/singleton_hwnd.h"
 #endif
 
@@ -191,7 +192,8 @@ TouchUiController* TouchUiController::Get() {
 
 TouchUiController::TouchUiController(TouchUiState touch_ui_state)
     : touch_ui_state_(touch_ui_state) {
-  if (base::CurrentUIThread::IsSet()) {
+  if (base::CurrentUIThread::IsSet() &&
+      base::win::GetVersion() >= base::win::Version::WIN10) {
 #if BUILDFLAG(USE_BLINK)
     // Pass the work to a separate task to avoid affecting browser startup time.
     base::SequencedTaskRunner::GetCurrentDefault()->PostTask(

@@ -8,6 +8,10 @@
 #include "build/build_config.h"
 #include "components/spellcheck/spellcheck_buildflags.h"
 
+#if BUILDFLAG(IS_WIN)
+#include "base/win/windows_version.h"
+#endif
+
 namespace spellcheck {
 
 #if BUILDFLAG(ENABLE_SPELLCHECK)
@@ -23,7 +27,8 @@ bool UseBrowserSpellChecker() {
 #if !BUILDFLAG(USE_BROWSER_SPELLCHECKER)
   return false;
 #elif BUILDFLAG(IS_WIN)
-  return g_browser_spell_checker_enabled;
+  return g_browser_spell_checker_enabled &&
+         WindowsVersionSupportsSpellchecker();
 #else
   return true;
 #endif
@@ -41,6 +46,10 @@ ScopedDisableBrowserSpellCheckerForTesting::
   g_browser_spell_checker_enabled = previous_value_;
 }
 
+bool WindowsVersionSupportsSpellchecker() {
+  return base::win::GetVersion() > base::win::Version::WIN7 &&
+         base::win::GetVersion() < base::win::Version::WIN_LAST;
+}
 #endif  // BUILDFLAG(IS_WIN)
 
 #if BUILDFLAG(IS_ANDROID)

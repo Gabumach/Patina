@@ -15,23 +15,29 @@
 
 #include <wrl/client.h>
 
-namespace ABI::Windows {
-namespace ApplicationModel::DataTransfer {
+namespace ABI {
+namespace Windows {
+namespace ApplicationModel {
+namespace DataTransfer {
 struct IDataPackage;
 class IDataRequest;
 class IDataRequestDeferral;
 class IDataRequestedEventArgs;
-}  // namespace ApplicationModel::DataTransfer
+}  // namespace DataTransfer
+}  // namespace ApplicationModel
 namespace Storage {
 class IStorageFile;
 class IStorageItem;
 }  // namespace Storage
-}  // namespace ABI::Windows
+}  // namespace Windows
+}  // namespace ABI
 
-namespace base::win {
+namespace base {
+namespace win {
 template <typename T>
 class Vector;
-}  // namespace base::win
+}  // namespace win
+}  // namespace base
 
 namespace content {
 class WebContents;

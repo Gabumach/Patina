@@ -165,8 +165,10 @@ void RecordChromeLocalesStats(PlatformSpellChecker* spell_checker_instance,
   if (!spell_checker_instance) {
     return;
   }
-  static_cast<WindowsSpellChecker*>(spell_checker_instance)
-      ->RecordChromeLocalesStats(std::move(chrome_locales));
+  if (spellcheck::WindowsVersionSupportsSpellchecker()) {
+    static_cast<WindowsSpellChecker*>(spell_checker_instance)
+        ->RecordChromeLocalesStats(std::move(chrome_locales));
+  }
 }
 
 void RecordSpellcheckLocalesStats(PlatformSpellChecker* spell_checker_instance,
@@ -174,8 +176,10 @@ void RecordSpellcheckLocalesStats(PlatformSpellChecker* spell_checker_instance,
   if (!spell_checker_instance) {
     return;
   }
-  static_cast<WindowsSpellChecker*>(spell_checker_instance)
-      ->RecordSpellcheckLocalesStats(std::move(spellcheck_locales));
+  if (spellcheck::WindowsVersionSupportsSpellchecker()) {
+    static_cast<WindowsSpellChecker*>(spell_checker_instance)
+        ->RecordSpellcheckLocalesStats(std::move(spellcheck_locales));
+  }
 }
 
 }  // namespace spellcheck_platform

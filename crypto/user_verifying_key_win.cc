@@ -510,6 +510,14 @@ void GenerateUserVerifyingSigningKeyInternal(
     std::string key_label,
     UserVerifyingKeyProvider::UserVerifyingKeyCreationCallback callback) {
   SCOPED_MAY_LOAD_LIBRARY_AT_BACKGROUND_PRIORITY();
+  if (!(base::win::ResolveCoreWinRTDelayload() &&
+        base::win::ScopedHString::ResolveCoreWinRTStringDelayload())) {
+    RecordCreateAsyncResult(KeyCredentialCreateResult::kNoActivationFactory);
+    std::move(callback).Run(
+        base::unexpected(UserVerifyingKeyCreationError::kPlatformApiError));
+    return;
+  }
+
   auto key_name = base::win::ScopedHString::Create(key_label);
 
   ComPtr<IKeyCredentialManagerStatics> factory;
@@ -572,6 +580,13 @@ void GetUserVerifyingSigningKeyInternal(
     std::string key_label,
     UserVerifyingKeyProvider::UserVerifyingKeyCreationCallback callback) {
   SCOPED_MAY_LOAD_LIBRARY_AT_BACKGROUND_PRIORITY();
+  if (!(base::win::ResolveCoreWinRTDelayload() &&
+        base::win::ScopedHString::ResolveCoreWinRTStringDelayload())) {
+    std::move(callback).Run(
+        base::unexpected(UserVerifyingKeyCreationError::kPlatformApiError));
+    return;
+  }
+
   auto key_name = base::win::ScopedHString::Create(key_label);
 
   ComPtr<IKeyCredentialManagerStatics> factory;
@@ -622,6 +637,12 @@ void GetUserVerifyingSigningKeyInternal(
 void DeleteUserVerifyingKeyInternal(UserVerifyingKeyLabel key_label,
                                     base::OnceCallback<void(bool)> callback) {
   SCOPED_MAY_LOAD_LIBRARY_AT_BACKGROUND_PRIORITY();
+
+  if (!(base::win::ResolveCoreWinRTDelayload() &&
+        base::win::ScopedHString::ResolveCoreWinRTStringDelayload())) {
+    std::move(callback).Run(false);
+    return;
+  }
 
   ComPtr<IKeyCredentialManagerStatics> factory;
   HRESULT hr = base::win::GetActivationFactory<
@@ -721,6 +742,11 @@ class UserVerifyingKeyProviderWin : public UserVerifyingKeyProvider {
 
 void IsKeyCredentialManagerAvailableInternal(
     base::OnceCallback<void(bool)> callback) {
+  if (!base::win::ResolveCoreWinRTDelayload()) {
+    std::move(callback).Run(false);
+    return;
+  }
+
   SCOPED_MAY_LOAD_LIBRARY_AT_BACKGROUND_PRIORITY();
   ComPtr<IKeyCredentialManagerStatics> factory;
   HRESULT hr = base::win::GetActivationFactory<

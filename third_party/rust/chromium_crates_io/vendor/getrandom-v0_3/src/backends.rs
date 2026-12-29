@@ -176,7 +176,7 @@ cfg_if! {
     } else if #[cfg(target_os = "solid_asp3")] {
         mod solid;
         pub use solid::*;
-    } else if #[cfg(all(windows, target_vendor = "win7"))] {
+    } else if #[cfg(windows)] {
         mod windows_legacy;
         pub use windows_legacy::*;
     } else if #[cfg(windows)] {

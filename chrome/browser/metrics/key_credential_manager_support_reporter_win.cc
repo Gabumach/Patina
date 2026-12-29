@@ -62,6 +62,12 @@ void AsyncOperationCallback(boolean outcome) {
 void CheckAndReportIsSupported() {
   SCOPED_MAY_LOAD_LIBRARY_AT_BACKGROUND_PRIORITY();
 
+  // Loads functions dynamically at runtime to prevent library dependencies.
+  if (!base::win::ResolveCoreWinRTDelayload()) {
+    ReportIsSupportedOutcome(kActivationFactoryNotAvailable);
+    return;
+  }
+
   ComPtr<IKeyCredentialManagerStatics> factory;
   HRESULT hr = base::win::GetActivationFactory<
       IKeyCredentialManagerStatics,

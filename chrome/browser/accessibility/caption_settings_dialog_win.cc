@@ -10,13 +10,16 @@
 
 #include "base/functional/bind.h"
 #include "base/task/thread_pool.h"
+#include "base/win/windows_version.h"
 
 namespace {
 
 // A helper callback that opens the caption settings dialog.
 void CaptionSettingsDialogCallback() {
-  ShellExecute(nullptr, L"open", L"ms-settings:easeofaccess-closedcaptioning",
-               nullptr, nullptr, SW_SHOWNORMAL);
+  if (base::win::GetVersion() >= base::win::Version::WIN10) {
+    ShellExecute(NULL, L"open", L"ms-settings:easeofaccess-closedcaptioning",
+                 NULL, NULL, SW_SHOWNORMAL);
+  }
 }
 
 }  // namespace

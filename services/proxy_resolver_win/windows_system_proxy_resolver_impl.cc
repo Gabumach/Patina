@@ -20,6 +20,7 @@
 #include "net/base/proxy_server.h"
 #include "net/proxy_resolution/proxy_list.h"
 #include "services/proxy_resolver_win/winhttp_api_wrapper_impl.h"
+#include "services/proxy_resolver_win/winhttp_proxy_resolver_functions.h"
 #include "url/gurl.h"
 #include "url/url_canon.h"
 
@@ -385,6 +386,13 @@ net::WinHttpStatus WindowsSystemProxyResolverImpl::EnsureInitialized() {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   if (initialized_) {
     return net::WinHttpStatus::kOk;
+  }
+
+  if (!WinHttpProxyResolverFunctions::GetInstance()
+           .are_all_functions_loaded()) {
+    LOG(ERROR) << "Failed to load functions necessary for "
+                  "WindowsSystemProxyResolutionService!";
+    return net::WinHttpStatus::kFunctionsNotLoaded;
   }
 
   std::unique_ptr<WinHttpAPIWrapper> uninitialized_winhttp_api_wrapper;

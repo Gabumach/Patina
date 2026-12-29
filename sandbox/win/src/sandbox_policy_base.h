@@ -217,6 +217,14 @@ class PolicyBase final : public TargetPolicy {
                          ThreadPool* thread_pool,
                          DWORD& last_error);
 
+  // Called when there are no more active processes in the policy's Job.
+  // If a process is not in a job, call OnProcessFinished().
+  bool OnJobEmpty();
+
+  // Called when a process no longer needs to be tracked. Processes in jobs
+  // should be notified via OnJobEmpty instead.
+  bool OnProcessFinished(DWORD process_id);
+
   EvalResult EvalPolicy(IpcTag service, CountedParameterSetBase* params);
 
   HANDLE GetStdoutHandle();
@@ -257,6 +265,8 @@ class PolicyBase final : public TargetPolicy {
   // Returns nullopt if no data has been set, or a view into the data.
   std::optional<base::span<const uint8_t>> delegate_data_span();
 
+  // The policy takes ownership of a target as it is applied to it.
+  std::unique_ptr<TargetProcess> target_;
   // The user-defined global policy settings.
   HANDLE stdout_handle_;
   HANDLE stderr_handle_;
@@ -269,10 +279,8 @@ class PolicyBase final : public TargetPolicy {
   // This list contains handles other than the stderr/stdout handles which are
   // shared with the target at times.
   base::HandlesToInheritVector handles_to_share_;
-  Job job_;
 
-  // The policy takes ownership of a target as it is applied to it.
-  std::unique_ptr<TargetProcess> target_;
+  Job job_;
 };
 
 }  // namespace sandbox

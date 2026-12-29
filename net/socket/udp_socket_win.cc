@@ -22,6 +22,7 @@
 #include "base/notreached.h"
 #include "base/rand_util.h"
 #include "base/task/thread_pool.h"
+#include "base/win/windows_version.h"
 #include "net/base/io_buffer.h"
 #include "net/base/ip_address.h"
 #include "net/base/ip_address_util.h"
@@ -703,6 +704,10 @@ int UDPSocketWin::SetRecvTos() {
   int rv = GetLocalAddress(&address);
   if (rv != OK) {
     return rv;
+  }
+  if (base::win::GetVersion() < base::win::Version::WIN10) {
+    // Old Windows doesn't know these options. QUIC works without them.
+    return OK;
   }
   int v6_only = 0;
   int ecn = 1;

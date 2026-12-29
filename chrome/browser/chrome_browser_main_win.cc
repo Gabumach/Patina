@@ -7,6 +7,7 @@
 
 // windows.h must be included before shellapi.h
 #include <windows.h>
+#include <psapi.h>
 
 #include <delayimp.h>
 #include <shellapi.h>
@@ -49,6 +50,7 @@
 #include "base/types/expected.h"
 #include "base/version.h"
 #include "base/win/pe_image.h"
+#include "base/win/windows_version.h"
 #include "base/win/wrapped_window_proc.h"
 #include "build/branding_buildflags.h"
 #include "build/build_config.h"
@@ -437,15 +439,15 @@ base::expected<base::FilePath, DWORD> GetProcessExecutablePath(
     const base::Process& process) {
   std::wstring image_path(MAX_PATH, L'\0');
   DWORD path_length = image_path.size();
-  BOOL success = ::QueryFullProcessImageNameW(process.Handle(), 0,
-                                              image_path.data(), &path_length);
+  BOOL success = ::GetModuleFileNameExW(process.Handle(), 0,
+                                              image_path.data(), path_length);
   if (!success && ::GetLastError() == ERROR_INSUFFICIENT_BUFFER) {
     // Process name is potentially greater than MAX_PATH, try larger max size.
     // https://docs.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation
     image_path.resize(UNICODE_STRING_MAX_CHARS);
     path_length = image_path.size();
-    success = ::QueryFullProcessImageNameW(process.Handle(), 0,
-                                           image_path.data(), &path_length);
+    success = ::GetModuleFileNameExW(process.Handle(), 0,
+                                           image_path.data(), path_length);
   }
   if (!success) {
     PLOG_IF(ERROR, ::GetLastError() != ERROR_GEN_FAILURE)
@@ -726,12 +728,16 @@ void ChromeBrowserMainPartsWin::PostBrowserStart() {
 #endif
 
   // Record Processor Metrics. This is very low priority, hence posting as
-  // BEST_EFFORT to start after Chrome startup has completed.
-  scoped_refptr<base::SequencedTaskRunner> task_runner =
-      base::ThreadPool::CreateSequencedTaskRunner(
-          {base::MayBlock(), base::TaskPriority::BEST_EFFORT});
-  task_runner->PostTask(FROM_HERE,
-                        base::BindOnce(&DelayedRecordProcessorMetrics));
+  // BEST_EFFORT to start after Chrome startup has completed. This metric is
+  // only available starting Windows 10.
+  if (base::win::OSInfo::GetInstance()->version() >=
+      base::win::Version::WIN10) {
+    scoped_refptr<base::SequencedTaskRunner> task_runner =
+        base::ThreadPool::CreateSequencedTaskRunner(
+            {base::MayBlock(), base::TaskPriority::BEST_EFFORT});
+    task_runner->PostTask(FROM_HERE,
+                          base::BindOnce(&DelayedRecordProcessorMetrics));
+  }
 
   // Write current executable path to the User Data directory to inform
   // Progressive Web App launchers, which run from within the User Data

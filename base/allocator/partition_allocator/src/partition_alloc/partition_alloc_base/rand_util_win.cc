@@ -21,6 +21,19 @@ BOOL WINAPI ProcessPrng(PBYTE pbData, SIZE_T cbData);
 
 namespace partition_alloc::internal::base {
 
+namespace {
+
+using RtlGenRandomFunction = BOOLEAN(NTAPI*)(PVOID, ULONG);
+RtlGenRandomFunction g_rtl_gen_random = nullptr;
+
+// The allocator only asks for a few bytes at a time.
+BOOL WINAPI RtlGenRandomAsProcessPrng(PBYTE data, SIZE_T size) {
+  PA_BASE_CHECK(size <= std::numeric_limits<ULONG>::max());
+  return g_rtl_gen_random(data, static_cast<ULONG>(size));
+}
+
+}  // namespace
+
 void RandBytes(void* output, size_t output_length) {
   // Import bcryptprimitives directly rather than cryptbase to avoid opening a
   // handle to \\Device\KsecDD in the renderer.
@@ -29,11 +42,17 @@ void RandBytes(void* output, size_t output_length) {
   // when this first runs.
   static decltype(&ProcessPrng) process_prng_fn = nullptr;
   if (!process_prng_fn) {
-    HMODULE hmod = LoadLibraryW(L"bcryptprimitives.dll");
-    PA_BASE_CHECK(hmod);
-    process_prng_fn = reinterpret_cast<decltype(&ProcessPrng)>(
-        GetProcAddress(hmod, "ProcessPrng"));
-    PA_BASE_CHECK(process_prng_fn);
+    if (HMODULE hmod = LoadLibraryW(L"bcryptprimitives.dll")) {
+      process_prng_fn = reinterpret_cast<decltype(&ProcessPrng)>(
+          GetProcAddress(hmod, "ProcessPrng"));
+    }
+    if (!process_prng_fn) {
+      // Windows 7 only has the older one.
+      g_rtl_gen_random = reinterpret_cast<RtlGenRandomFunction>(
+          GetProcAddress(LoadLibraryW(L"advapi32.dll"), "SystemFunction036"));
+      PA_BASE_CHECK(g_rtl_gen_random);
+      process_prng_fn = &RtlGenRandomAsProcessPrng;
+    }
   }
   BOOL success = process_prng_fn(static_cast<BYTE*>(output), output_length);
   // ProcessPrng is documented to always return TRUE.

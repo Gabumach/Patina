@@ -62,6 +62,7 @@ include_rules = [
 
   # Dependencies outside of //chrome:
   "+ui/message_center/message_center.h",
+  "+mojo/core/embedder/features.h",
 ]
 
 specific_include_rules = {

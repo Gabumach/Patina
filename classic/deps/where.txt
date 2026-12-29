@@ -1,0 +1,8 @@
+boringssl_src.patch third_party/boringssl/src
+content_analysis_sdk_src.patch third_party/content_analysis_sdk/src
+dawn.patch third_party/dawn
+perfetto.patch third_party/perfetto
+rust-toolchain.patch third_party/rust-toolchain
+skia.patch third_party/skia
+webrtc.patch third_party/webrtc
+v8.patch v8

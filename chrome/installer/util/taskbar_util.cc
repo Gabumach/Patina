@@ -114,22 +114,44 @@ bool UnpinShortcutWithIPinnedList3(const base::FilePath& shortcut) {
 }  // namespace
 
 bool CanPinShortcutToTaskbar() {
-  // "Pin to taskbar" isn't directly supported in Windows 10, but WIN10_RS5 has
+  // "Pin to taskbar" stopped being supported in Windows 10, but WIN10_RS5 has
   // some undocumented interfaces to do pinning.
-  return base::win::GetVersion() >= base::win::Version::WIN10_RS5;
+  const auto version = base::win::GetVersion();
+  return version < base::win::Version::WIN10 ||
+         version >= base::win::Version::WIN10_RS5;
 }
 
 bool PinShortcutToTaskbar(const base::FilePath& shortcut) {
   if (g_can_pin_to_taskbar && !(*g_can_pin_to_taskbar)()) {
     return false;
   }
-  return PinShortcutWithIPinnedList3(shortcut);
+  base::ScopedBlockingCall scoped_blocking_call(FROM_HERE,
+                                                base::BlockingType::MAY_BLOCK);
+  DCHECK(CanPinShortcutToTaskbar());
+  if (base::win::GetVersion() >= base::win::Version::WIN10_RS5)
+    return PinShortcutWithIPinnedList3(shortcut);
+
+  intptr_t result = reinterpret_cast<intptr_t>(ShellExecute(
+      nullptr, L"taskbarpin", shortcut.value().c_str(), nullptr, nullptr, 0));
+  return result > 32;
 }
 
 bool UnpinShortcutFromTaskbar(const base::FilePath& shortcut) {
-  return UnpinShortcutWithIPinnedList3(shortcut);
+  base::ScopedBlockingCall scoped_blocking_call(FROM_HERE,
+                                                base::BlockingType::MAY_BLOCK);
+  // Calling ShellExecute can be crashy because of shell hooks/malware, so try
+  // using IPinnedList3. Fallback to ShellExecute if it fails.
+  if (base::win::GetVersion() >= base::win::Version::WIN10_RS5 &&
+      UnpinShortcutWithIPinnedList3(shortcut)) {
+    return true;
+  }
+
+  intptr_t result = reinterpret_cast<intptr_t>(ShellExecute(
+      nullptr, L"taskbarunpin", shortcut.value().c_str(), nullptr, nullptr, 0));
+  return result > 32;
 }
 
+// static
 std::optional<bool> IsShortcutPinnedToTaskbar(const base::FilePath& shortcut) {
   Microsoft::WRL::ComPtr<IPinnedList3> pinned_list = GetTaskbarPinnedList();
   if (!pinned_list.Get())

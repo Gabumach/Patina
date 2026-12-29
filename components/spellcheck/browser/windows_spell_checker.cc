@@ -162,7 +162,8 @@ void BackgroundHelper::CreateSpellCheckerFactory() {
   // Mitigate the issues caused by loading DLLs on a background thread
   // (https://issues.chromium.org/issues/41464781).
   SCOPED_MAY_LOAD_LIBRARY_AT_BACKGROUND_PRIORITY_REPEATEDLY();
-  if (FAILED(::CoCreateInstance(__uuidof(::SpellCheckerFactory), nullptr,
+  if (!spellcheck::WindowsVersionSupportsSpellchecker() ||
+      FAILED(::CoCreateInstance(__uuidof(::SpellCheckerFactory), nullptr,
                                 (CLSCTX_INPROC_SERVER | CLSCTX_LOCAL_SERVER),
                                 IID_PPV_ARGS(&spell_checker_factory_)))) {
     spell_checker_factory_ = nullptr;

@@ -45,6 +45,11 @@ void NativeWinAppFetcherImpl::FetchAppsForUrl(
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   callback_ = std::move(callback);
 
+  if (!base::win::ScopedHString::ResolveCoreWinRTStringDelayload() ||
+      !base::win::ResolveCoreWinRTDelayload()) {
+    return OnFailure();
+  }
+
   ComPtr<IUriRuntimeClassFactory> url_factory;
   HRESULT hr =
       base::win::GetActivationFactory<IUriRuntimeClassFactory,

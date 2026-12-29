@@ -217,6 +217,7 @@
 #endif  // BUILDFLAG(ENABLE_SPEECH_SERVICE)
 
 #if BUILDFLAG(IS_WIN)
+#include "base/win/windows_version.h"
 #include "chrome/renderer/render_frame_font_family_accessor.h"
 #endif
 
@@ -1531,6 +1532,10 @@ void ChromeContentRendererClient::
 // being made available in WebView or Linux.
 #if BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_CHROMEOS) || BUILDFLAG(IS_WIN) || \
     BUILDFLAG(IS_MAC)
+#if BUILDFLAG(IS_WIN)
+  if (base::win::GetVersion() >= base::win::Version::WIN10)
+    // Web Share API is not functional for non-UWP apps prior to Windows 10.
+#endif
   blink::WebRuntimeFeatures::EnableWebShare(true);
 #endif
 

@@ -13,6 +13,7 @@
 #include "base/task/sequenced_task_runner.h"
 #include "base/win/core_winrt_util.h"
 #include "base/win/scoped_hstring.h"
+#include "base/win/windows_version.h"
 #include "skia/ext/skia_utils_win.h"
 #include "ui/gfx/color_utils.h"
 
@@ -56,12 +57,13 @@ AccentColorObserver* AccentColorObserver::Get() {
 }
 
 AccentColorObserver::AccentColorObserver() {
-  dwm_key_ = std::make_unique<base::win::RegKey>(
-      HKEY_CURRENT_USER, L"SOFTWARE\\Microsoft\\Windows\\DWM", KEY_READ);
-  if (dwm_key_->Valid()) {
-    OnDwmKeyUpdated();
-  } else {
-    dwm_key_.reset();
+  if (base::win::GetVersion() >= base::win::Version::WIN8) {
+    dwm_key_ = std::make_unique<base::win::RegKey>(
+        HKEY_CURRENT_USER, L"SOFTWARE\\Microsoft\\Windows\\DWM", KEY_READ);
+    if (dwm_key_->Valid())
+      OnDwmKeyUpdated();
+    else
+      dwm_key_.reset();
   }
 }
 
@@ -126,6 +128,7 @@ void AccentColorObserver::UpdateAccentColors() {
   // are getting the coerced color to match.
   accent_color_ = TryGetAccentColorFromUISettings();
 
+  if (base::win::GetVersion() >= base::win::Version::WIN10) {
   // Fall back to reading from registry if UISettings API failed.
   if (!accent_color_.has_value()) {
     if (DWORD accent_color = 0;
@@ -141,6 +144,7 @@ void AccentColorObserver::UpdateAccentColors() {
       dwm_key_->ReadValueDW(L"AccentColorInactive", &accent_color_inactive) ==
       ERROR_SUCCESS) {
     accent_color_inactive_ = skia::COLORREFToSkColor(accent_color_inactive);
+  }
   }
 
   if (DWORD colorization_color, colorization_color_balance;

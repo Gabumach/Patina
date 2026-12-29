@@ -93,6 +93,9 @@ class MEDIA_EXPORT MediaFoundationRenderer
   // Report `reason` to UMA.
   static void ReportErrorReason(ErrorReason reason);
 
+  // Whether MediaFoundationRenderer() is supported on the current device.
+  static bool IsSupported();
+
   MediaFoundationRenderer(scoped_refptr<base::SequencedTaskRunner> task_runner,
                           std::unique_ptr<MediaLog> media_log,
                           LUID gpu_process_adapter_luid,

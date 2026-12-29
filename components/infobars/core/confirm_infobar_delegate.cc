@@ -107,6 +107,10 @@ int ConfirmInfoBarDelegate::GetLinkSpacingWhenPositionedBeforeButton() const {
   return 0;
 }
 
+bool ConfirmInfoBarDelegate::OKButtonTriggersUACPrompt() const {
+  return false;
+}
+
 #if BUILDFLAG(IS_IOS)
 bool ConfirmInfoBarDelegate::UseIconBackgroundTint() const {
   return true;

@@ -376,6 +376,9 @@ SupportedResolutionRangeMap GetSupportedD3DVideoDecoderResolutions(
   for (const auto profile : kSupportedH264Profiles)
     supported_resolutions[profile] = h264_profile;
 
+  if (base::win::GetVersion() <= base::win::Version::WIN7)
+    return supported_resolutions;
+
   if (!video_device_wrapper) {
     return supported_resolutions;
   }
@@ -565,7 +568,9 @@ UINT GetGPUVendorID(ComDXGIDevice dxgi_device) {
   }
   ComDXGIAdapter dxgi_adapter;
   HRESULT hr = dxgi_device->GetAdapter(&dxgi_adapter);
-  CHECK_EQ(hr, S_OK);
+  if (FAILED(hr)) {
+    return 0;
+  }
   DXGI_ADAPTER_DESC desc{};
   hr = dxgi_adapter->GetDesc(&desc);
   if (FAILED(hr)) {

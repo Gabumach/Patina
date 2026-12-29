@@ -16,6 +16,10 @@
 #include "ui/views/widget/widget_delegate.h"
 #include "ui/views/win/hwnd_message_handler.h"
 
+#if BUILDFLAG(IS_WIN)
+#include "ui/base/win/shell.h"
+#endif
+
 namespace views {
 
 namespace {
@@ -120,7 +124,12 @@ WindowStyles CalculateWindowStylesFromInitParams(
     case Widget::InitParams::TYPE_MENU:
       styles.style |= WS_POPUP;
       if (params.remove_standard_frame) {
-        styles.style |= WS_THICKFRAME;
+        // If the platform doesn't support drop shadow, decorate the Window
+        // with just a border.
+        if (ui::win::IsAeroGlassEnabled())
+          styles.style |= WS_THICKFRAME;
+        else
+          styles.style |= WS_BORDER;
       }
       styles.ex_style |= WS_EX_TOOLWINDOW;
       break;
@@ -170,9 +179,11 @@ void ConfigureWindowStyles(
   //    not have not have WM_SIZEBOX, WS_THICKFRAME or WS_CAPTION in its
   //    style.
   //
+  // This doesn't work when Aero is disabled, so disable it in that case.
   // Software composited windows can continue to use WS_EX_LAYERED.
   bool is_translucent =
-      (params.opacity == Widget::InitParams::WindowOpacity::kTranslucent);
+      (params.opacity == Widget::InitParams::WindowOpacity::kTranslucent &&
+       (ui::win::IsAeroGlassEnabled() || params.force_software_compositing));
 
   WindowStyles styles = CalculateWindowStylesFromInitParams(
       params, widget_delegate, native_widget_delegate, is_translucent);

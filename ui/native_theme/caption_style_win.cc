@@ -21,6 +21,7 @@
 #include "base/thread_annotations.h"
 #include "base/trace_event/trace_event.h"
 #include "base/win/core_winrt_util.h"
+#include "base/win/windows_version.h"
 #include "base/win/registry.h"
 #include "skia/ext/skia_utils_win.h"
 #include "ui/base/ui_base_features.h"
@@ -209,6 +210,14 @@ std::string GetCssColorWithAlpha(CC::ClosedCaptionColor caption_color,
 
 std::optional<CaptionStyle> InitializeFromSystemSettings() {
   TRACE_EVENT0("ui", "InitializeFromSystemSettings");
+
+  // Need to do this check before using ScopedHString.
+  bool can_use_scoped_hstring =
+      base::win::ResolveCoreWinRTDelayload() &&
+      base::win::ScopedHString::ResolveCoreWinRTStringDelayload();
+
+  if (!can_use_scoped_hstring)
+    return std::nullopt;
 
   base::win::ScopedHString closed_caption_properties_string =
       base::win::ScopedHString::Create(
@@ -426,6 +435,9 @@ void InvalidateCaptionStyleCache() {
 }
 
 std::optional<CaptionStyle> CaptionStyle::FromSystemSettings() {
+  if (base::win::GetVersion() < base::win::Version::WIN10) {
+    return std::nullopt;
+  }
   return SystemCaptionStyleCache::GetInstance().GetStyle();
 }
 

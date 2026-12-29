@@ -58,4 +58,9 @@ void WebFontRendering::SetGdiFontRendering(bool enabled) {
   FontCache::SetGdiFontRendering(enabled);
 }
 
+// static
+void WebFontRendering::SetUseSkiaFontFallback(bool use_skia_font_fallback) {
+  FontCache::SetUseSkiaFontFallback(use_skia_font_fallback);
+}
+
 }  // namespace blink

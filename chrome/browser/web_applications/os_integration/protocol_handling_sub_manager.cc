@@ -25,6 +25,10 @@
 #include "components/services/app_service/public/cpp/protocol_handler_info.h"
 #include "url/gurl.h"
 
+#if BUILDFLAG(IS_WIN)
+#include "base/win/windows_version.h"
+#endif
+
 namespace web_app {
 
 namespace {
@@ -59,6 +63,16 @@ void ProtocolHandlingSubManager::Configure(
     const webapps::AppId& app_id,
     proto::os_state::WebAppOsIntegration& desired_state,
     base::OnceClosure configure_done) {
+  // Disable protocol handler unregistration on Win7 due to bad interactions
+  // between preinstalled app scenarios and the need for elevation to unregister
+  // protocol handlers on that platform. See crbug.com/1224327 for context.
+#if BUILDFLAG(IS_WIN)
+  if (base::win::GetVersion() == base::win::Version::WIN7) {
+    std::move(configure_done).Run();
+    return;
+  }
+#endif
+
   DCHECK(!desired_state.has_protocols_handled());
   if (provider_->registrar_unsafe().GetInstallState(app_id) !=
       proto::INSTALLED_WITH_OS_INTEGRATION) {

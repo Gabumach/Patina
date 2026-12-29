@@ -40,6 +40,10 @@
 #include "base/check.h"
 #endif
 
+#if BUILDFLAG(IS_WIN)
+#include "base/win/windows_version.h"
+#endif
+
 namespace gpu {
 
 base::TimeDelta GetGpuWatchdogTimeout(bool software_rendering) {
@@ -66,11 +70,12 @@ base::TimeDelta GetGpuWatchdogTimeout(bool software_rendering) {
 
   base::TimeDelta timeout = kGpuWatchdogTimeout;
 #if BUILDFLAG(IS_WIN)
-  int num_of_processors = base::SysInfo::NumberOfProcessors();
-  if (num_of_processors > 8) {
-    timeout -= base::Seconds(10);
-  } else if (num_of_processors <= 4) {
-    timeout += base::Seconds(5);
+  if (base::win::GetVersion() >= base::win::Version::WIN10) {
+    int num_of_processors = base::SysInfo::NumberOfProcessors();
+    if (num_of_processors > 8)
+      timeout -= base::Seconds(10);
+    else if (num_of_processors <= 4)
+      timeout += base::Seconds(5);
   }
 #endif
 

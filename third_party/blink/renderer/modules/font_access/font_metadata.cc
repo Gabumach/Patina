@@ -32,7 +32,9 @@ void SetUpFontUniqueLookupIfNecessary() {
   if (!unique_name_lookup)
     return;
   // Contrary to what the method name might imply, this is not an idempotent
-  // method. It also initializes state in the FontUniqueNameLookup object.
+  // method. It also initializes the state in the FontUniqueNameLookup object
+  // to either retrieve from tables on Windows 7, or direct lookups on
+  // Windows 10.
   unique_name_lookup->IsFontUniqueNameLookupReadyForSyncLookup();
 }
 

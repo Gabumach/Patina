@@ -284,6 +284,12 @@ function createRoutes(): SettingsRoutes {
     // <if expr="is_linux">
     r.CAPTIONS = r.ACCESSIBILITY.createChild('/captions');
     // </if>
+    // <if expr="is_win">
+    if (!loadTimeData.getBoolean('isWindows10OrNewer')) {
+      r.CAPTIONS = r.ACCESSIBILITY.createChild('/captions');
+    }
+    // </if>
+
   }
 
   // <if expr="not is_chromeos">

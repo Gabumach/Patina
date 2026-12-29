@@ -14,6 +14,7 @@
 #include <limits>
 
 #include "base/check.h"
+#include "base/compiler_specific.h"
 #include "base/feature_list.h"
 #include "third_party/boringssl/src/include/openssl/rand.h"
 
@@ -50,16 +51,31 @@ bool UseBoringSSLForRandBytes() {
 
 namespace {
 
+BOOL WINAPI RtlGenRandomAsProcessPrng(PBYTE data, SIZE_T size) {
+  using RtlGenRandomFunction = BOOLEAN(NTAPI*)(PVOID, ULONG);
+  static const auto rtl_gen_random = reinterpret_cast<RtlGenRandomFunction>(
+      GetProcAddress(LoadLibraryW(L"advapi32.dll"), "SystemFunction036"));
+  CHECK(rtl_gen_random);
+  while (size > 0) {
+    const ULONG part = static_cast<ULONG>(
+        std::min<SIZE_T>(size, std::numeric_limits<ULONG>::max()));
+    CHECK(rtl_gen_random(data, part));
+    UNSAFE_BUFFERS(data += part);
+    size -= part;
+  }
+  return TRUE;
+}
+
 // Import bcryptprimitives!ProcessPrng rather than cryptbase!RtlGenRandom to
 // avoid opening a handle to \\Device\KsecDD in the renderer.
 decltype(&ProcessPrng) GetProcessPrng() {
-  HMODULE hmod = LoadLibraryW(L"bcryptprimitives.dll");
-  CHECK(hmod);
-  decltype(&ProcessPrng) process_prng_fn =
-      reinterpret_cast<decltype(&ProcessPrng)>(
-          GetProcAddress(hmod, "ProcessPrng"));
-  CHECK(process_prng_fn);
-  return process_prng_fn;
+  if (HMODULE hmod = LoadLibraryW(L"bcryptprimitives.dll")) {
+    if (FARPROC process_prng_fn = GetProcAddress(hmod, "ProcessPrng")) {
+      return reinterpret_cast<decltype(&ProcessPrng)>(process_prng_fn);
+    }
+  }
+  // Windows 7 only has the older one.
+  return &RtlGenRandomAsProcessPrng;
 }
 
 void RandBytesInternal(span<uint8_t> output, bool avoid_allocation) {

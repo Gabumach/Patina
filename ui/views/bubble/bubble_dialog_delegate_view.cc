@@ -171,6 +171,14 @@ class BubbleDialogFrameView : public BubbleFrameView {
   gfx::Size GetMaximumSize() const override { return gfx::Size(); }
 };
 
+bool CustomShadowsSupported() {
+#if BUILDFLAG(IS_WIN)
+  return ui::win::IsAeroGlassEnabled();
+#else
+  return true;
+#endif
+}
+
 // Create a widget to host the bubble.
 Widget* CreateBubbleWidget(BubbleDialogDelegate* bubble,
                            Widget::InitParams::Ownership ownership =
@@ -178,7 +186,9 @@ Widget* CreateBubbleWidget(BubbleDialogDelegate* bubble,
   auto bubble_widget = std::make_unique<BubbleWidget>();
   Widget::InitParams bubble_params(ownership, Widget::InitParams::TYPE_BUBBLE);
   bubble_params.delegate = bubble;
-  bubble_params.opacity = Widget::InitParams::WindowOpacity::kTranslucent;
+  bubble_params.opacity = CustomShadowsSupported()
+                              ? Widget::InitParams::WindowOpacity::kTranslucent
+                              : Widget::InitParams::WindowOpacity::kOpaque;
   bubble_params.accept_events = bubble->accept_events();
   bubble_params.remove_standard_frame = true;
   bubble_params.layer_type = bubble->layer_type();
@@ -191,8 +201,10 @@ Widget* CreateBubbleWidget(BubbleDialogDelegate* bubble,
   // Use a window default shadow if the bubble doesn't provides its own.
   if (bubble->GetShadow() == BubbleBorder::NO_SHADOW) {
     bubble_params.shadow_type = Widget::InitParams::ShadowType::kDefault;
-  } else {
+  } else if (CustomShadowsSupported()) {
     bubble_params.shadow_type = Widget::InitParams::ShadowType::kNone;
+  } else {
+    bubble_params.shadow_type = Widget::InitParams::ShadowType::kDrop;
   }
   gfx::NativeView parent = gfx::NativeView();
   if (bubble->has_parent()) {
@@ -679,9 +691,8 @@ std::unique_ptr<FrameView> BubbleDialogDelegate::CreateFrameView(
   }
   border->set_avoid_shadow_overlap(shadow_config_.avoid_overlap_shadow);
 
-  if (GetParams().round_corners) {
+  if (CustomShadowsSupported() && GetParams().round_corners)
     border->set_rounded_corners(gfx::RoundedCornersF(GetCornerRadius()));
-  }
 
   frame->SetBubbleBorder(std::move(border));
   return frame;
@@ -770,6 +781,10 @@ void BubbleDialogDelegate::OnAnchorWidgetBoundsChanged() {
 BubbleBorder::Shadow BubbleDialogDelegate::GetShadow() const {
   if (!Widget::IsWindowCompositingSupported()) {
     return BubbleBorder::Shadow::NO_SHADOW;
+  }
+  if (!CustomShadowsSupported() &&
+      shadow_config_.shadow_type != BubbleBorder::NO_SHADOW) {
+    return BubbleBorder::NO_SHADOW_LEGACY;
   }
   return shadow_config_.shadow_type;
 }

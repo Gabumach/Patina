@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "base/check.h"
+#include "base/win/hstring_compare.h"
 #include "base/compiler_specific.h"
 
 // This file provides helpers for WinRT types.
@@ -103,15 +104,14 @@ HRESULT CopyN(
     typename std::vector<Microsoft::WRL::ComPtr<T>>::const_iterator first,
     unsigned count,
     T** result) {
-  for (unsigned i = 0; i < count; ++i) {
+  for (unsigned i = 0; i < count; ++i)
     CopyTo(*first++, UNSAFE_TODO(result++));
-  }
   return S_OK;
 }
 
 inline bool IsEqual(const HSTRING& lhs, const HSTRING& rhs) {
   INT32 result;
-  HRESULT hr = ::WindowsCompareStringOrdinal(lhs, rhs, &result);
+  HRESULT hr = HStringCompare(lhs, rhs, &result);
   DCHECK(SUCCEEDED(hr));
   return result == 0;
 }
@@ -129,7 +129,7 @@ bool IsEqual(const Microsoft::WRL::ComPtr<T>& com_ptr, const T* ptr) {
 struct Less {
   bool operator()(const HSTRING& lhs, const HSTRING& rhs) const {
     INT32 result;
-    HRESULT hr = ::WindowsCompareStringOrdinal(lhs, rhs, &result);
+    HRESULT hr = HStringCompare(lhs, rhs, &result);
     DCHECK(SUCCEEDED(hr));
     return result < 0;
   }

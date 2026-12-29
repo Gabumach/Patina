@@ -31,6 +31,7 @@
 #include "base/win/scoped_hdc.h"
 #include "base/win/scoped_propvariant.h"
 #include "base/win/wrapped_window_proc.h"
+#include "base/win/windows_version.h"
 #include "gpu/config/gpu_info.h"
 #include "gpu/config/gpu_info_collector.h"
 #include "media/base/buffering_state.h"
@@ -209,11 +210,15 @@ std::tuple<uint32_t, LUID> GetVendorIdAndLUIDFromD3D11Device(
 
   ComPtr<IDXGIDevice> dxgi_device;
   HRESULT hr = d3d11_device->QueryInterface(IID_PPV_ARGS(&dxgi_device));
-  CHECK_EQ(hr, S_OK);
+  if (FAILED(hr)) {
+    return {kGpuVendorIdNone, {}};
+  }
 
   ComPtr<IDXGIAdapter> adapter;
   hr = dxgi_device->GetAdapter(&adapter);
-  CHECK_EQ(hr, S_OK);
+  if (FAILED(hr)) {
+    return {kGpuVendorIdNone, {}};
+  }
 
   DXGI_ADAPTER_DESC desc = {};
   hr = adapter->GetDesc(&desc);
@@ -603,6 +608,11 @@ std::string RenderedVideoFrameDetectionResultToString(
 void MediaFoundationRenderer::ReportErrorReason(ErrorReason reason) {
   base::UmaHistogramEnumeration("Media.MediaFoundationRenderer.ErrorReason",
                                 reason);
+}
+
+// static
+bool MediaFoundationRenderer::IsSupported() {
+  return base::win::GetVersion() >= base::win::Version::WIN10;
 }
 
 MediaFoundationRenderer::MediaFoundationRenderer(

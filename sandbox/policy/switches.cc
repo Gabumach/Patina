@@ -5,6 +5,7 @@
 #include "sandbox/policy/switches.h"
 
 #include "build/build_config.h"
+#include "base/win/windows_version.h"
 
 namespace sandbox::policy::switches {
 

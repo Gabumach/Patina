@@ -110,15 +110,18 @@ class TabHoverCardBubbleView : public views::BubbleDialogDelegateView {
   void AddedToWidget() override;
 
   const InitParams& bubble_params() { return bubble_params_; }
-  int corner_radius() { return corner_radius_; }
+  std::optional<int> corner_radius() { return corner_radius_; }
 
  private:
   class TabCardView;
   class GroupCardView;
 
+  bool using_rounded_corners() const { return corner_radius_.has_value(); }
+
   // views::BubbleDialogDelegateView:
   gfx::Size CalculatePreferredSize(
       const views::SizeBounds& available_size) const override;
+  void OnThemeChanged() override;
 
   // BubbleDialogDelegate:
   void OnAnchorBoundsChanged() override;
@@ -128,8 +131,7 @@ class TabHoverCardBubbleView : public views::BubbleDialogDelegateView {
   raw_ptr<GroupCardView> group_card_view_ = nullptr;
   const raw_ptr<const TabStyle> tab_style_;
   const InitParams bubble_params_;
-  int corner_radius_ = ChromeLayoutProvider::Get()->GetCornerRadiusMetric(
-      views::Emphasis::kHigh);
+  std::optional<int> corner_radius_;
 };
 
 #endif  // CHROME_BROWSER_UI_VIEWS_TABS_HOVERCARD_TAB_HOVER_CARD_BUBBLE_VIEW_H_

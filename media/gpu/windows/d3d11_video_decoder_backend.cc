@@ -154,7 +154,9 @@ void D3D11VideoDecoderBackend::LogDecoderAdapterInfo(MediaLog* media_log) {
 
   ComDXGIAdapter dxgi_adapter;
   hr = dxgi_device->GetAdapter(&dxgi_adapter);
-  CHECK_EQ(hr, S_OK);
+  if (FAILED(hr)) {
+    return;
+  }
 
   DXGI_ADAPTER_DESC adapter_desc{};
   hr = dxgi_adapter->GetDesc(&adapter_desc);

@@ -190,6 +190,10 @@ inline constexpr char kCredits[] = "credits";
 // Or a file:// URL to specify a custom file path to load from for
 // devtools://devtools/bundled/<path>
 inline constexpr char kCustomDevtoolsFrontend[] = "custom-devtools-frontend";
+// Enables a frame context menu item that toggles the frame in and out of glass
+// mode (Windows Vista and up only).
+inline constexpr char kDebugEnableFrameToggle[] = "debug-enable-frame-toggle";
+
 
 // Adds debugging entries such as Inspect Element to context menus of packed
 // apps.

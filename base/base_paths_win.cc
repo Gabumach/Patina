@@ -164,6 +164,9 @@ bool PathProviderWin(int key, FilePath* result) {
       break;
     }
     case base::DIR_APP_SHORTCUTS: {
+      if (win::GetVersion() < win::Version::WIN8)
+        return false;
+
       base::win::ScopedCoMem<wchar_t> path_buf;
       if (FAILED(SHGetKnownFolderPath(FOLDERID_ApplicationShortcuts, 0, NULL,
                                       &path_buf))) {
@@ -240,6 +243,9 @@ bool PathProviderWin(int key, FilePath* result) {
       }
       break;
     case base::DIR_ONE_DRIVE: {
+      if (win::GetVersion() < win::Version::WIN8)
+        return false;
+
       base::win::ScopedCoMem<wchar_t> path_buf;
       // FOLDERID_OneDrive points on the user OneDrive folder. The default path
       // is %USERPROFILE%\OneDrive. It is formerly known as FOLDERID_SkyDrive.

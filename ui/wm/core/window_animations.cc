@@ -42,6 +42,10 @@
 #include "ui/wm/core/wm_core_switches.h"
 #include "ui/wm/public/animation_host.h"
 
+#if BUILDFLAG(IS_WIN)
+#include "ui/base/win/shell.h"
+#endif
+
 DEFINE_UI_CLASS_PROPERTY_TYPE(wm::WindowVisibilityAnimationCallback*)
 
 namespace wm {
@@ -731,6 +735,11 @@ bool WindowAnimationsDisabled(aura::Window* window) {
       gfx::ScopedAnimationDurationScaleMode::NON_ZERO_DURATION) {
     return false;
   }
+#if BUILDFLAG(IS_WIN)
+  // The new style doesn't support unparented dialogs on Windows Classic themes.
+  if (!ui::win::IsAeroGlassEnabled())
+    return true;
+#endif
 
   // Let the user decide whether or not to play the animation.
   return !gfx::Animation::ShouldRenderRichAnimation();

@@ -10,7 +10,9 @@
 #include "partition_alloc/random.h"
 
 #if PA_BUILDFLAG(IS_WIN)
-#include <windows.h>
+#include <windows.h>  // Must be in front of other Windows header files.
+
+#include <versionhelpers.h>
 #endif
 
 namespace partition_alloc {
@@ -22,10 +24,26 @@ uintptr_t GetRandomPageBase() {
   random <<= 32ULL;
   random |= static_cast<uintptr_t>(internal::RandomValue());
 
-  // The ASLRMask() and ASLROffset() constants will be suitable for the
-  // OS and build configuration.
+// The ASLRMask() and ASLROffset() constants will be suitable for the
+// OS and build configuration.
+#if PA_BUILDFLAG(IS_WIN) && !defined(MEMORY_TOOL_REPLACES_ALLOCATOR)
+  // Windows >= 8.1 has the full 47 bits. Use them where available.
+  static bool windows_81 = false;
+  static bool windows_81_initialized = false;
+  if (!windows_81_initialized) {
+    windows_81 = IsWindows8Point1OrGreater();
+    windows_81_initialized = true;
+  }
+  if (!windows_81) {
+    random &= internal::ASLRMaskBefore8_10();
+  } else {
+    random &= internal::ASLRMask();
+  }
+  random += internal::ASLROffset();
+#else
   random &= internal::ASLRMask();
   random += internal::ASLROffset();
+#endif  // PA_BUILDFLAG(IS_WIN) && !defined(MEMORY_TOOL_REPLACES_ALLOCATOR)
 #else  // PA_BUILDFLAG(HAS_64_BIT_POINTERS)
 #if PA_BUILDFLAG(IS_WIN)
   // On win32 host systems the randomization plus huge alignment causes

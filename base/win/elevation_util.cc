@@ -119,7 +119,12 @@ expected<Process, DWORD> RunDeElevated(
 
   StartupInformation startupinfo;
   PROCESS_INFORMATION pi = {};
-  if (!::CreateProcessWithTokenW(duplicated_shell_token->get(), 0,
+  typedef BOOL (WINAPI *FNCreateProcessWithTokenW)(HANDLE hToken, DWORD dwLogonFlags, LPCWSTR lpApplicationName, LPWSTR lpCommandLine, DWORD dwCreationFlags, LPVOID lpEnvironment, LPCWSTR lpCurrentDirectory, LPSTARTUPINFOW lpStartupInfo, LPPROCESS_INFORMATION lpProcessInfo);
+  FNCreateProcessWithTokenW pfnCreateProcessWithTokenW = (FNCreateProcessWithTokenW) GetProcAddress (GetModuleHandle (L"advapi32.dll"), "CreateProcessWithTokenW");
+  if (!pfnCreateProcessWithTokenW)
+    if (!CreateProcessAsUserW(duplicated_shell_token->get(), command_line.GetProgram().value().c_str(), command_line.GetCommandLineString().data(), 0, 0, TRUE, 0, 0, 0, startupinfo.startup_info(), &pi))
+    return Process();
+  if (pfnCreateProcessWithTokenW && !pfnCreateProcessWithTokenW(duplicated_shell_token->get(), 0,
                                  command_line.GetProgram().value().c_str(),
                                  command_line.GetCommandLineString().data(), 0,
                                  nullptr, nullptr, startupinfo.startup_info(),

@@ -503,11 +503,11 @@ TEST_F(InspectorCSSAgentTest, GetFontFaceRule) {
   GetDocument().body()->SetHTMLUnsafeWithoutTrustedTypes(R"HTML(
     <style>
       @font-face {
-        font-family: ExampleFontForTest;
-        src: url(//nonexistent.ttf);
+        font-family: Bixa;
+        src: local(Bixa);
       }
       #e {
-        font-family: ExampleFontForTest;
+        font-family: Bixa;
       }
     </style>
     <div id=e></div>
@@ -524,19 +524,19 @@ TEST_F(InspectorCSSAgentTest, GetFontFaceRule) {
   EXPECT_EQ(rules->at(0)->getStyle()->getCssProperties()->at(0)->getName(),
             "font-family");
   EXPECT_EQ(rules->at(0)->getStyle()->getCssProperties()->at(0)->getValue(),
-            "ExampleFontForTest");
+            "Bixa");
   EXPECT_EQ(rules->at(0)->getStyle()->getCssProperties()->at(1)->getName(),
             "src");
   EXPECT_EQ(rules->at(0)->getStyle()->getCssProperties()->at(1)->getValue(),
-            "url(//nonexistent.ttf)");
+            "local(Bixa)");
 }
 
 TEST_F(InspectorCSSAgentTest, GetFontFaceRuleNoMatch) {
   GetDocument().body()->SetHTMLUnsafeWithoutTrustedTypes(R"HTML(
     <style>
       @font-face {
-        font-family: ExampleFontForTest;
-        src: url(//nonexistent.ttf);
+        font-family: Bixa;
+        src: local(Bixa);
       }
       #e {
         font-family: Papyrus;
@@ -554,19 +554,19 @@ TEST_F(InspectorCSSAgentTest, GetFontFaceRuleFromPseudoElement) {
   GetDocument().body()->SetHTMLUnsafeWithoutTrustedTypes(R"HTML(
     <style>
       @font-face {
-        font-family: ExampleFontForTest;
-        src: url(//nonexistent.ttf);
+        font-family: Bixa;
+        src: local(Bixa);
       }
       #e {
         font-family: Papyrus;
       }
       #e::before {
         content: "before";
-        font-family: ExampleFontForTest;
+        font-family: Bixa;
       }
       #e::after {
         content: "after";
-        font-family: ExampleFontForTest;
+        font-family: Bixa;
       }
     </style>
     <div id=e></div>
@@ -584,11 +584,11 @@ TEST_F(InspectorCSSAgentTest, GetFontFaceRuleFromPseudoElement) {
   EXPECT_EQ(rules->at(0)->getStyle()->getCssProperties()->at(0)->getName(),
             "font-family");
   EXPECT_EQ(rules->at(0)->getStyle()->getCssProperties()->at(0)->getValue(),
-            "ExampleFontForTest");
+            "Bixa");
   EXPECT_EQ(rules->at(0)->getStyle()->getCssProperties()->at(1)->getName(),
             "src");
   EXPECT_EQ(rules->at(0)->getStyle()->getCssProperties()->at(1)->getValue(),
-            "url(//nonexistent.ttf)");
+            "local(Bixa)");
 }
 
 TEST_F(InspectorCSSAgentTest, GetFontPaletteValuesRule) {

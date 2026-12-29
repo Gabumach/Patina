@@ -36,6 +36,7 @@
 #include "base/win/scoped_co_mem.h"
 #include "base/win/scoped_variant.h"
 #include "base/win/win_util.h"
+#include "base/win/windows_version.h"
 #include "build/build_config.h"
 #include "gpu/command_buffer/service/shared_context_state.h"
 #include "gpu/ipc/common/dxgi_helpers.h"
@@ -199,8 +200,9 @@ bool IsMatchingDevice(CHROME_LUID desired_luid, ID3D11Device* device) {
     return false;
   }
   ComDXGIAdapter dxgi_adapter;
-  HRESULT hr = dxgi_device->GetAdapter(&dxgi_adapter);
-  CHECK_EQ(hr, S_OK);
+  if (FAILED(dxgi_device->GetAdapter(&dxgi_adapter))) {
+    return false;
+  }
   DXGI_ADAPTER_DESC adapter_desc{};
   if (FAILED(dxgi_adapter->GetDesc(&adapter_desc))) {
     return false;
@@ -355,7 +357,11 @@ MediaFoundationVideoEncodeAccelerator::MediaFoundationVideoEncodeAccelerator(
     const gpu::GpuPreferences& gpu_preferences,
     const gpu::GpuDriverBugWorkarounds& gpu_workarounds,
     CHROME_LUID luid)
-    : task_runner_(base::SingleThreadTaskRunner::GetCurrentDefault()),
+    // Some attributes are not supported by Windows 7, setting them returns
+    // errors. See http://crbug.com/777659.
+    : compatible_with_win7_(
+          gpu_preferences.enable_media_foundation_vea_on_windows7),
+      task_runner_(base::SingleThreadTaskRunner::GetCurrentDefault()),
       luid_(luid),
       gpu_preferences_(gpu_preferences),
       workarounds_(gpu_workarounds) {
@@ -390,7 +396,7 @@ MediaFoundationVideoEncodeAccelerator::GetSupportedProfiles() {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
 
   MediaFoundationVideoEncoderSharedState* mf_shared_state =
-      MediaFoundationVideoEncoderSharedState::GetInstance(workarounds_);
+      MediaFoundationVideoEncoderSharedState::GetInstance(workarounds_, compatible_with_win7_);
 
   return mf_shared_state->GetSupportedProfiles();
 }
@@ -497,7 +503,7 @@ EncoderStatus MediaFoundationVideoEncodeAccelerator::Initialize(
   }
 
   std::vector<ComPtr<IMFActivate>> activates =
-      EnumerateHardwareEncoders(codec_);
+      EnumerateHardwareEncoders(codec_, compatible_with_win7_);
 
   if (activates.empty()) {
     NotifyErrorStatus({EncoderStatus::Codes::kEncoderInitializationError,
@@ -557,7 +563,7 @@ EncoderStatus MediaFoundationVideoEncodeAccelerator::Initialize(
   if (base::FeatureList::IsEnabled(kExpandMediaFoundationEncodingResolutions)) {
     size_t activate_hash = GetMFTGuidHash(activate_.Get());
     MediaFoundationVideoEncoderSharedState* shared_state =
-        MediaFoundationVideoEncoderSharedState::GetInstance(workarounds_);
+        MediaFoundationVideoEncoderSharedState::GetInstance(workarounds_, compatible_with_win7_);
     DCHECK(shared_state);
     const auto& max_framerate_and_resolutions =
         shared_state->GetMaxFramerateAndResolutions(activate_hash);
@@ -1099,7 +1105,7 @@ void MediaFoundationVideoEncodeAccelerator::RequestEncodingParametersChange(
         DVLOG(3) << "framerate is " << framerate;
         DVLOG(3) << "Setting AVEncCommonMaxBitRate to " << var.ulVal;
         hr = codec_api_->SetValue(&CODECAPI_AVEncCommonMaxBitRate, &var);
-        if (FAILED(hr)) {
+        if (FAILED(hr) && !compatible_with_win7_) {
           NotifyErrorStatus({EncoderStatus::Codes::kSystemAPICallError,
                              "Couldn't set max bitrate" + PrintHr(hr)});
           return;
@@ -1114,7 +1120,7 @@ void MediaFoundationVideoEncodeAccelerator::RequestEncodingParametersChange(
         DVLOG(3) << "framerate is " << framerate;
         DVLOG(3) << "Setting CODECAPI_AVEncCommonMeanBitRate to " << var.ulVal;
         hr = codec_api_->SetValue(&CODECAPI_AVEncCommonMeanBitRate, &var);
-        if (FAILED(hr)) {
+        if (FAILED(hr) && !compatible_with_win7_) {
           NotifyErrorStatus({EncoderStatus::Codes::kSystemAPICallError,
                              "Couldn't set mean bitrate" + PrintHr(hr)});
           return;
@@ -1764,7 +1770,13 @@ bool MediaFoundationVideoEncodeAccelerator::SetEncoderModes() {
       break;
   }
   hr = codec_api_->SetValue(&CODECAPI_AVEncCommonRateControlMode, &var);
-  RETURN_ON_HR_FAILURE(hr, "Couldn't set CommonRateControlMode", false);
+  if (!compatible_with_win7_) {
+    // Though CODECAPI_AVEncCommonRateControlMode is supported by Windows 7, but
+    // according to a discussion on MSDN,
+    // https://social.msdn.microsoft.com/Forums/windowsdesktop/en-US/6da521e9-7bb3-4b79-a2b6-b31509224638/win7-h264-encoder-imfsinkwriter-cant-use-quality-vbr-encoding?forum=mediafoundationdevelopment
+    // setting it on Windows 7 returns error.
+    RETURN_ON_HR_FAILURE(hr, "Couldn't set CommonRateControlMode", false);
+  }
 
   // Intel drivers want the layer count to be set explicitly for H.264/HEVC,
   // even if it's one.
@@ -1777,7 +1789,9 @@ bool MediaFoundationVideoEncodeAccelerator::SetEncoderModes() {
     DVLOG(3) << "Setting CODECAPI_AVEncVideoTemporalLayerCount to "
              << var.ulVal;
     hr = codec_api_->SetValue(&CODECAPI_AVEncVideoTemporalLayerCount, &var);
-    RETURN_ON_HR_FAILURE(hr, "Couldn't set temporal layer count", false);
+    if (!compatible_with_win7_) {
+      RETURN_ON_HR_FAILURE(hr, "Couldn't set temporal layer count", false);
+    }
 
     // On Intel platform at L1T2, for some codecs(AV1 & HEVC), recent drivers
     // allow configuring the number of reference frames to 1, which will produce
@@ -1810,7 +1824,9 @@ bool MediaFoundationVideoEncodeAccelerator::SetEncoderModes() {
     DVLOG(3) << "framerate is " << frame_rate_;
     DVLOG(3) << "Setting CODECAPI_AVEncCommonMeanBitRate to " << var.ulVal;
     hr = codec_api_->SetValue(&CODECAPI_AVEncCommonMeanBitRate, &var);
-    RETURN_ON_HR_FAILURE(hr, "Couldn't set bitrate", false);
+    if (!compatible_with_win7_) {
+      RETURN_ON_HR_FAILURE(hr, "Couldn't set bitrate", false);
+    }
   }
 
   if (bitrate_allocation_.GetMode() == Bitrate::Mode::kVariable) {
@@ -1822,14 +1838,18 @@ bool MediaFoundationVideoEncodeAccelerator::SetEncoderModes() {
     DVLOG(3) << "framerate is " << frame_rate_;
     DVLOG(3) << "Setting CODECAPI_AVEncCommonMaxBitRate to " << var.ulVal;
     hr = codec_api_->SetValue(&CODECAPI_AVEncCommonMaxBitRate, &var);
-    RETURN_ON_HR_FAILURE(hr, "Couldn't set bitrate", false);
+    if (!compatible_with_win7_) {
+      RETURN_ON_HR_FAILURE(hr, "Couldn't set bitrate", false);
+    }
   }
 
   if (S_OK == codec_api_->IsModifiable(&CODECAPI_AVEncAdaptiveMode)) {
     var.ulVal = eAVEncAdaptiveMode_Resolution;
     DVLOG(3) << "Setting CODECAPI_AVEncAdaptiveMode to " << var.ulVal;
     hr = codec_api_->SetValue(&CODECAPI_AVEncAdaptiveMode, &var);
-    RETURN_ON_HR_FAILURE(hr, "Couldn't set adaptive mode", false);
+    if (!compatible_with_win7_) {
+      RETURN_ON_HR_FAILURE(hr, "Couldn't set adaptive mode", false);
+    }
   }
 
   var.ulVal = gop_length_;
@@ -1842,7 +1862,9 @@ bool MediaFoundationVideoEncodeAccelerator::SetEncoderModes() {
     var.boolVal = low_latency_mode_ ? VARIANT_TRUE : VARIANT_FALSE;
     DVLOG(3) << "Setting CODECAPI_AVLowLatencyMode to " << var.boolVal;
     hr = codec_api_->SetValue(&CODECAPI_AVLowLatencyMode, &var);
-    RETURN_ON_HR_FAILURE(hr, "Couldn't set low latency mode", false);
+    if (!compatible_with_win7_) {
+      RETURN_ON_HR_FAILURE(hr, "Couldn't set low latency mode", false);
+    }
   }
 
   // For AV1 screen content encoding, configure scenario to enable AV1
@@ -2026,6 +2048,7 @@ HRESULT MediaFoundationVideoEncodeAccelerator::ProcessInput(
       var.ulVal = 1;
       DVLOG(3) << "Setting CODECAPI_AVEncVideoForceKeyFrame to " << var.ulVal;
       hr = codec_api_->SetValue(&CODECAPI_AVEncVideoForceKeyFrame, &var);
+    if (!compatible_with_win7_ && FAILED(hr)) 
       RETURN_ON_HR_FAILURE(hr, "Set CODECAPI_AVEncVideoForceKeyFrame failed",
                            hr);
     }
@@ -2304,7 +2327,7 @@ HRESULT MediaFoundationVideoEncodeAccelerator::CopyInputSampleBufferFromGpu(
 
     ComD3D11Device1 device1;
     hr = d3d_device.As(&device1);
-    CHECK_EQ(hr, S_OK);
+    RETURN_ON_HR_FAILURE(hr, "Failed to query ID3D11Device1", hr);
     hr = device1->OpenSharedResource1(
         buffer_handle.dxgi_handle().buffer_handle(),
         IID_PPV_ARGS(&input_texture));
@@ -2452,7 +2475,7 @@ HRESULT MediaFoundationVideoEncodeAccelerator::PopulateInputSampleBufferGpu(
 
     ComD3D11Device1 device1;
     hr = d3d_device.As(&device1);
-    CHECK_EQ(hr, S_OK);
+    RETURN_ON_HR_FAILURE(hr, "Failed to query ID3D11Device1", hr);
 
     hr = device1->OpenSharedResource1(
         buffer_handle.dxgi_handle().buffer_handle(),

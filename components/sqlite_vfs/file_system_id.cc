@@ -30,16 +30,6 @@ std::optional<FileSystemId> GetFileSystemId(Client client,
 #if BUILDFLAG(IS_WIN)
     // Try to get the full 128-bit identifier for the file. Note that not all
     // versions of Windows and all filesystems support this.
-    FILE_ID_INFO id_info = {};
-    if (::GetFileInformationByHandleEx(file.GetPlatformFile(), FileIdInfo,
-                                       &id_info, sizeof(id_info)) &&
-        !std::ranges::all_of(id_info.FileId.Identifier,
-                             [](uint8_t b) { return b == 0; })) {
-      return FileSystemId{
-          .volume_serial_number = id_info.VolumeSerialNumber,
-          .file_id = std::to_array(id_info.FileId.Identifier),
-      };
-    }
 
     // Fall-back to getting the 64-bit file index.
     BY_HANDLE_FILE_INFORMATION info = {};

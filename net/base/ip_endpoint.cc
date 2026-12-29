@@ -93,7 +93,17 @@ base::Value IPEndPoint::ScopeIdToInterfaceNameValue(
     name = index_to_name_func_for_testing_(scope_id.value(),
                                            base::span<char>(buf));
   } else {
-    name = if_indextoname(scope_id.value(), buf);
+typedef PCHAR (NETIOAPI_API_ *PGNSI)(NET_IFINDEX, PCHAR);
+
+   PGNSI pGNSI;
+
+   pGNSI = (PGNSI) GetProcAddress(
+      GetModuleHandleW(L"Iphlpapi.dll"), 
+      "if_indextoname");
+   if(NULL != pGNSI)
+   {
+    name = pGNSI(scope_id.value(), buf);
+   }
   }
 
   if (!name) {

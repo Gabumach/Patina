@@ -14,6 +14,7 @@
 #include "third_party/skia/include/ports/SkTypeface_fontations.h"
 
 #if BUILDFLAG(IS_WIN)
+#include "third_party/blink/public/common/dwrite_rasterizer_support/dwrite_rasterizer_support.h"
 #include "third_party/blink/renderer/platform/fonts/win/dwrite_font_format_support.h"
 #endif
 
@@ -108,7 +109,8 @@ sk_sp<SkTypeface> MakeColrV0Typeface(
 #if BUILDFLAG(IS_WIN)
   // On Windows Skia's DirectWrite backend handles COLRv0. GDI draws color
   // glyphs as their plain (often empty) outlines, so GDI mode uses Fontations.
-  if (!FontCache::GdiFontRendering()) {
+  if (!FontCache::GdiFontRendering() &&
+      blink::DWriteRasterizerSupport::IsDWriteFactory2Available()) {
     return instantiator.make_system(data);
   }
 #endif
@@ -119,7 +121,8 @@ sk_sp<SkTypeface> MakeColrV0VariationsTypeface(
     sk_sp<SkData> data,
     const WebFontTypefaceFactory::FontInstantiator& instantiator) {
 #if BUILDFLAG(IS_WIN)
-  if (DWriteVersionSupportsVariations()) {
+  if (DWriteVersionSupportsVariations() &&
+      blink::DWriteRasterizerSupport::IsDWriteFactory2Available()) {
     return instantiator.make_system(data);
   }
 #endif

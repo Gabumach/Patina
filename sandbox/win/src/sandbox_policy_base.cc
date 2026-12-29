@@ -261,11 +261,15 @@ ResultCode ConfigBase::AllowFileAccess(FileSemantics semantics,
 }
 
 ResultCode ConfigBase::SetFakeGdiInit() {
+  // Win32k intercept rules only supported on Windows 8 and above. This must
+  // match the version checks in process_mitigations.cc for consistency.
+  if (base::win::GetVersion() >= base::win::Version::WIN8) {
   DCHECK_EQ(MITIGATION_WIN32K_DISABLE, mitigations_ & MITIGATION_WIN32K_DISABLE)
       << "Enable MITIGATION_WIN32K_DISABLE before adding win32k policy "
          "rules.";
   if (!ProcessMitigationsWin32KLockdownPolicy::GenerateRules(PolicyMaker())) {
     return SBOX_ERROR_BAD_PARAMS;
+  }
   }
   return SBOX_ALL_OK;
 }
@@ -420,6 +424,9 @@ TokenLevel ConfigBase::GetLockdownTokenLevel() const {
 }
 
 ResultCode ConfigBase::SetJobLevel(JobLevel job_level, uint32_t ui_exceptions) {
+  if (memory_limit_ && job_level == JobLevel::kNone) {
+    return SBOX_ERROR_BAD_PARAMS;
+  }
   job_level_ = job_level;
   ui_exceptions_ = ui_exceptions;
   return SBOX_ALL_OK;
@@ -458,8 +465,10 @@ void ConfigBase::SetDisconnectCsrss() {
 // CreateThread EAT patch used when this is enabled.
 // See https://crbug.com/783296#c27.
 #if defined(_WIN64) && !defined(ADDRESS_SANITIZER)
+  if (base::win::GetVersion() >= base::win::Version::WIN10) {
   is_csrss_connected_ = false;
   AddKernelObjectToClose(HandleToClose::kDisconnectCsrss);
+  }
 #endif  // !defined(_WIN64) || defined(ADDRESS_SANITIZER)
 }
 
@@ -498,11 +507,7 @@ PolicyBase::PolicyBase(std::string_view tag)
       dispatcher_(nullptr),
       job_() {}
 
-PolicyBase::~PolicyBase() {
-  // Ensure this is cleared before other members - this terminates the process
-  // if it hasn't already finished.
-  target_.reset();
-}
+PolicyBase::~PolicyBase() {}
 
 TargetConfig* PolicyBase::GetConfig() {
   return config();
@@ -569,9 +574,12 @@ ResultCode PolicyBase::InitJob() {
   if (job_.IsValid())
     return SBOX_ERROR_BAD_PARAMS;
 
+  if (config()->GetJobLevel() == JobLevel::kNone)
+    return SBOX_ALL_OK;
+
   // Create the Windows job object.
-  DWORD result = job_.Init(config()->GetJobLevel(), config()->ui_exceptions(),
-                           config()->memory_limit());
+  DWORD result = job_.Init(config()->GetJobLevel(), nullptr,
+                           config()->ui_exceptions(), config()->memory_limit());
   if (ERROR_SUCCESS != result)
     return SBOX_ERROR_CANNOT_INIT_JOB;
 
@@ -729,6 +737,18 @@ ResultCode PolicyBase::InitProcess(HANDLE process_handle,
 
   target_ = std::move(target);
   return SBOX_ALL_OK;
+}
+
+// Can only be called if a job was associated with this policy.
+bool PolicyBase::OnJobEmpty() {
+  target_.reset();
+  return true;
+}
+
+bool PolicyBase::OnProcessFinished(DWORD process_id) {
+  if (target_->ProcessId() == process_id)
+    target_.reset();
+  return true;
 }
 
 EvalResult PolicyBase::EvalPolicy(IpcTag service,

@@ -28,12 +28,6 @@
 #include "sandbox/win/src/nt_internals.h"
 #include "sandbox/win/src/sandbox_nt_util.h"
 
-// Prototype for ProcessPrng.
-// See: https://learn.microsoft.com/en-us/windows/win32/seccng/processprng
-extern "C" {
-BOOL WINAPI ProcessPrng(PBYTE pbData, SIZE_T cbData);
-}
-
 namespace {
 
 NTSTATUS WrapQueryObject(HANDLE handle,
@@ -72,18 +66,6 @@ std::unique_ptr<std::vector<uint8_t>> QueryObjectInformation(
   if (!NT_SUCCESS(ret))
     return nullptr;
   return data;
-}
-
-// Import bcryptprimitives!ProcessPrng rather than cryptbase!RtlGenRandom to
-// avoid opening a handle to \\Device\KsecDD in the renderer.
-decltype(&ProcessPrng) GetProcessPrng() {
-  HMODULE hmod = LoadLibraryW(L"bcryptprimitives.dll");
-  CHECK(hmod);
-  decltype(&ProcessPrng) process_prng_fn =
-      reinterpret_cast<decltype(&ProcessPrng)>(
-          GetProcAddress(hmod, "ProcessPrng"));
-  CHECK(process_prng_fn);
-  return process_prng_fn;
 }
 
 }  // namespace
@@ -151,6 +133,36 @@ DWORD GetLastErrorFromNtStatus(NTSTATUS status) {
   return GetNtExports()->RtlNtStatusToDosError(status);
 }
 
+std::optional<ProcessHandleMap> GetCurrentProcessHandlesWin7() {
+  DWORD handle_count = UINT_MAX;
+  const int kInvalidHandleThreshold = 100;
+  const size_t kHandleOffset = 4;  // Handles are always a multiple of 4.
+
+  if (!::GetProcessHandleCount(::GetCurrentProcess(), &handle_count))
+    return std::nullopt;
+  ProcessHandleMap handle_map;
+
+  uint32_t handle_value = 0;
+  int invalid_count = 0;
+
+  // Keep incrementing until we hit the number of handles reported by
+  // GetProcessHandleCount(). If we hit a very long sequence of invalid
+  // handles we assume that we've run past the end of the table.
+  while (handle_count && invalid_count < kInvalidHandleThreshold) {
+    handle_value += kHandleOffset;
+    HANDLE handle = base::win::Uint32ToHandle(handle_value);
+    auto type_name = GetTypeNameFromHandle(handle);
+    if (!type_name) {
+      ++invalid_count;
+      continue;
+    }
+
+    --handle_count;
+    handle_map[type_name.value()].push_back(handle);
+  }
+  return handle_map;
+}
+
 bool ContainsNulCharacter(std::wstring_view str) {
   wchar_t nul = '\0';
   return str.find_first_of(nul) != std::wstring::npos;
@@ -159,10 +171,20 @@ bool ContainsNulCharacter(std::wstring_view str) {
 void WarmupRandomnessInfrastructure() {
   BYTE data[1];
   // TODO(crbug.com/40088338) Call a warmup function exposed by boringssl.
-  static decltype(&ProcessPrng) process_prng_fn = GetProcessPrng();
-  BOOL success = process_prng_fn(data, sizeof(data));
-  // ProcessPrng is documented to always return TRUE.
-  CHECK(success);
+  if (HMODULE hmod = LoadLibraryW(L"bcryptprimitives.dll")) {
+    using ProcessPrngFunction = BOOL(WINAPI*)(PBYTE, SIZE_T);
+    if (auto process_prng = reinterpret_cast<ProcessPrngFunction>(
+            GetProcAddress(hmod, "ProcessPrng"))) {
+      CHECK(process_prng(data, sizeof(data)));
+    }
+  }
+  // Rust's standard library uses the older RtlGenRandom, for Windows 7. It
+  // loads cryptbase.dll, which doesn't work anymore in the sandbox.
+  using RtlGenRandomFunction = BOOLEAN(NTAPI*)(PVOID, ULONG);
+  auto rtl_gen_random = reinterpret_cast<RtlGenRandomFunction>(
+      GetProcAddress(LoadLibraryW(L"advapi32.dll"), "SystemFunction036"));
+  CHECK(rtl_gen_random);
+  CHECK(rtl_gen_random(data, sizeof(data)));
 }
 
 std::wstring FilterEnvironment(

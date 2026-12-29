@@ -32,6 +32,12 @@
 
 namespace {
 
+SkColor GetDefaultInactiveFrameColor() {
+  return base::win::GetVersion() < base::win::Version::WIN10
+             ? SkColorSetRGB(0xEB, 0xEB, 0xEB)
+             : SK_ColorWHITE;
+}
+
 color_utils::HSL GetTint(int id, const ui::ColorProviderKey& key) {
   const color_utils::HSL default_tint = ThemeProperties::GetDefaultTint(
       id,
@@ -154,7 +160,8 @@ SkColor GetAccentBorderColor() {
   // Windows 10 pre-version 1809 native active borders default to white, while
   // in version 1809 and onwards they default to #262626 with 66% alpha.
   const bool pre_1809 = base::win::GetVersion() < base::win::Version::WIN10_RS5;
-  return pre_1809 ? SK_ColorWHITE : SkColorSetARGB(0xa8, 0x26, 0x26, 0x26);
+  return pre_1809 ? GetDefaultInactiveFrameColor()
+                  : SkColorSetARGB(0xa8, 0x26, 0x26, 0x26);
 }
 
 ui::ColorTransform GetCaptionForegroundColor(
@@ -250,6 +257,17 @@ void AddNativeHighContrastColors(ui::ColorMixer& mixer) {
 
 void AddNativeNonHighContrastColors(ui::ColorMixer& mixer,
                                     const ui::ColorProviderKey& key) {
+  if (base::win::GetVersion() < base::win::Version::WIN8) {
+    // There's no accent color yet.
+    if (auto color = GetThemeColor(key, ThemeProperties::COLOR_FRAME_ACTIVE)) {
+      mixer[ui::kColorFrameActive] = {color.value()};
+    }
+    if (auto color =
+            GetThemeColor(key, ThemeProperties::COLOR_FRAME_INACTIVE)) {
+      mixer[ui::kColorFrameInactive] = {color.value()};
+    }
+    return;
+  }
   // Set frame colors appropriately.
   //
   // Instead of simply setting the frame colors directly, this sets the
