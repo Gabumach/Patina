@@ -51,7 +51,7 @@ void MenuConfig::InitPlatform() {
     // Chrome 66's: square, with rows of 23 px that go from edge to edge.
     corner_radius = 0;
     auxiliary_corner_radius = 0;
-    nonrounded_menu_vertical_border_size = 4;
+    nonrounded_menu_vertical_border_size = 3;
     menu_horizontal_border_size = 0;
     submenu_horizontal_overlap = 3;
     item_vertical_margin = 4;

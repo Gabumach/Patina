@@ -6,6 +6,7 @@
 
 #include <utility>
 
+#include "base/numerics/safe_conversions.h"
 #include "cc/paint/paint_flags.h"
 #include "cc/paint/paint_shader.h"
 #include "chrome/browser/themes/theme_properties.h"
@@ -226,7 +227,8 @@ void ClassicBookmarkBarBackground::Paint(gfx::Canvas* canvas,
 
 ClassicBookmarkBarSeparator::ClassicBookmarkBarSeparator() {
   // Chrome 5: kSeparatorWidth. The bar decides the height.
-  SetPreferredSize(gfx::Size(4, 1));
+  SetPreferredSize(
+      gfx::Size(classic::Numbers().has_short_bookmark_line ? 7 : 4, 1));
   GetViewAccessibility().SetRole(ax::mojom::Role::kSplitter);
   GetViewAccessibility().SetName(
       l10n_util::GetStringUTF8(IDS_ACCNAME_SEPARATOR));
@@ -235,6 +237,19 @@ ClassicBookmarkBarSeparator::ClassicBookmarkBarSeparator() {
 ClassicBookmarkBarSeparator::~ClassicBookmarkBarSeparator() = default;
 
 void ClassicBookmarkBarSeparator::OnPaint(gfx::Canvas* canvas) {
+  if (classic::Numbers().has_short_bookmark_line) {
+    // Chrome 66: a bit of the text's color, 1 px wide at any scale.
+    constexpr int kHeight = 16;
+    gfx::ScopedCanvas scoped_canvas(canvas);
+    const float scale = canvas->UndoDeviceScaleFactor();
+    canvas->FillRect(
+        gfx::Rect(base::ClampRound(2 * scale),
+                  base::ClampRound((height() - kHeight + 1) / 2 * scale), 1,
+                  base::ClampRound(kHeight * scale)),
+        SkColorSetA(GetColorProvider()->GetColor(kColorBookmarkBarForeground),
+                    0x26));
+    return;
+  }
   PaintClassicVerticalDivider(canvas, *this, /*x=*/2,  // kSeparatorStartX
                               /*vertical_padding=*/1);
 }

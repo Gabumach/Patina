@@ -67,6 +67,10 @@ class UserButton : public views::LabelButton,
 
   BrowserView* browser_view() const;
   Style GetStyle() const;
+  // Chrome 66's: no box, only a round figure or the name.
+  bool IsRound() const;
+  SkColor GetRoundColor() const;
+  int GetSpaceAfter() const;
   void OnPressed(const ui::Event& event);
   // Its text or figure. The tabs may need another place too.
   void Update();

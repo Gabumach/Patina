@@ -36,7 +36,8 @@ int GetLayoutConstant(LayoutConstant constant) {
     case LayoutConstant::kBookmarkBarButtonPadding:
       return 0;  // 156: kToolbarElementPadding
     case LayoutConstant::kBookmarkBarButtonImageLabelPadding:
-      return 5;  // Chrome 5: kIconTextPadding (156: 6)
+      // Chrome 5: 5, kIconTextPadding (156: 6).
+      return classic::Numbers().bookmark_icon_gap;
     case LayoutConstant::kWebAppMenuButtonSize:
       return 24;
     case LayoutConstant::kWebAppPageActionIconSize:
@@ -73,7 +74,7 @@ int GetLayoutConstant(LayoutConstant constant) {
       return touch_ui ? 3 : 8;
     case LayoutConstant::kLocationBarHeight:
       // Chrome 5: 29, the height of its address bar picture (156: 34).
-      return touch_ui ? 36 : 29;
+      return touch_ui ? 36 : classic::Numbers().address_bar_height;
     // LINT.IfChange(LocationBarIconSize)
     case LayoutConstant::kLocationBarIconSize:
       return touch_ui ? 20 : 16;

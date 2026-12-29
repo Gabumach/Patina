@@ -475,6 +475,12 @@ void AddBuiltInPictures(EraData& era) {
       // And the player for sound and video in pages.
       ReplacePicture(IDR_CLASSIC_PLAYER_CSS, IDR_ERA25_PLAYER_CSS);
       ReplacePicture(IDR_CLASSIC_CONTROLS_CSS, IDR_ERA25_CONTROLS_CSS);
+      if (era.built_in == Era::kChrome47 || era.built_in == Era::kChrome66) {
+        // Chrome 37 and newer had one page for all warnings.
+        ReplacePicture(IDR_CLASSIC_SSL_ERROR_HTML, IDR_ERA66_SSL_ERROR_HTML);
+        ReplacePicture(IDR_CLASSIC_MALWARE_HTML, IDR_ERA66_SSL_ERROR_HTML);
+        ReplacePicture(IDR_CLASSIC_NET_ERROR_HTML, IDR_ERA66_NET_ERROR_HTML);
+      }
       if (era.built_in == Era::kChrome47) {
         AddPictures47(era);
       }

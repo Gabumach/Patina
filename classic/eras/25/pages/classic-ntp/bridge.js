@@ -140,7 +140,9 @@ function store() {
     saved.order.unshift(STORE);
   return {
     id: STORE,
-    title: 'Chrome Web Store',
+    // The page of the Apps button is from Chrome 47, which had the short name.
+    title: loadTimeData.getString(
+        window.APPS_ONLY ? 'webStoreTitleShort' : 'webStoreTitle'),
     direction: 'ltr',
     url: loadTimeData.getString('webStoreLink'),
     description: '',

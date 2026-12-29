@@ -14,4 +14,6 @@
   <include name="IDR_ERA25_SSL_ERROR_HTML" file="classic/25/ssl-error/index.html" flattenhtml="true" type="BINDATA" />
   <include name="IDR_ERA25_MALWARE_HTML" file="classic/25/malware/index.html" flattenhtml="true" type="BINDATA" />
   <include name="IDR_ERA25_NET_ERROR_HTML" file="classic/25/net-error/index.html" flattenhtml="true" type="BINDATA" />
+  <include name="IDR_ERA66_SSL_ERROR_HTML" file="classic/66/ssl-error/index.html" flattenhtml="true" type="BINDATA" />
+  <include name="IDR_ERA66_NET_ERROR_HTML" file="classic/66/net-error/index.html" flattenhtml="true" type="BINDATA" />
 </grit-part>

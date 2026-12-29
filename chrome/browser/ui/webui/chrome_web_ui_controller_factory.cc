@@ -52,6 +52,7 @@
 #include "ui/accessibility/accessibility_features.h"
 #include "ui/base/resource/resource_bundle.h"
 #include "ui/base/ui_base_features.h"
+#include "ui/classic/look.h"
 #include "ui/gfx/favicon_size.h"
 #include "ui/web_dialogs/web_dialog_ui.h"
 #include "ui/webui/buildflags.h"
@@ -402,7 +403,9 @@ ChromeWebUIControllerFactory::GetFaviconResourceBytes(
     return FlagsUI::GetFaviconResourceBytes(scale_factor);
   }
 
-  if (page_url.host() == chrome::kChromeUIVersionHost) {
+  // Old Chromes showed the blank page there.
+  if (page_url.host() == chrome::kChromeUIVersionHost &&
+      !classic::HasOldMenuItems()) {
     return VersionUI::GetFaviconResourceBytes(scale_factor);
   }
 

@@ -284,7 +284,7 @@ function folder(node, depth) {
   var its = node.children.filter(function(child) { return !child.url; });
   var row = md.make('div', 'folder' + (folded[node.id] ? '' : ' open') +
       (!term && node.id == openFolder ? ' selected' : ''));
-  row.style.paddingLeft = depth * 24 + 'px';
+  row.style.paddingInlineStart = depth * 36 + 'px';
   row.tabIndex = 0;
   row.dataset.id = node.id;
   var arrow = row.appendChild(md.make('div', 'arrow'));
@@ -300,7 +300,8 @@ function folder(node, depth) {
       show();
     };
   }
-  row.append(md.icon('folder'), md.make('span', '', node.title));
+  row.append(md.icon(!term && node.id == openFolder ? 'folderOpen' : 'folder'),
+             md.make('span', '', node.title));
   row.title = node.title;
   row.onclick = function() { goTo(node.id); };
   row.onkeydown = function(e) {

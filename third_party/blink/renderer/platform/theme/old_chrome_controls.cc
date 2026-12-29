@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <optional>
 #include <variant>
 
@@ -358,16 +359,110 @@ void PaintProgressBar(cc::PaintCanvas* canvas,
   canvas->drawRect(all.makeInset(edge / 2, edge / 2), outline);
 }
 
+// native_theme_aura.cc
+constexpr int kScrollbarSize = 17;
+constexpr SkColor kScrollbarTrack = SkColorSetRGB(0xF1, 0xF1, 0xF1);
+
+// The arrow on a scrollbar's button. native_theme_base.cc: PathForArrow().
+SkPath ScrollbarArrow(WebThemeEngine::Part part, const gfx::Rect& button) {
+  const int shorter = std::min(button.width(), button.height());
+  const int longer = std::max(button.width(), button.height());
+  const int size =
+      std::min(shorter, longer - 2 * static_cast<int>(std::ceil(longer / 4.f)));
+  // An odd pixel goes to the top and to the left.
+  const int x = button.x() + (button.width() - size + 1) / 2;
+  const int y = button.y() + (button.height() - size + 1) / 2;
+  const int altitude = size / 2 + 1;
+
+  SkPathBuilder path;
+  if (part == WebThemeEngine::kPartScrollbarUpArrow ||
+      part == WebThemeEngine::kPartScrollbarDownArrow) {
+    const bool down = part == WebThemeEngine::kPartScrollbarDownArrow;
+    const int base = y + size - altitude / 2 + 1;
+    // Down is up, upside down.
+    const auto flip = [&](float at) { return down ? 2 * y + size - at : at; };
+    path.moveTo(x, flip(base));
+    path.lineTo(x + size, flip(base));
+    path.lineTo(x + size / 2.f, flip(base - altitude));
+  } else {
+    const bool left = part == WebThemeEngine::kPartScrollbarLeftArrow;
+    const int base = x + altitude / 2;
+    const auto flip = [&](float at) { return left ? 2 * x + size - at : at; };
+    path.moveTo(flip(base), y);
+    path.lineTo(flip(base), y + size);
+    path.lineTo(flip(base + altitude), y + size / 2.f);
+  }
+  path.close();
+  return path.detach();
+}
+
+void PaintScrollbarButton(cc::PaintCanvas* canvas,
+                          WebThemeEngine::Part part,
+                          WebThemeEngine::State state,
+                          const gfx::Rect& rect) {
+  const bool pressed = state == WebThemeEngine::kStatePressed;
+  Fill(canvas, gfx::RectToSkRect(rect),
+       pressed                                ? SkColorSetRGB(0x78, 0x78, 0x78)
+       : state == WebThemeEngine::kStateHover ? SkColorSetRGB(0xD2, 0xD2, 0xD2)
+                                              : kScrollbarTrack);
+  cc::PaintFlags flags;
+  flags.setAntiAlias(false);
+  flags.setColor(pressed ? SK_ColorWHITE
+                 : state == WebThemeEngine::kStateDisabled
+                     ? SkColorSetRGB(0xA3, 0xA3, 0xA3)
+                     : SkColorSetRGB(0x50, 0x50, 0x50));
+  canvas->drawPath(ScrollbarArrow(part, rect), flags);
+}
+
+void PaintScrollbarThumb(cc::PaintCanvas* canvas,
+                         WebThemeEngine::Part part,
+                         WebThemeEngine::State state,
+                         const gfx::Rect& rect) {
+  if (state == WebThemeEngine::kStateDisabled) {
+    return;
+  }
+  const SkAlpha alpha = state == WebThemeEngine::kStatePressed ? 0x80
+                        : state == WebThemeEngine::kStateHover ? 0x4D
+                                                               : 0x33;
+  const bool vertical = part == WebThemeEngine::kPartScrollbarVerticalThumb;
+  // 2 px at each side, more on a screen with a bigger scale.
+  const float space =
+      (vertical ? rect.width() : rect.height()) * 2.f / kScrollbarSize;
+  Fill(canvas,
+       gfx::RectToSkRect(rect).makeInset(vertical ? std::round(space) : 0,
+                                         vertical ? 0 : std::round(space)),
+       SkColorSetA(SK_ColorBLACK, alpha));
+}
+
 }  // namespace
+
+bool HasOldChromeControls() {
+  return g_on;
+}
 
 void SetOldChromeControls(bool on) {
   g_on = on;
 }
 
 gfx::Size OldChromeControlSize(WebThemeEngine::Part part) {
-  // Everything else is as big as today.
-  return g_on && part == WebThemeEngine::kPartSliderThumb ? gfx::Size(11, 21)
-                                                          : gfx::Size();
+  if (!g_on) {
+    return gfx::Size();
+  }
+  switch (part) {
+    case WebThemeEngine::kPartSliderThumb:
+      return gfx::Size(11, 21);
+    case WebThemeEngine::kPartScrollbarDownArrow:
+    case WebThemeEngine::kPartScrollbarLeftArrow:
+    case WebThemeEngine::kPartScrollbarRightArrow:
+    case WebThemeEngine::kPartScrollbarUpArrow:
+    case WebThemeEngine::kPartScrollbarHorizontalThumb:
+    case WebThemeEngine::kPartScrollbarVerticalThumb:
+    case WebThemeEngine::kPartScrollbarHorizontalTrack:
+    case WebThemeEngine::kPartScrollbarVerticalTrack:
+      return gfx::Size(kScrollbarSize, kScrollbarSize);
+    default:
+      return gfx::Size();  // Everything else is as big as today.
+  }
 }
 
 bool PaintOldChromeControl(cc::PaintCanvas* canvas,
@@ -431,8 +526,38 @@ bool PaintOldChromeControl(cc::PaintCanvas* canvas,
           canvas, rect,
           std::get<WebThemeEngine::ProgressBarExtraParams>(*extra_params));
       return true;
+    // Scrollbars. If the page has its own colors for them, it gets those.
+    case WebThemeEngine::kPartScrollbarDownArrow:
+    case WebThemeEngine::kPartScrollbarLeftArrow:
+    case WebThemeEngine::kPartScrollbarRightArrow:
+    case WebThemeEngine::kPartScrollbarUpArrow:
+      if (std::get<WebThemeEngine::ScrollbarButtonExtraParams>(*extra_params)
+              .thumb_color) {
+        return false;
+      }
+      PaintScrollbarButton(canvas, part, state, rect);
+      return true;
+    case WebThemeEngine::kPartScrollbarHorizontalThumb:
+    case WebThemeEngine::kPartScrollbarVerticalThumb:
+      if (std::get<WebThemeEngine::ScrollbarThumbExtraParams>(*extra_params)
+              .thumb_color) {
+        return false;
+      }
+      PaintScrollbarThumb(canvas, part, state, rect);
+      return true;
+    case WebThemeEngine::kPartScrollbarHorizontalTrack:
+    case WebThemeEngine::kPartScrollbarVerticalTrack:
+      if (std::get<WebThemeEngine::ScrollbarTrackExtraParams>(*extra_params)
+              .track_color) {
+        return false;
+      }
+      Fill(canvas, gfx::RectToSkRect(rect), kScrollbarTrack);
+      return true;
+    case WebThemeEngine::kPartScrollbarCorner:
+      Fill(canvas, gfx::RectToSkRect(rect), SkColorSetRGB(0xDC, 0xDC, 0xDC));
+      return true;
     default:
-      return false;  // Scrollbars.
+      return false;
   }
 }
 

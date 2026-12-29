@@ -42,6 +42,7 @@
 #include "third_party/blink/renderer/platform/graphics/graphics_context.h"
 #include "third_party/blink/renderer/platform/graphics/paint/drawing_recorder.h"
 #include "third_party/blink/renderer/platform/theme/classic_controls.h"
+#include "third_party/blink/renderer/platform/theme/old_chrome_controls.h"
 #include "third_party/blink/renderer/platform/theme/web_theme_engine_helper.h"
 #include "third_party/blink/renderer/platform/web_test_support.h"
 #include "ui/gfx/geometry/point_conversions.h"
@@ -114,7 +115,8 @@ PartPaintingParams ButtonPartPaintingParams(const Scrollbar& scrollbar,
 
 ScrollbarTheme& ScrollbarTheme::NativeTheme() {
   // Chrome 5: the ones that are really there and take up space.
-  if (HasClassicControls() && !OverlayScrollbarsEnabled()) {
+  if ((HasClassicControls() || HasOldChromeControls()) &&
+      !OverlayScrollbarsEnabled()) {
     DEFINE_STATIC_LOCAL(ScrollbarThemeAura, classic_theme, ());
     return classic_theme;
   }
@@ -478,7 +480,7 @@ gfx::Size ScrollbarThemeAura::ButtonSize(const Scrollbar& scrollbar) const {
 }
 
 bool ScrollbarThemeAura::UsesSolidColorThumb() const {
-  return !HasClassicControls();
+  return !HasClassicControls() && !HasOldChromeControls();
 }
 
 gfx::Insets ScrollbarThemeAura::SolidColorThumbInsets(

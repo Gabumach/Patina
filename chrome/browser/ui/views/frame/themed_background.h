@@ -102,6 +102,9 @@ class ThemedBackground : public views::Background {
   static void PaintClassicToolbarShine(gfx::Canvas* canvas,
                                        const views::View* toolbar);
 
+  // The line over the toolbar and around tabs, for eras with `has_drawn_tabs`.
+  static SkColor GetClassicTabLineColor(const views::View* view);
+
   // Chrome 5: paints the thin shadow line along the top edge of the toolbar
   // (the top 2 rows of IDR_CONTENT_TOP_CENTER and its corner pieces), just
   // above the toolbar. The tabs paint over it, so it only shows between and

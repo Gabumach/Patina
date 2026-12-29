@@ -19,6 +19,7 @@ var md = (function() {
     open: 'M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z',
     right: 'M10 7l5 5-5 5z',
     down: 'M7 10l5 5 5-5z',
+    folderOpen: 'M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z',
     folder: 'M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z',
     remove: 'M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z',
     refresh: 'M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z',
@@ -230,7 +231,8 @@ var md = (function() {
     messageTimer = setTimeout(function() { box.remove(); }, 10000);
   }
 
-  // `menu`: what the button on the left does. `right`: elements.
+  // `menu`: what the button on the left does. `right`: elements. `narrow`: from
+  // this width on there's only an icon for searching.
   function toolbar(options) {
     var bar = make('div');
     bar.id = 'toolbar';
@@ -247,6 +249,7 @@ var md = (function() {
       input.placeholder = options.search;
       var timer = 0;
       input.oninput = function() {
+        box.classList.toggle('used', !!input.value);
         clearTimeout(timer);
         timer = setTimeout(function() {
           options.onsearch(input.value.trim());
@@ -262,6 +265,11 @@ var md = (function() {
         }
       });
     }
+    var small = matchMedia('(max-width: ' + (options.narrow || 900) + 'px)');
+    small.onchange = function() {
+      document.body.classList.toggle('narrow', small.matches);
+    };
+    small.onchange();
     var right = bar.appendChild(make('div', 'right'));
     right.append.apply(right, options.right || []);
     md.main = make('div');

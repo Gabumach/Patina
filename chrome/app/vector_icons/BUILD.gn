@@ -81,6 +81,7 @@ aggregate_vector_icons("chrome_vector_icons") {
     "chromium_minimize_old.icon",
     "circle_circle_filled.icon",
     "circle_filled.icon",
+    "classic_account_circle.icon",
     "close.icon",
     "close_chrome_refresh_old.icon",
     "close_group_refresh_old.icon",

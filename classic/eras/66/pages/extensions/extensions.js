@@ -37,6 +37,7 @@ md.toolbar({
     ]);
   },
   right: [label],
+  narrow: 1000,
 });
 
 // ---- What the browser says

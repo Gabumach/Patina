@@ -65,6 +65,8 @@
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/ui_base_features.h"
 #include "ui/base/window_open_disposition.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/look.h"
 #include "ui/views/vector_icons.h"
 
 #if BUILDFLAG(ENABLE_EXTENSIONS)
@@ -312,6 +314,41 @@ void TabMenuModel::AppendGlicItems(int index,
 // Native right-click tab context menus on macOS use Title Case (`_MAC` string
 // variants) to follow Apple Human Interface Guidelines (HIG), while other
 // platforms use sentence case.
+// The items that every Chrome from 5 to 66 had, in the same order.
+void TabMenuModel::BuildClassic(int index, const std::vector<int>& indices) {
+  const int num_tabs = indices.size();
+  // Browser commands, see TabContextMenuController.
+  AddItemWithStringId(IDC_NEW_TAB, IDS_NEW_TAB);
+  AddSeparator(ui::NORMAL_SEPARATOR);
+  AddItemWithStringId(TabStripModel::CommandReload, IDS_TAB_CXMENU_RELOAD);
+  AddItemWithStringId(TabStripModel::CommandDuplicate,
+                      IDS_TAB_CXMENU_DUPLICATE);
+  AddItem(TabStripModel::CommandTogglePinned,
+          l10n_util::GetPluralStringFUTF16(tab_strip_->WillContextMenuPin(index)
+                                               ? IDS_TAB_CXMENU_PIN_TAB
+                                               : IDS_TAB_CXMENU_UNPIN_TAB,
+                                           num_tabs));
+  // As old as the sign for sound in the tabs.
+  if (classic::Numbers().tab_audio_sign) {
+    AddItem(
+        TabStripModel::CommandToggleSiteMuted,
+        l10n_util::GetPluralStringFUTF16(AreAllSitesMuted(*tab_strip_, indices)
+                                             ? IDS_TAB_CXMENU_SOUND_UNMUTE_SITE
+                                             : IDS_TAB_CXMENU_SOUND_MUTE_SITE,
+                                         num_tabs));
+  }
+  AddSeparator(ui::NORMAL_SEPARATOR);
+  AddItem(TabStripModel::CommandCloseTab,
+          l10n_util::GetPluralStringFUTF16(IDS_TAB_CXMENU_CLOSETAB, num_tabs));
+  AddItemWithStringId(TabStripModel::CommandCloseOtherTabs,
+                      IDS_TAB_CXMENU_CLOSEOTHERTABS);
+  AddItemWithStringId(TabStripModel::CommandCloseTabsToRight,
+                      IDS_TAB_CXMENU_CLOSETABSTORIGHT);
+  AddSeparator(ui::NORMAL_SEPARATOR);
+  AddItemWithStringId(IDC_RESTORE_TAB, IDS_RESTORE_TAB);
+  AddItemWithStringId(IDC_BOOKMARK_ALL_TABS, IDS_BOOKMARK_ALL_TABS);
+}
+
 void TabMenuModel::Build(int index) {
   std::vector<int> indices;
   if (tab_strip_->IsTabSelected(index)) {
@@ -325,6 +362,11 @@ void TabMenuModel::Build(int index) {
   }
 
   int num_tabs = indices.size();
+
+  if (classic::HasOldMenuItems()) {
+    BuildClassic(index, indices);
+    return;
+  }
 
   auto* controller = tabs::VerticalTabStripStateController::From(
       tab_strip_->delegate()->GetBrowserWindowInterface());

@@ -752,7 +752,10 @@ class AppMenu::ZoomView : public AppMenuView, public views::WidgetObserver {
     };
     decrement_button_ = CreateButtonWithAccessibleName(
         base::BindRepeating(activate, menu_model, decrement_index),
-        IDS_ZOOM_MINUS2, InMenuButtonBackground::ButtonType::kNoBorder,
+        IDS_ZOOM_MINUS2,
+        classic::HasFlatMenus()
+            ? InMenuButtonBackground::ButtonType::kLeadingBorder
+            : InMenuButtonBackground::ButtonType::kNoBorder,
         decrement_index, IDS_ACCNAME_ZOOM_MINUS2,
         /*add_accelerator_text=*/false,
         /*use_accessible_name_as_tooltip_text=*/true,
@@ -1107,6 +1110,7 @@ AppMenu::AppMenu(BrowserWindowInterface* browser,
   DCHECK(!root_);
   auto root = std::make_unique<MenuItemView>(/*delegate=*/this);
   root_ = root.get();
+  root_->set_has_icons(true);
   PopulateMenu(root_, model);
 
   int32_t types = views::MenuRunner::HAS_MNEMONICS;
@@ -1614,7 +1618,8 @@ void AppMenu::PopulateMenu(MenuItemView* parent, MenuModel* model) {
     if (classic::HasFlatMenus() &&
         (model->GetCommandIdAt(i) == AppMenuModel::kEditMenuPlaceholder ||
          model->GetCommandIdAt(i) == AppMenuModel::kZoomMenuPlaceholder)) {
-      item->set_vertical_margin(8);
+      item->set_top_margin(9);
+      item->set_bottom_margin(8);
     }
 
     // Helper method that adds a background to a menu item.

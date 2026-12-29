@@ -42,6 +42,7 @@
 #include "chrome/browser/ui/views/event_utils.h"
 #include "chrome/browser/ui/views/frame/browser_frame_view.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
+#include "chrome/browser/ui/views/frame/themed_background.h"
 #include "chrome/browser/ui/views/tabs/browser_tab_strip_controller.h"
 #include "chrome/browser/ui/views/tabs/dragging/tab_drag_controller.h"
 #include "chrome/browser/ui/views/tabs/shared/tab_strip_types.h"
@@ -517,7 +518,8 @@ void Tab::Layout(PassKey) {
 
   // The bounds for the favicon will include extra width for the attention
   // indicator, but visually it will be smaller at kFaviconSize wide.
-  gfx::Rect favicon_bounds(start, contents_rect.y(), 0, 0);
+  gfx::Rect favicon_bounds(
+      start, contents_rect.y() + classic::Numbers().tab_icon_y, 0, 0);
   if (showing_icon_) {
     if (center_icon_) {
       // When centering the favicon, the favicon is allowed to escape the normal
@@ -1552,6 +1554,17 @@ int Tab::GetWidthOfLargestSelectableRegion() const {
 void Tab::UpdateForegroundColors() {
   TabStyle::TabColors colors = tab_style_views()->CalculateTargetColors();
   title_->SetEnabledColor(colors.foreground_color);
+  // Text gets ClearType only on something solid. Tabs are, except some on
+  // glass.
+  const BrowserView* const browser_view =
+      BrowserView::GetBrowserViewForNativeWindow(
+          GetWidget()->GetNativeWindow());
+  const bool see_through = classic::Numbers().glass_tab_opacity < 255 &&
+                           browser_view &&
+                           ThemedBackground::IsClassicGlass(this, browser_view);
+  title_->SetBackgroundColor(
+      see_through ? SK_ColorTRANSPARENT
+                  : SkColorSetA(colors.background_color, SK_AlphaOPAQUE));
   close_button_->SetColors(colors);
   alert_indicator_button_->OnParentTabButtonColorChanged();
   // There may be no focus ring when the tab is closing.

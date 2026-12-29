@@ -27,6 +27,7 @@
 #include "chrome/browser/profiles/profile_metrics.h"
 #include "chrome/browser/profiles/profile_window.h"
 #include "chrome/browser/profiles/profiles_state.h"
+#include "chrome/browser/ui/profiles/profile_picker.h"
 #include "chrome/browser/ui/webui/profile_helper.h"
 #include "chrome/common/pref_names.h"
 #include "components/prefs/pref_service.h"
@@ -66,6 +67,11 @@ class SettingsHandler : public content::WebUIMessageHandler,
     web_ui()->RegisterMessageCallback(
         "deleteUser", base::BindRepeating(&SettingsHandler::DeleteUser,
                                           base::Unretained(this)));
+    web_ui()->RegisterMessageCallback(
+        "showUsers", base::BindRepeating([](const base::ListValue&) {
+          ProfilePicker::Show(ProfilePicker::Params::FromEntryPoint(
+              ProfilePicker::EntryPoint::kAppMenuProfileSubMenuManageProfiles));
+        }));
     web_ui()->RegisterMessageCallback(
         "clearData",
         base::BindRepeating(&SettingsHandler::Clear, base::Unretained(this)));

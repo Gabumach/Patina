@@ -33,7 +33,7 @@ var logo = title.appendChild(md.make('img'));
 logo.src = 'logo.png';
 logo.alt = '';
 title.append('$brand{long}');
-var version = card.appendChild(md.make('div', 'row', T('Version')));
+var version = card.appendChild(md.make('div', 'row version', T('Version')));
 navigator.userAgentData.getHighEntropyValues(['uaFullVersion', 'bitness'])
     .then(function(values) {
       version.textContent = T('Version') + ' ' + values.uaFullVersion +
@@ -46,7 +46,6 @@ function link(text, url) {
   row.onclick = function() { md.open(url); };
 }
 link(T('Get help with $brand{short}'), 'https://support.google.com/chrome/');
-link(T('Report an issue'), 'https://crbug.com/new');
 
 var legal = page.appendChild(md.make('div', 'card legal'));
 legal.append(

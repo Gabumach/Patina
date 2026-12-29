@@ -243,6 +243,22 @@ void SubmenuView::UpdateMenuPartSizes() {
       }
     }
   }
+  // Chrome 66: MenuItemView::UpdateMenuPartSizes(). From left to right:
+  //   10 | check mark or icon, 16 | 10 (only with either of them) | text |
+  //   10 | submenu arrow, 9 | 5
+  if (classic::HasFlatMenus() && !IsClassicCombobox(parent_menu_item_)) {
+    const MenuItemView* const outer_item =
+        parent_menu_item_->GetParentMenuItem();
+    const SubmenuView* const outer =
+        outer_item ? outer_item->GetSubmenu() : nullptr;
+    has_icons_ = max_icon_width > 0 || parent_menu_item_->has_icons() ||
+                 (outer && outer->has_icons());
+    const bool has_checks = std::ranges::any_of(menu_items, is_check_or_radio);
+    content_start_ = 10;
+    label_start_ =
+        content_start_ + icon_area_width_ + (has_icons_ || has_checks ? 10 : 0);
+    trailing_padding_ = 10 + config.arrow_size + 5;
+  }
 #endif
 
   if (get_metrics() != old_metrics) {
@@ -360,9 +376,10 @@ gfx::Size SubmenuView::CalculatePreferredSize(
   const auto& config = MenuConfig::instance();
   if (max_minor_text_width_ > 0) {
 #if BUILDFLAG(IS_WIN)
-    max_minor_text_width_ += IsClassicWithoutIcons()
-                                 ? classic::Numbers().menu_space_before_shortcut
-                                 : config.item_horizontal_padding;
+    max_minor_text_width_ +=
+        IsClassicWithoutIcons() ? classic::Numbers().menu_space_before_shortcut
+        : classic::HasFlatMenus() ? 10
+                                  : config.item_horizontal_padding;
 #else
     max_minor_text_width_ += config.item_horizontal_padding;
 #endif

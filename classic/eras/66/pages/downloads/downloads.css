@@ -3,6 +3,12 @@
  * found in the LICENSE file. */
 
 #list { margin: 0 auto; width: 680px; }
+/* Nothing there yet: in the middle, with a picture. */
+.empty { align-content: center; box-sizing: border-box; font-size: 16px;
+  height: calc(100vh - 80px); margin: 0; padding-top: 26px; }
+.empty::before { background: no-repeat center / contain
+  image-set(url(no_downloads.png) 1x, url(no_downloads_2x.png) 2x);
+  content: ''; display: block; height: 144px; margin-bottom: 32px; }
 #list h2 { color: #616161; font-size: 13px; font-weight: 500;
   margin: 24px 0 10px; }
 .item { background: white; border-radius: 2px; box-shadow: var(--shadow);

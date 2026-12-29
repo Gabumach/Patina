@@ -89,7 +89,7 @@ void NewTabButton::UpdateIcon() {
     gfx::ImageSkia picture =
         filled ? *ui::ResourceBundle::GetSharedInstance().GetImageSkiaNamed(id)
                : classic::GetNewTabButtonPicture(*this, id);
-    if (filled) {
+    if (filled && !classic::Numbers().has_drawn_tabs) {
       // kNativeFrameOverlayAlpha and kOpaqueFrameOverlayAlpha.
       picture = gfx::ImageSkiaOperations::CreateTransparentImage(
           picture, (glass ? 178 : 230) / 255.0);

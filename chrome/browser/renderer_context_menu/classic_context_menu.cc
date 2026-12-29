@@ -16,6 +16,7 @@
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/models/image_model.h"
 #include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "ui/menus/simple_menu_model.h"
 
 namespace {
@@ -118,6 +119,19 @@ void RemoveSeparatorsBetween(ui::SimpleMenuModel& menu, int first, int last) {
   }
 }
 
+// No separators at the end or the start, or two in a row.
+void RemoveDoubleSeparators(ui::SimpleMenuModel& menu) {
+  for (size_t i = menu.GetItemCount(); i-- > 0;) {
+    if (IsSeparator(menu, i) &&
+        (i + 1 == menu.GetItemCount() || IsSeparator(menu, i + 1))) {
+      menu.RemoveItemAt(i);
+    }
+  }
+  if (menu.GetItemCount() && IsSeparator(menu, 0)) {
+    menu.RemoveItemAt(0);
+  }
+}
+
 void SetLabel(ui::SimpleMenuModel& menu, int id, int string_id) {
   if (const std::optional<size_t> index = menu.GetIndexOfCommandId(id)) {
     menu.SetLabel(*index, l10n_util::GetStringUTF16(string_id));
@@ -172,6 +186,8 @@ void OrderEditableItems(ui::SimpleMenuModel& menu) {
 
 void MakeClassicContextMenu(ui::SimpleMenuModel& menu,
                             const content::ContextMenuParams& params) {
+  // Chrome 66's menu is today's without the items that came later.
+  const bool is_newer = classic::Numbers().context_menu_is_newer;
   for (size_t i = menu.GetItemCount(); i-- > 0;) {
     if (IsSeparator(menu, i)) {
       continue;
@@ -181,7 +197,7 @@ void MakeClassicContextMenu(ui::SimpleMenuModel& menu,
       continue;
     }
     // "Print" was only for the whole page.
-    if (!IsOldItem(id) ||
+    if (!(IsOldItem(id) || (is_newer && id == IDC_ROUTE_MEDIA)) ||
         (id == IDC_PRINT && !menu.GetIndexOfCommandId(IDC_SAVE_PAGE))) {
       menu.RemoveItemAt(i);
     } else {
@@ -190,7 +206,14 @@ void MakeClassicContextMenu(ui::SimpleMenuModel& menu,
   }
 
   // Page
-  MoveAfter(menu, IDC_CONTENT_CONTEXT_TRANSLATE, IDC_PRINT);
+  MoveAfter(menu, IDC_ROUTE_MEDIA, IDC_PRINT);
+  MoveAfter(
+      menu, IDC_CONTENT_CONTEXT_TRANSLATE,
+      menu.GetIndexOfCommandId(IDC_ROUTE_MEDIA) ? IDC_ROUTE_MEDIA : IDC_PRINT);
+  if (is_newer) {
+    RemoveDoubleSeparators(menu);
+    return;
+  }
   MoveAfter(menu, IDC_VIEW_SOURCE,
             menu.GetIndexOfCommandId(IDC_CONTENT_CONTEXT_TRANSLATE)
                 ? IDC_CONTENT_CONTEXT_TRANSLATE
@@ -255,19 +278,13 @@ void MakeClassicContextMenu(ui::SimpleMenuModel& menu,
     }
   }
 
-  // No separators at the end or the start, or two in a row.
-  for (size_t i = menu.GetItemCount(); i-- > 0;) {
-    if (IsSeparator(menu, i) &&
-        (i + 1 == menu.GetItemCount() || IsSeparator(menu, i + 1))) {
-      menu.RemoveItemAt(i);
-    }
-  }
-  if (menu.GetItemCount() && IsSeparator(menu, 0)) {
-    menu.RemoveItemAt(0);
-  }
+  RemoveDoubleSeparators(menu);
 }
 
 bool HasClassicContextMenuShortcut(int command_id) {
+  if (classic::Numbers().context_menu_has_shortcuts) {
+    return true;
+  }
   switch (command_id) {
     case IDC_CONTENT_CONTEXT_UNDO:
     case IDC_CONTENT_CONTEXT_REDO:

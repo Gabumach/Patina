@@ -81,6 +81,7 @@ class TabMenuModel : public ui::SimpleMenuModel {
 
  private:
   void Build(int index);
+  void BuildClassic(int index, const std::vector<int>& indices);
   void BuildForWebApp(int index);
   void BuildSendTabToSelfSubmenu(int index, const std::vector<int>& indices);
   void BuildLegacySendTabToSelfItem();

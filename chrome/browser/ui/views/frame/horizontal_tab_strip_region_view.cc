@@ -105,7 +105,10 @@ class FrameGrabHandle : public views::View {
     // Reserve some space for the frame to be grabbed by, even if the tabstrip
     // is full.
     // TODO(tbergquist): Define this relative to the NTB insets again.
-    return gfx::Size(42, 0);
+    // Chrome 5 to 66: kNewTabCaptionRestoredSpacing, and
+    // kNewTabCaptionMaximizedSpacing. There's more frame above the tabs.
+    // (156 originally: 42)
+    return gfx::Size(GetWidget() && GetWidget()->IsMaximized() ? 16 : 5, 0);
   }
 
  private:

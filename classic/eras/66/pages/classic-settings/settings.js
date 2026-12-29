@@ -176,12 +176,54 @@ function person() {
   line.classList.add('person');
   line.prepend(md.icon('person'));
   var name = line.querySelector('.text');
+  name.onclick = showPerson;
   function show(info) { name.textContent = info.name; }
   listeners['profile-info-changed'] = show;
   ask('getProfileInfo').then(show);
-  line.appendChild(md.button(T('Sign in to $brand{short}'), function() {
-    location.href = 'chrome://settings/people';
-  }, 'blue'));
+  var button = line.appendChild(md.button(T('Sign in to $brand{short}'),
+      function() { location.href = 'chrome://settings/people'; }, 'blue'));
+  whenSignedIn.push(function(is) { button.hidden = is; });
+  return line;
+}
+
+// Called with true or false, when that changes.
+var whenSignedIn = [];
+function askWhetherSignedIn() {
+  function show(status) {
+    // 0: signed out. 3: signed in to the web only.
+    var is = status.signedInState == 1 || status.signedInState == 2 ||
+        status.signedInState == 4;
+    whenSignedIn.forEach(function(tell) { tell(is); });
+  }
+  listeners['sync-status-changed'] = show;
+  ask('SyncSetupGetSyncStatus').then(show);
+}
+
+function whySignIn() {
+  var line = row(T('Sign in to get your bookmarks, history, passwords, and ' +
+      'other settings on all your devices. You\'ll also automatically be ' +
+      'signed in to your Google services.') + ' ');
+  var a = line.firstChild.appendChild(md.make('a', '', T('Learn more')));
+  a.href = 'https://support.google.com/chrome/answer/165139';
+  a.target = '_blank';
+  whenSignedIn.push(function(is) { line.hidden = is; });
+  return line;
+}
+
+function sync() {
+  var line = link(T('Sync and Google services'), 'syncSetup');
+  line.hidden = true;
+  whenSignedIn.push(function(is) { line.hidden = !is; });
+  return line;
+}
+
+function homeButton() {
+  var line = toggle(T('Show home button'), 'browser.show_home_button', '');
+  updates.push(function() {
+    line.about.textContent = !valueOf('browser.show_home_button') ? T('Disabled') :
+        valueOf('homepage_is_newtabpage') || !valueOf('homepage') ?
+        T('New Tab page') : valueOf('homepage');
+  });
   return line;
 }
 
@@ -487,23 +529,15 @@ function openDialogFromAddress() {
 var SECTIONS = [
   [T('People'), function() { return [
     person(),
-    link(T('Sync and Google services'), 'syncSetup'),
-    action(T('$brand{short} name and picture'), showPerson),
+    whySignIn(),
+    sync(),
+    action(T('Manage other people'), function() { chrome.send('showUsers'); }),
     link(T('Import bookmarks and settings'), 'importData'),
-  ]; }],
-  [T('Autofill'), function() { return [
-    toggle(T('Autofill forms'), 'autofill.profile_enabled',
-           T('Fill out forms in a single click')),
-    link(T('Addresses and payment methods'), 'autofill'),
-    toggle(T('Offer to save passwords'), 'credentials_enable_service'),
-    toggle(T('Warn you if a password was found in a data breach'),
-           'generated.password_leak_detection'),
-    link(T('Manage passwords'), 'chrome://password-manager/'),
   ]; }],
   [T('Appearance'), function() { return [
     themes(),
     resetTheme(),
-    toggle(T('Show home button'), 'browser.show_home_button'),
+    homeButton(),
     homePage(),
     toggle(T('Show bookmarks bar'), 'bookmark_bar.show_on_all_tabs'),
     toggle(T('Show tab groups in bookmarks bar'), 'bookmark_bar.show_tab_groups'),
@@ -559,6 +593,15 @@ var SECTIONS = [
     link(T('Security'), 'security'),
     action(T('Clear browsing data'), showClearData,
            T('Clear history, cookies, cache, and more')),
+  ]; }],
+  [T('Passwords and forms'), function() { return [
+    toggle(T('Autofill forms'), 'autofill.profile_enabled',
+           T('Fill out forms in a single click')),
+    link(T('Addresses and payment methods'), 'autofill'),
+    toggle(T('Offer to save passwords'), 'credentials_enable_service'),
+    toggle(T('Warn you if a password was found in a data breach'),
+           'generated.password_leak_detection'),
+    link(T('Manage passwords'), 'chrome://password-manager/'),
   ]; }],
   [T('Languages'), function() { return [
     link(T('Language'), 'languages'),
@@ -643,6 +686,8 @@ SECTIONS.forEach(function(section) {
   section[1]().forEach(function(line) { card.appendChild(line); });
   parts[section[0]] = part;
 });
+
+askWhetherSignedIn();
 
 var advanced = md.make('button', 'button', T('Advanced'));
 advanced.id = 'advanced';

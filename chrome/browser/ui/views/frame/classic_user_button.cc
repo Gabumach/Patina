@@ -15,6 +15,7 @@
 #include "build/build_config.h"
 #include "cc/paint/paint_flags.h"
 #include "chrome/app/chrome_command_ids.h"
+#include "chrome/app/vector_icons/vector_icons.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/avatar_menu.h"
 #include "chrome/browser/profiles/avatar_menu_observer.h"
@@ -40,7 +41,10 @@
 #include "ui/classic/classic_era.h"
 #include "ui/classic/era_numbers.h"
 #include "ui/classic/look.h"
+#include "ui/color/color_id.h"
+#include "ui/color/color_provider.h"
 #include "ui/gfx/canvas.h"
+#include "ui/gfx/color_utils.h"
 #include "ui/gfx/font_list.h"
 #include "ui/gfx/geometry/rect_f.h"
 #include "ui/gfx/geometry/skia_conversions.h"
@@ -72,6 +76,10 @@ namespace {
 
 // Chrome 47: new_avatar_button.cc and glass_browser_frame_view.cc.
 constexpr int kSpaceAfterButton = 5;  // kNewAvatarButtonOffset
+// Chrome 66: avatar_button.cc.
+constexpr int kSpaceAfterRoundButton = 1;  // kProfileSwitcherButtonOffset
+constexpr int kRoundButtonWidth = 46;      // kCondensibleButtonMinWidth
+constexpr int kRoundPictureSize = 16;      // kGenericAvatarIconSize
 constexpr int kButtonHeight = 20;     // SM_CYMENUSIZE + 1
 constexpr int kMaxNameLength = 15;    // kMaxCharactersToDisplay
 
@@ -406,7 +414,7 @@ bool UserButton::ShouldShow() const {
 }
 
 int UserButton::GetSpace() const {
-  return ShouldShow() ? GetPreferredSize({}).width() + kSpaceAfterButton : 0;
+  return ShouldShow() ? GetPreferredSize({}).width() + GetSpaceAfter() : 0;
 }
 
 void UserButton::UpdatePlace(const gfx::Rect& caption_buttons,
@@ -417,10 +425,9 @@ void UserButton::UpdatePlace(const gfx::Rect& caption_buttons,
     return;
   }
   const int width = GetPreferredSize({}).width();
-  SetBounds(buttons_on_the_left
-                ? caption_buttons.right() + kSpaceAfterButton
-                : caption_buttons.x() - kSpaceAfterButton - width,
-            caption_buttons.y(), width, kButtonHeight);
+  SetBounds(buttons_on_the_left ? caption_buttons.right() + GetSpaceAfter()
+                                : caption_buttons.x() - GetSpaceAfter() - width,
+            caption_buttons.y() - (IsRound() ? 1 : 0), width, kButtonHeight);
 }
 
 UserButton::Style UserButton::GetStyle() const {
@@ -437,7 +444,39 @@ UserButton::Style UserButton::GetStyle() const {
   return Style::kFlat;
 }
 
+bool UserButton::IsRound() const {
+  if (!Numbers().user_button_is_round || !GetWidget() ||
+      !GetWidget()->ShouldUseNativeFrame()) {
+    return false;
+  }
+#if BUILDFLAG(IS_WIN)
+  // On older ones, Chrome 66's button was still the one of Chrome 47.
+  return base::win::GetVersion() >= base::win::Version::WIN10;
+#else
+  return true;
+#endif
+}
+
+SkColor UserButton::GetRoundColor() const {
+  return GetColorProvider() && color_utils::IsDark(GetColorProvider()->GetColor(
+                                   ui::kColorFrameActive))
+             ? SK_ColorWHITE
+             : SK_ColorBLACK;
+}
+
+int UserButton::GetSpaceAfter() const {
+  return IsRound() ? kSpaceAfterRoundButton : kSpaceAfterButton;
+}
+
 void UserButton::PaintButtonContents(gfx::Canvas* canvas) {
+  if (IsRound()) {
+    const bool pressed = menu_.view() || GetState() == STATE_PRESSED;
+    if (pressed || GetState() == STATE_HOVERED) {
+      canvas->FillRect(GetLocalBounds(),
+                       SkColorSetA(GetRoundColor(), pressed ? 0x33 : 0x1A));
+    }
+    return;
+  }
   static constexpr int kPictures[3][3] = {
       {IDR_ERA47_USER_BUTTON_THEMED, IDR_ERA47_USER_BUTTON_THEMED_H,
        IDR_ERA47_USER_BUTTON_THEMED_P},
@@ -498,21 +537,28 @@ void UserButton::Update() {
   SetText(
       figure ? std::u16string()
              : gfx::TruncateString(name, kMaxNameLength, gfx::CHARACTER_BREAK));
+  const bool round = IsRound();
+  SetEnabledTextColors(round ? GetRoundColor() : SK_ColorWHITE);
   label()->SetShadows(
-      figure ? gfx::ShadowValues()
-             : gfx::ShadowValues(10, gfx::ShadowValue(gfx::Vector2d(), 1.0f,
-                                                      SK_ColorDKGRAY)));
+      figure || round
+          ? gfx::ShadowValues()
+          : gfx::ShadowValues(
+                10, gfx::ShadowValue(gfx::Vector2d(), 1.0f, SK_ColorDKGRAY)));
   static constexpr int kFigures[] = {IDR_ERA47_USER_FIGURE_THEMED,
                                      IDR_ERA47_USER_FIGURE_GLASS,
                                      IDR_ERA47_USER_FIGURE_FLAT};
-  SetImageModel(STATE_NORMAL,
-                figure
-                    ? std::make_optional(ui::ImageModel::FromImageSkia(
-                          Picture(kFigures[static_cast<size_t>(GetStyle())])))
-                    : std::nullopt);
+  SetImageModel(
+      STATE_NORMAL,
+      figure && round
+          ? std::make_optional(ui::ImageModel::FromVectorIcon(
+                kClassicAccountCircleIcon, SkColorSetA(GetRoundColor(), 0x89),
+                kRoundPictureSize))
+      : figure ? std::make_optional(ui::ImageModel::FromImageSkia(
+                     Picture(kFigures[static_cast<size_t>(GetStyle())])))
+               : std::nullopt);
   SetImageLabelSpacing(0);
   // It gets narrower too.
-  SetMinSize(gfx::Size());
+  SetMinSize(gfx::Size(round ? kRoundButtonWidth : 0, 0));
   GetViewAccessibility().SetName(
       name.empty() ? l10n_util::GetStringUTF16(IDS_CLASSIC_AVATAR_MENU_NAME)
                    : name);

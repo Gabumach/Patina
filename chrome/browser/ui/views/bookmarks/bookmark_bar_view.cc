@@ -640,8 +640,7 @@ void BookmarkBarView::GetAnchorPositionForButton(
 int BookmarkBarView::GetLeadingMargin() const {
   // Chrome 5: kLeftMargin, and on the new tab page the space beside the box.
   // (156 originally: 6)
-  constexpr int kLeftMargin = 1;
-  return kLeftMargin +
+  return classic::Numbers().bookmark_bar_left +
          static_cast<int>(kNewTabHorizontalPadding * GetDetachedAmount());
 }
 
@@ -766,12 +765,11 @@ void BookmarkBarView::Layout(PassKey) {
   // address bar and the page.)
   constexpr int kTopMargin = 1;
   constexpr int kBottomMargin = 2;
-  constexpr int kRightMargin = 1;
   const double detached = GetDetachedAmount();
   const int box_y = static_cast<int>(kNewTabVerticalPadding * detached);
 
   int x = GetLeadingMargin();
-  const int y = kTopMargin + box_y;
+  const int y = classic::Numbers().bookmark_bar_top + box_y;
   const int button_height = std::max(
       0, height() - kTopMargin - kBottomMargin -
              static_cast<int>(kNewTabVerticalPadding * 2 * detached));
@@ -790,7 +788,7 @@ void BookmarkBarView::Layout(PassKey) {
 
   // Where the bookmarks have to end: before the overflow button (>>), the line
   // and "Other bookmarks". They get their space even when >> isn't needed.
-  int max_x = View::width() - kRightMargin - 1 -
+  int max_x = View::width() - classic::Numbers().bookmark_bar_right - 1 -
               static_cast<int>(kNewTabHorizontalPadding * detached) -
               all_bookmarks_pref.width() - overflow_pref.width() -
               bookmarks_separator_pref.width();

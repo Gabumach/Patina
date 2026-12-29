@@ -30,7 +30,7 @@
   --dark-blue: #3367d6;
   --text: #333;
   --gray-text: #757575;
-  --line: 1px solid rgba(0, 0, 0, .14);
+  --line: 1px solid rgba(0, 0, 0, .06);
   --shadow: 0 2px 2px 0 rgba(0, 0, 0, .14), 0 1px 5px 0 rgba(0, 0, 0, .12),
       0 3px 1px -2px rgba(0, 0, 0, .2);
 }
@@ -66,10 +66,11 @@ svg.icon { display: block; fill: currentColor; flex: none; height: 20px;
 }
 #toolbar .left { align-items: center; display: flex; flex: 1 1 0;
   padding-inline-start: 18px; }
+#toolbar .left.between { flex-basis: var(--before-search); }
 #toolbar h1 { font-size: 16px; font-weight: 400; margin-block: 0; margin-inline: 6px 12px;
   white-space: nowrap; }
 #toolbar .right { align-items: center; display: flex; flex: 1 1 0;
-  justify-content: flex-end; min-width: 0; padding-inline-end: 15px;
+  justify-content: flex-end; min-width: 0; padding-inline-end: 18px;
   white-space: nowrap; }
 #toolbar .icon-button { color: white; }
 #search { align-items: center; background: rgba(0, 0, 0, .22);
@@ -77,13 +78,23 @@ svg.icon { display: block; fill: currentColor; flex: none; height: 20px;
   padding-inline-start: 12px; }
 #search .icon { opacity: .7; }
 #search input { background: none; border: 0; color: white; flex: 1;
-  font: inherit; height: 100%; margin-inline-start: 10px; min-width: 0; outline: 0;
+  font: inherit; height: 100%; margin-inline-start: 8px; min-width: 0; outline: 0;
   padding: 0 6px; }
-#search input::placeholder { color: rgba(255, 255, 255, .7); }
+#search input::placeholder { color: white; opacity: .7; }
 #search input::-webkit-search-cancel-button { display: none; }
+/* Not enough space: only the icon until you click it. */
+.narrow #search { background: none; flex: none; width: 44px; }
+.narrow #search .icon { opacity: 1; }
+.narrow #search input { opacity: 0; padding: 0; width: 0; }
+.narrow #toolbar .right { flex: none; }
+.narrow #search:is(:focus-within, .used) { flex: 1; padding-inline-start: 24px; }
+.narrow #search:is(:focus-within, .used) input { opacity: 1; padding: 0 6px; }
+.narrow #toolbar:has(#search:is(:focus-within, .used)) .left { display: none; }
 
 /* Everything under it. */
-#main { height: 100%; overflow: auto; padding: 56px 0 24px; }
+/* The scroll bar was on top of the page, so it's not part of the middle. */
+#main { height: 100%; overflow: auto; padding: 56px 0 24px;
+  scrollbar-gutter: stable both-edges; }
 
 .card { background: white; border-radius: 2px; box-shadow: var(--shadow); }
 .empty { color: var(--gray-text); font-size: 16px; font-weight: 500;

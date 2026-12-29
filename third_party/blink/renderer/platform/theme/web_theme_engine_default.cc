@@ -268,7 +268,7 @@ void WebThemeEngineDefault::GetOverlayScrollbarStyle(ScrollbarStyle* style) {
 }
 
 bool WebThemeEngineDefault::SupportsNinePatch(Part part) const {
-  return !HasClassicControls() &&
+  return !HasClassicControls() && !HasOldChromeControls() &&
          ui::NativeTheme::GetInstanceForWeb()->SupportsNinePatch(
              NativeThemePart(part));
 }

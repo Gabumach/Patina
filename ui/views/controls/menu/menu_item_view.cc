@@ -980,7 +980,7 @@ ProposedLayout MenuItemView::CalculateProposedLayout(
 
     if (submenu_arrow_image_view_) {
       const int right_border =
-          (HasOldMenus()
+          (HasOldMenus() || classic::HasFlatMenus()
                ? 0
                : submenu->trailing_padding() - config.item_horizontal_padding) +
           (type_ == Type::kActionableSubMenu
@@ -1711,8 +1711,8 @@ MenuItemView::MenuItemDimensions MenuItemView::CalculateDimensions() const {
     dimensions.minor_text_width += minor_icon_width;
   }
   // Chrome 5: SubmenuView::trailing_padding() has it.
-  if (!HasOldMenus() && !config.reserve_dedicated_arrow_column &&
-      HasSubmenu()) {
+  if (!HasOldMenus() && !classic::HasFlatMenus() &&
+      !config.reserve_dedicated_arrow_column && HasSubmenu()) {
     if (dimensions.minor_text_width) {
       dimensions.minor_text_width += config.item_horizontal_padding;
     }
@@ -1734,7 +1734,9 @@ MenuItemView::MenuItemDimensions MenuItemView::CalculateDimensions() const {
       !dimensions.children_width && !vertical_margin_ && !top_margin_ &&
       !bottom_margin_ && secondary_title().empty()) {
     // Icons are smaller than that.
-    dimensions.height = classic::Numbers().flat_menu_row_height;
+    dimensions.height = GetContainingSubmenu()->has_icons()
+                            ? classic::Numbers().flat_menu_icon_row_height
+                            : classic::Numbers().flat_menu_row_height;
   }
 #endif
 

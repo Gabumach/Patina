@@ -16,6 +16,7 @@
 #include "chrome/grit/generated_resources.h"
 #include "chrome/grit/theme_resources.h"
 #include "components/strings/grit/components_strings.h"
+#include "components/vector_icons/vector_icons.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/base/models/image_model.h"
@@ -166,6 +167,12 @@ void ClassicSecurityImageView::UpdatePicture() {
       id = IDR_PRODUCT_LOGO_16;
       break;
   }
+  if (image_ == Image::kProduct) {
+    SetImageModel(STATE_NORMAL, ui::ImageModel::FromVectorIcon(
+                                    vector_icons::kProductIcon,
+                                    SkColorSetRGB(117, 117, 117), 16));
+    return;
+  }
   SetImageModel(STATE_NORMAL, ui::ImageModel::FromImageSkia(Picture(id)));
 }
 
@@ -186,6 +193,10 @@ END_METADATA
 
 // ClassicSecurityLabel --------------------------------------------------------
 
+namespace {
+constexpr int kSpaceAfterLine = 4;
+}  // namespace
+
 ClassicSecurityLabel::ClassicSecurityLabel(const gfx::FontList& font_list)
     : views::Label(std::u16string(), views::Label::CustomFont{font_list}) {
   SetElideBehavior(gfx::NO_ELIDE);
@@ -205,9 +216,15 @@ void ClassicSecurityLabel::SetSecurityText(const std::u16string& text,
   const bool has_line = classic::Numbers().has_security_text;
   if (has_line != has_line_) {
     has_line_ = has_line;
-    constexpr int kSpaceForLine = 8;
-    SetBorder(has_line ? views::CreateEmptyBorder(
-                             gfx::Insets::TLBR(0, 0, 0, kSpaceForLine))
+    constexpr int kSpaceForLine = 11 + kSpaceAfterLine;
+    constexpr int kSpaceAfterIcon = 3;
+    // Without this the letters can't have colored edges.
+    SetSubpixelRenderingEnabled(has_line);
+    if (has_line) {
+      SetBackgroundColor(kColorLocationBarBackground);
+    }
+    SetBorder(has_line ? views::CreateEmptyBorder(gfx::Insets::TLBR(
+                             0, kSpaceAfterIcon, 0, kSpaceForLine))
                        : nullptr);
   }
 }
@@ -216,10 +233,10 @@ void ClassicSecurityLabel::OnPaint(gfx::Canvas* canvas) {
   views::Label::OnPaint(canvas);
   if (has_line_) {
     constexpr int kLineHeight = 16;
-    canvas->FillRect(
-        GetMirroredRect(gfx::Rect(width() - 1, (height() - kLineHeight) / 2, 1,
-                                  kLineHeight)),
-        SkColorSetARGB(0x40, 0x5A, 0x5A, 0x5A));
+    canvas->FillRect(GetMirroredRect(gfx::Rect(width() - 1 - kSpaceAfterLine,
+                                               (height() - kLineHeight) / 2, 1,
+                                               kLineHeight)),
+                     SkColorSetA(SK_ColorBLACK, 0x59));
   }
 }
 

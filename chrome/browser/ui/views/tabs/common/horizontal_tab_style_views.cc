@@ -30,6 +30,7 @@
 #include "third_party/skia/include/core/SkPath.h"
 #include "third_party/skia/include/core/SkPathBuilder.h"
 #include "third_party/skia/include/core/SkRRect.h"
+#include "third_party/skia/include/pathops/SkPathOps.h"
 #include "ui/base/theme_provider.h"
 #include "ui/classic/classic_era.h"
 #include "ui/gfx/animation/tween.h"
@@ -384,6 +385,68 @@ void HorizontalTabStyleViews::PaintTab(gfx::Canvas* canvas) const {
   // }
 }
 
+namespace {
+
+// Chrome 66's tabs, from its tab.cc. Everything's in pixels of the screen, so
+// that the line is one of them at any scale. `end` is how wide the slanted
+// sides are.
+constexpr float kDrawnTabEnd = 15.5f;
+
+// GetInteriorPath(): the inside, without the line.
+SkPath GetDrawnTabInside(float scale, float right, float bottom) {
+  constexpr float end = kDrawnTabEnd;
+  SkPathBuilder right_half;
+  right_half.moveTo(right - 1, bottom);
+  right_half.rCubicTo({-0.75f * scale, 0}, {-1.625f * scale, -0.5f * scale},
+                      {-2 * scale, -1.5f * scale});
+  right_half.lineTo(right - 1 - (end - 2) * scale, 2.5f * scale);
+  right_half.rCubicTo({-0.375f * scale, -1 * scale},
+                      {-1.25f * scale, -1.5f * scale},
+                      {-2 * scale, -1.5f * scale});
+  right_half.lineTo(0, scale);
+  right_half.lineTo(0, bottom);
+  right_half.close();
+
+  SkPathBuilder left_half;
+  left_half.moveTo(1 + end * scale, scale);
+  left_half.rCubicTo({-0.75f * scale, 0}, {-1.625f * scale, 0.5f * scale},
+                     {-2 * scale, 1.5f * scale});
+  left_half.lineTo(1 + 2 * scale, bottom - 1.5f * scale);
+  left_half.rCubicTo({-0.375f * scale, scale}, {-1.25f * scale, 1.5f * scale},
+                     {-2 * scale, 1.5f * scale});
+  left_half.lineTo(right, bottom);
+  left_half.lineTo(right, scale);
+  left_half.close();
+
+  const SkPath left = left_half.detach();
+  return Op(left, right_half.detach(), kIntersect_SkPathOp).value_or(left);
+}
+
+// GetBorderPath(): the same with the line.
+SkPath GetDrawnTabOutside(float scale, float right, float bottom) {
+  constexpr float end = kDrawnTabEnd;
+  const float top = scale - 1;
+  SkPathBuilder path;
+  path.moveTo(0, bottom);
+  path.rLineTo(0, -1);
+  path.rCubicTo({0.75f * scale, 0}, {1.625f * scale, -0.5f * scale},
+                {2 * scale, -1.5f * scale});
+  path.lineTo((end - 2) * scale, top + 1.5f * scale);
+  path.rCubicTo({0.375f * scale, -scale}, {1.25f * scale, -1.5f * scale},
+                {2 * scale, -1.5f * scale});
+  path.lineTo(right - end * scale, top);
+  path.rCubicTo({0.75f * scale, 0}, {1.625f * scale, 0.5f * scale},
+                {2 * scale, 1.5f * scale});
+  path.lineTo(right - 2 * scale, bottom - 1 - 1.5f * scale);
+  path.rCubicTo({0.375f * scale, scale}, {1.25f * scale, 1.5f * scale},
+                {2 * scale, 1.5f * scale});
+  path.rLineTo(0, 1);
+  path.close();
+  return path.detach();
+}
+
+}  // namespace
+
 // Chrome 5's tab drawing, ported from Chrome 5's tab_renderer.cc
 // (PaintActiveTabBackground() and PaintInactiveTabBackground()).
 //
@@ -437,8 +500,13 @@ void HorizontalTabStyleViews::PaintClassicTab(gfx::Canvas* canvas) const {
   //  - right edge: the same with the right mask,
   //  - middle: a plain rectangle of the picture, starting below the shadow.
   // `picture_y` is the row of the picture that lands on the tab's top row.
+  const bool drawn = classic::Numbers().has_drawn_tabs;
   auto paint_fill = [&](int image_id, int picture_y) {
     const gfx::ImageSkia& picture = *tp->GetImageSkiaNamed(image_id);
+    if (drawn) {
+      canvas->TileImageInt(picture, offset.x(), picture_y, 0, 0, width, height);
+      return;
+    }
 
     const gfx::ImageSkia left_piece = gfx::ImageSkiaOperations::CreateTiledImage(
         picture, offset.x(), picture_y, left_width, image_height);
@@ -489,9 +557,27 @@ void HorizontalTabStyleViews::PaintClassicTab(gfx::Canvas* canvas) const {
     canvas->SaveLayerAlpha(static_cast<uint8_t>(opacity_on_glass));
   }
 
+  // The shape, if it isn't made of pictures.
+  SkPath inside;
+  SkPath line;
+  float drawn_bottom = 0;
+  if (drawn) {
+    const float scale = canvas->image_scale();
+    drawn_bottom = std::ceil((height - toolbar_overlap) * scale);
+    inside = GetDrawnTabInside(scale, width * scale, drawn_bottom);
+    const SkPath outside =
+        GetDrawnTabOutside(scale, width * scale, drawn_bottom);
+    line = Op(outside, inside, kDifference_SkPathOp).value_or(SkPath());
+  }
+
   // 1. The fill.
   {
     gfx::ScopedCanvas scoped_canvas(canvas);
+    if (drawn) {
+      const float scale = canvas->UndoDeviceScaleFactor();
+      canvas->ClipPath(inside, /*do_anti_alias=*/true);
+      canvas->Scale(scale, scale);
+    }
     // Background tabs stop above the toolbar's top line, so they look like
     // they sit behind it. Only the selected tab joins the toolbar.
     if (!active) {
@@ -539,6 +625,29 @@ void HorizontalTabStyleViews::PaintClassicTab(gfx::Canvas* canvas) const {
         canvas->Restore();
       }
     }
+  }
+
+  if (drawn) {
+    gfx::ScopedCanvas scoped_canvas(canvas);
+    canvas->UndoDeviceScaleFactor();
+    cc::PaintFlags flags;
+    flags.setAntiAlias(true);
+    flags.setColor(ThemedBackground::GetClassicTabLineColor(view));
+    if (active) {
+      canvas->DrawPath(line, flags);
+      return;
+    }
+    // The bottom row is the line over the toolbar, which goes on over the tab.
+    // This tab hides the part of it that was already there.
+    const gfx::RectF bottom_row(0, drawn_bottom - 1,
+                                width * canvas->image_scale(), 1);
+    canvas->Save();
+    canvas->ClipRect(gfx::RectF(0, 0, bottom_row.width(), drawn_bottom - 1));
+    canvas->DrawPath(line, flags);
+    canvas->Restore();
+    canvas->ClipPath(inside, /*do_anti_alias=*/true);
+    canvas->DrawRect(bottom_row, flags);
+    return;
   }
 
   // 2. The outline pictures, drawn over the fill.

@@ -9,13 +9,13 @@
 
 namespace classic {
 
-// Measured on Chrome 25.0.1364 for Windows. (In brackets: Chromium 156.)
+// Measured on Chromium 66.0.3359 for Windows, and from its source.
 const EraNumbers kChrome66Numbers = {
     // Everything
     .dark_mode = false,
 
     // Tabs
-    .tab_height = 28,
+    .tab_height = 29,
     .tab_width = 209,
     .tab_strip_indent = 4,
     .tab_overlap = 16,
@@ -25,11 +25,13 @@ const EraNumbers kChrome66Numbers = {
     .tab_right_padding = 16,
     .tab_title_gap = 6,
     .tab_title_y = 0,
+    .tab_icon_y = 1,
     .tab_shadow_height = 0,
+    .has_drawn_tabs = true,
     .tab_close_button_size = 16,
     .new_tab_button_x = -5,
-    .new_tab_button_y = 6,
-    .space_above_tabs = 9,
+    .new_tab_button_y = 7,
+    .space_above_tabs = 11,
     .tabs_above_screen = 0,
     .tab_hover_opacity = 33,
     .tab_hover_duration = 400,
@@ -44,6 +46,7 @@ const EraNumbers kChrome66Numbers = {
     // Incognito
     .has_user_picture = false,
     .has_user_button = true,
+    .user_button_is_round = true,
     .incognito_avatar_gap = -2,
     .incognito_avatar_top_maximized = 0,
 
@@ -60,13 +63,16 @@ const EraNumbers kChrome66Numbers = {
     .extension_badge_text_size = 10.0f,
     .extension_badge_text_y = 9.0f,
     .extension_badge_text_is_extra_bold = true,
-    .toolbar_menu_button_gap = 3,
+    .toolbar_menu_button_gap = 4,
     .toolbar_address_bar_gap = 4,
 
     // Address bar
+    .address_bar_height = 28,
     .address_bar_vertical_margin = 1,
     .address_bar_edge_padding = 5,
-    .address_bar_text_gap = 4,
+    .address_bar_icon_y = 1,
+    .address_bar_last_icon_x = 1,
+    .address_bar_text_gap = 2,
     .address_bar_font_size = 14,
     .has_security_text = true,
     .suggestions_are_gray = true,
@@ -74,7 +80,12 @@ const EraNumbers kChrome66Numbers = {
 
     // Bookmark bar
     .bookmark_button_height = 28,
-    .bookmark_toolbar_overlap = 3,
+    .bookmark_icon_gap = 12,
+    .bookmark_bar_left = 4,
+    .bookmark_bar_right = 7,
+    .bookmark_bar_top = 2,
+    .has_short_bookmark_line = true,
+    .bookmark_toolbar_overlap = 5,
     .has_apps_button = true,
 
     // Find bar
@@ -146,9 +157,12 @@ const EraNumbers kChrome66Numbers = {
     .has_old_menus = true,
     .menus_are_flat = true,
     .flat_menu_row_height = 24,
-    .flat_menu_has_triangles = false,
+    .flat_menu_icon_row_height = 23,
+    .flat_menu_has_triangles = true,
     .flat_menu_selected_color = Rgb(235, 235, 235),
     .flat_menu_selected_text_color = Rgb(0, 0, 0),
+    .context_menu_has_shortcuts = true,
+    .context_menu_is_newer = true,
     .menu_has_plain_paste = true,
     .menu_line_height = 6,
     .menu_space_after_text = 10,

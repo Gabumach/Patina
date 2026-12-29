@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <grit-part>
   <structure type="chrome_scaled_image" name="IDR_FLAGS_FAVICON" file="flags_ui/favicon_flags.png" />
+  <structure type="chrome_scaled_image" name="IDR_ERA66_FLAGS_FAVICON" file="classic/66/favicon_flags.png" />
 </grit-part>

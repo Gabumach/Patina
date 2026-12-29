@@ -25,7 +25,9 @@ const EraNumbers kChrome5Numbers = {
     .tab_right_padding = 14,  // (20)
     .tab_title_gap = 4,
     .tab_title_y = 0,
+    .tab_icon_y = 0,
     .tab_shadow_height = 2,
+    .has_drawn_tabs = false,
     .tab_close_button_size = 12,  // (16)
     .new_tab_button_x = -5,
     .new_tab_button_y = 5,
@@ -45,6 +47,7 @@ const EraNumbers kChrome5Numbers = {
     // Incognito
     .has_user_picture = false,
     .has_user_button = false,
+    .user_button_is_round = false,
     .incognito_avatar_gap = 2,
     .incognito_avatar_top_maximized = 1,
 
@@ -65,8 +68,11 @@ const EraNumbers kChrome5Numbers = {
     .toolbar_address_bar_gap = 4,  // (11)
 
     // Address bar
+    .address_bar_height = 29,
     .address_bar_vertical_margin = 2,
     .address_bar_edge_padding = 3,
+    .address_bar_icon_y = 0,
+    .address_bar_last_icon_x = 0,
     .address_bar_text_gap = 3,
     .address_bar_font_size = 15,  // (14)
     .has_security_text = false,
@@ -75,6 +81,11 @@ const EraNumbers kChrome5Numbers = {
 
     // Bookmark bar
     .bookmark_button_height = 26,  // (28)
+    .bookmark_icon_gap = 5,
+    .bookmark_bar_left = 1,
+    .bookmark_bar_right = 1,
+    .bookmark_bar_top = 1,
+    .has_short_bookmark_line = false,
     .bookmark_toolbar_overlap = 4,
     .has_apps_button = false,
 
@@ -148,9 +159,12 @@ const EraNumbers kChrome5Numbers = {
     .has_old_menus = true,
     .menus_are_flat = false,
     .flat_menu_row_height = 24,
+    .flat_menu_icon_row_height = 24,
     .flat_menu_has_triangles = false,
     .flat_menu_selected_color = Rgb(235, 235, 235),
     .flat_menu_selected_text_color = Rgb(0, 0, 0),
+    .context_menu_has_shortcuts = false,
+    .context_menu_is_newer = false,
     .menu_has_plain_paste = false,
     .menu_line_height = 8,
     .menu_space_after_text = 34,

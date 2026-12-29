@@ -22,6 +22,9 @@ struct Replacement {
 // drawn from the shapes and icons in the source of Chromium 66, which had no
 // pictures for most of this.
 constexpr Replacement kPictures[] = {
+    {IDR_CLASSIC_DEFAULT_FAVICON, IDR_ERA66_DEFAULT_FAVICON},
+    {IDR_ERA47_MENU_ARROW, IDR_ERA66_MENU_ARROW},
+    {IDR_FLAGS_FAVICON, IDR_ERA66_FLAGS_FAVICON},
     {IDR_BACK, IDR_ERA66_BACK},
     {IDR_BACK_D, IDR_ERA66_BACK_D},
     {IDR_BACK_H, IDR_ERA66_BACK_H},

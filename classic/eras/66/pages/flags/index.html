@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<!-- Chrome 66's page. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>chrome://flags</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="flags.css">
+<script src="shared/translations.js"></script>
+<script>document.addEventListener('DOMContentLoaded', function() { T.page(document.documentElement); });</script>
+<script src="flags.js"></script>
+</head>
+<body>
+<div id="header">
+  <div class="flex-container">
+    <div class="flex">
+      <div class="search-container">
+        <input type="text" id="search" placeholder="Search flags"
+            spellcheck="false" autofocus>
+        <button class="clear-search" title="Clear search"></button>
+      </div>
+    </div>
+    <div class="flex">
+      <button id="experiment-reset-all">Reset all to default</button>
+    </div>
+  </div>
+</div>
+<div id="body-container" style="visibility:hidden">
+  <div id="flagsTemplate">
+    <div class="flex-container">
+      <div class="flex"><h2 class="section-header-title">Experiments</h2></div>
+      <span id="version" class="flex"></span>
+    </div>
+    <div class="blurb-container">
+      <span class="blurb-warning">Warning: Experimental features ahead!</span>
+      <span>By enabling these features, you could lose browser data or compromise
+        your security or privacy. Enabled features apply to all users of this
+        browser.</span>
+    </div>
+    <p class="promo"></p>
+    <ul class="tabs" role="tablist">
+      <li class="selected">
+        <a href="#" class="tab" role="tab">Available</a>
+        <div id="available" class="tab-content" role="tabpanel">
+          <div class="no-match" hidden>No matching experiments</div>
+        </div>
+      </li>
+      <li>
+        <a href="#" class="tab" role="tab">Unavailable</a>
+        <div id="unavailable" class="tab-content" role="tabpanel">
+          <div class="no-match" hidden>No matching experiments</div>
+        </div>
+      </li>
+    </ul>
+  </div>
+</div>
+<div id="needs-restart">
+  <div class="flex-container">
+    <div class="flex restart-notice">Your changes will take effect the next time you relaunch $brand{long}.</div>
+    <div class="flex">
+      <button class="experiment-restart-button">Relaunch Now</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

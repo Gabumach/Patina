@@ -4,6 +4,8 @@
 
 #include "chrome/browser/ui/views/tabs/tab/tab_context_menu_controller.h"
 
+#include "chrome/app/chrome_command_ids.h"
+#include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/tabs/tab_menu_model.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "extensions/buildflags/buildflags.h"
@@ -14,6 +16,17 @@
 #include "chrome/browser/extensions/context_menu_matcher.h"
 #include "content/public/browser/context_menu_params.h"
 #endif
+
+namespace {
+
+// The menus of old Chromes had three commands that aren't about one tab.
+// They're the browser's own, with numbers far above those of the tab strip.
+bool IsBrowserCommand(int command_id) {
+  return command_id == IDC_NEW_TAB || command_id == IDC_RESTORE_TAB ||
+         command_id == IDC_BOOKMARK_ALL_TABS;
+}
+
+}  // namespace
 
 TabContextMenuController::TabContextMenuController(tabs::TabHandle tab_handle,
                                                    Delegate* delegate)
@@ -53,6 +66,9 @@ void TabContextMenuController::CloseMenu() {
 }
 
 bool TabContextMenuController::IsCommandIdChecked(int command_id) const {
+  if (IsBrowserCommand(command_id)) {
+    return false;
+  }
 #if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
   if (extensions::ContextMenuMatcher::IsExtensionsCustomCommandId(command_id)) {
     if (tab_menu_model_ && tab_menu_model_->extension_items()) {
@@ -75,6 +91,10 @@ bool TabContextMenuController::IsCommandIdEnabled(int command_id) const {
   }
 #endif
   if (auto* tab = tab_handle_.Get()) {
+    if (IsBrowserCommand(command_id)) {
+      return chrome::IsCommandEnabled(tab->GetBrowserWindowInterface(),
+                                      command_id);
+    }
     return delegate_->IsContextMenuCommandEnabled(
         tab, static_cast<TabStripModel::ContextMenuCommand>(command_id));
   }
@@ -94,6 +114,9 @@ bool TabContextMenuController::IsCommandIdVisible(int command_id) const {
 }
 
 bool TabContextMenuController::IsCommandIdAlerted(int command_id) const {
+  if (IsBrowserCommand(command_id)) {
+    return false;
+  }
   return delegate_->IsContextMenuCommandAlerted(
       static_cast<TabStripModel::ContextMenuCommand>(command_id));
 }
@@ -115,6 +138,10 @@ void TabContextMenuController::ExecuteCommand(int command_id, int event_flags) {
   }
 #endif
   if (auto* tab = tab_handle_.Get()) {
+    if (IsBrowserCommand(command_id)) {
+      chrome::ExecuteCommand(tab->GetBrowserWindowInterface(), command_id);
+      return;
+    }
     delegate_->ExecuteContextMenuCommand(
         tab, static_cast<TabStripModel::ContextMenuCommand>(command_id),
         event_flags);

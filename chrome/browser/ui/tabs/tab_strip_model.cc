@@ -3544,6 +3544,12 @@ bool TabStripModel::ContextMenuCommandToBrowserCommand(int cmd_id,
     case CommandCloseTab:
       *browser_cmd = IDC_CLOSE_TAB;
       break;
+    // In the menus of old Chromes. See TabContextMenuController.
+    case IDC_NEW_TAB:
+    case IDC_RESTORE_TAB:
+    case IDC_BOOKMARK_ALL_TABS:
+      *browser_cmd = cmd_id;
+      break;
     default:
       *browser_cmd = 0;
       return false;

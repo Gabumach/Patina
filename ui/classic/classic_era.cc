@@ -463,8 +463,12 @@ void MixPages(const Look& look, EraData& era) {
         base::PathExists(ntp->second.AppendASCII(kFile))) {
       era.pages[kClassicAppsHost] = ntp->second;
       era.page_versions[kClassicAppsHost] = era.page_versions[kClassicNtpPage];
-    } else if (const auto from = load("47");
+    } else if (const std::shared_ptr<EraData> from =
+                   LoadOneEra({.era = "47"}, /*is_for_pages=*/true);
                from->pages.contains(kClassicNtpPage)) {
+      // Pictures that this era has too are its own: the logo, the store.
+      from->folders.insert(from->folders.begin(), era.folders.begin(),
+                           era.folders.end());
       era.pages[kClassicAppsHost] = from->pages[kClassicNtpPage];
       era.page_versions[kClassicAppsHost] =
           from->page_versions[kClassicNtpPage];

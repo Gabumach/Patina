@@ -793,6 +793,9 @@ void LocationBarView::Layout(PassKey) {
                               : era.address_bar_vertical_margin,
                height());
   const int location_height = std::max(height() - (vertical_padding * 2), 0);
+  // Room above an icon, so that its middle is lower.
+  const int icon_top = era.address_bar_icon_y * 2;
+  const int icon_height = std::max(location_height - icon_top, 0);
   // The largest fraction of the omnibox that can be taken by the EV or search
   // label/chip.
   const double kLeadingDecorationMaxFraction = 0.5;
@@ -830,9 +833,11 @@ void LocationBarView::Layout(PassKey) {
     for (View* view :
          std::initializer_list<View*>{security_image_view_, info_label_}) {
       if (view->GetVisible()) {
-        leading_decorations.AddDecoration(vertical_padding, location_height,
-                                          false, 0, kClassicInnerPadding,
-                                          edge_padding, view);
+        const bool is_icon = view == security_image_view_;
+        leading_decorations.AddDecoration(
+            vertical_padding + (is_icon ? icon_top : 0),
+            is_icon ? icon_height : location_height, false, 0,
+            kClassicInnerPadding, edge_padding, view);
       }
     }
   }
@@ -844,10 +849,12 @@ void LocationBarView::Layout(PassKey) {
     if (view->GetVisible() && !view->GetPreferredSize().IsEmpty()) {
       const int overlap = margin + last_margin;
       trailing_decorations.AddDecoration(
-          vertical_padding, location_height, /*auto_collapse=*/false,
+          vertical_padding + icon_top, icon_height, /*auto_collapse=*/false,
           /*max_fraction=*/0,
           /*intra_item_padding=*/kClassicInnerPadding - overlap,
-          /*edge_item_padding=*/edge_padding - overlap, view);
+          /*edge_item_padding=*/edge_padding - overlap -
+              era.address_bar_last_icon_x,
+          view);
       last_margin = margin;
     }
   };
@@ -1540,7 +1547,7 @@ void LocationBarView::UpdateClassicParts() {
     } else if (url.SchemeIs(content::kChromeUIScheme) &&
                !omnibox_view_->GetText().empty()) {
       company = l10n_util::GetStringUTF16(IDS_SHORT_PRODUCT_NAME);
-      company_color = SkColorSetRGB(0x5A, 0x5A, 0x5A);
+      company_color = kColorOmniboxText;
     }
   }
   info_label_->SetSecurityText(company, company_color);

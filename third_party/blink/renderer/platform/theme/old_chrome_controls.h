@@ -22,6 +22,7 @@ namespace blink {
 // own code does it. See public/web/web_classic_controls.h.
 
 PLATFORM_EXPORT void SetOldChromeControls(bool on);
+PLATFORM_EXPORT bool HasOldChromeControls();
 
 // Empty if there's nothing special about it.
 gfx::Size OldChromeControlSize(WebThemeEngine::Part part);

@@ -1889,7 +1889,8 @@ void RenderViewContextMenu::AppendDeveloperItems() {
     menu_model_.AddItemWithStringId(IDC_VIEW_SOURCE,
                                     IDS_CONTENT_CONTEXT_VIEWPAGESOURCE);
     // Chrome 5: also page info, and a separator before "Inspect".
-    if (GetBrowser() && classic::HasOldMenuItems()) {
+    if (GetBrowser() && classic::HasOldMenuItems() &&
+        !classic::Numbers().context_menu_is_newer) {
       menu_model_.AddItemWithStringId(IDC_CLASSIC_VIEW_PAGE_INFO,
                                       IDS_CLASSIC_VIEW_PAGE_INFO);
       menu_model_.AddSeparator(ui::NORMAL_SEPARATOR);

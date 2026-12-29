@@ -47,8 +47,13 @@ struct EraNumbers {
   int tab_title_gap;
   // How much lower the title is than the middle of the tab.
   int tab_title_y;
+  // And the same for the icon.
+  int tab_icon_y;
   // The rows at the top of the tab pictures that are only shadow.
   int tab_shadow_height;
+  // Tabs and the line under them are drawn as shapes, sharp at any scale, like
+  // Chrome 53 to 68 did. If not, they're made of pictures.
+  bool has_drawn_tabs;
   int tab_close_button_size;
   // The new tab button, from the last tab's end and from the top of the tabs.
   int new_tab_button_x;
@@ -82,6 +87,8 @@ struct EraNumbers {
   bool has_user_picture;
   // Or a button next to the minimize button instead, with a figure or a name.
   bool has_user_button;
+  // A round figure without a box around it, if there are no other users.
+  bool user_button_is_round;
   // Between the spy and the first tab. Negative is under the tab.
   int incognito_avatar_gap;
   // The empty rows above it in a maximized window, where it's cut to fit.
@@ -113,9 +120,14 @@ struct EraNumbers {
   int toolbar_address_bar_gap;
 
   // ---- Address bar
+  int address_bar_height;
   // From the edges of the bar to what's in it.
   int address_bar_vertical_margin;
   int address_bar_edge_padding;
+  // How much lower the icons are than the middle of the bar, and how much
+  // further out the last one is.
+  int address_bar_icon_y;
+  int address_bar_last_icon_x;
   // Between the text and the icons next to it.
   int address_bar_text_gap;
   // The size of the letters, in pixels.
@@ -131,6 +143,16 @@ struct EraNumbers {
 
   // ---- Bookmark bar
   int bookmark_button_height;
+  // Between the icon and the name.
+  int bookmark_icon_gap;
+  // Before the first button and after the last one.
+  int bookmark_bar_left;
+  int bookmark_bar_right;
+  // Above the buttons.
+  int bookmark_bar_top;
+  // The line before "Other bookmarks": short and gray, or one that fades out
+  // at both ends.
+  bool has_short_bookmark_line;
   // How far the bar reaches over the bottom of the toolbar.
   int bookmark_toolbar_overlap;
   // "Apps" in front of the bookmarks. Right-click the bar to hide it.
@@ -288,9 +310,16 @@ struct EraNumbers {
   // In those: the height of a row, small triangles at submenus (and the old
   // full screen picture) or today's arrows, and the row under the mouse.
   int flat_menu_row_height;
+  // The same, in menus with icons and in the main menu.
+  int flat_menu_icon_row_height;
   bool flat_menu_has_triangles;
   uint32_t flat_menu_selected_color;
   uint32_t flat_menu_selected_text_color;
+  // Shortcuts for everything when you right-click a page, not only for text.
+  bool context_menu_has_shortcuts;
+  // The items of Chrome 48 and newer: "Inspect" without a line above it,
+  // "Cast", and no "View page info".
+  bool context_menu_is_newer;
   // "Paste as plain text" when you right-click a text field.
   bool menu_has_plain_paste;
   // In menus without icons: the space with a line between two items, ...

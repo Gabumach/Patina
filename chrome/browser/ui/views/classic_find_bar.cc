@@ -5,6 +5,7 @@
 // The look of Chrome 5's find bar (its find_bar_view.cc). What the find bar does
 // is still in 156's find_bar_view.cc.
 
+#include <algorithm>
 #include <memory>
 
 #include "cc/paint/paint_flags.h"
@@ -219,8 +220,12 @@ void FindBarView::OnPaint(gfx::Canvas* canvas) {
   const gfx::ImageSkia& box_left = Picture(IDR_FIND_BOX_BACKGROUND_LEFT);
   const gfx::ImageSkia& box = Picture(IDR_FIND_BOX_BACKGROUND);
   canvas->DrawImageInt(box_left, text.x() - box_left.width(), button.y());
-  canvas->TileImageInt(box, text.x(), button.y(), button.x() - text.x(),
-                       box.height());
+  // The picture once at the end, which can have a line there, and its first
+  // column in front of that.
+  const int box_x = std::max(text.x(), button.x() - box.width());
+  canvas->DrawImageInt(box, 0, 0, 1, box.height(), text.x(), button.y(),
+                       box_x - text.x(), box.height(), /*filter=*/false);
+  canvas->DrawImageInt(box, box_x, button.y());
   if (classic_no_match_) {
     canvas->FillRect(GetClassicMatchCountBounds(), kBackgroundColorNoMatch);
   }

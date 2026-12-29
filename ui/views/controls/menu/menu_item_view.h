@@ -316,6 +316,10 @@ class VIEWS_EXPORT MenuItemView : public View, public LayoutDelegate {
   // Sets the minor text.
   void SetMinorText(const std::u16string& minor_text);
 
+  // Old flat menus: this menu and its submenus always have room for icons.
+  void set_has_icons(bool has_icons) { has_icons_ = has_icons; }
+  bool has_icons() const { return has_icons_; }
+
   // Sets whether the minor text should be rendered as a URL.
   void SetMinorTextIsUrl(bool is_url);
 
@@ -726,6 +730,7 @@ class VIEWS_EXPORT MenuItemView : public View, public LayoutDelegate {
   std::u16string title_;
   std::u16string secondary_title_;
   std::u16string minor_text_;
+  bool has_icons_ = false;
   bool minor_text_is_url_ = false;
   ui::ImageModel minor_icon_;
   bool minor_icon_on_right_ = false;

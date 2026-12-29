@@ -263,6 +263,15 @@ bool RenderViewContextMenuViews::GetAcceleratorForCommandId(
       *accel = ui::Accelerator(ui::VKEY_U, ui::EF_CONTROL_DOWN);
       return true;
 
+    // Chrome 66 had it, today's doesn't.
+    case IDC_CONTENT_CONTEXT_INSPECTELEMENT:
+      if (!classic::HasOldMenuItems()) {
+        return false;
+      }
+      *accel =
+          ui::Accelerator(ui::VKEY_I, ui::EF_SHIFT_DOWN | ui::EF_CONTROL_DOWN);
+      return true;
+
     case IDC_CONTENT_CONTEXT_OPEN_IN_READING_MODE: {
       ui::AcceleratorProvider* accelerator_provider =
           GetBrowserAcceleratorProvider();

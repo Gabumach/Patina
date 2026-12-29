@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <optional>
 
+#include "base/numerics/safe_conversions.h"
 #include "build/build_config.h"
 #include "chrome/browser/themes/theme_properties.h"
 #include "chrome/browser/ui/color/chrome_color_id.h"
@@ -22,6 +23,8 @@
 #include "ui/color/color_id.h"
 #include "ui/color/color_provider.h"
 #include "ui/gfx/canvas.h"
+#include "ui/gfx/color_utils.h"
+#include "ui/gfx/scoped_canvas.h"
 #include "ui/views/widget/widget.h"
 
 #if BUILDFLAG(IS_WIN)
@@ -109,6 +112,53 @@ bool ThemedBackground::PaintThemeCustomImage(gfx::Canvas* canvas,
 }
 
 // static
+SkColor ThemedBackground::GetClassicTabLineColor(const views::View* view) {
+  // Chrome 66: ThemeService::GetSeparatorColor().
+  constexpr SkAlpha kAlpha = 0x40;
+  constexpr float kMinContrast = 1.1465f;
+  const ui::ColorProvider* const colors = view->GetColorProvider();
+  const SkColor tab = colors->GetColor(kColorToolbar);
+  const SkColor frame = colors->GetColor(
+      GetThemeChoiceInfo(ThemeChoice::kFrameTheme, view).second);
+  const auto luminance_on = [](SkColor line, SkColor under, SkAlpha alpha) {
+    return color_utils::GetRelativeLuminance(
+        color_utils::AlphaBlend(line, under, alpha));
+  };
+  const float tab_luminance = color_utils::GetRelativeLuminance(tab);
+  const float frame_luminance = color_utils::GetRelativeLuminance(frame);
+
+  // A light tab darkens the frame around it, a dark one lightens it, if that's
+  // still possible.
+  const bool lighten = tab_luminance < frame_luminance;
+  SkColor line = lighten ? SK_ColorWHITE : SK_ColorBLACK;
+  float luminance = luminance_on(line, frame, kAlpha);
+  if (color_utils::GetContrastRatio(luminance, frame_luminance) >=
+      kMinContrast) {
+    return SkColorSetA(line, kAlpha);
+  }
+
+  // The other way around, if it's still different enough from the tab.
+  line = lighten ? SK_ColorBLACK : SK_ColorWHITE;
+  luminance = luminance_on(line, frame, kAlpha);
+  if (color_utils::GetContrastRatio(luminance, tab_luminance) >=
+      color_utils::GetContrastRatio(luminance, frame_luminance)) {
+    return SkColorSetA(line, kAlpha);
+  }
+
+  // Or as if the line was on the tab.
+  const float wanted = luminance_on(line, tab, kAlpha);
+  int alpha = 128;
+  for (int delta = lighten ? 64 : -64; delta != 0; delta /= 2) {
+    luminance = luminance_on(line, frame, static_cast<SkAlpha>(alpha));
+    if (luminance == wanted) {
+      break;
+    }
+    alpha += luminance < wanted ? -delta : delta;
+  }
+  return SkColorSetA(line, std::clamp(alpha, 0, 255));
+}
+
+// static
 void ThemedBackground::PaintClassicToolbarTopEdge(
     gfx::Canvas* canvas,
     const views::View* frame_view,
@@ -120,6 +170,19 @@ void ThemedBackground::PaintClassicToolbarTopEdge(
   const views::View* const toolbar = browser_view->toolbar();
   const gfx::Rect bounds = views::View::ConvertRectToTarget(
       toolbar, frame_view, toolbar->GetLocalBounds());
+
+  if (classic::Numbers().has_drawn_tabs) {
+    // Chrome 66: BrowserView::Paint1pxHorizontalLine(). One pixel of the
+    // screen, whatever the scale.
+    gfx::ScopedCanvas scoped_canvas(canvas);
+    const float scale = canvas->UndoDeviceScaleFactor();
+    const int left = base::ClampFloor(bounds.x() * scale);
+    canvas->FillRect(
+        gfx::Rect(left, base::ClampRound(bounds.y() * scale) - 1,
+                  base::ClampCeil(bounds.right() * scale) - left, 1),
+        GetClassicTabLineColor(frame_view));
+    return;
+  }
 
   ui::ResourceBundle& rb = ui::ResourceBundle::GetSharedInstance();
   const gfx::ImageSkia* const left =
