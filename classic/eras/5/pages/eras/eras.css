@@ -116,12 +116,18 @@ h1 {
   font-size: 12px;
 }
 
-#looks {
+#looks,
+#pages {
   border-spacing: 0 6px;
   margin-top: 8px;
 }
 
-#looks td:first-child {
+#pages {
+  margin-bottom: 24px;
+}
+
+#looks td:first-child,
+#pages td:first-child {
   min-width: 130px;
 }
 

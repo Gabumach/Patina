@@ -499,6 +499,28 @@ std::unique_ptr<EraData> LoadEraWithPictures() {
   AddBuiltInPictures(*era);
   LoadPictureFiles(*era);
   FindTexts(*era);
+
+  // These pages are in the list of pictures, and can be another era's.
+  constexpr std::pair<const char*, int> kPages[] = {
+      {kIncognitoPage, IDR_CLASSIC_INCOGNITO_TAB_HTML},
+      {"ssl-error", IDR_CLASSIC_SSL_ERROR_HTML},
+      {"malware", IDR_CLASSIC_MALWARE_HTML},
+      {"net-error", IDR_CLASSIC_NET_ERROR_HTML}};
+  for (const auto& [page, id] : kPages) {
+    const auto it = era->page_eras.find(page);
+    if (it == era->page_eras.end()) {
+      continue;
+    }
+    EraData& from = *it->second;
+    if (from.pictures.empty()) {
+      AddBuiltInPictures(from);
+    }
+    era->pictures.erase(id);
+    if (const auto theirs = from.pictures.find(id);
+        theirs != from.pictures.end()) {
+      era->pictures.insert(*theirs);
+    }
+  }
   return era;
 }
 

@@ -58,8 +58,10 @@ namespace classic {
 namespace {
 
 // Reads one file of a page. Runs on a background thread, every time the page
-// asks: after a change, reloading the page is enough.
-scoped_refptr<base::RefCountedMemory> ReadPageFile(const base::FilePath& folder,
+// asks: after a change, reloading the page is enough. `era` is the page's, not
+// always the one in use. Eras stay in memory.
+scoped_refptr<base::RefCountedMemory> ReadPageFile(const EraData* era,
+                                                   const base::FilePath& folder,
                                                    const std::string& request) {
   std::string path = request.substr(0, request.find_first_of("?#"));
   path = base::UnescapeBinaryURLComponent(path);
@@ -72,7 +74,8 @@ scoped_refptr<base::RefCountedMemory> ReadPageFile(const base::FilePath& folder,
 
   // Not a file, see ui/classic/translations.h.
   if (path == "shared/translations.js") {
-    return base::MakeRefCounted<base::RefCountedString>(TranslationsScript());
+    return base::MakeRefCounted<base::RefCountedString>(
+        TranslationsScript(era));
   }
 
   // The pictures of the eras in chrome://eras: the era's own, or else the one
@@ -106,11 +109,11 @@ scoped_refptr<base::RefCountedMemory> ReadPageFile(const base::FilePath& folder,
   };
   // What isn't there can come from an era below, like its other pages.
   const auto read_below = [&] {
-    std::vector<base::FilePath> eras = CurrentEra().folders;
+    std::vector<base::FilePath> eras = era->folders;
     eras.push_back(ErasFolder().AppendASCII("5"));
-    return std::ranges::any_of(eras, [&](const base::FilePath& era) {
-      return read(is_shared ? era.AppendASCII("shared")
-                            : era.AppendASCII("pages").Append(page_name));
+    return std::ranges::any_of(eras, [&](const base::FilePath& from) {
+      return read(is_shared ? from.AppendASCII("shared")
+                            : from.AppendASCII("pages").Append(page_name));
     });
   };
   // Only files inside these two folders.
@@ -226,7 +229,9 @@ class ClassicPageConfig : public content::WebUIConfig {
               base::ThreadPool::PostTaskAndReplyWithResult(
                   FROM_HERE,
                   {base::MayBlock(), base::TaskPriority::USER_BLOCKING},
-                  base::BindOnce(&ReadPageFile, page->second, path),
+                  base::BindOnce(&ReadPageFile,
+                                 base::Unretained(&EraForPage(host)),
+                                 page->second, path),
                   std::move(callback));
             },
             host()));

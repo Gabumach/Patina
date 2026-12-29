@@ -116,13 +116,13 @@ const std::u16string* TextForEra(int resource_id) {
   return it == era->texts.end() ? nullptr : &it->second;
 }
 
-std::string TranslatePageText(std::string_view english) {
-  const auto& texts = CurrentEra().page_texts;
+std::string TranslatePageText(std::string_view english, const EraData* era) {
+  const auto& texts = (era ? *era : CurrentEra()).page_texts;
   const auto it = texts.find(std::string(english));
   return it == texts.end() ? std::string(english) : it->second;
 }
 
-std::string TranslateHtml(std::string_view html) {
+std::string TranslateHtml(std::string_view html, const EraData* era) {
   constexpr std::string_view kStart = "<!--translate-->";
   constexpr std::string_view kEnd = "<!--/translate-->";
   std::string result;
@@ -136,16 +136,19 @@ std::string TranslateHtml(std::string_view html) {
       return result;
     }
     result += html.substr(0, start);
-    result += TranslatePageText(base::CollapseWhitespaceASCII(
-        html.substr(start + kStart.size(), end - start - kStart.size()),
-        /*trim_sequences_with_line_breaks=*/false));
+    result += TranslatePageText(
+        base::CollapseWhitespaceASCII(
+            html.substr(start + kStart.size(), end - start - kStart.size()),
+            /*trim_sequences_with_line_breaks=*/false),
+        era);
     html.remove_prefix(end + kEnd.size());
   }
 }
 
-std::string TranslationsScript() {
+std::string TranslationsScript(const EraData* era) {
   base::DictValue texts;
-  for (const auto& [english, translation] : CurrentEra().page_texts) {
+  for (const auto& [english, translation] :
+       (era ? *era : CurrentEra()).page_texts) {
     texts.Set(english, translation);
   }
   // It writes < as \u003C, so nothing in there can end the script. We do the

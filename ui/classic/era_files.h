@@ -62,6 +62,9 @@ struct COMPONENT_EXPORT(UI_CLASSIC) EraData {
   // The pages to replace: "history" -> the folder with its index.html. An era
   // without its own page uses the one of the era it's based on.
   std::map<std::string, base::FilePath> pages;
+  // Pages that are another era's, see Look::pages: "classic-ntp", "incognito",
+  // "ssl-error" -> that era. Never the ones that are our own.
+  std::map<std::string, std::shared_ptr<EraData>> page_eras;
   // Error pages, which have no address of their own: "ssl-error", "malware" and
   // "net-error" -> their HTML with everything in it. Empty for a folder without
   // an index.html: Chromium's own page.
@@ -97,6 +100,14 @@ inline constexpr const char* kErrorPages[] = {"ssl-error", "malware",
 // chrome://settings stay Chromium's.
 inline constexpr char kClassicSettingsHost[] = "classic-settings";
 
+// The old new tab page.
+inline constexpr char kClassicNtpPage[] = "classic-ntp";
+// chrome://apps: apps.html in the folder of a new tab page. Its own host,
+// because the new tab page can be another era's.
+inline constexpr char kClassicAppsHost[] = "classic-apps";
+// The new tab page of incognito windows. Has no files: only in `page_eras`.
+inline constexpr char kIncognitoPage[] = "incognito";
+
 // The name of the folder with the player for <audio> and <video>.
 inline constexpr char kPlayerPage[] = "player";
 // And the one with the CSS of form controls.
@@ -113,6 +124,10 @@ COMPONENT_EXPORT(UI_CLASSIC) void UseEra(std::unique_ptr<EraData> era);
 
 // The one we're using.
 COMPONENT_EXPORT(UI_CLASSIC) const EraData& CurrentEra();
+
+// The era that a page is from. Its files, texts and so on belong together. One
+// that was in use stays in memory, like UseEra() says.
+COMPONENT_EXPORT(UI_CLASSIC) const EraData& EraForPage(const std::string& page);
 
 // The folder with all eras, to watch for changes.
 COMPONENT_EXPORT(UI_CLASSIC) base::FilePath ErasFolder();

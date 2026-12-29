@@ -24,6 +24,7 @@ constexpr char kZoom[] = "classic-zoom";
 constexpr char kDevTools[] = "classic-devtools";
 constexpr char kFlash[] = "classic-flash";
 constexpr char kControls[] = "classic-controls";
+constexpr char kPages[] = "classic-pages";
 
 }  // namespace
 
@@ -34,7 +35,7 @@ bool SetLookFlag(flags_ui::FlagsStorage& storage,
   const std::string_view entry = name.substr(0, name.find('@'));
   if (entry != kEra && entry != kBrand && entry != kFrame && entry != kAvatar &&
       entry != kMenus && entry != kZoom && entry != kDevTools &&
-      entry != kFlash && entry != kControls) {
+      entry != kFlash && entry != kControls && entry != kPages) {
     return false;
   }
   std::set<std::string> flags = storage.GetFlags();
@@ -58,6 +59,9 @@ void ShowLookFlags(const flags_ui::FlagsStorage& storage) {
   Look look;
   if (flags.contains(kEra)) {
     look.era = storage.GetStringFlag(kEra);
+  }
+  if (flags.contains(kPages)) {
+    look.pages = storage.GetStringFlag(kPages);
   }
   look.brand = has(kBrand, "@1")   ? "chromium"
                : has(kBrand, "@2") ? "chrome"

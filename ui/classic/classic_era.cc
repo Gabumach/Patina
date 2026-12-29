@@ -16,14 +16,18 @@
 #include <vector>
 
 #include "base/command_line.h"
+#include "base/containers/contains.h"
 #include "base/files/file_enumerator.h"
 #include "base/files/file_path.h"
 #include "base/files/file_util.h"
+#include "base/hash/hash.h"
 #include "base/json/json_reader.h"
 #include "base/logging.h"
 #include "base/no_destructor.h"
 #include "base/path_service.h"
+#include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
+#include "base/strings/string_split.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/values.h"
 #include "ui/classic/era_files.h"
@@ -208,14 +212,16 @@ std::vector<std::string> AllEras(const base::FilePath& folder) {
 EraData::EraData() : built_in(Era::kChrome47), numbers(kChrome47Numbers) {}
 EraData::~EraData() = default;
 
-std::unique_ptr<EraData> LoadEra() {
+namespace {
+
+// `is_for_pages`: another one is the era, and only shows some of its pages.
+std::unique_ptr<EraData> LoadOneEra(const Look& look, bool is_for_pages) {
   auto loaded = std::make_unique<EraData>();
   EraData& era = *loaded;
   const base::FilePath eras = ErasFolder();
 
   // From this era down to one that's built in: 58, based on 47, based on 25.
   std::vector<std::pair<base::FilePath, base::DictValue>> files;
-  const Look look = GetLook();
   era.frame = ParseWindowFrame(look.frame);
   era.avatar = ParseAvatarChoice(look.avatar);
   era.menus = look.menus;
@@ -324,8 +330,10 @@ std::unique_ptr<EraData> LoadEra() {
   if (!brand.empty()) {
     era.own_brand.reset();
   }
-  // The pages below already need it.
-  SetBrand(era.brand, era.own_brand ? &*era.own_brand : nullptr);
+  // The pages below already need it. Those of other eras get ours.
+  if (!is_for_pages) {
+    SetBrand(era.brand, era.own_brand ? &*era.own_brand : nullptr);
+  }
 
   // The developer tools. Without a folder for this version: Chrome 66's.
   const int devtools_version = era.numbers.devtools_version;
@@ -386,10 +394,134 @@ std::unique_ptr<EraData> LoadEra() {
         FolderVersion(folder) +
         FolderVersion(folder.DirName().DirName().AppendASCII("shared"));
   }
-  for (const std::string& problem : era.problems) {
+  return loaded;
+}
+
+// Shows `page` as it is in `from`, or Chromium's own if that's null.
+void UsePage(EraData& era,
+             const std::string& page,
+             const std::shared_ptr<EraData>& from) {
+  const auto take = [&](auto member) {
+    auto& ours = era.*member;
+    ours.erase(page);
+    if (from) {
+      const auto& theirs = (*from).*member;
+      if (const auto it = theirs.find(page); it != theirs.end()) {
+        ours.insert(*it);
+      }
+    }
+  };
+  take(&EraData::pages);
+  take(&EraData::error_pages);
+  take(&EraData::page_versions);
+
+  // Two eras can have the same files, with other texts.
+  std::string& version = era.page_versions[page];
+  version += from ? "from " + from->name : "modern";
+  if (from) {
+    era.page_eras[page] = from;
+    std::string texts;
+    for (const auto& [english, translation] : from->page_texts) {
+      base::StrAppend(&texts, {english, "\n", translation, "\n"});
+    }
+    version += base::NumberToString(base::FastHash(texts));
+  } else if (base::Contains(kErrorPages, page)) {
+    era.error_pages[page].clear();
+  }
+
+  // In some eras, these aren't pages but windows.
+  if (page == kClassicSettingsHost) {
+    era.numbers.options_is_window = from && from->numbers.options_is_window;
+  } else if (page == "help") {
+    era.numbers.about_is_window = from && from->numbers.about_is_window;
+  } else if (page == "print") {
+    era.numbers.has_print_preview = !from || from->numbers.has_print_preview;
+  }
+}
+
+// Look::pages.
+void MixPages(const Look& look, EraData& era) {
+  std::map<std::string, std::shared_ptr<EraData>> loaded;
+  const auto load = [&](const std::string& name) {
+    std::shared_ptr<EraData>& from = loaded[name];
+    if (!from) {
+      from = LoadOneEra({.era = name}, /*is_for_pages=*/true);
+      era.problems.insert(era.problems.end(), from->problems.begin(),
+                          from->problems.end());
+    }
+    return from;
+  };
+
+  // The page of the "Apps" button is made of Chrome 25's new tab page, and it
+  // doesn't change with the one that you choose below.
+  if (era.numbers.has_apps_button) {
+    constexpr char kFile[] = "apps.html";
+    const auto ntp = era.pages.find(kClassicNtpPage);
+    if (ntp != era.pages.end() &&
+        base::PathExists(ntp->second.AppendASCII(kFile))) {
+      era.pages[kClassicAppsHost] = ntp->second;
+      era.page_versions[kClassicAppsHost] = era.page_versions[kClassicNtpPage];
+    } else if (const auto from = load("47");
+               from->pages.contains(kClassicNtpPage)) {
+      era.pages[kClassicAppsHost] = from->pages[kClassicNtpPage];
+      era.page_versions[kClassicAppsHost] =
+          from->page_versions[kClassicNtpPage];
+      era.page_eras[kClassicAppsHost] = from;
+    }
+  }
+
+  for (const std::string& choice :
+       base::SplitString(look.pages, ", ", base::TRIM_WHITESPACE,
+                         base::SPLIT_WANT_NONEMPTY)) {
+    const size_t equals = choice.find('=');
+    if (equals == std::string::npos || equals == 0 ||
+        equals + 1 == choice.size()) {
+      era.problems.push_back("Pages from other looks: \"" + choice +
+                             "\" has to be like new-tab=47.");
+      continue;
+    }
+    std::string page = choice.substr(0, equals);
+    const std::string name = choice.substr(equals + 1);
+    page = page == "new-tab"    ? kClassicNtpPage
+           : page == "settings" ? kClassicSettingsHost
+                                : page;
+    if (name == era.name) {
+      continue;
+    }
+    std::shared_ptr<EraData> from;
+    if (name != "modern") {
+      from = load(name);
+    } else if (page == kClassicNtpPage || page == kIncognitoPage) {
+      era.problems.push_back(
+          "Pages from other looks: there's no modern new tab page.");
+      continue;
+    }
+    if (page == "errors") {
+      for (const char* error_page : kErrorPages) {
+        UsePage(era, error_page, from);
+      }
+    } else {
+      UsePage(era, page, from);
+    }
+  }
+}
+
+}  // namespace
+
+std::unique_ptr<EraData> LoadEra() {
+  const Look look = GetLook();
+  std::unique_ptr<EraData> era = LoadOneEra(look, /*is_for_pages=*/false);
+  MixPages(look, *era);
+  for (const std::string& problem : era->problems) {
     LOG(ERROR) << "Classic: " << problem;
   }
-  return loaded;
+  return era;
+}
+
+const EraData& EraForPage(const std::string& page) {
+  const EraData& era = CurrentEra();
+  const auto it = era.page_eras.find(page);
+  return it == era.page_eras.end() ? era : *it->second;
 }
 
 void UseEra(std::unique_ptr<EraData> era) {

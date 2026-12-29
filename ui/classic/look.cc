@@ -41,6 +41,7 @@ struct State {
     flags.devtools = command_line.GetSwitchValueASCII(kDevToolsFlagSwitch);
     flags.flash = command_line.GetSwitchValueASCII(kFlashFlagSwitch);
     flags.controls = command_line.GetSwitchValueASCII(kControlsFlagSwitch);
+    flags.pages = command_line.GetSwitchValueASCII(kPagesFlagSwitch);
 
     look = flags;
     if (command_line.HasSwitch(kEraSwitch)) {
@@ -67,6 +68,9 @@ struct State {
     if (command_line.HasSwitch(kControlsSwitch)) {
       look.controls = command_line.GetSwitchValueASCII(kControlsSwitch);
     }
+    if (command_line.HasSwitch(kPagesSwitch)) {
+      look.pages = command_line.GetSwitchValueASCII(kPagesSwitch);
+    }
     if (command_line.HasSwitch(kWindowsFrameSwitch) ||
         command_line.HasSwitch(kMicaSwitch)) {
       look.frame = "windows";
@@ -91,6 +95,7 @@ struct State {
   bool devtools_changed GUARDED_BY(lock) = false;
   bool flash_changed GUARDED_BY(lock) = false;
   bool controls_changed GUARDED_BY(lock) = false;
+  bool pages_changed GUARDED_BY(lock) = false;
   // Only on the UI thread.
   base::RepeatingClosure callback;
 };
@@ -136,6 +141,8 @@ void SetLookFlags(const Look& flags) {
            state.flash_changed);
     update(flags.controls, state.flags.controls, state.look.controls,
            state.controls_changed);
+    update(flags.pages, state.flags.pages, state.look.pages,
+           state.pages_changed);
   }
   if (changed && state.callback) {
     state.callback.Run();
@@ -172,6 +179,9 @@ void RemoveOldLookSwitches(base::CommandLine::SwitchMap& switches) {
   }
   if (state.controls_changed) {
     switches.erase(kControlsSwitch);
+  }
+  if (state.pages_changed) {
+    switches.erase(kPagesSwitch);
   }
   if (state.frame_changed) {
     switches.erase(kWindowsFrameSwitch);

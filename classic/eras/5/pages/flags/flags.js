@@ -13,7 +13,7 @@ var TEXT = {
 };
 
 // The ones that belong to the old looks come first.
-var FIRST = ['classic-era', 'classic-brand', 'window-frame', 'classic-avatar',
+var FIRST = ['classic-era', 'classic-pages', 'classic-brand', 'window-frame', 'classic-avatar',
              'classic-menus', 'classic-zoom', 'classic-devtools', 'classic-flash',
              'classic-controls',
              'classic-drm', 'force-gdi', '360ee-optimizations'];

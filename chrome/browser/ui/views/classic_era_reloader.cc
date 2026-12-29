@@ -341,7 +341,8 @@ class EraReloader {
       }
     }
 
-    if (pages.contains(chrome::kChromeUIClassicNtpHost)) {
+    if (pages.contains(chrome::kChromeUIClassicNtpHost) ||
+        pages.contains(kIncognitoPage)) {
       // That's the address its files have, not the one of the tab.
       pages.insert(chrome::kChromeUINewTabHost);
     }

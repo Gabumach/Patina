@@ -49,6 +49,7 @@
 #include "ui/base/webui/jstemplate_builder.h"
 #include "ui/base/webui/web_ui_util.h"
 #include "ui/classic/classic_era.h"
+#include "ui/classic/era_files.h"
 #include "ui/classic/translations.h"
 #include "ui/color/color_provider.h"
 #include "ui/gfx/color_utils.h"
@@ -309,7 +310,8 @@ void NTPResourceCache::CreateNewTabIncognitoHTML(
   new_tab_incognito_html_ =
       base::MakeRefCounted<base::RefCountedString>(ReplaceTemplateExpressions(
           base::MakeRefCounted<base::RefCountedString>(classic::TranslateHtml(
-              base::as_string_view(*incognito_tab_html))),
+              base::as_string_view(*incognito_tab_html),
+              &classic::EraForPage(classic::kIncognitoPage))),
           replacements));
 }
 

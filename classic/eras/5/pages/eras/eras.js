@@ -23,6 +23,22 @@ var LOOKS = [
   ['classic-devtools', 'Developer tools', ['Old', 'Today\'s']],
 ];
 
+// The pages that can come from another look. The names are those of the flag
+// #classic-pages. The first two have no version of today.
+var PAGES = [
+  ['new-tab', 'New tab'],
+  ['incognito', 'New incognito tab'],
+  ['history', 'History'],
+  ['downloads', 'Downloads'],
+  ['bookmarks', 'Bookmarks'],
+  ['extensions', 'Extensions'],
+  ['settings', 'Settings'],
+  ['help', 'About'],
+  ['flags', 'Experiments'],
+  ['print', 'Print'],
+  ['errors', 'Errors and warnings'],
+];
+
 var callbacks = {};
 var lastId = 0;
 
@@ -90,7 +106,7 @@ function showEras(eras, current) {
   eras.sort(function(a, b) { return (b.name == '0-2') - (a.name == '0-2'); });
   eras.forEach(function(era) {
     var known = KNOWN[era.name] || [];
-    var title = era.title || known[0] || era.name;
+    var title = titleOf(era);
     var card = element('button', 'era');
     card.dataset.name = era.name;
     card.appendChild(makePicture(era, title));
@@ -123,9 +139,61 @@ function showLooks(looks) {
   });
 }
 
+function titleOf(era) {
+  return era.title || (KNOWN[era.name] || [])[0] || era.name;
+}
+
+// `text` is the flag: "new-tab=47,history=5".
+function showPages(eras, text) {
+  var chosen = {};
+  (text || '').split(/[ ,]+/).filter(Boolean).forEach(function(choice) {
+    var parts = choice.split('=');
+    chosen[parts[0]] = parts[1];
+  });
+
+  function save() {
+    chrome.send('setLook', ['classic-pages', Object.keys(chosen).map(
+        function(page) { return page + '=' + chosen[page]; }).join(',')]);
+  }
+
+  var table = document.getElementById('pages');
+  table.textContent = '';
+  PAGES.forEach(function(page, i) {
+    var row = table.insertRow();
+    var label = element('label', '', T(page[1]));
+    label.htmlFor = 'page-' + page[0];
+    row.insertCell().appendChild(label);
+    var select = element('select');
+    select.id = 'page-' + page[0];
+    select.add(new Option(T('Like the look'), ''));
+    eras.forEach(function(era) {
+      select.add(new Option(titleOf(era), era.name));
+    });
+    if (i >= 2)
+      select.add(new Option(T('Today\'s'), 'modern'));
+    select.value = chosen[page[0]] || '';
+    select.onchange = function() {
+      if (select.value)
+        chosen[page[0]] = select.value;
+      else
+        delete chosen[page[0]];
+      save();
+    };
+    row.insertCell().appendChild(select);
+  });
+  document.getElementById('same-pages').onclick = function() {
+    chosen = {};
+    table.querySelectorAll('select').forEach(function(select) {
+      select.value = '';
+    });
+    save();
+  };
+}
+
 function refresh(callback) {
   ask('getEras', function(answer) {
     showEras(answer.eras, answer.current);
+    showPages(answer.eras, answer.pages);
     showLooks(answer.looks);
     if (callback)
       callback();

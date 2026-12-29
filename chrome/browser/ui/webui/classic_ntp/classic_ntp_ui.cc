@@ -56,6 +56,7 @@
 #include "ui/base/webui/resource_path.h"
 #include "ui/base/window_open_disposition.h"
 #include "ui/classic/brand.h"
+#include "ui/classic/era_files.h"
 #include "ui/classic/translations.h"
 #include "url/gurl.h"
 
@@ -82,7 +83,8 @@ constexpr char kPinnedUrlsPref[] = "classic_ntp.pinned_urls";
 bool IsNewTabPage(const GURL& url) {
   return url.SchemeIs(content::kChromeUIScheme) &&
          (url.host() == chrome::kChromeUIClassicNtpHost ||
-          url.host() == "newtab" || url.host() == "new-tab-page" ||
+          url.host() == classic::kClassicAppsHost || url.host() == "newtab" ||
+          url.host() == "new-tab-page" ||
           url.host() == "new-tab-page-third-party");
 }
 
@@ -599,12 +601,14 @@ void AddStrings(content::WebUIDataSource* source) {
        u"extensions</a> and <button>bookmark sync</button>."},
       {"extensionslink", u"chrome://extensions/"},
   };
+  const classic::EraData* const era =
+      &classic::EraForPage(classic::kClassicNtpPage);
   for (const auto& string : kStrings) {
     // "Google Chromium" becomes the name of the brand.
     source->AddString(
         string.name,
         classic::PutBrandInText(0, base::UTF8ToUTF16(classic::TranslatePageText(
-                                       base::UTF16ToUTF8(string.text)))));
+                                       base::UTF16ToUTF8(string.text), era))));
   }
 
   // Not texts, but the page reads them the same way.
@@ -621,6 +625,9 @@ void AddStrings(content::WebUIDataSource* source) {
 }  // namespace
 
 ClassicNtpUI::ClassicNtpUI(content::WebUI* web_ui)
+    : ClassicNtpUI(web_ui, chrome::kChromeUIClassicNtpHost) {}
+
+ClassicNtpUI::ClassicNtpUI(content::WebUI* web_ui, const std::string& host)
     : content::WebUIController(web_ui) {
   web_ui->AddMessageHandler(std::make_unique<ClassicNtpHandler>());
 
@@ -636,8 +643,8 @@ ClassicNtpUI::ClassicNtpUI(content::WebUI* web_ui)
       profile, std::make_unique<ClassicThumbnailSource>(profile));
 
   // The data source hands out the page's files: chrome://classic-ntp/<path>.
-  content::WebUIDataSource* source = content::WebUIDataSource::CreateAndAdd(
-      profile, chrome::kChromeUIClassicNtpHost);
+  content::WebUIDataSource* source =
+      content::WebUIDataSource::CreateAndAdd(profile, host);
   source->SetDefaultResource(IDR_CLASSIC_NTP_HTML);
   source->AddResourcePath("new_new_tab.css", IDR_CLASSIC_NTP_CSS);
   source->AddResourcePath("newtab_theme_default.css",

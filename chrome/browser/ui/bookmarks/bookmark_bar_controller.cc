@@ -36,6 +36,7 @@
 #include "content/public/browser/navigation_handle.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/common/url_constants.h"
+#include "ui/classic/era_files.h"
 
 namespace {
 
@@ -58,7 +59,8 @@ bool IsShowingNTP(content::WebContents* web_contents) {
   const GURL& url = entry->GetURL();
   // Chrome 5's new tab page, chrome://classic-ntp.
   if (url.SchemeIs(content::kChromeUIScheme) &&
-      url.host() == chrome::kChromeUIClassicNtpHost) {
+      (url.host() == chrome::kChromeUIClassicNtpHost ||
+       url.host() == classic::kClassicAppsHost)) {
     return true;
   }
   return NewTabUI::IsNewTab(url) || NewTabPageUI::IsNewTabPageOrigin(url) ||

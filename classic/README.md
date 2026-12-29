@@ -88,6 +88,11 @@ All looks with a picture: a click changes the whole browser. Below them the name
 window frame, menus and so on, the same settings as in `chrome://flags`. It's a page like any
 other, `classic/eras/5/pages/eras`; the browser's half is `classic_pages/classic_eras.cc`.
 
+- **Pages from another look**: every page can come from another era, so Chrome 5 can have
+  Chrome 47's new tab page. The same as `#classic-pages` in the flags:
+  `--classic-pages=new-tab=47,history=5,print=modern`. Any folder name in `pages/` works too.
+  Such a page brings its own files and texts, but the browser's name and logo. Settings, help and
+  print also decide whether it's a page or a window (`options_is_window` and so on).
 - **In `era.json`**: `"title"` and `"about"` are the texts of the card. `preview.png` next to it is
   the picture, 480x320.
 - **A name and logo of its own**: `"brand": {"name": "Opera", "long_name": "Opera Browser"}`.

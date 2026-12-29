@@ -181,6 +181,9 @@ class ErasHandler : public content::WebUIMessageHandler,
     // "window-frame@2" -> looks["window-frame"] = 2
     base::DictValue looks;
     for (const std::string& flag : Storage().GetFlags()) {
+      if (flag == "classic-pages") {
+        answer.Set("pages", Storage().GetStringFlag(flag));
+      }
       const size_t at = flag.find('@');
       int choice = 0;
       if (at != std::string::npos &&
@@ -198,10 +201,11 @@ class ErasHandler : public content::WebUIMessageHandler,
     }
     flags_ui::PrefServiceFlagsStorage storage = Storage();
     const std::string& flag = args[0].GetString();
-    if (flag == "classic-era" && args[1].is_string()) {
-      const std::string& era = args[1].GetString();
-      storage.SetStringFlag(flag, era);
-      SetLookFlag(storage, flag, /*enable=*/!era.empty());
+    if ((flag == "classic-era" || flag == "classic-pages") &&
+        args[1].is_string()) {
+      const std::string& text = args[1].GetString();
+      storage.SetStringFlag(flag, text);
+      SetLookFlag(storage, flag, /*enable=*/!text.empty());
     } else if (args[1].is_int()) {
       SetLookFlag(
           storage,

@@ -4924,6 +4924,12 @@ inline constexpr char kClassicControlsWindows[] = "Windows'";
 inline constexpr char kClassicControlsChrome[] = "Old Chrome's own";
 inline constexpr char kClassicControlsModern[] = "Today's";
 
+inline constexpr char kClassicPagesName[] = "Pages from other looks";
+inline constexpr char kClassicPagesDescription[] =
+    "Like new-tab=47,history=5,print=modern. Easier in chrome://eras. The "
+    "names: new-tab, incognito, history, downloads, bookmarks, extensions, "
+    "settings, help, flags, print and errors.";
+
 inline constexpr char kClassicDrmName[] = "DRM (Widevine)";
 inline constexpr char kClassicDrmDescription[] =
     "For films and music on sites like Netflix and Spotify. Downloads "

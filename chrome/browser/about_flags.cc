@@ -8591,6 +8591,9 @@ const FeatureEntry kFeatureEntries[] = {
     {"classic-controls", flag_descriptions::kClassicControlsName,
      flag_descriptions::kClassicControlsDescription, kOsWin,
      MULTI_VALUE_TYPE(kClassicControlsChoices)},
+    {"classic-pages", flag_descriptions::kClassicPagesName,
+     flag_descriptions::kClassicPagesDescription, kOsDesktop,
+     STRING_VALUE_TYPE(classic::kPagesFlagSwitch, "")},
 #if BUILDFLAG(ENABLE_WIDEVINE_CDM_COMPONENT)
     {"classic-drm", flag_descriptions::kClassicDrmName,
      flag_descriptions::kClassicDrmDescription, kOsDesktop,
