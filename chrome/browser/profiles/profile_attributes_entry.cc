@@ -8,6 +8,7 @@
 #include <utility>
 #include <vector>
 
+#include "base/base64.h"
 #include "base/logging.h"
 #include "base/notreached.h"
 #include "base/strings/string_util.h"
@@ -34,6 +35,7 @@
 #include "google_apis/gaia/gaia_id.h"
 #include "ui/base/resource/resource_bundle.h"
 #include "ui/gfx/canvas.h"
+#include "ui/gfx/codec/png_codec.h"
 #include "ui/gfx/color_utils.h"
 #include "ui/gfx/image/canvas_image_source.h"
 #include "ui/gfx/paint_vector_icon.h"
@@ -105,6 +107,7 @@ using profiles::PlaceholderAvatarIconParams;
 
 const char ProfileAttributesEntry::kSupervisedUserId[] = "managed_user_id";
 const char ProfileAttributesEntry::kAvatarIconKey[] = "avatar_icon";
+const char ProfileAttributesEntry::kClassicPictureKey[] = "classic_picture";
 const char ProfileAttributesEntry::kBackgroundAppsKey[] = "background_apps";
 const char ProfileAttributesEntry::kProfileIsEphemeral[] = "is_ephemeral";
 const char ProfileAttributesEntry::kUserNameKey[] = "user_name";
@@ -132,6 +135,7 @@ void ProfileAttributesEntry::RegisterLocalStatePrefs(
 }
 
 ProfileAttributesEntry::ProfileAttributesEntry() = default;
+ProfileAttributesEntry::~ProfileAttributesEntry() = default;
 
 ProfileManagementOidcTokens::ProfileManagementOidcTokens() = default;
 
@@ -370,6 +374,9 @@ ProfileAttributesEntry::GetAvatarIconWithType(
     int size_for_placeholder_avatar,
     bool use_high_res_file,
     const PlaceholderAvatarIconParams& icon_params) const {
+  if (const gfx::Image* image = GetClassicPicture()) {
+    return {*image, AvatarIconType::kNonPlaceholder};
+  }
   if (IsUsingGAIAPicture()) {
     // The picture may be null if it has not finished downloading yet; in that
     // case fall through to return the avatar-index-based icon below.
@@ -749,6 +756,28 @@ void ProfileAttributesEntry::SetGAIAPicture(
 
   SetString(kGAIAPictureFileNameKey, new_file_name);
   profile_attributes_storage_->NotifyOnProfileAvatarChanged(profile_path_);
+}
+
+void ProfileAttributesEntry::SetClassicPicture(base::span<const uint8_t> png) {
+  if (SetString(kClassicPictureKey, base::Base64Encode(png))) {
+    classic_picture_.reset();
+    profile_attributes_storage_->NotifyOnProfileAvatarChanged(profile_path_);
+  }
+}
+
+const gfx::Image* ProfileAttributesEntry::GetClassicPicture() const {
+  if (!classic_picture_) {
+    classic_picture_ = gfx::Image();
+    const std::optional<std::vector<uint8_t>> png =
+        base::Base64Decode(GetString(kClassicPictureKey));
+    if (png && !png->empty()) {
+      const SkBitmap bitmap = gfx::PNGCodec::Decode(*png);
+      if (!bitmap.isNull()) {
+        classic_picture_ = gfx::Image::CreateFrom1xBitmap(bitmap);
+      }
+    }
+  }
+  return classic_picture_->IsEmpty() ? nullptr : &*classic_picture_;
 }
 
 void ProfileAttributesEntry::SetIsUsingGAIAPicture(bool value) {

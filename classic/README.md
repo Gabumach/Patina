@@ -178,6 +178,10 @@ The figure left of the tabs, and its menu to switch users
   names. What it can ask for is in `chrome/browser/ui/webui/classic_pages/classic_settings.cc`
   (`getUsers`, `createUser`, `deleteUser`, `clearData`). Chrome 5 has a window for that:
   `chrome/browser/ui/views/classic_options/clear_data_window.cc`.
+- The + behind the old pictures takes one of your own. It's kept in the profile
+  (`ProfileAttributesEntry::SetClassicPicture()`), up to 256 px wide, and goes away when
+  you choose another one. The pages use `shared/js/picture.js` (25) and `shared/picture.js`
+  (66) for it.
 
 ## Apps
 

@@ -735,6 +735,31 @@ input[type='range'] {
   width: 38px;
 }
 
+.profile-icon-grid > .own-picture {
+  position: relative;
+}
+
+.own-picture > img {
+  object-fit: contain;
+}
+
+/* A plus as long as there's no picture. */
+.own-picture:not([data-picture^='data'])::before {
+  border: 1px dashed #999;
+  border-radius: 3px;
+  box-sizing: border-box;
+  color: #777;
+  content: '+';
+  font-size: 20px;
+  height: 31px;
+  left: 4px;
+  line-height: 27px;
+  position: absolute;
+  text-align: center;
+  top: 4px;
+  width: 38px;
+}
+
 .profile-name-row {
   margin: 5px auto;
   text-align: center;

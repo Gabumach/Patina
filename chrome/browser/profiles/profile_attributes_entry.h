@@ -6,6 +6,7 @@
 #define CHROME_BROWSER_PROFILES_PROFILE_ATTRIBUTES_ENTRY_H_
 
 #include <stddef.h>
+#include <stdint.h>
 
 #include <memory>
 #include <optional>
@@ -13,6 +14,7 @@
 #include <utility>
 
 #include "base/containers/flat_set.h"
+#include "base/containers/span.h"
 #include "base/files/file_path.h"
 #include "base/gtest_prod_util.h"
 #include "base/memory/raw_ptr.h"
@@ -95,7 +97,7 @@ class ProfileAttributesEntry {
   ProfileAttributesEntry();
   ProfileAttributesEntry(const ProfileAttributesEntry&) = delete;
   ProfileAttributesEntry& operator=(const ProfileAttributesEntry&) = delete;
-  virtual ~ProfileAttributesEntry() = default;
+  virtual ~ProfileAttributesEntry();
 
   // Gets the name of the profile to be displayed in the User Menu. The name can
   // be the GAIA name, local profile name or a combination of them.
@@ -255,6 +257,11 @@ class ProfileAttributesEntry {
   void SetGAIAName(const std::u16string& name);
   void SetGAIAGivenName(const std::u16string& name);
   void SetGAIAPicture(const std::string& image_url_with_size, gfx::Image image);
+  // A picture of the user's own, instead of all others: a PNG. Empty: none. See
+  // classic_user_picture.h.
+  void SetClassicPicture(base::span<const uint8_t> png);
+  // Null if there's none.
+  const gfx::Image* GetClassicPicture() const;
   void SetIsUsingGAIAPicture(bool value);
   void SetLastDownloadedGAIAPictureUrlWithSize(
       const std::string& image_url_with_size);
@@ -295,6 +302,7 @@ class ProfileAttributesEntry {
 
   static const char kSupervisedUserId[];
   static const char kAvatarIconKey[];
+  static const char kClassicPictureKey[];
   static const char kBackgroundAppsKey[];
   static const char kProfileIsEphemeral[];
   static const char kUserNameKey[];
@@ -409,6 +417,8 @@ class ProfileAttributesEntry {
   void SetIsOmittedInternal(bool is_omitted);
 
   raw_ptr<ProfileAttributesStorage> profile_attributes_storage_ = nullptr;
+  // Decoded when it's needed.
+  mutable std::optional<gfx::Image> classic_picture_;
   raw_ptr<PrefService> prefs_ = nullptr;
   base::FilePath profile_path_;
   std::string storage_key_;

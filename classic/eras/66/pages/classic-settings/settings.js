@@ -177,7 +177,23 @@ function person() {
   line.prepend(md.icon('person'));
   var name = line.querySelector('.text');
   name.onclick = showPerson;
-  function show(info) { name.textContent = info.name; }
+  var picture = md.make('img', 'icon');
+  function showPicture() {
+    ask('getUsers').then(function(info) {
+      var user = info.users.find(function(user) { return user.isCurrent; });
+      var has = !!user && user.hasPicture;
+      if (has)
+        picture.src = user.picture;
+      var old = line.firstElementChild;
+      var figure = has ? picture : old == picture ? md.icon('person') : old;
+      if (figure != old)
+        old.replaceWith(figure);
+    });
+  }
+  function show(info) {
+    name.textContent = info.name;
+    showPicture();
+  }
   listeners['profile-info-changed'] = show;
   ask('getProfileInfo').then(show);
   var button = line.appendChild(md.button(T('Sign in to $brand{short}'),
@@ -498,6 +514,24 @@ function showPerson() {
         });
       }.bind(null, i);
     }
+    // The last one is a picture of your own.
+    var own = user.ownPicture;
+    var ownButton = pictures.appendChild(md.make('button', own ? 'own on' : 'own'));
+    ownButton.title = T('Choose a picture...');
+    var ownImage = ownButton.appendChild(md.make('img'));
+    ownImage.hidden = !own;
+    if (own)
+      ownImage.src = own;
+    ownButton.onclick = function() {
+      choosePicture(192, true, function(data) {
+        own = ownImage.src = data;
+        ownImage.hidden = false;
+        index = OLD_PICTURES;
+        Array.from(pictures.children).forEach(function(other) {
+          other.className = other == ownButton ? 'own on' : '';
+        });
+      }, function() { alert(T('That file is not a picture.')); });
+    };
     md.dialog(T('Edit person'), [name, pictures], [
       [T('Cancel')],
       [T('Save'), function() {
@@ -506,8 +540,12 @@ function showPerson() {
           return false;
         if (text != user.name)
           chrome.send('setProfileName', [text]);
-        if (index >= 0 && index != user.index)
+        if (index == OLD_PICTURES) {
+          if (own != user.ownPicture)
+            chrome.send('setUserPicture', [own]);
+        } else if (index >= 0 && index != user.index) {
           chrome.send('setProfileIconToDefaultAvatar', [index]);
+        }
       }, 'main'],
     ]);
   });

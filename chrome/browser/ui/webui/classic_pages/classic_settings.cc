@@ -4,10 +4,15 @@
 
 #include "chrome/browser/ui/webui/classic_pages/classic_settings.h"
 
+#include <stdint.h>
+
+#include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
+#include "base/base64.h"
 #include "base/files/file_path.h"
 #include "base/functional/bind.h"
 #include "base/memory/weak_ptr.h"
@@ -65,6 +70,9 @@ class SettingsHandler : public content::WebUIMessageHandler,
         "createUser", base::BindRepeating(&SettingsHandler::CreateUser,
                                           base::Unretained(this)));
     web_ui()->RegisterMessageCallback(
+        "setUserPicture", base::BindRepeating(&SettingsHandler::SetUserPicture,
+                                              base::Unretained(this)));
+    web_ui()->RegisterMessageCallback(
         "deleteUser", base::BindRepeating(&SettingsHandler::DeleteUser,
                                           base::Unretained(this)));
     web_ui()->RegisterMessageCallback(
@@ -121,6 +129,8 @@ class SettingsHandler : public content::WebUIMessageHandler,
       const gfx::ImageSkia picture =
           GetUserPicture(*user, kPhotoSize, is_photo);
       size_t index = user->GetAvatarIconIndex();
+      const bool has_picture =
+          is_photo || index != profiles::GetPlaceholderAvatarIndex();
       if (index == profiles::GetPlaceholderAvatarIndex()) {
         index = GetDefaultUserPictureIndex(user->GetPath());
       }
@@ -129,6 +139,12 @@ class SettingsHandler : public content::WebUIMessageHandler,
               .Set("folder", user->GetPath().BaseName().AsUTF8Unsafe())
               .Set("name", user->GetName())
               .Set("picture", webui::GetBitmapDataUrl(*picture.bitmap()))
+              .Set("ownPicture",
+                   user->GetClassicPicture()
+                       ? webui::GetBitmapDataUrl(*picture.bitmap())
+                       : std::string())
+              // Someone chose it. If not, it's only one of the old ones.
+              .Set("hasPicture", has_picture)
               // Which one is chosen among the old ones: -1 for none.
               .Set("index", is_photo ? -1 : static_cast<int>(index))
               .Set("isCurrent", user->GetPath() == profile()->GetPath()));
@@ -162,8 +178,8 @@ class SettingsHandler : public content::WebUIMessageHandler,
 
   // Chrome 25: also opens a window for the new one.
   void CreateUser(const base::ListValue& args) {
-    if (args.size() != 2 || !args[0].is_string() || !args[1].is_int() ||
-        !CanAddUsers()) {
+    if (args.size() != 3 || !args[0].is_string() || !args[1].is_int() ||
+        !args[2].is_string() || !CanAddUsers()) {
       return;
     }
     std::u16string name = base::UTF8ToUTF16(args[0].GetString());
@@ -174,12 +190,38 @@ class SettingsHandler : public content::WebUIMessageHandler,
       return;
     }
     ProfileManager::CreateMultiProfileAsync(
-        name, index, /*is_hidden=*/false, base::BindOnce([](Profile* profile) {
-          if (profile) {
-            profiles::SwitchToProfile(profile->GetPath(),
-                                      /*always_create=*/true);
-          }
-        }));
+        name, index, /*is_hidden=*/false,
+        base::BindOnce(
+            [](std::string picture, Profile* profile) {
+              if (profile) {
+                if (!picture.empty()) {
+                  SetPicture(profile->GetPath(), picture);
+                }
+                profiles::SwitchToProfile(profile->GetPath(),
+                                          /*always_create=*/true);
+              }
+            },
+            args[2].GetString()));
+  }
+
+  // A picture of the user's own, "data:image/png;base64,...".
+  static void SetPicture(const base::FilePath& path, std::string_view data) {
+    constexpr std::string_view kStart = "data:image/png;base64,";
+    ProfileAttributesEntry* const user =
+        GetStorage().GetProfileAttributesWithPath(path);
+    if (!user || !data.starts_with(kStart)) {
+      return;
+    }
+    const std::optional<std::vector<uint8_t>> png =
+        base::Base64Decode(data.substr(kStart.size()));
+    if (png && !png->empty()) {
+      SetOwnUserPicture(*user, *png);
+    }
+  }
+  void SetUserPicture(const base::ListValue& args) {
+    if (args.size() == 1 && args[0].is_string()) {
+      SetPicture(profile()->GetPath(), args[0].GetString());
+    }
   }
 
   void DeleteUser(const base::ListValue& args) {

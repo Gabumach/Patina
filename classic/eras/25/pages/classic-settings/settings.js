@@ -577,17 +577,47 @@ function fillPictures(grid) {
     picture.src = 'chrome://theme/IDR_PROFILE_AVATAR_' + i;
     item.onclick = function() { selectPicture(this); };
   }
-  moveWithKeys(grid, selectPicture);
+  // The last one is a picture of your own.
+  var own = grid.appendChild(document.createElement('span'));
+  own.className = 'own-picture';
+  own.title = T('Choose a picture...');
+  own.appendChild(document.createElement('img')).className = 'profile-icon';
+  own.onclick = function() {
+    choosePicture(192, true, function(data) {
+      setOwnPicture(own, data);
+      selectPicture(own);
+    }, function() { alert(T('That file is not a picture.')); });
+  };
+  moveWithKeys(grid, function(picture) {
+    // The arrow keys don't open the window for files, Enter does.
+    if (picture != own || own.dataset.picture)
+      selectPicture(picture);
+  });
 }
 
-function prepareUserBox(kind, name, index) {
+function setOwnPicture(item, data) {
+  item.dataset.picture = data;
+  item.firstChild.hidden = !data;
+  if (data)
+    item.firstChild.src = data;
+}
+
+function ownPicture(kind) {
+  var item = $(kind + '-profile-icon-grid').querySelector('.own-picture');
+  return item.hasAttribute('selected') ? item.dataset.picture : '';
+}
+
+function prepareUserBox(kind, name, index, own) {
   var grid = $(kind + '-profile-icon-grid');
   if (!grid.firstChild)
     fillPictures(grid);
   grid.querySelectorAll('[selected]').forEach(function(old) {
     old.removeAttribute('selected');
   });
-  if (grid.children[index])
+  setOwnPicture(grid.lastChild, own || '');
+  if (own)
+    selectPicture(grid.lastChild);
+  else if (grid.children[index])
     selectPicture(grid.children[index]);
   $(kind + '-profile-name').value = name;
   checkUserName(kind, name);
@@ -607,14 +637,15 @@ function checkUserName(kind, own) {
 }
 
 function pictureIndex(kind) {
-  return Array.from($(kind + '-profile-icon-grid').children)
+  var index = Array.from($(kind + '-profile-icon-grid').children)
       .findIndex(function(item) { return item.hasAttribute('selected'); });
+  return index < OLD_PICTURES ? index : -1;
 }
 
 function showManageUser() {
   var user = currentUser();
   if (user)
-    prepareUserBox('manage', user.name, user.index);
+    prepareUserBox('manage', user.name, user.index, user.ownPicture);
 }
 
 function showDeleteUser(user) {
@@ -655,17 +686,21 @@ function initUsers() {
     var user = currentUser();
     var name = $('manage-profile-name').value.trim();
     var index = pictureIndex('manage');
+    var own = ownPicture('manage');
     closeBox();
     if (name != user.name)
       chrome.send('setProfileName', [name]);
     if (index >= 0 && index != user.index)
       chrome.send('setProfileIconToDefaultAvatar', [index]);
+    if (own && own != user.ownPicture)
+      chrome.send('setUserPicture', [own]);
   };
   $('create-profile-ok').onclick = function() {
     closeBox();
     chrome.send('createUser', [
       $('create-profile-name').value.trim(),
       Math.max(pictureIndex('create'), 0),
+      ownPicture('create'),
     ]);
   };
   var list = $('profiles-list');
