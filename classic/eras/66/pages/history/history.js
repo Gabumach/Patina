@@ -19,7 +19,7 @@ var bar = md.toolbar({
   },
   menu: function() {
     md.drawer(T('History'), [
-      {text: T('Chromium history'), selected: true, action: function() {}},
+      {text: T('$brand{short} history'), selected: true, action: function() {}},
       {text: T('Tabs from other devices'), action: function() {
         location.href = 'chrome://history/syncedTabs';
       }},

@@ -25,6 +25,7 @@ std::string WarningPage(const std::u16string& host, base::DictValue& data);
 // shows it: only the browser's own process knows the era.
 inline constexpr char kNetErrorPageKey[] = "classicPage";
 inline constexpr char kProductKey[] = "classicProduct";
+inline constexpr char kBrandKey[] = "classicBrand";  // "chrome", "chromium", ""
 base::DictValue NetErrorPageParams();
 
 }  // namespace classic

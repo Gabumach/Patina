@@ -12,6 +12,7 @@
 //   <p data-html="summary"></p>          the same, with tags in it
 //   <div data-if="summary">...</div>     only there if there's a summary
 //   <button data-do="proceed">           one of `commands` below
+//   <img data-logo="chrome">             only there if that's the browser's name
 //
 // classic.data has everything today's page would get. To see it, write
 // `classic.data` in the console of an error page.
@@ -124,6 +125,10 @@
       for (const e of document.querySelectorAll('[data-if]')) {
         const value = values[e.dataset.if];
         e.hidden = !value || value.length === 0;
+      }
+      // Of the name that's chosen in chrome://flags. None for an era's own.
+      for (const e of document.querySelectorAll('[data-logo]')) {
+        e.hidden = e.dataset.logo !== classic.data.classicBrand;
       }
       document.title = values.title ?? '';
     },

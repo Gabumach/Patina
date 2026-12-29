@@ -582,12 +582,13 @@ AvatarChoice GetAvatarChoice() {
 }
 
 bool HasOldMenus() {
-  return CurrentEra().menus == "native" ||
-         (HasOldMenuItems() && !Numbers().menus_are_flat);
+  return (CurrentEra().menus == "native" || HasOldMenuItems()) &&
+         !Numbers().menus_are_flat;
 }
 
 bool HasFlatMenus() {
-  return HasOldMenuItems() && Numbers().menus_are_flat;
+  return (CurrentEra().menus == "native" || HasOldMenuItems()) &&
+         Numbers().menus_are_flat;
 }
 
 bool HasOldMenuItems() {

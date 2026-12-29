@@ -2093,7 +2093,7 @@ void AppMenuModel::Build() {
   // Build (and, by extension, Init) should only be called once.
   DCHECK_EQ(0u, GetItemCount());
 
-  if (classic::HasFlatMenus()) {
+  if (classic::HasFlatMenus() && classic::HasOldMenuItems()) {
     BuildClassic();
     return;
   }

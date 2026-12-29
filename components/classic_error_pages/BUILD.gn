@@ -10,7 +10,6 @@ static_library("classic_error_pages") {
   deps = [
     "//base",
     "//components/resources:components_resources",
-    "//components/version_info",
     "//ui/base",
     "//ui/classic",
   ]

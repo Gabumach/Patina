@@ -241,6 +241,10 @@ LocalizedError::PageState NetErrorHelper::GenerateLocalizedErrorPage(
             error_page_params_.FindString("classicProduct")) {
       page_state.strings.Set("classicProduct", *product);
     }
+    if (const std::string* brand =
+            error_page_params_.FindString("classicBrand")) {
+      page_state.strings.Set("classicBrand", *brand);
+    }
     *error_html =
         webui::GetLocalizedHtml(page->GetString(), page_state.strings);
     return page_state;

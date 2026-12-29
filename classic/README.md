@@ -153,6 +153,7 @@ wins. `chrome.exe` itself keeps the icon and name it was built with.
 - **Pages**: `$brand{long}` and `$brand{short}` in .html, .js and .css files.
 - **Pictures** in `pictures/` and `pages/`: `logo.chrome.png` next to `logo.png` is used
   with that brand. `.chromium.png` works too.
+- **Error pages**: `<img data-logo="chrome">` is only there with that brand.
 - **Built-in logos**: `default_100_percent/classic/<era>/<brand>/`, see `AddLogos()` in
   `era_pictures.cc`.
 
@@ -312,7 +313,7 @@ windows right away and stay after a restart. All other flags count from the next
 
 Old menus are square and grey, drawn by Windows, and only have the old items.
 `#classic-menus` in chrome://flags can change that to today's items with the old look
-(`native`), or to 156's own menus (`modern`, also `"has_old_menus": false` in `era.json`).
+(`native`; flat in Chrome 47 and 66), or to 156's own menus (`modern`, also `"has_old_menus": false` in `era.json`).
 The wrench then opens 156's menu too. In the code: `HasOldMenus()` is the look,
 `HasOldMenuItems()` what's in them.
 

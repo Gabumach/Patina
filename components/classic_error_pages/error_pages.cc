@@ -7,8 +7,8 @@
 #include "base/strings/strcat.h"
 #include "base/strings/string_util.h"
 #include "components/grit/components_resources.h"
-#include "components/version_info/version_info.h"
 #include "ui/base/resource/resource_bundle.h"
+#include "ui/classic/brand.h"
 #include "ui/classic/classic_era.h"
 #include "ui/classic/era_files.h"
 #include "ui/classic/translations.h"
@@ -26,6 +26,13 @@ int BuiltInPage(std::string_view name) {
     return IDR_CLASSIC_NET_ERROR_HTML;
   }
   return IDR_CLASSIC_SSL_ERROR_HTML;
+}
+
+void SetBrandKeys(base::DictValue& data) {
+  data.Set(kProductKey, LongName());
+  data.Set(kBrandKey, GetOwnBrand()                  ? ""
+                      : GetBrand() == Brand::kChrome ? "chrome"
+                                                     : "chromium");
 }
 
 }  // namespace
@@ -67,7 +74,7 @@ std::string WarningPage(const std::u16string& host, base::DictValue& data) {
   const bool malware = type && *type == "SAFEBROWSING" &&
                        !data.FindBool("billing").value_or(false);
   data.Set("classicHost", host);
-  data.Set(kProductKey, version_info::GetProductName());
+  SetBrandKeys(data);
   return ErrorPage(malware ? "malware" : "ssl-error");
 }
 
@@ -76,7 +83,7 @@ base::DictValue NetErrorPageParams() {
   std::string page = ErrorPage("net-error");
   if (!page.empty()) {
     params.Set(kNetErrorPageKey, std::move(page));
-    params.Set(kProductKey, version_info::GetProductName());
+    SetBrandKeys(params);
   }
   return params;
 }

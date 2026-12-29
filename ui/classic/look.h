@@ -119,8 +119,8 @@ COMPONENT_EXPORT(UI_CLASSIC) AvatarChoice GetAvatarChoice();
 AvatarChoice ParseAvatarChoice(const std::string& avatar);
 
 // "old": menus like in old Chromes.
-// "native": today's items, but looking like the old ones, as Windows draws
-// them. "modern": Chromium's own. Both can change while running.
+// "native": today's items, but looking like the old ones of the era: as Windows
+// draws them, or flat. "modern": Chromium's own. Both can change while running.
 COMPONENT_EXPORT(UI_CLASSIC) bool HasOldMenus();      // The look.
 // Or old, but flat and white: Material Design 1.
 COMPONENT_EXPORT(UI_CLASSIC) bool HasFlatMenus();
