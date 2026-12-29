@@ -165,14 +165,105 @@ function store() {
   };
 }
 
+// ---- Sites of your own, see site_box.js: {id, title, url, icon, type}
+var sites = null;    // Not known yet.
+var when_sites = [];  // What waits for them.
+
+function findSite(id) {
+  return (sites || []).filter(function(site) { return site.id == id; })[0];
+}
+
+// classic_ntp_ui.cc calls this, also when another page has changed the list.
+function appSites(list) {
+  var is_new = sites && JSON.stringify(sites) != JSON.stringify(list);
+  sites = list;
+  when_sites.splice(0).forEach(function(run) { run(); });
+  if (is_new)
+    sendApps(ntp.getAppsCallback);
+}
+
+function setSites(list) {
+  classic.send('setAppSites', [list]);  // appSites() is the answer.
+}
+
+function saveSite(old, values, page) {
+  var site = {
+    id: old ? old.id : 'site' + Date.now().toString(36),
+    title: values.title,
+    url: values.url,
+    icon: values.icon,
+    type: old ? old.type : 1,
+  };
+  if (old) {
+    setSites(sites.map(function(other) {
+      return other.id == site.id ? site : other;
+    }));
+  } else {
+    saved.page[site.id] = page;
+    save();
+    setSites(sites.concat(site));
+  }
+}
+
+function removeSite(id) {
+  forget(id);
+  setSites(sites.filter(function(site) { return site.id != id; }));
+}
+
+function siteData(site) {
+  var data = appData({
+    id: site.id,
+    name: site.title,
+    description: '',
+    version: '',
+    enabled: true,
+    mayDisable: true,
+    offlineEnabled: true,
+    appLaunchUrl: site.url,
+    type: 'hosted_app',
+    launchType: LAUNCH_TYPES[site.type],
+  });
+  data.is_site = true;
+  data.icon_big = site.icon || '';
+  data.icon_big_exists = !!site.icon;
+  data.icon_small = site.icon || 'chrome://favicon/' + site.url;
+  data.icon_small_exists = true;
+  return data;
+}
+
+function openSite(site, event) {
+  if (event.button == 1 || event.ctrlKey || event.shiftKey)
+    open(site.url, event);
+  else if (site.type == 0)
+    chrome.tabs.create({url: site.url, pinned: true});
+  else if (site.type == 2)
+    chrome.windows.create({url: site.url, state: 'fullscreen'});
+  else if (site.type == 3)
+    chrome.windows.create({url: site.url, type: 'popup'});
+  else
+    location.href = site.url;
+}
+
+function forget(id) {
+  saved.order = saved.order.filter(function(other) { return other != id; });
+  delete saved.page[id];
+  save();
+}
+
 function isApp(info) {
   return info.isApp && info.type != 'theme';
 }
 
 function sendApps(answer) {
+  if (!sites) {
+    when_sites.push(function() { sendApps(answer); });
+    classic.send('getAppSites', []);
+    return;
+  }
   chrome.management.getAll(function(all) {
     var web_store = store();
-    var apps = [web_store].concat(all.filter(isApp).map(appData));
+    var apps = [web_store].concat(
+        all.filter(isApp).map(appData), sites.map(siteData));
     // A new app changes the numbers of the ones before it.
     save();
     answer({apps: apps, appPageNames: saved.names});
@@ -194,9 +285,7 @@ chrome.management.onDisabled.addListener(changed);
 
 var removing = '';  // Dragged onto the trash: the page took it away already.
 chrome.management.onUninstalled.addListener(function(id) {
-  saved.order = saved.order.filter(function(other) { return other != id; });
-  delete saved.page[id];
-  save();
+  forget(id);
   if (document.getElementById(id))
     ntp.appRemoved({id: id}, true, removing == id);
   removing = '';
@@ -227,12 +316,26 @@ classic.on({
            {button: button, ctrlKey: ctrl, shiftKey: shift});
       return;
     }
-    chrome.management.launchApp(id, quiet);
+    var site = findSite(id);
+    if (site)
+      openSite(site, {button: button, ctrlKey: ctrl, shiftKey: shift});
+    else
+      chrome.management.launchApp(id, quiet);
   },
   setLaunchType: function(id, type) {
+    if (findSite(id)) {
+      setSites(sites.map(function(site) {
+        return site.id == id ? Object.assign({}, site, {type: type}) : site;
+      }));
+      return;
+    }
     chrome.management.setLaunchType(id, LAUNCH_TYPES[type], quiet);
   },
   uninstallApp: function(id, dragged) {
+    if (findSite(id)) {
+      removeSite(id);
+      return;
+    }
     if (dragged)
       removing = id;
     chrome.management.uninstall(id, {showConfirmDialog: true}, function() {
@@ -283,10 +386,15 @@ classic.on({
     });
   },
   getAppIconDominantColor: function(id) {
-    var app = document.getElementById(id);
-    dominantColor(app.appData.icon_small, function(color) {
-      ntp.setFaviconDominantColor(id, color);
-    });
+    // The app asks before it's in the page.
+    setTimeout(function() {
+      var app = document.getElementById(id);
+      if (!app)
+        return;
+      dominantColor(app.appData.icon_small, function(color) {
+        ntp.setFaviconDominantColor(id, color);
+      });
+    }, 0);
   },
 
   // Counting for Google, and signing in: not here.

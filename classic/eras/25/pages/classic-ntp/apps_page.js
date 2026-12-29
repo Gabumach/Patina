@@ -67,6 +67,11 @@ cr.define('ntp', function() {
       this.details_ = this.appendMenuItem_('appdetails');
       this.disableNotifications_ =
           this.appendMenuItem_('appdisablenotifications');
+      this.edit_ = this.appendMenuItem_();  // Sites of your own.
+      this.edit_.textContent = T('Edit...');
+      this.edit_.addEventListener('activate', function() {
+        showSiteBox(findSite(this.app_.appId), 0);
+      }.bind(this));
       this.uninstall_ = this.appendMenuItem_('appuninstall');
       this.options_.addEventListener('activate',
                                      this.onShowOptions_.bind(this));
@@ -78,7 +83,8 @@ cr.define('ntp', function() {
                                        this.onUninstall_.bind(this));
 
       if (!cr.isMac && !cr.isChromeOS) {
-        menu.appendChild(cr.ui.MenuItem.createSeparator());
+        this.shortcutSeparator_ = cr.ui.MenuItem.createSeparator();
+        menu.appendChild(this.shortcutSeparator_);
         this.createShortcut_ = this.appendMenuItem_('appcreateshortcut');
         this.createShortcut_.addEventListener(
             'activate', this.onCreateShortcut_.bind(this));
@@ -142,6 +148,11 @@ cr.define('ntp', function() {
       this.options_.disabled = !app.appData.optionsUrl || !app.appData.enabled;
       this.details_.disabled = !app.appData.detailsUrl;
       this.uninstall_.disabled = !app.appData.mayDisable;
+
+      var isSite = !!app.appData.is_site;
+      this.edit_.hidden = !isSite;
+      this.options_.hidden = this.details_.hidden = isSite;
+      this.shortcutSeparator_.hidden = this.createShortcut_.hidden = isSite;
 
       this.disableNotifications_.hidden = true;
       var notificationsDisabled = app.appData.notifications_disabled;

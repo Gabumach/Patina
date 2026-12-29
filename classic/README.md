@@ -189,6 +189,9 @@ The figure left of the tabs, and its menu to switch users
 the bar to hide it. It opens `chrome://apps`, which is `pages/classic-ntp/apps.html` of the
 era: Chrome 25's new tab page with only the apps.
 
+Right-click an empty place on the Apps page to add a site with a name, an address and a
+picture of your own (`site_box.js`). They're in the user's settings: `classic_ntp.app_sites`.
+
 ## Dark incognito windows
 
 `"incognito_is_dark": true` is Chrome 66's: dark toolbar, tabs and address bar, light icons.

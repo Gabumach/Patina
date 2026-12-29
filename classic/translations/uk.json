@@ -378,6 +378,7 @@
   "Add new folder": "Додати нову папку",
   "Add new user": "Додати нового користувача",
   "Add pa&ge...": "Додати стор&інку...",
+  "Add page": "Додати сторінку",
   "Add page...": "Додати сторінку...",
   "Add {productName} as a permitted program in your firewall's or antivirus software's settings. If it is already a permitted program, try deleting it from the list of permitted programs and adding it again.": "Додайте {productName} до списку дозволених програм у налаштуваннях свого брандмауера чи антивірусного програмного забезпечення. Якщо дозвіл на цю програму вже надано, спробуйте видалити її зі списку дозволених програм і додати знову.",
   "Adding your printers to Google Cloud Print allows you to print from anywhere, to anywhere. Share your printers with whoever you choose and print to them from Chrome, your phone, tablet, PC, or any other web-connected device. $1Learn more$2": "Додавання принтерів у службу Google Cloud Print дозволяє друкувати будь-де з будь-якого місця. Використовуйте принтери спільно з вибраними користувачами та друкуйте на них із Chrome, телефону, планшетного ПК, комп’ютера чи будь-якого іншого пристрою, під’єднаного до Інтернету. $1Докладніше$2",

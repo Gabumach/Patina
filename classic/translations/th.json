@@ -376,6 +376,7 @@
   "Add new folder": "เพิ่มโฟลเดอร์ใหม่",
   "Add new user": "เพิ่มผู้ใช้ใหม่",
   "Add pa&ge...": "เพิ่มห&น้า...",
+  "Add page": "เพิ่มหน้า",
   "Add page...": "เพิ่มหน้าเว็บ...",
   "Add {productName} as a permitted program in your firewall's or antivirus software's settings. If it is already a permitted program, try deleting it from the list of permitted programs and adding it again.": "เพิ่ม {productName} ให้เป็นโปรแกรมที่ได้รับอนุญาตในการตั้งค่าไฟร์วอลล์หรือซอฟต์แวร์ป้องกันไวรัสของคุณ หากเป็นโปรแกรมที่ได้รับอนุญาตอยู่แล้ว ให้ลองลบโปรแกรมนี้ออกจากรายการโปรแกรมที่ได้รับอนุญาตก่อน แล้วเพิ่มลงไปใหม่อีกครั้ง",
   "Adding your printers to Google Cloud Print allows you to print from anywhere, to anywhere. Share your printers with whoever you choose and print to them from Chrome, your phone, tablet, PC, or any other web-connected device. $1Learn more$2": "การเพิ่มเครื่องพิมพ์ลงใน Google Cloud Print จะทำให้คุณสามารถพิมพ์ได้จากทุกที่ และสั่งพิมพ์ไปได้ทุกที่ แบ่งปันเครื่องพิมพ์ของคุณกับคนที่คุณเลือกและสั่งพิมพ์จาก Chrome โทรศัพท์ แท็บเล็ต คอมพิวเตอร์ หรืออุปกรณ์ที่เชื่อมต่อเว็บอื่นๆ $1เรียนรู้เพิ่มเติม$2",

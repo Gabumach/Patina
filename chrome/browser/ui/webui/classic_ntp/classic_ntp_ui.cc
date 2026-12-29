@@ -78,6 +78,10 @@ constexpr int kMostVisitedPages = 8;
 // the profile as {"https://site/": {"title": "Site", "index": 2}, ...}.
 constexpr char kPinnedUrlsPref[] = "classic_ntp.pinned_urls";
 
+// Sites the user put on the Apps page: a list of {id, title, url, icon, type}.
+// Only the page knows what's in it.
+constexpr char kAppSitesPref[] = "classic_ntp.app_sites";
+
 // Closed new tab pages aren't worth listing. Chrome 5 had one address for its
 // new tab page; 156 has a few, and ours on top.
 bool IsNewTabPage(const GURL& url) {
@@ -192,6 +196,15 @@ class ClassicNtpHandler : public content::WebUIMessageHandler,
         "reopenTab", base::BindRepeating(&ClassicNtpHandler::HandleReopenTab,
                                          base::Unretained(this)));
 
+    web_ui()->RegisterMessageCallback(
+        "getAppSites",
+        base::BindRepeating(&ClassicNtpHandler::HandleGetAppSites,
+                            base::Unretained(this)));
+    web_ui()->RegisterMessageCallback(
+        "setAppSites",
+        base::BindRepeating(&ClassicNtpHandler::HandleSetAppSites,
+                            base::Unretained(this)));
+
     // The theme's picture starts lower while the bookmark bar floats over it.
     Profile* const profile = Profile::FromWebUI(web_ui());
     theme_observation_.Observe(ThemeServiceFactory::GetForProfile(profile));
@@ -200,6 +213,9 @@ class ClassicNtpHandler : public content::WebUIMessageHandler,
         bookmarks::prefs::kShowBookmarkBar,
         base::BindRepeating(&ClassicNtpHandler::OnThemeChanged,
                             base::Unretained(this)));
+    bookmark_bar_pref_.Add(kAppSitesPref,
+                           base::BindRepeating(&ClassicNtpHandler::SendAppSites,
+                                               base::Unretained(this)));
 
     // Everything else the page can send. 156 treats a message nobody
     // registered as a bug, so these do nothing for now. To make one work, take
@@ -456,6 +472,31 @@ class ClassicNtpHandler : public content::WebUIMessageHandler,
     ScopedDictPrefUpdate(GetPrefs(), kPinnedUrlsPref)->Remove(url.spec());
   }
 
+  void HandleGetAppSites(const base::ListValue& args) {
+    AllowJavascript();
+    SendAppSites();
+  }
+  // Also to other open pages, when one changes the list.
+  void SendAppSites() {
+    if (IsJavascriptAllowed()) {
+      CallJavascriptFunction("appSites", GetPrefs()->GetList(kAppSitesPref));
+    }
+  }
+  void HandleSetAppSites(const base::ListValue& args) {
+    if (args.size() != 1 || !args[0].is_list()) {
+      return;
+    }
+    base::ListValue sites;
+    for (const base::Value& site : args[0].GetList()) {
+      const std::string* const url =
+          site.is_dict() ? site.GetDict().FindString("url") : nullptr;
+      if (url && GURL(*url).is_valid()) {
+        sites.Append(site.Clone());
+      }
+    }
+    GetPrefs()->SetList(kAppSitesPref, std::move(sites));
+  }
+
   // The page asks for the list once, when it opens.
   void HandleGetRecentlyClosedTabs(const base::ListValue& args) {
     AllowJavascript();
@@ -668,4 +709,5 @@ ClassicNtpUI::ClassicNtpUI(content::WebUI* web_ui, const std::string& host)
 // static
 void ClassicNtpUI::RegisterProfilePrefs(PrefRegistrySimple* registry) {
   registry->RegisterDictionaryPref(kPinnedUrlsPref);
+  registry->RegisterListPref(kAppSitesPref);
 }

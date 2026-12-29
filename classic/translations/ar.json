@@ -378,6 +378,7 @@
   "Add new folder": "إضافة مجلد جديد",
   "Add new user": "إضافة مستخدم جديد",
   "Add pa&ge...": "إضافة &صفحة...",
+  "Add page": "إضافة صفحة",
   "Add page...": "إضافة الصفحة...",
   "Add {productName} as a permitted program in your firewall's or antivirus software's settings. If it is already a permitted program, try deleting it from the list of permitted programs and adding it again.": "حاول إضافة {productName} كبرنامج مسموح به في إعدادات الجدار الناري أو برنامج مكافحة الفيروسات. وإذا كان برنامجًا مسموحًا به فعلاً، فجرِّب حذفه من قائمة البرامج المسموح بها وإضافته مرة أخرى.",
   "Adding your printers to Google Cloud Print allows you to print from anywhere, to anywhere. Share your printers with whoever you choose and print to them from Chrome, your phone, tablet, PC, or any other web-connected device. $1Learn more$2": "تتيح لك إضافة طابعات إلى الطباعة في السحاب من Google إمكانية الطباعة من أي مكان إلى أي مكان. يمكنك مشاركة طابعاتك مع من تختاره والطباعة باستخدامها من Chrome أو هاتفك أو جهازك اللوحي أو جهاز الكمبيوتر أو أي جهاز آخر متصل بالويب. $1مزيد من المعلومات$2",
