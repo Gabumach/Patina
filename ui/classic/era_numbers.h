@@ -82,6 +82,35 @@ struct EraNumbers {
   // drawn by us. Or they always use the one for glass.
   bool has_tabs_for_drawn_frame;
 
+  // ---- Tabs at the side: right-click the frame, "Show tabs on the side"
+  // How wide they are until you drag their edge.
+  int side_tabs_width;
+  // The empty space around all of them, and between two.
+  int side_tabs_margin;
+  int side_tab_gap;
+  int side_tab_height;
+  int side_tab_corner_radius;
+  // Only the corners at the left are round.
+  bool side_tab_is_round_at_the_left;
+  // Between the icon and the title.
+  int side_tab_title_gap;
+  // How solid the color of a background tab is, in percent, and under the
+  // mouse.
+  int side_tab_opacity;
+  int side_tab_hover_opacity;
+  // The row "New Tab" is above the tabs, not below them.
+  bool side_new_tab_is_first;
+  // Today's buttons above them: to make them narrow, and to search tabs. You
+  // can also make them narrow by dragging their edge.
+  bool side_tabs_have_buttons;
+  // The x on a side tab is only there while the mouse is over the tab.
+  bool side_tab_close_only_under_mouse;
+  // These don't count with a theme.
+  uint32_t side_tab_color;
+  uint32_t side_tab_text_color;
+  // Behind the tabs. 0: the window's frame.
+  uint32_t side_tabs_background_color;
+
   // ---- Incognito's spy and the user's picture, left of the tabs
   // With more than one user, windows have a picture of theirs.
   bool has_user_picture;

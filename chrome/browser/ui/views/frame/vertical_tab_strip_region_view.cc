@@ -58,15 +58,19 @@
 #include "chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_top_container.h"
 #include "chrome/browser/ui/web_applications/app_browser_controller.h"
 #include "chrome/grit/generated_resources.h"
+#include "chrome/grit/theme_resources.h"
 #include "components/tabs/public/tab_group.h"
 #include "components/tabs/public/tab_interface.h"
 #include "ui/base/dragdrop/os_exchange_data.h"
 #include "ui/base/interaction/element_tracker.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
+#include "ui/base/theme_provider.h"
+#include "ui/classic/classic_era.h"
 #include "ui/compositor/layer.h"
 #include "ui/display/screen.h"
 #include "ui/events/event.h"
+#include "ui/gfx/canvas.h"
 #include "ui/gfx/geometry/point.h"
 #include "ui/views/controls/button/label_button.h"
 #include "ui/views/controls/focus_ring.h"
@@ -97,6 +101,13 @@ constexpr ShadowFrameView::ShadowAlpha kExpandOnHoverShadowAlpha(
      .light_ambient = 0.0,
      .dark_key = 0.6,
      .dark_ambient = 0.0});
+
+// The width in the settings is Chromium's until somebody drags the edge.
+int GetEraWidth(int width) {
+  return width == tabs::kVerticalTabStripDefaultUncollapsedWidth
+             ? classic::Numbers().side_tabs_width
+             : width;
+}
 }  // namespace
 
 DEFINE_CLASS_CUSTOM_ELEMENT_EVENT_TYPE(VerticalTabStripRegionView,
@@ -170,6 +181,24 @@ VerticalTabStripRegionView::VerticalTabStripRegionView(
           GetLayoutConstant(
               LayoutConstant::kVerticalTabStripCollapsedVerticalPadding),
           region_horizontal_padding, 0, region_horizontal_padding));
+
+  const classic::EraNumbers& era = classic::Numbers();
+  if (!era.side_tabs_have_buttons) {
+    top_button_container_->SetVisible(false);
+    top_button_separator_->SetVisible(false);
+  }
+  if (era.side_new_tab_is_first) {
+    // AddTabStripView() puts the tabs after the separator.
+    content_area_view_->ReorderChildView(bottom_button_container_, 0);
+    bottom_button_container_->SetProperty(
+        views::kFlexBehaviorKey,
+        views::FlexSpecification(views::MinimumFlexSizeRule::kPreferred,
+                                 views::MaximumFlexSizeRule::kPreferred));
+    bottom_button_container_->SetProperty(
+        views::kMarginsKey,
+        gfx::Insets::TLBR(0, region_horizontal_padding, era.side_tab_gap,
+                          region_horizontal_padding));
+  }
 
   gemini_button_ =
       content_area_view_->AddChildView(std::make_unique<views::View>());
@@ -367,6 +396,16 @@ bool VerticalTabStripRegionView::WillWrapDueToOverflow(
   return top_button_container_->WillWrapDueToOverflow(available_width);
 }
 
+void VerticalTabStripRegionView::OnPaintBackground(gfx::Canvas* canvas) {
+  BaseTabStripRegionView::OnPaintBackground(canvas);
+  const uint32_t color = classic::Numbers().side_tabs_background_color;
+  const ui::ThemeProvider* const theme = GetThemeProvider();
+  if (color && !(theme && (theme->HasCustomImage(IDR_THEME_TOOLBAR) ||
+                           theme->HasCustomImage(IDR_THEME_FRAME)))) {
+    canvas->FillRect(GetLocalBounds(), color);
+  }
+}
+
 void VerticalTabStripRegionView::AddedToWidget() {
   BaseTabStripRegionView::AddedToWidget();
   paint_as_active_subscription_ =
@@ -400,8 +439,12 @@ views::ProposedLayout VerticalTabStripRegionView::CalculateProposedLayout(
     button_available_size.set_width(button_available_size.width() -
                                     2 * horizontal_padding);
   }
+  // Without them there's only the space above the tabs.
+  const bool has_buttons = classic::Numbers().side_tabs_have_buttons;
   const gfx::Size button_size =
-      top_button_container_->GetPreferredSize(button_available_size);
+      has_buttons
+          ? top_button_container_->GetPreferredSize(button_available_size)
+          : gfx::Size(0, classic::Numbers().side_tabs_margin);
   const gfx::Size tab_strip_size =
       tab_strip_view() ? tab_strip_view()->GetPreferredSize() : gfx::Size();
   const gfx::Size organizer_panel_size =
@@ -426,7 +469,7 @@ views::ProposedLayout VerticalTabStripRegionView::CalculateProposedLayout(
   // Lay out the top button container.
   layout.child_layouts.push_back(
       {.child_view = top_button_container_.get(),
-       .visible = true,
+       .visible = has_buttons,
        .bounds =
            gfx::Rect(horizontal_padding, 0,
                      std::max(0, available.width() - 2 * horizontal_padding),
@@ -507,7 +550,8 @@ gfx::Size VerticalTabStripRegionView::CalculatePreferredSize(
   const auto motion =
       controller->GetCurrentMotion(TabStripAnimations::kVerticalTabStrip);
   const int expand_amount =
-      std::max(0, target_collapse_state_.uncollapsed_width - kCollapsedWidth);
+      std::max(0, GetEraWidth(target_collapse_state_.uncollapsed_width) -
+                      kCollapsedWidth);
   const double expand_percent =
       *controller->GetCurrentValue(TabStripAnimations::kVerticalTabStrip,
                                    TabStripAnimations::kTabStripWidth);
@@ -720,10 +764,13 @@ void VerticalTabStripRegionView::OnResize(int resize_amount,
     new_state.uncollapsed_width =
         std::clamp(proposed_width, kUncollapsedMinWidth, kUncollapsedMaxWidth);
     if (std::abs(new_state.uncollapsed_width -
-                 tabs::kVerticalTabStripDefaultUncollapsedWidth) <
-        kSnapDistance) {
+                 classic::Numbers().side_tabs_width) < kSnapDistance) {
       new_state.uncollapsed_width =
           tabs::kVerticalTabStripDefaultUncollapsedWidth;
+    } else if (new_state.uncollapsed_width ==
+               tabs::kVerticalTabStripDefaultUncollapsedWidth) {
+      // That one means the era's width.
+      ++new_state.uncollapsed_width;
     }
     if (done_resizing) {
       // We only want to save the uncollapsed width to the state controller if
@@ -909,7 +956,7 @@ void VerticalTabStripRegionView::OnCollapseStateChanged(
       (state == tabs::VerticalTabStripCollapseState::kExpanded &&
        IsAnimatingSize())) {
     const bool will_wrap = WillWrapDueToOverflow(
-        uncollapsed_width() -
+        GetEraWidth(uncollapsed_width()) -
         2 * GetLayoutConstant(
                 LayoutConstant::kVerticalTabStripHorizontalPadding));
 

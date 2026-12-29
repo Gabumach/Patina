@@ -44,6 +44,23 @@ const EraNumbers kChrome5Numbers = {
     .glass_tab_opacity = 255,
     .has_tabs_for_drawn_frame = false,
 
+    // Its own, behind --enable-vertical-tabs: side_tab_strip.cc, side_tab.cc.
+    .side_tabs_width = 140,
+    .side_tabs_margin = 3,
+    .side_tab_gap = 2,
+    .side_tab_height = 27,
+    .side_tab_corner_radius = 5,
+    .side_tab_is_round_at_the_left = true,
+    .side_tab_title_gap = 4,
+    .side_tab_opacity = 67,
+    .side_tab_hover_opacity = 67,
+    .side_new_tab_is_first = false,
+    .side_tabs_have_buttons = false,
+    .side_tab_close_only_under_mouse = true,
+    .side_tab_color = Rgb(255, 255, 255),
+    .side_tab_text_color = Rgb(0, 0, 0),
+    .side_tabs_background_color = 0,
+
     // Incognito
     .has_user_picture = false,
     .has_user_button = false,

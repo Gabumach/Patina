@@ -152,20 +152,19 @@ int GetLayoutConstant(LayoutConstant constant) {
       return 20;
     case LayoutConstant::kMainBackgroundRegionCornerRadius:
     case LayoutConstant::kToolbarCornerRadius:
-    case LayoutConstant::kVerticalTabCornerRadius:
       return 8;
+    case LayoutConstant::kVerticalTabCornerRadius:
+      return classic::Numbers().side_tab_corner_radius;
     case LayoutConstant::kVerticalTabHeight:
-      return 30;
     case LayoutConstant::kVerticalTabPinnedHeight:
-      return 32;
+      return classic::Numbers().side_tab_height;
     case LayoutConstant::kVerticalTabMinWidth:
       return 32;
     case LayoutConstant::kVerticalTabStripHorizontalPadding:
-      return 12;
     case LayoutConstant::kVerticalTabStripUncollapsedVerticalPadding:
-      return 12;
+      return classic::Numbers().side_tabs_margin;
     case LayoutConstant::kVerticalTabStripCollapsedVerticalPadding:
-      return 8;
+      return classic::Numbers().side_tab_gap;
     case LayoutConstant::kVerticalTabStripComboButtonIconSize:
       return 18;
     case LayoutConstant::kVerticalTabStripButtonIconSize:

@@ -43,6 +43,23 @@ const EraNumbers kChrome66Numbers = {
     .glass_tab_opacity = 255,
     .has_tabs_for_drawn_frame = true,
 
+    // It had none, so these are made up.
+    .side_tabs_width = 200,
+    .side_tabs_margin = 4,
+    .side_tab_gap = 2,
+    .side_tab_height = 30,
+    .side_tab_corner_radius = 2,
+    .side_tab_is_round_at_the_left = false,
+    .side_tab_title_gap = 8,
+    .side_tab_opacity = 0,
+    .side_tab_hover_opacity = 45,
+    .side_new_tab_is_first = false,
+    .side_tabs_have_buttons = false,
+    .side_tab_close_only_under_mouse = false,
+    .side_tab_color = Rgb(242, 242, 242),
+    .side_tab_text_color = Rgb(0, 0, 0),
+    .side_tabs_background_color = 0,
+
     // Incognito
     .has_user_picture = false,
     .has_user_button = true,

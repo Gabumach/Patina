@@ -5,6 +5,7 @@
 #include "chrome/browser/ui/views/tabs/common/tab_group_view_layout.h"
 
 #include <algorithm>
+
 #include "chrome/browser/ui/layout_constants.h"
 #include "chrome/browser/ui/tabs/tab_style.h"
 #include "chrome/browser/ui/views/tabs/common/split_tab_view.h"
@@ -17,13 +18,13 @@
 #include "chrome/browser/ui/views/tabs/common/tab_strip_layout_utils.h"
 #include "chrome/browser/ui/views/tabs/common/tab_view.h"
 #include "components/tabs/public/tab_group.h"
+#include "ui/classic/classic_era.h"
 #include "ui/gfx/geometry/rect.h"
 #include "ui/gfx/geometry/size.h"
 #include "ui/views/view.h"
 #include "ui/views/view_utils.h"
 
 namespace {
-constexpr int kTabVerticalPadding = 2;
 constexpr int kGroupLineWidth = 2;
 constexpr int kGroupLineCollapsedLeadingPadding = 6;
 constexpr int kGroupHeaderHeight = 26;
@@ -94,8 +95,8 @@ views::ProposedLayout TabGroupViewLayout::CalculateVerticalLayout(
       tab_group_view->group_header_.get(),
       tab_group_view->group_header_->GetVisible(), header_bounds);
 
-  height +=
-      header_bounds.height() + kGroupHeaderVerticalMargin + kTabVerticalPadding;
+  height += header_bounds.height() + kGroupHeaderVerticalMargin +
+            classic::Numbers().side_tab_gap;
   width = std::max(width, header_bounds.width());
 
   // If the tab strip is not collapsed then the group line is below and left
@@ -140,11 +141,11 @@ views::ProposedLayout TabGroupViewLayout::CalculateVerticalLayout(
       bounds.set_width(size_bounds.width().value() - bounds.x());
     }
     layouts.child_layouts.emplace_back(child, child->GetVisible(), bounds);
-    height += bounds.height() + kTabVerticalPadding;
+    height += bounds.height() + classic::Numbers().side_tab_gap;
     width = std::max(width, bounds.width());
   }
   // Remove excess padding.
-  height -= kTabVerticalPadding;
+  height -= classic::Numbers().side_tab_gap;
 
   if (!children.empty()) {
     group_line_bounds.set_height(height - group_line_bounds.y());
@@ -159,7 +160,7 @@ views::ProposedLayout TabGroupViewLayout::CalculateVerticalLayout(
   // Add extra padding below the group if not collapsed.
   const bool is_group_collapsed = tab_group_view->IsCollapsed();
   if (!is_group_collapsed) {
-    height += kTabVerticalPadding;
+    height += classic::Numbers().side_tab_gap;
   }
 
   // If the group is focused and we are handling a drag, we need to account for

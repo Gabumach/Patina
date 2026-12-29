@@ -110,6 +110,7 @@ class VerticalTabStripRegionView final
       const views::SizeBounds& size_bounds) const override;
 
   // views::View:
+  void OnPaintBackground(gfx::Canvas* canvas) override;
   void AddedToWidget() override;
   void RemovedFromWidget() override;
   void Layout(PassKey) override;

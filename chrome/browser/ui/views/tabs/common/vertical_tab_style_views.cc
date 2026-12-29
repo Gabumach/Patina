@@ -4,10 +4,16 @@
 
 #include "chrome/browser/ui/views/tabs/common/vertical_tab_style_views.h"
 
+#include <algorithm>
+#include <cmath>
 #include <optional>
 #include <string>
 
+#include "base/i18n/rtl.h"
+#include "base/numerics/safe_conversions.h"
 #include "chrome/browser/themes/theme_properties.h"
+#include "chrome/browser/ui/classic_era/theme_pictures.h"
+#include "chrome/browser/ui/color/chrome_color_id.h"
 #include "chrome/browser/ui/layout_constants.h"
 #include "chrome/browser/ui/views/frame/browser_frame_view.h"
 #include "chrome/browser/ui/views/tabs/common/tab_collection_node.h"
@@ -19,11 +25,24 @@
 #include "third_party/skia/include/core/SkPath.h"
 #include "third_party/skia/include/core/SkRRect.h"
 #include "ui/base/theme_provider.h"
+#include "ui/classic/classic_era.h"
 #include "ui/gfx/canvas.h"
+#include "ui/gfx/favicon_size.h"
 #include "ui/gfx/geometry/skia_conversions.h"
 #include "ui/gfx/scoped_canvas.h"
 #include "ui/views/view_utils.h"
 #include "ui/views/widget/widget.h"
+
+namespace {
+
+// A theme has pictures and colors for the tabs, an era's own don't count then.
+bool HasTheme(const views::View* view) {
+  const ui::ThemeProvider* const theme = view->GetThemeProvider();
+  return theme && (theme->HasCustomImage(IDR_THEME_TOOLBAR) ||
+                   theme->HasCustomImage(IDR_THEME_FRAME));
+}
+
+}  // namespace
 
 VerticalTabStyleViews::VerticalTabStyleViews(
     std::unique_ptr<TabStyleViewDelegate> delegate)
@@ -64,6 +83,16 @@ SkPath VerticalTabStyleViews::GetPath(TabStyle::PathType path_type,
           ? corner_radius * scale
           : corner_radius;
 
+  if (classic::Numbers().side_tab_is_round_at_the_left &&
+      !delegate_->IsSplit()) {
+    const SkVector round(scaled_corner_radius, scaled_corner_radius);
+    const SkVector square(0, 0);
+    const SkVector& left = base::i18n::IsRTL() ? square : round;
+    const SkVector& right = base::i18n::IsRTL() ? round : square;
+    const SkVector radii[] = {left, right, right, left};
+    return SkPath::RRect(
+        SkRRect::MakeRectRadii(gfx::RectFToSkRect(bounds), radii));
+  }
   return SkPath::RRect(SkRRect::MakeRectXY(
       gfx::RectFToSkRect(bounds), scaled_corner_radius, scaled_corner_radius));
 }
@@ -76,6 +105,37 @@ std::optional<SkPath> VerticalTabStyleViews::GetChildClipPath(
 }
 
 void VerticalTabStyleViews::PaintTab(gfx::Canvas* canvas) const {
+  if (!HasTheme(delegate_->GetView())) {
+    const classic::EraNumbers& era = classic::Numbers();
+    float opacity = 1.0f;
+    if (!delegate_->IsActive()) {
+      opacity = (delegate_->IsSelected()
+                     ? std::max(era.side_tab_opacity, era.chosen_tab_opacity)
+                     : era.side_tab_opacity) /
+                100.0f;
+      if (delegate_->IsHoverAnimationActive()) {
+        opacity = std::lerp(
+            opacity, std::max(opacity, era.side_tab_hover_opacity / 100.0f),
+            GetHoverAnimationValue());
+      }
+    }
+    if (opacity > 0) {
+      cc::PaintFlags flags;
+      flags.setAntiAlias(true);
+      const views::View& view = *delegate_->GetView();
+      const SkColor color =
+          classic::IsDarkWindow(view)
+              ? view.GetColorProvider()->GetColor(kColorToolbar)
+              : SkColor{era.side_tab_color};
+      flags.setColor(
+          SkColorSetA(color, base::ClampRound<uint8_t>(opacity * 0xFF)));
+      canvas->DrawPath(GetPath(TabStyle::PathType::kHighlight, 1.0f,
+                               {.render_units = TabStyle::RenderUnits::kDips}),
+                       flags);
+    }
+    return;
+  }
+
   std::optional<int> active_tab_fill_id;
   const ui::ThemeProvider* const theme_provider =
       delegate_->GetView()->GetThemeProvider();
@@ -225,9 +285,11 @@ SkScalar VerticalTabStyleViews::GetCornerRadius() const {
 }
 
 gfx::Insets VerticalTabStyleViews::GetContentsInsets() const {
-  return gfx::Insets::VH(
-      GetLayoutConstant(LayoutConstant::kTabVerticalPadding),
-      GetLayoutConstant(LayoutConstant::kTabHorizontalPadding));
+  // Chrome 5 and 14: as much as above the icon.
+  const int space = (GetLayoutConstant(LayoutConstant::kVerticalTabHeight) -
+                     gfx::kFaviconSize) /
+                    2;
+  return gfx::Insets::VH(space, space);
 }
 
 int VerticalTabStyleViews::GetStrokeThickness() const {
@@ -250,10 +312,20 @@ bool VerticalTabStyleViews::IsApparentlyActive() const {
 }
 
 TabStyle::TabColors VerticalTabStyleViews::CalculateTargetColors() const {
-  return tab_style()->CalculateTargetColors(
+  TabStyle::TabColors colors = tab_style()->CalculateTargetColors(
       GetSelectionState(), IsApparentlyActive(), delegate_->IsHovering(),
       delegate_->GetView()->GetWidget()
           ? delegate_->GetView()->GetWidget()->ShouldPaintAsActive()
           : true,
       delegate_->GetView()->GetColorProvider());
+  if (!HasTheme(delegate_->GetView())) {
+    colors.foreground_color = classic::Numbers().side_tab_text_color;
+    colors.background_color = classic::Numbers().side_tab_color;
+    if (classic::IsDarkWindow(*delegate_->GetView())) {
+      colors.foreground_color = SK_ColorWHITE;
+      colors.background_color =
+          delegate_->GetView()->GetColorProvider()->GetColor(kColorToolbar);
+    }
+  }
+  return colors;
 }

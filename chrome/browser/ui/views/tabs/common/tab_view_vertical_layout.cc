@@ -14,11 +14,11 @@
 #include "chrome/browser/ui/views/tabs/tab/tab_icon.h"
 #include "chrome/browser/ui/views/tabs/tab/tab_title.h"
 #include "chrome/browser/ui/views/tabs/tab_style_views.h"
+#include "ui/classic/classic_era.h"
 
 namespace {
 constexpr int kIconDesignWidth = 16;
 constexpr int kTitleMinWidth = 10;
-constexpr int kHorizontalInset = 8;
 constexpr int kDefaultPadding = 4;
 }  // namespace
 
@@ -36,7 +36,8 @@ void TabViewVerticalLayout::OnInstalled(views::View* host) {
                      /*align_leading=*/false,
                      /*expand=*/false,
                      /*decorate_on_collapse=*/true),
-      TabChildConfig(TabView().icon_, kIconDesignWidth, kHorizontalInset,
+      TabChildConfig(TabView().icon_, kIconDesignWidth,
+                     classic::Numbers().side_tab_title_gap,
                      /*align_leading=*/true,
                      /*expand=*/false),
       TabChildConfig(TabView().title_, kTitleMinWidth, kDefaultPadding,
@@ -184,7 +185,9 @@ bool TabViewVerticalLayout::IsChildVisible(const views::View* child_view,
       return TabView().active_ && hovered_or_focused;
     }
 
-    return TabView().active_ || hovered_or_focused;
+    // Every tab of an old Chrome has one, but not Chrome 5's side tabs.
+    return !classic::Numbers().side_tab_close_only_under_mouse ||
+           hovered_or_focused;
   }
 
   NOTREACHED() << "Unknown tab child view";

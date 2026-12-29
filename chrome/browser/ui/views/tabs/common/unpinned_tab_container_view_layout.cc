@@ -19,13 +19,13 @@
 #include "components/tab_groups/tab_group_id.h"
 #include "components/tabs/public/tab_group.h"
 #include "content/public/browser/navigation_controller.h"
+#include "ui/classic/classic_era.h"
 #include "ui/gfx/geometry/rect.h"
 #include "ui/views/layout/proposed_layout.h"
 #include "ui/views/view.h"
 #include "ui/views/view_utils.h"
 
 namespace {
-constexpr int kTabVerticalPadding = 2;
 }  // namespace
 
 UnpinnedTabContainerViewLayout::UnpinnedTabContainerViewLayout(
@@ -285,12 +285,12 @@ views::ProposedLayout UnpinnedTabContainerViewLayout::CalculateVerticalLayout(
                        horizontal_padding);
     }
     layouts.child_layouts.emplace_back(child, true, bounds);
-    height += bounds.height() + kTabVerticalPadding;
+    height += bounds.height() + classic::Numbers().side_tab_gap;
     width = std::max(width, bounds.width() + bounds.x());
   }
 
   if (height > 0) {
-    height -= kTabVerticalPadding;
+    height -= classic::Numbers().side_tab_gap;
   }
 
   if (tab_container_view->IsHandlingDrag()) {
@@ -371,7 +371,7 @@ gfx::Size UnpinnedTabContainerViewLayout::CalculateVerticalMinimumSize(
   const int min_height =
       base::ClampCeil(GetLayoutConstant(LayoutConstant::kVerticalTabHeight) *
                       std::min(1.5f, static_cast<float>(num_children))) +
-      (num_children > 1 ? kTabVerticalPadding : 0);
+      (num_children > 1 ? classic::Numbers().side_tab_gap : 0);
   return gfx::Size(GetLayoutConstant(LayoutConstant::kVerticalTabMinWidth),
                    min_height);
 }

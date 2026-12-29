@@ -45,6 +45,7 @@ source_set("impl") {
   ]
 
   deps = [
+    "//chrome/app/theme:theme_resources",
     "//chrome/browser:primitives",
     "//chrome/browser/glic",
     "//chrome/browser/glic/browser_ui:glow",
@@ -56,6 +57,7 @@ source_set("impl") {
     "//chrome/browser/ui:ui_features",
     "//chrome/browser/ui/actions:actions_headers",
     "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/classic_era:theme_pictures",
     "//chrome/browser/ui/color:color_headers",
     "//chrome/browser/ui/tab_contents",
     "//chrome/browser/ui/tabs",
@@ -83,6 +85,7 @@ source_set("impl") {
     "//third_party/abseil-cpp:absl",
     "//ui/accessibility:ax_base",
     "//ui/actions",
+    "//ui/classic",
     "//ui/base",
     "//ui/base:features",
     "//ui/base/clipboard",
@@ -121,6 +124,7 @@ source_set("browser_tests") {
     "//chrome/browser/ui:ui_features",
     "//chrome/browser/ui/animation",
     "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/classic_era:theme_pictures",
     "//chrome/browser/ui/tabs/tab_strip_api",
     "//chrome/browser/ui/views/animations",
     "//chrome/browser/ui/views/tabs/common",
@@ -175,6 +179,7 @@ source_set("interactive_ui_tests") {
     "//chrome/browser",
     "//chrome/browser/ui",
     "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/classic_era:theme_pictures",
     "//chrome/browser/ui/fullscreen",
     "//chrome/browser/ui/tabs:tab_menu",
     "//chrome/browser/ui/views/bookmarks",

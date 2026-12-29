@@ -43,6 +43,23 @@ const EraNumbers kChrome25Numbers = {
     .glass_tab_opacity = 200,
     .has_tabs_for_drawn_frame = true,
 
+    // Gone by then. The ones of Chrome 14, the last version that had them.
+    .side_tabs_width = 140,
+    .side_tabs_margin = 3,
+    .side_tab_gap = 2,
+    .side_tab_height = 27,
+    .side_tab_corner_radius = 4,
+    .side_tab_is_round_at_the_left = false,
+    .side_tab_title_gap = 5,
+    .side_tab_opacity = 0,
+    .side_tab_hover_opacity = 45,
+    .side_new_tab_is_first = true,
+    .side_tabs_have_buttons = false,
+    .side_tab_close_only_under_mouse = false,
+    .side_tab_color = Rgb(255, 255, 255),
+    .side_tab_text_color = Rgb(0, 0, 0),
+    .side_tabs_background_color = Rgb(209, 220, 248),
+
     // Incognito
     .has_user_picture = true,
     .has_user_button = false,

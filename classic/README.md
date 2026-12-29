@@ -192,6 +192,13 @@ era: Chrome 25's new tab page with only the apps.
 Right-click an empty place on the Apps page to add a site with a name, an address and a
 picture of your own (`site_box.js`). They're in the user's settings: `classic_ntp.app_sites`.
 
+## Side tabs
+
+156's side tabs ("Show tabs vertically" when you right-click a tab), with the numbers that
+start with `side_tab`. Chrome 5 and 14 had side tabs, and `eras/5` and `eras/25` look like
+those two. Chrome 47 and 66 had none: theirs are made up. New tabs open at the bottom; in
+Chrome 14 it was the top.
+
 ## Dark incognito windows
 
 `"incognito_is_dark": true` is Chrome 66's: dark toolbar, tabs and address bar, light icons.
