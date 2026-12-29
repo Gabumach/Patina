@@ -2484,6 +2484,7 @@ source_set("browser_view_tabbed_layout_impl") {
 source_set("classic_avatar") {
   public = [
     "classic_avatar.h",
+    "classic_title_logo.h",
     "classic_user_button.h",
   ]
   public_deps = [
@@ -2498,6 +2499,7 @@ source_set("classic_avatar") {
 source_set("classic_avatar_impl") {
   sources = [
     "classic_avatar.cc",
+    "classic_title_logo.cc",
     "classic_user_button.cc",
   ]
   public_deps = [

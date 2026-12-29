@@ -213,6 +213,12 @@ or 66 ("Press F11 to exit full screen" on a dark box).
 `"hung_window_has_picture": true`: the frozen tab. `"cookie_window_style"`: 25 or 47, or 0 for
 156's own (`site_data/classic_cookie_window.cc`).
 
+## "Google" in the title bar
+
+Chrome 1 to 4 had it next to the window's buttons. An era gets it with two pictures in its
+`pictures` folder: `classic_titlebar_logo.png` and `classic_titlebar_logo_light.png`
+(for dark frames). Only with the brand "Google Chrome", and not in maximized windows.
+
 ## Browser themes
 
 Themes from the Chrome Web Store look like they did in Chrome 5 and 25, incognito windows

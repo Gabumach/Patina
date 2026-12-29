@@ -24,6 +24,7 @@
 
 namespace classic {
 class AvatarButton;
+class TitleLogo;
 class UserButton;
 }
 
@@ -278,6 +279,7 @@ class BrowserFrameView : public views::FrameView {
   // Chrome 25: the user's picture. Null if it's not a window with tabs.
   raw_ptr<classic::AvatarButton> classic_avatar_ = nullptr;
   raw_ptr<classic::UserButton> classic_user_button_ = nullptr;
+  raw_ptr<classic::TitleLogo> classic_title_logo_ = nullptr;
 
   // Subscription to receive notifications when the frame's PaintAsActive state
   // changes.

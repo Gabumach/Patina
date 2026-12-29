@@ -523,6 +523,8 @@
       <structure type="chrome_scaled_image" name="IDR_CLASSIC_COOKIE" file="classic/25/cookie.png" />
       <structure type="chrome_scaled_image" name="IDR_CLASSIC_COOKIE_STORAGE" file="classic/25/cookie_storage.png" />
       <structure type="chrome_scaled_image" name="IDR_CLASSIC_INFO_SMALL" file="classic/25/info_small.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_TITLEBAR_LOGO" file="classic/5/titlebar_logo.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_TITLEBAR_LOGO_LIGHT" file="classic/5/titlebar_logo.png" />
       <!-- Logos: which ones are used depends on the classic-brand switch,
            see era_pictures.cc. -->
       <!-- IDR_BRAND_(brand)(era)_(Chromium's name of the picture) -->

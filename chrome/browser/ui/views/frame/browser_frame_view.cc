@@ -18,6 +18,7 @@
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/browser_widget.h"
 #include "chrome/browser/ui/views/frame/classic_avatar.h"
+#include "chrome/browser/ui/views/frame/classic_title_logo.h"
 #include "chrome/browser/ui/views/frame/classic_user_button.h"
 #include "chrome/browser/ui/views/frame/safe_invoke/safe_invoke.h"
 #include "chrome/browser/ui/web_applications/app_browser_controller.h"
@@ -129,6 +130,8 @@ BrowserFrameView::BrowserFrameView(BrowserWidget* browser_widget,
         AddChildView(std::make_unique<classic::AvatarButton>(browser_view));
     classic_user_button_ =
         AddChildView(std::make_unique<classic::UserButton>(browser_view));
+    classic_title_logo_ =
+        AddChildView(std::make_unique<classic::TitleLogo>(browser_view));
   }
 }
 
@@ -136,6 +139,7 @@ BrowserFrameView::~BrowserFrameView() {
   // It's a child, and those go after this.
   classic_avatar_ = nullptr;
   classic_user_button_ = nullptr;
+  classic_title_logo_ = nullptr;
 }
 
 bool BrowserFrameView::ShowClassicAvatarMenu() {
@@ -413,6 +417,12 @@ void BrowserFrameView::Layout(PassKey p) {
     classic_user_button_->UpdatePlace(
         gfx::ToEnclosingRect(GetCaptionButtonBounds().bounds),
         CaptionButtonsOnLeadingEdge());
+  }
+  if (classic_title_logo_) {
+    classic_title_logo_->UpdatePlace(
+        CaptionButtonsOnLeadingEdge()
+            ? gfx::Rect()
+            : gfx::ToEnclosingRect(GetCaptionButtonBounds().bounds));
   }
   // If the show browser frame view is present, make it fills this entire frame.
   if (auto* view = ShowBrowserFrameRegionsView::Find(*this)) {
