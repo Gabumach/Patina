@@ -67,6 +67,8 @@ class OmniboxContextMenuMixinBase {
   // editing commands (or at least ui::TouchEditable::MenuCommands::kPaste and
   // kUndo) have already been added.
   void AddOmniboxSpecificItems(ui::SimpleMenuModel* menu_contents);
+  // The same, for menus with the old items.
+  void AddOldItems(ui::SimpleMenuModel* menu_contents);
 
   // These are automatically called by the subclass:
   bool HandleIsCommandIdChecked(int id) const;

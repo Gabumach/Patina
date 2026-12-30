@@ -95,6 +95,9 @@
 
 #if defined(USE_AURA)
 #include "ui/aura/window.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
+#include "ui/classic/look.h"
 #endif
 
 using base::UserMetricsAction;
@@ -918,6 +921,11 @@ bool BrowserTabStripController::GetContextMenuAccelerator(
     return false;
   }
 #endif  // BUILDFLAG(IS_CHROMEOS)
+
+  if (classic::HasOldMenuItems() &&
+      !classic::Numbers().tab_menu_has_shortcuts) {
+    return false;
+  }
 
   int browser_cmd;
   return TabStripModel::ContextMenuCommandToBrowserCommand(command_id,

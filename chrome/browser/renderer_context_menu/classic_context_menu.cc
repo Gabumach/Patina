@@ -82,6 +82,13 @@ bool IsOldItem(int id) {
                                     id < IDC_SPELLCHECK_LANGUAGES_FIRST);
 }
 
+// Items of Chrome 47 and newer.
+bool IsNewerItem(int id) {
+  return id == IDC_CONTENT_CONTEXT_SEARCHWEBFORIMAGE ||
+         id == IDC_CONTENT_CONTEXT_SEARCHLENSFORIMAGE ||
+         id == IDC_WRITING_DIRECTION_MENU;
+}
+
 // Items of a page's own menu, and of extensions.
 bool IsCustomItem(int id) {
   return (id >= IDC_CONTENT_CONTEXT_CUSTOM_FIRST &&
@@ -196,9 +203,10 @@ void MakeClassicContextMenu(ui::SimpleMenuModel& menu,
     if (IsCustomItem(id)) {
       continue;
     }
-    // "Print" was only for the whole page.
-    if (!(IsOldItem(id) || (is_newer && id == IDC_ROUTE_MEDIA)) ||
-        (id == IDC_PRINT && !menu.GetIndexOfCommandId(IDC_SAVE_PAGE))) {
+    // "Print" was only for the whole page, later also for selected text.
+    if (!(IsOldItem(id) || (is_newer && IsNewerItem(id)) ||
+          (classic::Numbers().menu_has_cast && id == IDC_ROUTE_MEDIA)) ||
+        (id == IDC_PRINT && !is_newer && !menu.GetIndexOfCommandId(IDC_SAVE_PAGE))) {
       menu.RemoveItemAt(i);
     } else {
       menu.SetIcon(i, ui::ImageModel());
@@ -211,6 +219,18 @@ void MakeClassicContextMenu(ui::SimpleMenuModel& menu,
       menu, IDC_CONTENT_CONTEXT_TRANSLATE,
       menu.GetIndexOfCommandId(IDC_ROUTE_MEDIA) ? IDC_ROUTE_MEDIA : IDC_PRINT);
   if (is_newer) {
+    // Chrome 47: the link's items in one block.
+    if (!classic::Numbers().menu_has_cast) {
+      RemoveSeparatorsBetween(menu, IDC_CONTENT_CONTEXT_OPENLINKNEWTAB,
+                              IDC_CONTENT_CONTEXT_SAVELINKAS);
+    }
+    // Today it's Google Lens, if Google is the search engine.
+    if (const std::optional<size_t> index =
+            menu.GetIndexOfCommandId(IDC_CONTENT_CONTEXT_SEARCHLENSFORIMAGE)) {
+      menu.SetLabel(*index, l10n_util::GetStringFUTF16(
+                                IDS_CONTENT_CONTEXT_SEARCHWEBFORIMAGE,
+                                u"Google"));
+    }
     RemoveDoubleSeparators(menu);
     return;
   }

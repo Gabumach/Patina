@@ -26,6 +26,7 @@
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/user_education/browser_user_education_interface.h"
 #include "chrome/common/url_constants.h"
+#include "chrome/grit/theme_resources.h"
 #include "components/favicon_base/favicon_types.h"
 #include "components/feature_engagement/public/feature_constants.h"
 #include "components/grit/components_scaled_resources.h"
@@ -42,6 +43,7 @@
 #include "ui/base/ui_base_features.h"
 #include "ui/base/window_open_disposition.h"
 #include "ui/base/window_open_disposition_utils.h"
+#include "ui/classic/look.h"
 #include "ui/color/color_id.h"
 #include "ui/color/color_provider.h"
 #include "ui/gfx/image/image_skia.h"
@@ -184,6 +186,11 @@ ui::ImageModel BackForwardMenuModel::GetIconAt(size_t index) const {
     case MenuSection::kSeparator:
       return ui::ImageModel();
     case MenuSection::kShowFullHistory:
+      if (classic::HasOldMenuItems()) {
+        return ui::ImageModel::FromImageSkia(
+            *ui::ResourceBundle::GetSharedInstance().GetImageSkiaNamed(
+                IDR_CLASSIC_HISTORY));
+      }
       return ui::ImageModel::FromVectorIcon(
           features::IsRoundedIconsEnabled() ? kHistoryIcon : kHistoryOldIcon,
           ui::kColorMenuIcon, ui::SimpleMenuModel::kDefaultIconSize);

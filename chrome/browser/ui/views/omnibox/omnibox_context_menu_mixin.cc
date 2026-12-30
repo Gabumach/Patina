@@ -39,6 +39,9 @@
 #include "ui/base/clipboard/clipboard.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/ui_base_features.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
+#include "ui/classic/look.h"
 #include "ui/gfx/text_elider.h"
 #include "ui/gfx/text_utils.h"
 #include "ui/menus/simple_menu_model.h"
@@ -162,7 +165,9 @@ std::u16string OmniboxContextMenuMixinBase::HandleGetLabelForCommandId(
     return l10n_util::GetStringUTF16(IDS_PASTE_AND_GO_EMPTY);
 
   if (clipboard_text_for_menu_.empty()) {
-    return l10n_util::GetStringUTF16(IDS_PASTE_AND_GO_EMPTY);
+    return l10n_util::GetStringUTF16(classic::HasOldMenuItems()
+                                         ? IDS_CLASSIC_PASTE_AND_GO
+                                         : IDS_PASTE_AND_GO_EMPTY);
   }
 
   constexpr size_t kMaxSelectionTextLength = 50;
@@ -172,6 +177,13 @@ std::u16string OmniboxContextMenuMixinBase::HandleGetLabelForCommandId(
   AutocompleteMatch match;
   controller_->edit_model()->ClassifyString(clipboard_text_for_menu_, &match,
                                             nullptr);
+  // The old ones didn't show what will be pasted.
+  if (classic::HasOldMenuItems()) {
+    return l10n_util::GetStringUTF16(
+        AutocompleteMatch::IsSearchType(match.type)
+            ? IDS_CLASSIC_PASTE_AND_SEARCH
+            : IDS_CLASSIC_PASTE_AND_GO);
+  }
   if (AutocompleteMatch::IsSearchType(match.type)) {
     return l10n_util::GetStringFUTF16(IDS_PASTE_AND_SEARCH, selection_text);
   }
@@ -352,6 +364,13 @@ bool OmniboxContextMenuMixinBase::HandleIsContextMenuTextEditingCommandEnabled(
 bool OmniboxContextMenuMixinBase::HandleGetAcceleratorForCommandId(
     int command_id,
     ui::Accelerator* accelerator) const {
+  // Chrome 25 and older had none for these two.
+  if (classic::HasOldMenuItems() && classic::Numbers().bubble_style <= 25 &&
+      (command_id == views::Textfield::kUndo ||
+       command_id == std::to_underlying(
+                         ui::TouchEditable::MenuCommands::kSelectAll))) {
+    return false;
+  }
   if (views::Textfield::GetStandardAcceleratorForCommandId(command_id,
                                                            accelerator)) {
     return true;
@@ -404,6 +423,10 @@ void OmniboxContextMenuMixinBase::AddTextfieldItems(
 
 void OmniboxContextMenuMixinBase::AddOmniboxSpecificItems(
     ui::SimpleMenuModel* menu_contents) {
+  if (classic::HasOldMenuItems()) {
+    AddOldItems(menu_contents);
+    return;
+  }
   MaybeAddSendTabToSelfItem(menu_contents);
 
   const std::optional<size_t> paste_position =
@@ -465,6 +488,23 @@ void OmniboxContextMenuMixinBase::AddOmniboxSpecificItems(
     menu_contents->AddCheckItemWithStringId(IDC_SHOW_SEARCH_TOOLS,
                                             IDS_CONTEXT_MENU_SHOW_SEARCH_TOOLS);
   }
+}
+
+void OmniboxContextMenuMixinBase::AddOldItems(
+    ui::SimpleMenuModel* menu_contents) {
+  const std::optional<size_t> paste = menu_contents->GetIndexOfCommandId(
+      std::to_underlying(ui::TouchEditable::MenuCommands::kPaste));
+  CHECK(paste.has_value());
+  menu_contents->InsertItemWithStringIdAt(*paste + 1, IDC_PASTE_AND_GO,
+                                          IDS_PASTE_AND_GO);
+  const std::optional<size_t> remove =
+      menu_contents->GetIndexOfCommandId(views::Textfield::kDelete);
+  if (remove && !classic::Numbers().address_menu_has_delete) {
+    menu_contents->RemoveItemAt(*remove);
+  }
+  menu_contents->AddSeparator(ui::NORMAL_SEPARATOR);
+  menu_contents->AddItemWithStringId(
+      IDC_EDIT_SEARCH_ENGINES, IDS_MANAGE_SEARCH_ENGINES_AND_SITE_SEARCH);
 }
 
 bool OmniboxContextMenuMixinBase::HandleIsCommandIdChecked(int id) const {

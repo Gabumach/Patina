@@ -48,6 +48,9 @@
 #include "components/tabs/public/tab_group.h"
 #include "components/tabs/public/tab_interface.h"
 #include "ui/base/l10n/l10n_util.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
+#include "ui/classic/look.h"
 #include "ui/views/interaction/element_tracker_views.h"
 #include "ui/views/view_utils.h"
 
@@ -551,6 +554,11 @@ bool TabStripCollectionController::GetContextMenuAccelerator(
     return false;
   }
 #endif  // BUILDFLAG(IS_CHROMEOS)
+
+  if (classic::HasOldMenuItems() &&
+      !classic::Numbers().tab_menu_has_shortcuts) {
+    return false;
+  }
 
   int browser_cmd;
   return TabStripModel::ContextMenuCommandToBrowserCommand(command_id,

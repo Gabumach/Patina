@@ -16,6 +16,7 @@
 #include "ui/resources/grit/ui_resources.h"
 #include "ui/strings/grit/ui_strings.h"
 #include "ui/views/controls/textfield/textfield.h"
+#include "ui/classic/look.h"
 #include "ui/views/widget/widget.h"
 
 namespace views {
@@ -34,7 +35,8 @@ ViewsTextServicesContextMenuBase::ViewsTextServicesContextMenuBase(
   DCHECK(client);
   DCHECK(menu);
   // Not inserted on read-only fields or if the OS/version doesn't support it.
-  if (!client_->GetReadOnly() && ui::IsEmojiPanelSupported() &&
+  if (!classic::HasOldMenuItems() && !client_->GetReadOnly() &&
+      ui::IsEmojiPanelSupported() &&
       client_->SupportsEmoji()) {
     menu->InsertSeparatorAt(0, ui::NORMAL_SEPARATOR);
     menu->InsertItemWithStringIdAt(0, IDS_CONTENT_CONTEXT_EMOJI,

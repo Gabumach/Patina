@@ -19,6 +19,8 @@
 #include "chrome/grit/generated_resources.h"
 #include "components/strings/grit/components_strings.h"
 #include "ui/base/models/button_menu_item_model.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "ui/menus/simple_menu_model.h"
 
 void AppMenuModel::BuildClassic() {
@@ -62,7 +64,8 @@ void AppMenuModel::BuildClassic() {
   AddSeparator(ui::UPPER_SEPARATOR);
 
   AddItemWithStringId(IDC_PRINT, IDS_PRINT);
-  if (media_router::MediaRouterEnabled(profile)) {
+  if (classic::Numbers().menu_has_cast &&
+      media_router::MediaRouterEnabled(profile)) {
     AddItemWithStringId(IDC_ROUTE_MEDIA, IDS_MEDIA_ROUTER_MENU_ITEM_TITLE);
   }
   AddItemWithStringId(IDC_FIND, IDS_FIND);
