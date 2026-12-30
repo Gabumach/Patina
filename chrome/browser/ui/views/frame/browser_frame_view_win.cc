@@ -49,6 +49,7 @@
 #include "ui/base/ui_base_features.h"
 #include "ui/base/win/hwnd_metrics.h"
 #include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "ui/color/color_provider_key.h"
 #include "ui/display/win/dpi.h"
 #include "ui/display/win/screen_win.h"
@@ -596,7 +597,22 @@ void BrowserFrameViewWin::PaintClassicGlassClientEdge(
   // The side edges start below the toolbar's corner pictures (drawn by
   // PaintClassicToolbarTopEdge, 2 px above the toolbar).
   int client_area_top = client.y();
-  if (GetBrowserView()->IsToolbarVisible()) {
+  // Chrome 66 has no such pictures: PaintClientEdge(). The side lines go up to
+  // the line over the toolbar.
+  const bool goes_to_toolbar =
+      classic::Numbers().has_drawn_tabs && GetBrowserView()->IsToolbarVisible();
+  gfx::ScopedCanvas scoped_canvas(canvas);
+  if (goes_to_toolbar) {
+    const views::View* const toolbar = GetBrowserView()->toolbar();
+    const int toolbar_top = views::View::ConvertRectToTarget(
+                                toolbar, this, toolbar->GetLocalBounds())
+                                .y();
+    client_area_top = toolbar_top - 1;
+    // That line is one pixel of the screen.
+    const float clip_top = toolbar_top - 1 / canvas->image_scale();
+    canvas->ClipRect(
+        gfx::RectF(0, clip_top, width(), std::max(0.0f, height() - clip_top)));
+  } else if (GetBrowserView()->IsToolbarVisible()) {
     const views::View* const toolbar = GetBrowserView()->toolbar();
     const gfx::Rect toolbar_bounds = views::View::ConvertRectToTarget(
         toolbar, this, toolbar->GetLocalBounds());
@@ -626,19 +642,23 @@ void BrowserFrameViewWin::PaintClassicGlassClientEdge(
 
   // The toolbar colour down the 1 px inner line on each side and the bottom.
   const SkColor toolbar_color = GetColorProvider()->GetColor(kColorToolbar);
-  canvas->FillRect(gfx::Rect(client.x() - kClientEdgeThickness,
-                             client_area_top, kClientEdgeThickness,
-                             client_area_height + kClientEdgeThickness),
-                   toolbar_color);
-  canvas->FillRect(gfx::Rect(client.x() - kClientEdgeThickness,
-                             client_area_bottom,
-                             client.width() + 2 * kClientEdgeThickness,
-                             kClientEdgeThickness),
-                   toolbar_color);
-  canvas->FillRect(gfx::Rect(client.right(), client_area_top,
-                             kClientEdgeThickness,
-                             client_area_height + kClientEdgeThickness),
-                   toolbar_color);
+  const auto fill = [&](int top) {
+    canvas->FillRect(
+        gfx::Rect(client.x() - kClientEdgeThickness, top, kClientEdgeThickness,
+                  client_area_bottom - top + kClientEdgeThickness),
+        toolbar_color);
+    canvas->FillRect(
+        gfx::Rect(client.x() - kClientEdgeThickness, client_area_bottom,
+                  client.width() + 2 * kClientEdgeThickness,
+                  kClientEdgeThickness),
+        toolbar_color);
+    canvas->FillRect(gfx::Rect(client.right(), top, kClientEdgeThickness,
+                               client_area_bottom - top + kClientEdgeThickness),
+                     toolbar_color);
+  };
+  if (!goes_to_toolbar) {
+    fill(client_area_top);
+  }
 
   // The shadow pictures.
   const gfx::ImageSkia* const right =
@@ -659,6 +679,10 @@ void BrowserFrameViewWin::PaintClassicGlassClientEdge(
       tp->GetImageSkiaNamed(IDR_CONTENT_LEFT_SIDE);
   canvas->TileImageInt(*left, client.x() - left->width(), client_area_top,
                        left->width(), client_area_height);
+  // Chrome 66 did it last, over the pictures' inner column.
+  if (goes_to_toolbar) {
+    fill(client_area_top + 1);
+  }
 }
 
 void BrowserFrameViewWin::Layout(PassKey) {

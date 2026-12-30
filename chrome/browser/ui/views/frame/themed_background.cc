@@ -179,10 +179,12 @@ void ThemedBackground::PaintClassicToolbarTopEdge(
     // screen, whatever the scale.
     gfx::ScopedCanvas scoped_canvas(canvas);
     const float scale = canvas->UndoDeviceScaleFactor();
-    const int left = base::ClampFloor(bounds.x() * scale);
+    // On glass it meets the lines at the sides, 1 px beside the toolbar.
+    const int beside = full_corners ? 1 : 0;
+    const int left = base::ClampFloor((bounds.x() - beside) * scale);
     canvas->FillRect(
         gfx::Rect(left, base::ClampRound(bounds.y() * scale) - 1,
-                  base::ClampCeil(bounds.right() * scale) - left, 1),
+                  base::ClampCeil((bounds.right() + beside) * scale) - left, 1),
         GetClassicTabLineColor(frame_view));
     return;
   }
