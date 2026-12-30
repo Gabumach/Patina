@@ -96,7 +96,6 @@
   "IDS_MEDIA_ROUTER_TAB_MIRROR_CAST_MODE": "タブをキャストしています",
   "IDS_NOTIFICATION_PERMISSIONS_FRAGMENT": "通知の表示",
   "IDS_NO_THANKS": "いいえ",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Chromium の安全なページを表示しています。",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_ERROR": "加えて、このページには安全でない他のリソースが含まれています。このリソースは送信中に他のユーザーから見られる可能性があります。また、悪意のあるユーザーによって改変されページの動作が変わる可能性もあります。",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_WARNING": "加えて、このページには安全でない他のリソースが含まれています。このリソースは送信中に他のユーザーから見られる可能性があります。また、悪意のあるユーザーによって改変されページの見た目が変わる可能性もあります。",
   "IDS_PAGE_INFO_SECURITY_TAB_WEAK_ENCRYPTION_CONNECTION_TEXT": "$1 への接続は古い暗号スイートにより暗号化されています。",

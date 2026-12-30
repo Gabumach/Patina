@@ -102,7 +102,6 @@
   "IDS_MEDIA_SCREEN_CAPTURE_NOTIFICATION_STOP": "Interromper compartilhamento",
   "IDS_NO_THANKS": "Não",
   "IDS_PAGE_INFO_HELP_CENTER_LINK": "O que são essas informações?",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Você está vendo uma página segura do Chromium.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_ERROR": "Além disso, esta página inclui outros recursos que não são seguros. Esses recursos podem ser visualizados por outros usuários enquanto eles navegam e podem ser modificados por um invasor para alterar o comportamento da página.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_WARNING": "Além disso, esta página inclui outros recursos que não são seguros. Esses recursos podem ser visualizados por outros usuários enquanto eles navegam e podem ser modificados por um invasor para alterar o comportamento da página.",
   "IDS_PAGE_INFO_SECURITY_TAB_WEAK_ENCRYPTION_CONNECTION_TEXT": "Sua conexão com $1 está criptografada com um pacote de criptografia obsoleto.",

@@ -152,7 +152,7 @@
   "IDS_OMNIBOX_KEYWORD_HINT": "กด $1 เพื่อค้นหา $2",
   "IDS_OMNIBOX_TAB_SUGGEST_HINT": "เปลี่ยนเป็นแท็บ",
   "IDS_PAGE_INFO_COOKIES_TOOLTIP": "แสดงคุกกี้",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "คุณกำลังดูหน้า Chromium ที่ปลอดภัย",
+  "IDS_PAGE_INFO_INTERNAL_PAGE": "คุณกำลังดูหน้า Google Chromium ที่ปลอดภัย",
   "IDS_PAGE_INFO_INVALID_CERTIFICATE_DESCRIPTION": "คุณเลือกปิดใช้คำเตือนด้านความปลอดภัยของเว็บไซต์นี้",
   "IDS_PAGE_INFO_MIXED_CONTENT_SUMMARY_SHORT": "การเชื่อมต่อกับเว็บไซต์นี้ไม่ปลอดภัยโดยสมบูรณ์",
   "IDS_PAGE_INFO_NOT_SECURE_SUMMARY_SHORT": "การเชื่อมต่อกับเว็บไซต์นี้ไม่ปลอดภัย",

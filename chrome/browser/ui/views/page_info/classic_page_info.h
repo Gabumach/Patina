@@ -5,6 +5,10 @@
 #ifndef CHROME_BROWSER_UI_VIEWS_PAGE_INFO_CLASSIC_PAGE_INFO_H_
 #define CHROME_BROWSER_UI_VIEWS_PAGE_INFO_CLASSIC_PAGE_INFO_H_
 
+#include <memory>
+
+#include "ui/gfx/geometry/insets.h"
+
 class GURL;
 class PageInfoBubbleSpecification;
 
@@ -12,12 +16,9 @@ namespace content {
 class WebContents;
 }  // namespace content
 
-namespace gfx {
-class ImageSkia;
-}  // namespace gfx
-
 namespace views {
 class BubbleDialogDelegateView;
+class View;
 }  // namespace views
 
 // What the icon next to the address and "View page info" open.
@@ -35,8 +36,11 @@ bool ShowWindow(PageInfoBubbleSpecification& specification);
 views::BubbleDialogDelegateView* CreateBubble(
     PageInfoBubbleSpecification& specification);
 
-// The logo that was next to "You are viewing a secure Chromium page".
-gfx::ImageSkia GetInternalPageLogo();
+// What's in the small bubble for pages of the browser itself: the logo and "You
+// are viewing a secure Chromium page." Null from Chrome 66 on, which only had a
+// title.
+std::unique_ptr<views::View> CreateInternalPageView();
+gfx::Insets GetInternalPageMargins();
 
 }  // namespace classic_page_info
 

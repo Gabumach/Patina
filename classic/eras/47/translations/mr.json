@@ -240,7 +240,6 @@
   "IDS_MULTI_DOWNLOAD_PERMISSION_FRAGMENT": "एकाधिक फायली डाउनलोड करा",
   "IDS_NO_THANKS": "नाही, धन्यवाद",
   "IDS_OPEN_FILES_DIALOG_TITLE": "फायली उघडा",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "आपण सुरक्षित Chromium पृष्ठ पहात आहात.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_CONNECTION_TEXT": "आपले $1 वरील कनेक्शन आधुनिक सायफर सूट वापरून कूटबद्ध केलेले आहे.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_ERROR": "पुढे, या पृष्ठात सुरक्षित नसलेली इतर संसाधने समाविष्ट आहेत. ही संसाधने संक्रमणात असताना इतरांद्वारे पाहिली जाऊ शकतात आणि पृष्ठाचे वर्तन बदलण्यासाठी आक्रमणकर्त्याद्वारे सुधारित केली जाऊ शकतात.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_WARNING": "पुढे, या पृष्ठात सुरक्षित नसलेली इतर संसाधने समाविष्ट आहेत. ही संसाधने संक्रमणात असताना इतरांद्वारे पाहिली जाऊ शकतात आणि पृष्ठाचे स्वरूप बदलण्यासाठी आक्रमणकर्त्याद्वारे सुधारित केली जाऊ शकतात.",

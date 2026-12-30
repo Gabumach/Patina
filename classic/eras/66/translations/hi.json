@@ -432,7 +432,7 @@
   "IDS_PAGE_INFO_CERT_INFO_BUTTON": "प्रमाणपत्र जानकारी",
   "IDS_PAGE_INFO_COOKIES_TOOLTIP": "कुकी दिखाएं",
   "IDS_PAGE_INFO_EXTENSION_PAGE": "आप एक एक्सटेंशन पेज देख रहे हैं",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "आप एक सुरक्षित Chromium पेज देख रहे हैं",
+  "IDS_PAGE_INFO_INTERNAL_PAGE": "आप एक सुरक्षित Google Chromium पेज देख रहे हैं",
   "IDS_PAGE_INFO_INVALID_CERTIFICATE_DESCRIPTION": "आपने इस साइट के लिए सुरक्षा चेतावनियों को अक्षम करना चुना है.",
   "IDS_PAGE_INFO_MIXED_CONTENT_SUMMARY_SHORT": "इस साइट से आपका कनेक्शन पूरी तरह से सुरक्षित नहीं है",
   "IDS_PAGE_INFO_NOT_SECURE_SUMMARY_SHORT": "इस साइट से आपका कनेक्‍शन सुरक्षित नहीं है",

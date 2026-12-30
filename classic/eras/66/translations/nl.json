@@ -214,7 +214,7 @@
   "IDS_PAGE_INFO_CERTIFICATE_INVALID_LINK_TOOLTIP": "Certificaat weergeven",
   "IDS_PAGE_INFO_CERTIFICATE_VALID_LINK_TOOLTIP": "Certificaat weergeven (uitgegeven door $1)",
   "IDS_PAGE_INFO_COOKIES_TOOLTIP": "Cookies weergeven",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Je bekijkt een veilige Chromium-pagina",
+  "IDS_PAGE_INFO_INTERNAL_PAGE": "Je bekijkt een veilige Google Chromium-pagina",
   "IDS_PAGE_INFO_INVALID_CERTIFICATE_DESCRIPTION": "Je hebt ervoor gekozen beveiligingswaarschuwingen voor deze site uit te schakelen.",
   "IDS_PAGE_INFO_MIXED_CONTENT_SUMMARY": "Je verbinding met deze site is niet volledig veilig",
   "IDS_PAGE_INFO_MIXED_CONTENT_SUMMARY_SHORT": "Je verbinding met deze site is niet volledig veilig",

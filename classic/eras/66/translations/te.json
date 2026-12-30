@@ -516,7 +516,7 @@
   "IDS_PAGE_INFO_CERTIFICATE_VALID_LINK_TOOLTIP": "సర్టిఫికేట్‌ని చూపు ($1 ద్వారా జారీ చేయబడింది)",
   "IDS_PAGE_INFO_COOKIES_TOOLTIP": "కుక్కీలను చూపించు",
   "IDS_PAGE_INFO_EXTENSION_PAGE": "మీరు పొడిగింపు పేజీని వీక్షిస్తున్నారు",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "మీరు సురక్షితమైన Chromium పేజీని వీక్షిస్తున్నారు",
+  "IDS_PAGE_INFO_INTERNAL_PAGE": "మీరు సురక్షితమైన Google Chromium పేజీని వీక్షిస్తున్నారు",
   "IDS_PAGE_INFO_INVALID_CERTIFICATE_DESCRIPTION": "మీరు ఈ సైట్‌కు భద్రతా హెచ్చరికలను నిలిపివేయాలని ఎంచుకున్నారు.",
   "IDS_PAGE_INFO_MIXED_CONTENT_DETAILS": "దాడికి పాల్పడేవారు ఈ సైట్‌లో మీరు చూస్తున్న చిత్రాలను చూడగలగవచ్చు మరియు వాటిని సవరించడం ద్వారా మిమ్మల్ని మోసగించవచ్చు.",
   "IDS_PAGE_INFO_MIXED_CONTENT_SUMMARY": "ఈ సైట్‌కి మీ కనెక్షన్ పూర్తి స్థాయిలో సురక్షితంగా లేదు",

@@ -103,7 +103,6 @@
   "IDS_MEDIA_ROUTER_TAB_MIRROR_CAST_MODE": "Ülekande vaheleht",
   "IDS_NEW_INCOGNITO_WINDOW": "Uus &inkognito aken",
   "IDS_NO_THANKS": "Ei, aitäh",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Vaatate turvalist Chromiumi lehte.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_ERROR": "Lisaks sisaldab see leht teisi ressursse, mis pole turvalised. Edastamise ajal võivad ressursse vaadata ka teised ja ründajad saavad lehe käitumise muutmiseks ressursse muuta.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_WARNING": "Lisaks sisaldab see leht teisi ressursse, mis pole turvalised. Edastamise ajal võivad ressursse vaadata ka teised ja ründajad saavad lehe välimuse muutmiseks ressursse muuta.",
   "IDS_PAGE_INFO_SECURITY_TAB_WEAK_ENCRYPTION_CONNECTION_TEXT": "Teie ühendus domeeniga $1 on krüpteeritud aegunud šifreerimiskomplektiga.",

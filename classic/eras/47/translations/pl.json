@@ -125,7 +125,6 @@
   "IDS_MEDIA_SELECTED_CAMERA_LABEL": "Kamera:",
   "IDS_MULTI_DOWNLOAD_PERMISSION_FRAGMENT": "pobrać wiele plików",
   "IDS_NOTIFICATION_PERMISSIONS_FRAGMENT": "Pokazywać powiadomienia",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Przeglądasz bezpieczną stronę Chromium.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_ERROR": "Ta strona zawiera także niezabezpieczone zasoby. Podczas przesyłania mogą je wyświetlić inni użytkownicy, a osoby atakujące mogą je zmodyfikować, by zmienić sposób działania strony.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_WARNING": "Ta strona zawiera także niezabezpieczone zasoby. Podczas przesyłania mogą je wyświetlić inni użytkownicy, a osoby atakujące mogą je zmodyfikować, by zmienić wygląd strony.",
   "IDS_PAGE_INFO_SECURITY_TAB_WEAK_ENCRYPTION_CONNECTION_TEXT": "Połączenie z $1 jest szyfrowane przy użyciu przestarzałego zestawu szyfrów.",

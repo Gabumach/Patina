@@ -124,7 +124,6 @@
   "IDS_NOTIFICATION_PERMISSIONS_FRAGMENT": "Vise underretninger",
   "IDS_OPTIONS_ADVANCED_SECTION_TITLE_PRIVACY": "Beskyttelse af personlige oplysninger",
   "IDS_PAGE_INFO_HELP_CENTER_LINK": "Hvad betyder dette?",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Du får vist en sikker Chromium-side.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_ERROR": "Desuden indeholder denne side andre ressourcer, som ikke er sikre. Disse ressourcer kan ses af andre under overførslen og kan ændres af en hacker, så siden opfører sig anderledes.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_WARNING": "Desuden indeholder denne side andre ressourcer, som ikke er sikre. Disse ressourcer kan ses af andre under overførslen og kan ændres af en hacker, så siden ser anderledes ud.",
   "IDS_PAGE_INFO_SECURITY_TAB_WEAK_ENCRYPTION_CONNECTION_TEXT": "Din forbindelse til $1 er krypteret ved hjælp af en forældet krypteringspakke.",

@@ -197,7 +197,7 @@
   "IDS_OMNIBOX_KEYWORD_HINT": "Prima $1 para pesquisar no $2",
   "IDS_OMNIBOX_TAB_SUGGEST_HINT": "Mudar para o separador",
   "IDS_PAGE_INFO_COOKIES_TOOLTIP": "Mostrar cookies",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Está a ver uma página segura do Chromium",
+  "IDS_PAGE_INFO_INTERNAL_PAGE": "Está a ver uma página segura do Google Chromium",
   "IDS_PAGE_INFO_MIXED_CONTENT_SUMMARY_SHORT": "A ligação a este site não é totalmente segura",
   "IDS_PAGE_INFO_NOT_SECURE_SUMMARY_SHORT": "A sua ligação a este site não é segura",
   "IDS_PAGE_INFO_RESET_INVALID_CERTIFICATE_DECISIONS_BUTTON": "Reativar avisos",

@@ -112,7 +112,6 @@
   "IDS_LOAD_STATE_WAITING_FOR_RESPONSE": "Esperando a $1...",
   "IDS_MEDIA_ROUTER_MENU_ITEM_TITLE": "Enviar...",
   "IDS_MORE_OPTIONS_LABEL": "Más opciones",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Estás viendo una página de Chromium segura.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_ERROR": "Además, esta página incluye otros recursos que no son seguros. Otros usuarios pueden acceder a estos recursos mientras están en circulación y un atacante puede modificarlos para cambiar el comportamiento de la página.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_WARNING": "Además, esta página incluye otros recursos que no son seguros. Otros usuarios pueden acceder a estos recursos mientras están en circulación y un atacante puede modificarlos para cambiar el aspecto de la página.",
   "IDS_PAGE_INFO_SECURITY_TAB_WEAK_ENCRYPTION_CONNECTION_TEXT": "Tu conexión con $1 está cifrada con un conjunto de cifrado obsoleto.",

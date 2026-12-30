@@ -113,7 +113,6 @@
   "IDS_LOAD_STATE_CONNECTING": "Ansluter ...",
   "IDS_MEDIA_ROUTER_MENU_ITEM_TITLE": "Casta …",
   "IDS_OPTIONS_ADVANCED_SECTION_TITLE_PRIVACY": "Sekretess",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Du tittar på en säker Chromium-sida.",
   "IDS_PAGE_INFO_SECURITY_TAB_WEAK_ENCRYPTION_CONNECTION_TEXT": "Anslutningen till $1 är krypterad med en gammal krypteringssvit.",
   "IDS_PAGE_INFO_SITE_SETTINGS_LINK": "Platsinställningar",
   "IDS_PASSWORDS_VIA_FEDERATION": "via $1",

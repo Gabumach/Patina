@@ -270,7 +270,7 @@
   "IDS_OMNIBOX_KEYWORD_HINT": "$1 را فشار دهید تا $2 جستجو شود",
   "IDS_OMNIBOX_TAB_SUGGEST_HINT": "رفتن به برگه",
   "IDS_PAGE_INFO_COOKIES_TOOLTIP": "نمایش کوکی‌ها",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "‏درحال مشاهده یک صفحه Chromium امن هستید",
+  "IDS_PAGE_INFO_INTERNAL_PAGE": "‏درحال مشاهده یک صفحه Google Chromium امن هستید",
   "IDS_PAGE_INFO_INVALID_CERTIFICATE_DESCRIPTION": "انتخاب کردید اخطارهای امنیتی برای این سایت غیرفعال شود.",
   "IDS_PAGE_INFO_MIXED_CONTENT_SUMMARY_SHORT": "اتصال شما به این سایت کاملاً امن نیست",
   "IDS_PAGE_INFO_NOT_SECURE_SUMMARY_SHORT": "اتصال شما به این سایت امن نیست",

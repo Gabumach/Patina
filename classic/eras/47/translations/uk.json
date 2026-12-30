@@ -113,7 +113,6 @@
   "IDS_MEDIA_ROUTER_TAB_MIRROR_CAST_MODE": "Вкладка трансляції",
   "IDS_MORE_OPTIONS_LABEL": "Більше налаштувань",
   "IDS_OK": "ОК",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Ви переглядаєте безпечну сторінку Chromium.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_ERROR": "Окрім цього, сторінка містить незахищені ресурси. Інші особи можуть переглядати їх під час передавання даних, а зловмисники можуть змінювати роботу сторінки.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_WARNING": "Окрім цього, сторінка містить незахищені ресурси. Інші особи можуть переглядати їх під час передавання даних, а зловмисники можуть змінювати вигляд сторінки.",
   "IDS_PAGE_INFO_SECURITY_TAB_WEAK_ENCRYPTION_CONNECTION_TEXT": "З’єднання з доменом $1 шифрується за допомогою застарілого набору шифрів.",

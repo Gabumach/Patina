@@ -165,7 +165,7 @@
   "IDS_OMNIBOX_KEYWORD_HINT": "Pressione $1 para pesquisar $2",
   "IDS_OMNIBOX_TAB_SUGGEST_HINT": "Alternar guia",
   "IDS_PAGE_INFO_COOKIES_TOOLTIP": "Mostrar cookies",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Você está vendo uma página segura do Chromium",
+  "IDS_PAGE_INFO_INTERNAL_PAGE": "Você está vendo uma página segura do Google Chromium",
   "IDS_PAGE_INFO_INVALID_CERTIFICATE_DESCRIPTION": "Você optou por desativar os avisos de segurança para esse site.",
   "IDS_PAGE_INFO_MIXED_CONTENT_SUMMARY_SHORT": "Sua conexão com esse site não é completamente segura",
   "IDS_PAGE_INFO_NOT_SECURE_DETAILS": "Você não deve fornecer nenhuma informação confidencial nesse site (por exemplo, senhas ou cartões de crédito), porque elas podem ser roubadas por invasores.",

@@ -48,9 +48,13 @@
 #include "components/page_info/page_info_ui.h"
 #include "components/permissions/permission_util.h"
 #include "components/security_state/core/security_state.h"
+#include "components/ssl_errors/error_info.h"
+#include "components/strings/grit/components_branded_strings.h"
 #include "components/strings/grit/components_strings.h"
 #include "components/vector_icons/vector_icons.h"
 #include "content/public/browser/web_contents.h"
+#include "content/public/common/url_constants.h"
+#include "extensions/common/constants.h"
 #include "net/base/registry_controlled_domains/registry_controlled_domain.h"
 #include "net/cert/x509_certificate.h"
 #include "net/ssl/ssl_cipher_suite_names.h"
@@ -97,6 +101,8 @@
 #include "ui/views/widget/widget.h"
 #include "ui/views/window/dialog_client_view.h"
 #include "ui/views/window/dialog_delegate.h"
+#include "url/gurl.h"
+#include "url/url_constants.h"
 
 namespace classic_page_info {
 
@@ -148,7 +154,13 @@ constexpr int kListIconGap = 8;
 constexpr auto kListMargins = gfx::Insets::TLBR(6, 6, 9, 6);
 constexpr auto kListFirstPadding = gfx::Insets::TLBR(8, 11, 14, 10);
 constexpr auto kListPadding = gfx::Insets::TLBR(14, 11, 14, 10);
+constexpr auto kListInternalPadding = gfx::Insets::TLBR(8, 11, 8, 10);
+constexpr int kListInternalGap = 6;
 constexpr auto kListLinksPadding = gfx::Insets::TLBR(7, 45, 0, 10);
+
+// Chrome 25 and 47: InternalPageInfoPopupView.
+constexpr int kInternalSpacing = 4;
+constexpr int kInternalMargin = 6;
 
 // Chrome 47: the same file.
 constexpr int kLaterHeaderLess = 4;
@@ -247,9 +259,27 @@ bool IsDangerous(ChromePageInfoDelegate& delegate) {
              security_state::SafetyTipStatus::kLookalike;
 }
 
+// Pages of the browser itself and of extensions got a small bubble with only one
+// sentence, see CreateInternalPageView().
+bool HasOwnBubble(const GURL& url) {
+  if (url.SchemeIsHTTPOrHTTPS() || url.SchemeIsFile() ||
+      url.SchemeIs(url::kDataScheme) || url.IsAboutBlank() ||
+      url.SchemeIsBlob() || url.SchemeIsFileSystem()) {
+    return true;
+  }
+  // Chrome 5 had the same window for everything.
+  if (classic::Numbers().page_info_is_window) {
+    return url.SchemeIs(content::kChromeUIScheme) ||
+           url.SchemeIs(content::kViewSourceScheme) ||
+           url.SchemeIs(extensions::kExtensionScheme);
+  }
+  return (url.SchemeIs(content::kViewSourceScheme) && !IsNewer()) ||
+         (url.SchemeIs(extensions::kExtensionScheme) && IsList());
+}
+
 bool CanShow(PageInfoBubbleSpecification& specification) {
   if (g_show_todays_bubble || specification.permission_page_type() ||
-      !specification.url().SchemeIsHTTPOrHTTPS()) {
+      !HasOwnBubble(specification.url())) {
     return false;
   }
   ChromePageInfoDelegate delegate(specification.web_contents());
@@ -259,6 +289,24 @@ bool CanShow(PageInfoBubbleSpecification& specification) {
 ////////////////////////////////////////////////////////////////////////////////
 // The texts
 ////////////////////////////////////////////////////////////////////////////////
+
+// view-source:http://a.com -> http://a.com
+GURL GetSiteUrl(const GURL& url) {
+  return url.SchemeIs(content::kViewSourceScheme) ? GURL(url.GetContent())
+                                                  : url;
+}
+
+// The whole address if there's no host, for the title.
+std::u16string GetSiteName(const GURL& url) {
+  return base::UTF8ToUTF16(url.has_host() ? url.host()
+                                          : std::string_view(url.spec()));
+}
+
+// "Your connection to unknown name is not encrypted."
+std::u16string GetHostForText(const GURL& url) {
+  return url.has_host() ? base::UTF8ToUTF16(url.host())
+                        : GetText(IDS_CLASSIC_PAGE_INFO_UNKNOWN_NAME);
+}
 
 bool IsVerified(PageInfo::SiteIdentityStatus status) {
   return status == PageInfo::SITE_IDENTITY_STATUS_CERT ||
@@ -283,9 +331,22 @@ std::u16string GetIdentityHeadLine(const PageInfoUI::IdentityInfo& info,
   return host;
 }
 
-std::u16string GetIdentityText(const PageInfoUI::IdentityInfo& info) {
+std::u16string GetIdentityText(const PageInfoUI::IdentityInfo& info,
+                               const GURL& url,
+                               ChromePageInfoDelegate& delegate) {
   if (!IsVerified(info.identity_status) || !info.certificate) {
-    return GetText(IDS_CLASSIC_PAGE_INFO_NOT_VERIFIED);
+    std::u16string text = GetText(IDS_CLASSIC_PAGE_INFO_NOT_VERIFIED);
+    if (info.identity_status == PageInfo::SITE_IDENTITY_STATUS_ERROR &&
+        info.certificate) {
+      std::vector<ssl_errors::ErrorInfo> errors;
+      ssl_errors::ErrorInfo::GetErrorsForCertStatus(
+          info.certificate, delegate.GetVisibleSecurityState().cert_status, url,
+          &errors);
+      for (const ssl_errors::ErrorInfo& error : errors) {
+        base::StrAppend(&text, {u"\n \u2022 ", error.short_description()});
+      }
+    }
+    return text;
   }
   std::u16string issuer =
       base::UTF8ToUTF16(info.certificate->issuer().GetDisplayName());
@@ -346,7 +407,9 @@ std::u16string GetConnectionText(const PageInfoUI::IdentityInfo& info,
         IDS_CLASSIC_PAGE_INFO_ENCRYPTED, host,
         base::NumberToString16(GetEncryptionBits(connection_status)));
   } else if (info.connection_status ==
-             PageInfo::SITE_CONNECTION_STATUS_UNENCRYPTED) {
+                 PageInfo::SITE_CONNECTION_STATUS_UNENCRYPTED ||
+             info.connection_status ==
+                 PageInfo::SITE_CONNECTION_STATUS_INTERNAL_PAGE) {
     // 156 originally: with the port.
     first =
         l10n_util::GetStringFUTF16(IDS_CLASSIC_PAGE_INFO_NOT_ENCRYPTED, host);
@@ -483,16 +546,18 @@ class SecurityInformationView : public views::View, public PageInfoUI {
 
  public:
   SecurityInformationView(content::WebContents* web_contents, const GURL& url)
-      : host_(base::UTF8ToUTF16(url.host())) {
+      : url_(url), host_(GetHostForText(url)) {
     SetLayoutManager(std::make_unique<views::BoxLayout>(
         views::BoxLayout::Orientation::kVertical,
         gfx::Insets::VH(kVerticalPadding, kHorizontalPadding),
         kVerticalPadding));
 
     auto delegate = std::make_unique<ChromePageInfoDelegate>(web_contents);
+    delegate_ = delegate.get();
     connection_status_ = delegate->GetVisibleSecurityState().connection_status;
     PageInfo page_info(std::move(delegate), web_contents, url);
     page_info.InitializeUiState(this, base::DoNothing());
+    delegate_ = nullptr;
     bool reload_prompt = false;
     page_info.OnUIClosing(&reload_prompt);
 
@@ -511,7 +576,8 @@ class SecurityInformationView : public views::View, public PageInfoUI {
     certificate_ = info.certificate;
     AddChildView(std::make_unique<SectionView>(
         IDS_CLASSIC_PAGE_INFO_IDENTITY, IsVerified(info.identity_status),
-        GetIdentityHeadLine(info, host_), GetIdentityText(info)));
+        GetIdentityHeadLine(info, host_),
+        GetIdentityText(info, url_, *delegate_)));
     AddChildView(std::make_unique<SectionView>(
         IDS_CLASSIC_PAGE_INFO_CONNECTION,
         info.connection_status == PageInfo::SITE_CONNECTION_STATUS_ENCRYPTED,
@@ -536,7 +602,10 @@ class SecurityInformationView : public views::View, public PageInfoUI {
     InvalidateLayout();
   }
 
+  const GURL url_;
   const std::u16string host_;
+  // Only in the constructor.
+  raw_ptr<ChromePageInfoDelegate> delegate_ = nullptr;
   int connection_status_ = 0;
   scoped_refptr<net::X509Certificate> certificate_;
   base::CancelableTaskTracker tracker_;
@@ -1060,8 +1129,8 @@ class WebsiteSettingsBubble : public PageInfoBubbleViewBase, public PageInfoUI {
             platform_util::GetViewForWindow(specification.parent_window()),
             BUBBLE_PAGE_INFO,
             specification.web_contents()),
-        url_(specification.url()),
-        host_(base::UTF8ToUTF16(url_.host())),
+        url_(GetSiteUrl(specification.url())),
+        host_(GetHostForText(url_)),
         closing_callback_(specification.page_info_closing_callback()) {
     SetLayoutManager(std::make_unique<views::BoxLayout>(
         views::BoxLayout::Orientation::kVertical));
@@ -1162,7 +1231,7 @@ class WebsiteSettingsBubble : public PageInfoBubbleViewBase, public PageInfoUI {
       name_->SetText(info.identity_status ==
                              PageInfo::SITE_IDENTITY_STATUS_EV_CERT
                          ? base::UTF8ToUTF16(info.site_identity)
-                         : host_);
+                         : GetSiteName(url_));
       status_->SetText(
           GetText(verified ? IDS_CLASSIC_PAGE_INFO_IDENTITY_VERIFIED
                            : IDS_CLASSIC_PAGE_INFO_IDENTITY_NOT_VERIFIED));
@@ -1172,10 +1241,15 @@ class WebsiteSettingsBubble : public PageInfoBubbleViewBase, public PageInfoUI {
       if (url_.has_port()) {
         name_->SetText(base::StrCat({host_, u":", base::UTF8ToUTF16(url_.port())}));
       }
+      // Encrypted isn't enough: it can be anyone, with a wrong certificate.
       const bool is_private =
+          verified &&
           info.connection_status == PageInfo::SITE_CONNECTION_STATUS_ENCRYPTED;
-      status_->SetText(GetText(is_private ? IDS_CLASSIC_PAGE_INFO_PRIVATE
-                                          : IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE));
+      status_->SetText(GetText(url_.IsAboutBlank()
+                                   ? IDS_PAGE_INFO_INTERNAL_PAGE
+                               : is_private
+                                   ? IDS_CLASSIC_PAGE_INFO_PRIVATE
+                                   : IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE));
       status_->SetEnabledColor(SK_ColorBLACK);
     }
 
@@ -1196,7 +1270,7 @@ class WebsiteSettingsBubble : public PageInfoBubbleViewBase, public PageInfoUI {
                               base::Unretained(this), info.certificate));
     }
     FillSection(identity_, identity_picture, std::u16string(),
-                GetIdentityText(info), std::move(link));
+                GetIdentityText(info, url_, *delegate_), std::move(link));
 
     int connection_picture = IDR_CLASSIC_PAGEINFO_WARNING_MINOR;
     switch (info.connection_status) {
@@ -1222,6 +1296,14 @@ class WebsiteSettingsBubble : public PageInfoBubbleViewBase, public PageInfoUI {
                 GetConnectionText(info, host_, connection_status,
                                   /*with_details=*/true),
                 nullptr);
+    // Something is wrong: starts with the tab that says what.
+    if (tabs_ && !ready_ &&
+        (identity_picture == IDR_PAGEINFO_BAD ||
+         identity_picture == IDR_CLASSIC_PAGEINFO_WARNING_MINOR ||
+         connection_picture == IDR_PAGEINFO_BAD ||
+         connection_picture == IDR_CLASSIC_PAGEINFO_WARNING_MINOR)) {
+      tabs_->Select(1);
+    }
     UpdateSize();
   }
 
@@ -1697,7 +1779,7 @@ bool ShowWindow(PageInfoBubbleSpecification& specification) {
   const int offset = g_open_windows * kNextWindowOffset;
   views::Widget* const widget = views::DialogDelegate::CreateDialogWidget(
       new SecurityInformationWindow(specification.web_contents(),
-                                    specification.url()),
+                                    GetSiteUrl(specification.url())),
       gfx::NativeWindow(),
       platform_util::GetViewForWindow(specification.parent_window()));
   widget->SetBounds(widget->GetWindowBoundsInScreen() +
@@ -1722,10 +1804,35 @@ views::BubbleDialogDelegateView* CreateBubble(
   return new WebsiteSettingsBubble(specification);
 }
 
-gfx::ImageSkia GetInternalPageLogo() {
-  return gfx::ImageSkiaOperations::CreateResizedImage(
-      GetPicture(IDR_PRODUCT_LOGO_32), skia::ImageOperations::RESIZE_BEST,
-      gfx::Size(26, 26));
+std::unique_ptr<views::View> CreateInternalPageView() {
+  if (IsNewer()) {
+    return nullptr;
+  }
+  const bool is_list = IsList();
+  auto view = std::make_unique<views::View>();
+  auto* const layout = view->SetLayoutManager(std::make_unique<views::BoxLayout>(
+      views::BoxLayout::Orientation::kHorizontal,
+      is_list ? kListInternalPadding : gfx::Insets(kInternalSpacing),
+      is_list ? kListInternalGap : kInternalSpacing));
+  layout->set_cross_axis_alignment(
+      views::BoxLayout::CrossAxisAlignment::kCenter);
+  auto* const logo = view->AddChildView(std::make_unique<views::ImageView>());
+  logo->SetImage(ui::ImageModel::FromImageSkia(
+      gfx::ImageSkiaOperations::CreateResizedImage(
+          GetPicture(IDR_PRODUCT_LOGO_32),
+          skia::ImageOperations::RESIZE_BEST, gfx::Size(26, 26))));
+  // Also for extensions.
+  view->AddChildView(CreateLabel(GetText(IDS_PAGE_INFO_INTERNAL_PAGE)));
+  gfx::Size size = view->GetPreferredSize({});
+  if (is_list) {
+    size.set_width(std::max(size.width(), kListWidth));
+  }
+  view->SetPreferredSize(size);
+  return view;
+}
+
+gfx::Insets GetInternalPageMargins() {
+  return IsList() ? kListMargins : gfx::Insets(kInternalMargin);
 }
 
 }  // namespace classic_page_info

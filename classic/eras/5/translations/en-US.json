@@ -66,7 +66,7 @@
   "IDS_HISTORY_REMOVE_SELECTED_ITEMS": "Remove selected items",
   "IDS_HISTORY_SHOWFULLHISTORY_LINK": "Show Full History",
   "IDS_IMPORTER_LOCK_OK": "Continue",
-  "IDS_IMPORTER_LOCK_TEXT": "Sadly, your Mozilla Firefox settings are not available while that browser is running. To import those settings to Chromium, save your work and close all Firefox windows. Then click Continue.",
+  "IDS_IMPORTER_LOCK_TEXT": "Sadly, your Mozilla Firefox settings are not available while that browser is running. To import those settings to Google Chromium, save your work and close all Firefox windows. Then click Continue.",
   "IDS_IMPORTER_LOCK_TITLE": "Close Firefox Before Importing",
   "IDS_JAVASCRIPT_MESSAGEBOX_SUPPRESS_OPTION": "Prevent this page from creating additional dialogs.",
   "IDS_JAVASCRIPT_MESSAGEBOX_TITLE": "The page at $1 says:",

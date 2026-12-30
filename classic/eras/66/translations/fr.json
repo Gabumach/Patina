@@ -154,7 +154,7 @@
   "IDS_OMNIBOX_TAB_SUGGEST_HINT": "Ouvrir un autre onglet",
   "IDS_PAGE_INFO_COOKIES_TOOLTIP": "Afficher les cookies",
   "IDS_PAGE_INFO_EXTENSION_PAGE": "Vous consultez actuellement une page d'extension",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Cette page Chromium est sécurisée",
+  "IDS_PAGE_INFO_INTERNAL_PAGE": "Cette page Google Chromium est sécurisée",
   "IDS_PAGE_INFO_MIXED_CONTENT_SUMMARY_SHORT": "Votre connexion à ce site n'est pas totalement sécurisée.",
   "IDS_PAGE_INFO_NOT_SECURE_DETAILS": "Vous ne devriez pas saisir d'informations sensibles sur ce site (par exemple, vos mots de passe ou les informations de votre carte de paiement), car elles risquent d'être dérobées par des pirates informatiques.",
   "IDS_PAGE_INFO_NOT_SECURE_SUMMARY": "Votre connexion à ce site n'est pas sécurisée.",

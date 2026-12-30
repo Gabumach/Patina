@@ -164,7 +164,7 @@
   "IDS_OMNIBOX_KEYWORD_HINT": "Trykk $1 for å søke på $2",
   "IDS_OMNIBOX_TAB_SUGGEST_HINT": "Bytt til fane",
   "IDS_PAGE_INFO_COOKIES_TOOLTIP": "Vis informasjonskapsler",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Du ser på en sikker Chromium-side",
+  "IDS_PAGE_INFO_INTERNAL_PAGE": "Du ser på en sikker Google Chromium-side",
   "IDS_PAGE_INFO_INVALID_CERTIFICATE_DESCRIPTION": "Du har valgt å slå av sikkerhetsadvarsler for dette nettstedet.",
   "IDS_PAGE_INFO_MIXED_CONTENT_SUMMARY_SHORT": "Tilkoblingen til dette nettstedet er ikke helt sikker",
   "IDS_PAGE_INFO_NOT_SECURE_SUMMARY_SHORT": "Tilkoblingen til dette nettstedet er ikke sikker",

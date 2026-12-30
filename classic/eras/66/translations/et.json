@@ -147,7 +147,7 @@
   "IDS_OMNIBOX_KEYWORD_HINT": "Vajutage $1, et otsida $2-st",
   "IDS_OMNIBOX_TAB_SUGGEST_HINT": "Lülitu vahelehele",
   "IDS_PAGE_INFO_COOKIES_TOOLTIP": "Kuva küpsised",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Vaatate turvalist Chromiumi lehte",
+  "IDS_PAGE_INFO_INTERNAL_PAGE": "Vaatate turvalist Google Chromiumi lehte",
   "IDS_PAGE_INFO_INVALID_CERTIFICATE_DESCRIPTION": "Otsustasite turvahoiatused selle saidi puhul keelata.",
   "IDS_PAGE_INFO_MIXED_CONTENT_SUMMARY_SHORT": "Teie ühendus selle saidiga pole täielikult turvaline",
   "IDS_PAGE_INFO_NOT_SECURE_SUMMARY_SHORT": "Teie ühendus selle saidiga pole turvaline",

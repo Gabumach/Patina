@@ -113,7 +113,6 @@
   "IDS_LOGIN_DIALOG_USERNAME_FIELD": "Naudotojo vardas:",
   "IDS_MEDIA_ROUTER_HELP": "Žinynas",
   "IDS_MEDIA_ROUTER_MENU_ITEM_TITLE": "Perduoti...",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Žiūrite saugų „Chromium“ puslapį.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_ERROR": "Be to, šiame puslapyje yra kitų nesaugių išteklių. Perduodant duomenis šiuos išteklius gali peržiūrėti kiti asmenys ir keisti atakuojanti programa, siekianti pakeisti puslapio veikimą.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_WARNING": "Be to, šiame puslapyje yra kitų nesaugių išteklių. Perduodant duomenis šiuos išteklius gali peržiūrėti kiti asmenys ir keisti atakuojanti programa, siekianti pakeisti puslapio išvaizdą.",
   "IDS_PAGE_INFO_SECURITY_TAB_WEAK_ENCRYPTION_CONNECTION_TEXT": "Ryšys su $1 užšifruotas naudojant pasenusį šifravimo paketą.",

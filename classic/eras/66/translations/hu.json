@@ -155,7 +155,7 @@
   "IDS_OMNIBOX_KEYWORD_HINT": "Nyomja meg a(z) $1 gombot a(z) $2 kereséshez",
   "IDS_OMNIBOX_TAB_SUGGEST_HINT": "Váltás lapra",
   "IDS_PAGE_INFO_COOKIES_TOOLTIP": "Cookie-k megjelenítése",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Jelenleg biztonságos Chromium-oldalt tekint meg",
+  "IDS_PAGE_INFO_INTERNAL_PAGE": "Jelenleg biztonságos Google Chromium-oldalt tekint meg",
   "IDS_PAGE_INFO_INVALID_CERTIFICATE_DESCRIPTION": "Úgy döntött, hogy letiltja a biztonsági figyelmeztetéseket ezen a webhelyen.",
   "IDS_PAGE_INFO_MIXED_CONTENT_SUMMARY_SHORT": "Kapcsolata a webhellyel nem teljesen biztonságos",
   "IDS_PAGE_INFO_NOT_SECURE_SUMMARY_SHORT": "Kapcsolata a webhellyel nem biztonságos",

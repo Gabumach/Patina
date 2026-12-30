@@ -135,6 +135,7 @@
   "IDS_OMNIBOX_EMPTY_HINT": "検索するか URL を入力してください",
   "IDS_OMNIBOX_KEYWORD_HINT": "$1 を押して $2 を検索",
   "IDS_ONE_CLICK_BUBBLE_UNDO": "取り消す",
+  "IDS_PAGE_INFO_INTERNAL_PAGE": "Google Chromium の安全なページを表示しています。",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_ERROR": "ただし、このページには安全でない他のリソースが含まれています。これらのリソースは、送信中に他のユーザーに参照されたり、悪意のあるユーザーにページの動作を変更されたりする可能性があります。",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_WARNING": "ただし、このページには安全でない他のリソースが含まれています。これらのリソースは、送信中に他のユーザーに参照されたり、悪意のあるユーザーにページの見た目を変更されたりする可能性があります。",
   "IDS_PAGE_INFO_SECURITY_TAB_INSECURE_IDENTITY": "このウェブサイトの ID は確認されていません。",

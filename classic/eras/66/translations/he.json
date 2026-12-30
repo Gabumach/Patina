@@ -508,7 +508,7 @@
   "IDS_PAGE_INFO_COOKIES_TOOLTIP": "‏הצגת קובצי Cookie",
   "IDS_PAGE_INFO_EXTENSION_PAGE": "אתה מציג דף של תוסף",
   "IDS_PAGE_INFO_IGNORE_PASSWORD_WARNING_BUTTON": "התעלם",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "‏אתה מציג דף מאובטח של Chromium",
+  "IDS_PAGE_INFO_INTERNAL_PAGE": "‏אתה מציג דף מאובטח של Google Chromium",
   "IDS_PAGE_INFO_INVALID_CERTIFICATE_DESCRIPTION": "בחרת להשבית את אזהרות האבטחה לאתר הזה.",
   "IDS_PAGE_INFO_MIXED_CONTENT_DETAILS": "ייתכן שתוקפים יוכלו לראות את התמונות שבהן אתה צופה באתר זה, ולאחר מכן הם ינסו להונות אותך על ידי שינוי התמונות.",
   "IDS_PAGE_INFO_MIXED_CONTENT_SUMMARY_SHORT": "החיבור שלך לאתר הזה לא מאובטח בצורה מלאה",

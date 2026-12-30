@@ -83,7 +83,6 @@
   "IDS_HISTORY_OPEN_CLEAR_BROWSING_DATA_DIALOG": "Clear browsing data...",
   "IDS_HISTORY_REMOVE_BOOKMARK": "Remove bookmark",
   "IDS_MEDIA_ROUTER_MENU_ITEM_TITLE": "Cast...",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "You are viewing a secure Chromium page.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_ERROR": "Further, this page includes other resources which are not secure. These resources can be viewed by others while in transit, and can be modified by an attacker to change the behavior of the page.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_WARNING": "Further, this page includes other resources which are not secure. These resources can be viewed by others while in transit, and can be modified by an attacker to change the look of the page.",
   "IDS_PAGE_INFO_SECURITY_TAB_WEAK_ENCRYPTION_CONNECTION_TEXT": "Your connection to $1 is encrypted using an obsolete cipher suite.",

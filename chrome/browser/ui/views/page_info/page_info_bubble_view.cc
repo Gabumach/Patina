@@ -36,6 +36,7 @@
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/views/accessibility/view_accessibility.h"
 #include "ui/views/layout/box_layout.h"
+#include "ui/views/layout/fill_layout.h"
 #include "url/gurl.h"
 
 #if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
@@ -143,21 +144,28 @@ InternalPageInfoBubbleView::InternalPageInfoBubbleView(
     CHECK(url.SchemeIs(content::kChromeUIScheme));
   }
 
+  // Up to Chrome 47: the logo and a sentence, and no "x".
+  if (std::unique_ptr<views::View> view =
+          classic_page_info::CreateInternalPageView()) {
+    SetShowTitle(false);
+    SetShowCloseButton(false);
+    SetAccessibleTitle(l10n_util::GetStringUTF16(text));
+    set_margins(classic_page_info::GetInternalPageMargins());
+    SetLayoutManager(std::make_unique<views::FillLayout>());
+    AddChildView(std::move(view));
+    views::BubbleDialogDelegateView::CreateBubble(this);
+    SizeToContents();
+    return;
+  }
+
   // Title insets assume there is content (and thus have no bottom padding). Use
   // dialog insets to get the bottom margin back.
   set_frame_margins({.contents = gfx::Insets(),
                      .title = ChromeLayoutProvider::Get()->GetInsetsMetric(
                          views::INSETS_DIALOG)});
 
-  set_fixed_width(ChromeLayoutProvider::Get()->GetDistanceMetric(
-      views::DISTANCE_BUBBLE_PREFERRED_WIDTH));
-
+  // 156 originally: always as wide as the other bubbles.
   SetTitle(text);
-
-  // Chrome 25: the logo in front of it.
-  SetShowIcon(true);
-  SetIcon(
-      ui::ImageModel::FromImageSkia(classic_page_info::GetInternalPageLogo()));
 
   views::BubbleDialogDelegateView::CreateBubble(this);
 
@@ -170,7 +178,7 @@ InternalPageInfoBubbleView::InternalPageInfoBubbleView(
   views::Label* title_label =
       static_cast<views::Label*>(GetBubbleFrameView()->title());
   title_label->SetFontList(views::Label::GetDefaultFontList());
-  title_label->SetMultiLine(true);
+  title_label->SetMultiLine(false);
   title_label->SetElideBehavior(gfx::NO_ELIDE);
 
   // TODO(crbug.com/343325197) Remove this SizeToContents() once this bug is

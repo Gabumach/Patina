@@ -134,7 +134,6 @@
   "IDS_MEDIA_ROUTER_MENU_ITEM_TITLE": "Cast",
   "IDS_NO_THANKS": "Nei, takk",
   "IDS_PAGE_INFO_HELP_CENTER_LINK": "Hva innebærer dette?",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Du ser på en sikker Chromium-side.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_ERROR": "Denne siden inneholder i tillegg andre ressurser som ikke er sikre. Disse ressursene er synlige for andre mens de sendes frem og tilbake, og eventuelle angripere kan modifisere dem for å endre på atferden til siden.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_WARNING": "Denne siden inneholder i tillegg andre ressurser som ikke er sikre. Disse ressursene er synlige for andre mens de sendes frem og tilbake, og eventuelle angripere kan modifisere dem for å endre på utseendet til siden.",
   "IDS_PAGE_INFO_SECURITY_TAB_WEAK_ENCRYPTION_CONNECTION_TEXT": "Tilkoblingen til $1 er kryptert med en foreldet chifferserie.",

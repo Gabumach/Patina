@@ -105,7 +105,6 @@
   "IDS_MEDIA_ROUTER_TAB_MIRROR_CAST_MODE": "전송 탭",
   "IDS_NO_THANKS": "아니요, 괜찮습니다.",
   "IDS_OPTIONS_ADVANCED_SECTION_TITLE_PRIVACY": "개인정보",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "지금 안전한 Chromium 페이지를 보고 계십니다.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_ERROR": "또한 이 페이지에는 안전하지 않은 다른 리소스가 포함되어 있습니다. 이러한 리소스는 전송 중에 다른 사람이 볼 수 있으며 페이지의 작동을 변경하기 위해 공격자가 수정할 수 있습니다.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_WARNING": "또한 이 페이지에는 안전하지 않은 다른 리소스가 포함되어 있습니다. 이러한 리소스는 전송 중에 다른 사람이 볼 수 있으며 페이지의 모양을 변경하기 위해 공격자가 수정할 수 있습니다.",
   "IDS_PAGE_INFO_SECURITY_TAB_WEAK_ENCRYPTION_CONNECTION_TEXT": "$1에 대한 연결이 더 이상 사용되지 않는 암호화 기술을 사용하여 암호화됩니다.",

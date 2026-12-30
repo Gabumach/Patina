@@ -95,7 +95,6 @@
   "IDS_MEDIA_ROUTER_MENU_ITEM_TITLE": "Caster…",
   "IDS_MISSING_GOOGLE_API_KEYS": "Les clés d'API Google sont manquantes. Certaines fonctionnalités de Chromium vont être désactivées.",
   "IDS_NO_THANKS": "Non merci",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Cette page Chromium est sécurisée.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_ERROR": "De plus, cette page inclut d'autres ressources qui ne sont pas sécurisées. Ces ressources peuvent être consultées par des tiers pendant leur transfert, et modifiées par un pirate informatique dans le but de changer le comportement de cette page.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_WARNING": "De plus, cette page inclut d'autres ressources qui ne sont pas sécurisées. Ces ressources peuvent être consultées par des tiers pendant leur transfert, et modifiées par un pirate informatique dans le but de changer l'aspect de cette page.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTION_DETAILS_AEAD": "La connexion est chiffrée et authentifiée avec la clé $1. La méthode d'échange de clés utilisé est $2.",

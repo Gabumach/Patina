@@ -188,7 +188,7 @@
   "IDS_OMNIBOX_KEYWORD_HINT": "Haz clic en $1 para buscar $2",
   "IDS_OMNIBOX_TAB_SUGGEST_HINT": "Cambiar a la pestaña",
   "IDS_PAGE_INFO_COOKIES_TOOLTIP": "Mostrar cookies",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Estás viendo una página de Chromium segura",
+  "IDS_PAGE_INFO_INTERNAL_PAGE": "Estás viendo una página de Google Chromium segura",
   "IDS_PAGE_INFO_INVALID_CERTIFICATE_DESCRIPTION": "Decidiste inhabilitar las advertencias de seguridad para este sitio.",
   "IDS_PAGE_INFO_MIXED_CONTENT_SUMMARY_SHORT": "Tu conexión con este sitio no es completamente segura",
   "IDS_PAGE_INFO_NOT_SECURE_SUMMARY_SHORT": "Tu conexión con este sitio no es segura",

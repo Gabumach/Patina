@@ -162,7 +162,7 @@
   "IDS_OMNIBOX_KEYWORD_TEXT_MD": "Искать на сайте $1",
   "IDS_OMNIBOX_TAB_SUGGEST_HINT": "Переключиться на вкладку",
   "IDS_PAGE_INFO_COOKIES_TOOLTIP": "Показать файлы сookie",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Вы просматриваете безопасную страницу Chromium",
+  "IDS_PAGE_INFO_INTERNAL_PAGE": "Вы просматриваете безопасную страницу Google Chromium",
   "IDS_PAGE_INFO_MIXED_CONTENT_SUMMARY_SHORT": "Подключение к сайту защищено не полностью",
   "IDS_PAGE_INFO_NOT_SECURE_SUMMARY_SHORT": "Подключение к сайту не защищено",
   "IDS_PAGE_INFO_RESET_INVALID_CERTIFICATE_DECISIONS_BUTTON": "Снова включить предупреждения",

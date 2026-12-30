@@ -174,7 +174,7 @@
   "IDS_OMNIBOX_KEYWORD_HINT": "Притисните $1 да бисте претражили $2 сајт",
   "IDS_OMNIBOX_TAB_SUGGEST_HINT": "Пређи на картицу",
   "IDS_PAGE_INFO_COOKIES_TOOLTIP": "Прикажи колачиће",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Гледате безбедну Chromium страницу.",
+  "IDS_PAGE_INFO_INTERNAL_PAGE": "Гледате безбедну Google Chromium страницу.",
   "IDS_PAGE_INFO_INVALID_CERTIFICATE_DESCRIPTION": "Онемогућили сте безбедносна упозорења за овај сајт.",
   "IDS_PAGE_INFO_MIXED_CONTENT_SUMMARY_SHORT": "Веза са овим сајтом није потпуно безбедна",
   "IDS_PAGE_INFO_NOT_SECURE_SUMMARY_SHORT": "Веза са овим сајтом није безбедна",

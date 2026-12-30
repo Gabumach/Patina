@@ -275,7 +275,7 @@
   "IDS_OMNIBOX_KEYWORD_HINT": "اضغط على $1 للبحث في الموقع $2",
   "IDS_OMNIBOX_TAB_SUGGEST_HINT": "التبديل إلى علامة التبويب أخرى",
   "IDS_PAGE_INFO_COOKIES_TOOLTIP": "عرض ملفات تعريف الارتباط",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "‏أنت تعرض صفحة Chromium آمنة",
+  "IDS_PAGE_INFO_INTERNAL_PAGE": "‏أنت تعرض صفحة Google Chromium آمنة",
   "IDS_PAGE_INFO_INVALID_CERTIFICATE_DESCRIPTION": "لقد اخترت إيقاف تحذيرات الأمان لهذا الموقع.",
   "IDS_PAGE_INFO_MIXED_CONTENT_SUMMARY_SHORT": "إن اتصالك بهذا الموقع غير آمن تمامًا",
   "IDS_PAGE_INFO_NOT_SECURE_DETAILS": "يجب عدم إدخال معلومات حسّاسة على هذا الموقع (على سبيل المثال، كلمات المرور أو بطاقات الائتمان)، نظرًا لأنه قد تتم سرقتها من قِبل المهاجمين.",

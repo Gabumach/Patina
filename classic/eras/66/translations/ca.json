@@ -212,7 +212,7 @@
   "IDS_OMNIBOX_TAB_SUGGEST_HINT": "Canvia a la pestanya",
   "IDS_OPEN_PROFILE_DATA_LOSS": "S'ha produït un error en obrir el teu perfil. Tanca la sessió i torna-la a iniciar.",
   "IDS_PAGE_INFO_COOKIES_TOOLTIP": "Mostra les galetes",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Estàs visualitzant una pàgina segura de Chromium",
+  "IDS_PAGE_INFO_INTERNAL_PAGE": "Estàs visualitzant una pàgina segura de Google Chromium",
   "IDS_PAGE_INFO_INVALID_CERTIFICATE_DESCRIPTION": "Has decidit desactivar els advertiments de seguretat en aquest lloc.",
   "IDS_PAGE_INFO_MIXED_CONTENT_SUMMARY": "La teva connexió amb aquest lloc no és del tot segura",
   "IDS_PAGE_INFO_MIXED_CONTENT_SUMMARY_SHORT": "La teva connexió amb aquest lloc no és del tot segura",

@@ -92,7 +92,6 @@
   "IDS_MEDIA_SCREEN_CAPTURE_CONFIRMATION_TITLE": "$1 Screen Sharing Request",
   "IDS_NEW_TAB_TITLE": "New Tab",
   "IDS_NO_THANKS": "No, thank you",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "You are viewing a secure Chromium page.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_ERROR": "Furthermore, this page includes other resources which are not secure. These resources can be viewed by others while in transit, and can be modified by an attacker to change the behaviour of the page.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_WARNING": "Further, this page includes other resources which are not secure. These resources can be viewed by others while in transit, and can be modified by an attacker to change the look of the page.",
   "IDS_PAGE_INFO_SECURITY_TAB_WEAK_ENCRYPTION_CONNECTION_TEXT": "Your connection to $1 is encrypted using an obsolete cipher suite.",

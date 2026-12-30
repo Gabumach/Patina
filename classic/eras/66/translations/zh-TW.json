@@ -241,7 +241,7 @@
   "IDS_OMNIBOX_KEYWORD_HINT": "按一下 $1 以搜尋 $2",
   "IDS_OMNIBOX_TAB_SUGGEST_HINT": "切換至分頁",
   "IDS_PAGE_INFO_COOKIES_TOOLTIP": "顯示 Cookie",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "目前顯示的是安全型 Chromium 網頁",
+  "IDS_PAGE_INFO_INTERNAL_PAGE": "目前顯示的是安全型 Google Chromium 網頁",
   "IDS_PAGE_INFO_INVALID_CERTIFICATE_DESCRIPTION": "你已選擇針對這個網站停用安全性警告功能。",
   "IDS_PAGE_INFO_MIXED_CONTENT_SUMMARY_SHORT": "你與這個網站的連線可能有安全漏洞",
   "IDS_PAGE_INFO_NOT_SECURE_SUMMARY_SHORT": "你與這個網站的連線不安全",

@@ -140,7 +140,7 @@
   "IDS_OMNIBOX_KEYWORD_HINT": "Apasă pe $1 pentru a căuta în $2",
   "IDS_OMNIBOX_TAB_SUGGEST_HINT": "Comută la fila",
   "IDS_PAGE_INFO_COOKIES_TOOLTIP": "Afișați cookie-urile",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Se afișează o pagină Chromium securizată",
+  "IDS_PAGE_INFO_INTERNAL_PAGE": "Se afișează o pagină Google Chromium securizată",
   "IDS_PAGE_INFO_MIXED_CONTENT_SUMMARY_SHORT": "Conexiunea la acest site nu este complet sigură",
   "IDS_PAGE_INFO_NOT_SECURE_SUMMARY_SHORT": "Conexiunea la acest site nu este sigură",
   "IDS_PAGE_INFO_RESET_INVALID_CERTIFICATE_DECISIONS_BUTTON": "Reactivează avertismentele",

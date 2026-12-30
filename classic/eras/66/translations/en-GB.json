@@ -164,7 +164,7 @@
   "IDS_OMNIBOX_KEYWORD_HINT": "Press $1 to search $2",
   "IDS_OMNIBOX_TAB_SUGGEST_HINT": "Switch to tab",
   "IDS_PAGE_INFO_COOKIES_TOOLTIP": "Show cookies",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "You're viewing a secure Chromium page",
+  "IDS_PAGE_INFO_INTERNAL_PAGE": "You're viewing a secure Google Chromium page",
   "IDS_PAGE_INFO_INVALID_CERTIFICATE_DESCRIPTION": "You have chosen to disable security warnings for this site.",
   "IDS_PAGE_INFO_MIXED_CONTENT_SUMMARY_SHORT": "Your connection to this site is not fully secure",
   "IDS_PAGE_INFO_NOT_SECURE_DETAILS": "You should not enter any sensitive information on this site (for example, passwords or credit cards), because it could be stolen by attackers.",

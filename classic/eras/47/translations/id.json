@@ -150,7 +150,6 @@
   "IDS_MULTI_DOWNLOAD_PERMISSION_FRAGMENT": "Mengunduh beberapa file",
   "IDS_NEW_TAB_THUMBNAIL_REMOVED_NOTIFICATION": "Gambar kecil dihapus.",
   "IDS_NEW_TAB_TITLE": "Tab Baru",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Anda sedang melihat laman Chromium yang aman.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_ERROR": "Selain itu, laman ini berisi sumber daya lainnya yang tidak aman. Sumber daya ini dapat dilihat oleh orang lain saat transit dan dapat dimodifikasi oleh penyerang untuk mengubah perilaku laman.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_WARNING": "Selain itu, laman ini berisi sumber daya lainnya yang tidak aman. Sumber daya ini dapat dilihat oleh orang lain saat transit dan dapat dimodifikasi oleh penyerang untuk mengubah tampilan perangkat.",
   "IDS_PAGE_INFO_SECURITY_TAB_WEAK_ENCRYPTION_CONNECTION_TEXT": "Sambungan Anda ke $1 dienkripsi menggunakan cipher suite yang sudah usang.",

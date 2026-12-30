@@ -142,7 +142,7 @@
   "IDS_OMNIBOX_TAB_SUGGEST_HINT": "Vaihda välilehdelle",
   "IDS_OPEN_PROFILE_DATA_LOSS": "Jokin meni vikaan profiilisi avaamisessa. Kirjaudu ensin ulos ja sitten uudelleen sisään.",
   "IDS_PAGE_INFO_COOKIES_TOOLTIP": "Näytä evästeet",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Tämä on suojattu Chromium-sivu",
+  "IDS_PAGE_INFO_INTERNAL_PAGE": "Tämä on suojattu Google Chromium-sivu",
   "IDS_PAGE_INFO_INVALID_CERTIFICATE_DESCRIPTION": "Olet poistanut tämän sivuston tietoturvavaroitukset käytöstä.",
   "IDS_PAGE_INFO_MIXED_CONTENT_SUMMARY_SHORT": "Yhteytesi sivustoon ei ole täysin suojattu.",
   "IDS_PAGE_INFO_NOT_SECURE_SUMMARY_SHORT": "Sivustoon ei ole muodostettu turvallista yhteyttä.",

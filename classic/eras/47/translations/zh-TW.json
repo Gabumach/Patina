@@ -161,7 +161,6 @@
   "IDS_MICROPHONE_CAMERA_BLOCKED": "系統已封鎖這個網頁存取您的攝影機和麥克風。",
   "IDS_NEW_TAB_TITLE": "新增分頁",
   "IDS_PAGE_INFO_HELP_CENTER_LINK": "我需要進一步資訊",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "您正在瀏覽安全型 Chromium 網頁。",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_ERROR": "此外，這個網頁含有其他不安全的資源。其他人可能會在資源傳輸期間檢視這些資源，攻擊者也可能會修改這些資源，進而變更網頁行為。",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_WARNING": "此外，這個網頁含有其他不安全的資源。其他人可能會在資源傳輸期間檢視這些資源，攻擊者也可能會修改這些資源，進而變更網頁外觀。",
   "IDS_PAGE_INFO_SECURITY_TAB_SSL_VERSION": "這個連線使用 $1。",

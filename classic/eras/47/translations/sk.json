@@ -130,7 +130,6 @@
   "IDS_MEDIA_ROUTER_TAB_MIRROR_CAST_MODE": "Prenášanie karty",
   "IDS_MEDIA_SELECTED_CAMERA_LABEL": "Kamera:",
   "IDS_NEW_TAB_APP_CREATE_SHORTCUT": "Vytvoriť odkazy na pracovnej ploche...",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Práve si prezeráte zabezpečenú stránku prehliadača Chromium.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_ERROR": "Táto stránka obsahuje aj iné zdroje, ktoré nie sú zabezpečené. Tieto zdroje môžu pri prenose vidieť ostatní používatelia a útočník ich môže upraviť tak, aby zmenil správanie stránky.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_WARNING": "Táto stránka obsahuje aj iné zdroje, ktoré nie sú zabezpečené. Tieto zdroje môžu pri prenose vidieť ostatní používatelia a útočník ich môže upraviť tak, aby zmenil vzhľad stránky.",
   "IDS_PAGE_INFO_SECURITY_TAB_WEAK_ENCRYPTION_CONNECTION_TEXT": "Vaše pripojenie k doméne $1 je šifrované pomocou zastaranej šifrovacej súpravy.",

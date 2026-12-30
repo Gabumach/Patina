@@ -199,7 +199,6 @@
   "IDS_OK": "ઓકે",
   "IDS_OPEN_FILES_DIALOG_TITLE": "ફાઇલો ખોલો",
   "IDS_OPTIONS_ADVANCED_SECTION_TITLE_PRIVACY": "ગોપનીયતા",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "તને એક સુરક્ષિત Chromium પૃષ્ઠ જોઈ રહ્યાં છો.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_ERROR": "વળી, આ પૃષ્ઠમાં અન્ય એવા સાધનો છે જે સુરક્ષિત નથી. ટ્રાંઝિટમાં હોવા પર અન્ય લોકો દ્વારા આ સાધનો જોઈ શકાય છે અને પૃષ્ઠનો વ્યવહાર બદલવા માટે હુમલાખોર દ્વારા સંશોધિત કરવામાં આવી શકે છે.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_WARNING": "વળી, આ પૃષ્ઠમાં અન્ય એવા સાધનો છે જે સુરક્ષિત નથી. ટ્રાંઝિટમાં હોવા પર અન્ય લોકો દ્વારા આ સાધનો જોઈ શકાય છે અને પૃષ્ઠનો દેખાવ બદલવા માટે હુમલાખોર દ્વારા સંશોધિત કરવામાં આવી શકે છે.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTION_DETAILS_AEAD": "કનેક્શન $1 નો ઉપયોગ કરીને એન્ક્રિપ્ટ અને પ્રમાણિત કરેલુ છે અને મુખ્ય એક્સચેન્જ મેકેનિઝ્મ તરીકે $2 નો ઉપયોગ કરે છે.",

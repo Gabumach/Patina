@@ -172,7 +172,7 @@
   "IDS_OPEN_PROFILE_DATA_LOSS": "Der gik noget galt ved åbningen af din profil. Nogle funktioner er muligvis ikke tilgængelige.",
   "IDS_OPTIONS_ADVANCED_SECTION_TITLE_PRIVACY": "Privatliv",
   "IDS_PAGE_INFO_COOKIES_TOOLTIP": "Vis cookies",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Du ser en sikker Chromium-side",
+  "IDS_PAGE_INFO_INTERNAL_PAGE": "Du ser en sikker Google Chromium-side",
   "IDS_PAGE_INFO_MIXED_CONTENT_SUMMARY_SHORT": "Din forbindelse til dette website er ikke helt sikker",
   "IDS_PAGE_INFO_NOT_SECURE_SUMMARY_SHORT": "Din forbindelse til dette website er ikke sikker.",
   "IDS_PAGE_INFO_RESET_INVALID_CERTIFICATE_DECISIONS_BUTTON": "Genaktiver advarsler",

@@ -105,7 +105,6 @@
   "IDS_MEDIA_ROUTER_MENU_ITEM_TITLE": "Hantar...",
   "IDS_NEW_TAB_TITLE": "Tab Baharu",
   "IDS_PAGE_INFO_HELP_CENTER_LINK": "Apakah maksudnya?",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Anda melihat halaman Chromium yang selamat.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_ERROR": "Selain itu, halaman ini mengandungi sumber lain yang tidak selamat. Sumber ini boleh dilihat oleh orang lain semasa dalam transit dan boleh diubah oleh penyerang untuk menukar kelakuan halaman.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_WARNING": "Selain itu, halaman ini mengandungi sumber lain yang tidak selamat. Sumber ini boleh dilihat oleh orang lain semasa dalam transit dan boleh diubah oleh penyerang untuk menukar penampilan halaman.",
   "IDS_PAGE_INFO_SECURITY_TAB_WEAK_ENCRYPTION_CONNECTION_TEXT": "Sambungan anda ke $1 disulitkan menggunakan suit sifer yang sudah usang.",

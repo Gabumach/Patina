@@ -290,7 +290,7 @@
   "IDS_ONE_CLICK_BUBBLE_UNDO": "Rückgängig machen",
   "IDS_OPEN_PROFILE_DATA_LOSS": "Beim Öffnen Ihres Profils ist ein Fehler aufgetreten. Melden Sie sich bitte ab und dann wieder an.",
   "IDS_PAGE_INFO_COOKIES_TOOLTIP": "Cookies anzeigen",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Dies ist eine sichere Chromium-Seite",
+  "IDS_PAGE_INFO_INTERNAL_PAGE": "Dies ist eine sichere Google Chromium-Seite",
   "IDS_PAGE_INFO_INVALID_CERTIFICATE_DESCRIPTION": "Sie haben die Sicherheitswarnmeldungen für diese Website deaktiviert.",
   "IDS_PAGE_INFO_MIXED_CONTENT_DETAILS": "Angreifer können unter Umständen die Bilder sehen, die Sie sich auf dieser Website ansehen, und könnten dann versuchen, Sie durch Ändern der Bilder zu täuschen.",
   "IDS_PAGE_INFO_MIXED_CONTENT_SUMMARY_SHORT": "Die Verbindung zu dieser Website ist nicht uneingeschränkt sicher",

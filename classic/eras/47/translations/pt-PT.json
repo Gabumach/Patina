@@ -119,7 +119,6 @@
   "IDS_MEDIA_ROUTER_MENU_ITEM_TITLE": "Transmitir...",
   "IDS_MEDIA_SCREEN_AND_AUDIO_CAPTURE_CONFIRMATION_TEXT": "Pretende que a aplicação $1 partilhe o seu ecrã e saída de áudio?",
   "IDS_MEDIA_SCREEN_CAPTURE_NOTIFICATION_STOP": "Parar a partilha",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Está a visualizar uma página do Chromium segura.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_ERROR": "Além disso, esta página inclui outros recursos que não são seguros. Estes recursos podem ser vistos por outros utilizadores em trânsito e modificados por um utilizador mal intencionado com o intuito de alterar o comportamento da página.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_WARNING": "Além disso, esta página inclui outros recursos que não são seguros. Estes recursos podem ser vistos por outros utilizadores em trânsito e modificados por um utilizador mal intencionado com o intuito de alterar o aspeto da página.",
   "IDS_PAGE_INFO_SECURITY_TAB_WEAK_ENCRYPTION_CONNECTION_TEXT": "A sua ligação a $1 está encriptada através de um conjunto de cifras obsoleto.",

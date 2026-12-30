@@ -106,7 +106,6 @@
   "IDS_LOGIN_DIALOG_OK_BUTTON_LABEL": "Přihlásit se",
   "IDS_MEDIA_ROUTER_MENU_ITEM_TITLE": "Odeslat…",
   "IDS_NOT_NOW": "Nyní ne",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Zobrazujete zabezpečenou stránku Chromium.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_ERROR": "Tato stránka obsahuje ještě další nezabezpečené zdroje. Tyto zdroje budou během přenosu moci zobrazit jiní uživatelé a případní útočníci je mohou upravit a změnit tak chování stránky.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_WARNING": "Tato stránka obsahuje ještě další nezabezpečené zdroje. Tyto zdroje budou během přenosu moci zobrazit jiní uživatelé a případní útočníci je mohou upravit a změnit tak vzhled stránky.",
   "IDS_PAGE_INFO_SECURITY_TAB_WEAK_ENCRYPTION_CONNECTION_TEXT": "Vaše připojení k doméně $1 je šifrováno za použití zastaralé šifrovací sady.",

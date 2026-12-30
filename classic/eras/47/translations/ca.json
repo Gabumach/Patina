@@ -152,7 +152,6 @@
   "IDS_MEDIA_ROUTER_MENU_ITEM_TITLE": "Emet…",
   "IDS_MEDIA_SCREEN_CAPTURE_CONFIRMATION_TITLE": "Sol·licitud d'ús compartit de la pantalla de $1",
   "IDS_PAGE_INFO_HELP_CENTER_LINK": "Què vol dir tot això?",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Esteu visualitzant una pàgina segura de Chromium.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_ERROR": "A més, aquesta pàgina conté altres recursos que no són segurs. La resta d'usuaris poden visualitzar-los mentre estan en trànsit, i algun atacant podria modificar-los per canviar el comportament de la pàgina.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_WARNING": "A més, aquesta pàgina conté altres recursos que no són segurs. La resta d'usuaris poden visualitzar-los mentre estan en trànsit, i algun atacant podria modificar-los per canviar l'aparença de la pàgina.",
   "IDS_PAGE_INFO_SECURITY_TAB_WEAK_ENCRYPTION_CONNECTION_TEXT": "La connexió a $1 s'ha encriptat amb un sistema de xifratge obsolet.",

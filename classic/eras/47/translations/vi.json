@@ -157,7 +157,6 @@
   "IDS_NOTIFICATION_PERMISSIONS_FRAGMENT": "Hiển thị thông báo",
   "IDS_NOT_NOW": "Không phải bây giờ",
   "IDS_OPTIONS_ADVANCED_SECTION_TITLE_PRIVACY": "Bảo mật",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Bạn đang xem trang Chromium an toàn.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_ERROR": "Ngoài ra, trang này bao gồm các tài nguyên khác không an toàn. Những tài nguyên này có thể bị người khác xem khi đang gửi và có thể bị kẻ tấn công sửa đổi nhằm thay đổi hành vi của trang.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_WARNING": "Ngoài ra, trang này bao gồm các tài nguyên khác không an toàn. Những tài nguyên này có thể bị người khác xem khi đang gửi và có thể bị kẻ tấn công sửa đổi nhằm thay đổi giao diện của trang.",
   "IDS_PAGE_INFO_SECURITY_TAB_WEAK_ENCRYPTION_CONNECTION_TEXT": "Kết nối của bạn tới $1 được mã hóa bằng bộ số 0 đã lỗi thời.",

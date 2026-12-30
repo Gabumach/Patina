@@ -97,7 +97,6 @@
   "IDS_MEDIA_ROUTER_MENU_ITEM_TITLE": "Apraidīt...",
   "IDS_OPTIONS_ADVANCED_SECTION_TITLE_PRIVACY": "Privātums",
   "IDS_PAGE_INFO_HELP_CENTER_LINK": "Ko tas nozīmē?",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Jūs skatāt drošu Chromium lapu.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_ERROR": "Turklāt šajā lapā ir citi resursi, kas nav droši. Kamēr šie resursi tiek pārsūtīti, tos var aplūkot citi, kā arī uzbrucējs var tos pārveidot, lai mainītu lapas uzvedību.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_WARNING": "Turklāt šajā lapā ir citi resursi, kas nav droši. Kamēr šie resursi tiek pārsūtīti, tos var aplūkot citi, kā arī uzbrucējs var tos pārveidot, lai mainītu lapas izskatu.",
   "IDS_PAGE_INFO_SECURITY_TAB_WEAK_ENCRYPTION_CONNECTION_TEXT": "Savienojums ar domēnu $1 ir šifrēts, izmantojot novecojušu šifra komplektu.",

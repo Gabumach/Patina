@@ -176,7 +176,6 @@
   "IDS_MICROPHONE_BLOCKED": "Diese Seite darf nicht auf Ihr Mikrofon zugreifen.",
   "IDS_MICROPHONE_CAMERA_ALLOWED": "Diese Seite greift auf die Kamera und das Mikrofon zu.",
   "IDS_NO_THANKS": "Kein Interesse",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Dies ist eine sichere Chromium-Seite.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_CONNECTION_TEXT": "Ihre Verbindung zu $1 ist mit einer modernen Codier-Suite verschlüsselt.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_ERROR": "Außerdem enthält diese Seite andere, nicht sichere Ressourcen. Diese Ressourcen können während der Übertragung von anderen Nutzern angezeigt und von Angreifern bearbeitet werden, die das Verhalten der Seite verändern.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_WARNING": "Außerdem enthält diese Seite andere, nicht sichere Ressourcen. Diese Ressourcen können während der Übertragung von anderen Nutzern angezeigt und von Angreifern bearbeitet werden, die das Layout der Seite verändern.",

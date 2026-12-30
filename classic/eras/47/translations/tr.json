@@ -105,7 +105,6 @@
   "IDS_MEDIA_ROUTER_MENU_ITEM_TITLE": "Yayınla...",
   "IDS_NEW_TAB_TITLE": "Yeni Sekme",
   "IDS_NOTIFICATION_PERMISSIONS_FRAGMENT": "Bildirimleri gösterme",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Güvenli bir Chromium sayfasını görüntülüyorsunuz.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_ERROR": "Ayrıca, bu sayfa güvenli olmayan başka kaynaklar içeriyor. Bu kaynaklar, aktarım sırasında başkaları tarafından görülebilir ve bir saldırgan tarafından sayfanın davranışını değiştirmek üzere kullanılabilir.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_WARNING": "Ayrıca, bu sayfa güvenli olmayan başka kaynaklar içeriyor. Bu kaynaklar, aktarım sırasında başkaları tarafından görülebilir ve bir saldırgan tarafından sayfanın görünüşünü değiştirmek üzere kullanılabilir.",
   "IDS_PAGE_INFO_SECURITY_TAB_WEAK_ENCRYPTION_CONNECTION_TEXT": "$1 ile olan bağlantınız eski bir şifre seti kullanılarak şifrelendi.",

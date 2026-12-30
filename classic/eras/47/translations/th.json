@@ -111,7 +111,6 @@
   "IDS_MEDIA_ROUTER_MENU_ITEM_TITLE": "แคสต์...",
   "IDS_NEW_TAB_THUMBNAIL_REMOVED_NOTIFICATION": "รูปภาพขนาดย่อถูกลบแล้ว",
   "IDS_NO_THANKS": "ไม่ ขอบคุณ",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "คุณกำลังดูหน้าเว็บ Chromium ที่ปลอดภัย",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_ERROR": "นอกจากนี้ หน้านี้ประกอบด้วยทรัพยากรอื่นๆ ซึ่งไม่ปลอดภัย ผู้อื่นสามารถดูทรัพยากรเหล่านี้ขณะถ่ายโอน และผู้บุกรุกสามารถแก้ไขเพื่อเปลี่ยนการทำงานของหน้าได้",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_WARNING": "นอกจากนี้ หน้านี้ประกอบด้วยทรัพยากรอื่นๆ ซึ่งไม่ปลอดภัย ผู้อื่นสามารถดูทรัพยากรเหล่านี้ขณะถ่ายโอน และผู้บุกรุกสามารถแก้ไขเพื่อเปลี่ยนรูปลักษณ์ของหน้าได้",
   "IDS_PAGE_INFO_SECURITY_TAB_WEAK_ENCRYPTION_CONNECTION_TEXT": "มีการเข้ารหัสการเชื่อมต่อของคุณกับ $1 ด้วยชุดการเข้ารหัสที่ล้าสมัยแล้ว",

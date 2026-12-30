@@ -96,7 +96,6 @@
   "IDS_HISTORY_REMOVE_BOOKMARK": "Ukloni oznaku",
   "IDS_MEDIA_ROUTER_MENU_ITEM_TITLE": "Emitiranje...",
   "IDS_NOTIFICATION_PERMISSIONS_FRAGMENT": "Prikaži obavijesti",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Gledate sigurnu stranicu preglednika Chromium.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_ERROR": "Nadalje, ova stranica sadrži druge resurse koji nisu sigurni. Te resurse mogu vidjeti drugi tijekom prijenosa i napadač ih može izmijeniti kako bi promijenio ponašanje stranice.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_WARNING": "Nadalje, ova stranica sadrži druge resurse koji nisu sigurni. Te resurse mogu vidjeti drugi tijekom prijenosa i napadač ih može izmijeniti kako bi promijenio izgled stranice.",
   "IDS_PAGE_INFO_SECURITY_TAB_WEAK_ENCRYPTION_CONNECTION_TEXT": "Vaša veza s domenom $1 kriptirana je zastarjelim kriptografskim paketom.",

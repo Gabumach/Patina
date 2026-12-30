@@ -155,7 +155,7 @@
   "IDS_OMNIBOX_TAB_SUGGEST_HINT": "タブを切り替え",
   "IDS_ONE_CLICK_BUBBLE_UNDO": "元に戻す",
   "IDS_PAGE_INFO_COOKIES_TOOLTIP": "Cookie を表示",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "保護された Chromium ページを表示しています",
+  "IDS_PAGE_INFO_INTERNAL_PAGE": "保護された Google Chromium ページを表示しています",
   "IDS_PAGE_INFO_INVALID_CERTIFICATE_DESCRIPTION": "このサイトに関するセキュリティ警告を無効にするように指定されています。",
   "IDS_PAGE_INFO_MIXED_CONTENT_SUMMARY_SHORT": "このサイトへの接続は完全には保護されていません",
   "IDS_PAGE_INFO_NOT_SECURE_SUMMARY_SHORT": "このサイトへの接続は保護されていません",

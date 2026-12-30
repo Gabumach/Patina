@@ -123,7 +123,6 @@
   "IDS_HISTORY_REMOVE_BOOKMARK": "Уклоните обележивач",
   "IDS_LOAD_STATE_CONNECTING": "Повезује се...",
   "IDS_MEDIA_ROUTER_MENU_ITEM_TITLE": "Пребацуј...",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Прегледате безбедну Chromium страницу.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_ERROR": "Поред тога, ова страница садржи и друге ресурсе који нису безбедни. Ове ресурсе могу да виде и други док су у пролазу и нападач може да их измени како би променио понашање странице.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_WARNING": "Поред тога, ова страница садржи и друге ресурсе који нису безбедни. Ове ресурсе могу да виде и други док су у пролазу и нападач може да их измени како би променио изглед странице.",
   "IDS_PAGE_INFO_SECURITY_TAB_WEAK_ENCRYPTION_CONNECTION_TEXT": "Веза са доменом $1 је шифрована помоћу застарелог пакета за шифровање.",

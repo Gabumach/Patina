@@ -93,7 +93,6 @@
   "IDS_LINK_FROM_CLIPBOARD": "Átmásolt link",
   "IDS_LOAD_STATE_CONNECTING": "Kapcsolódás folyamatban…",
   "IDS_MEDIA_ROUTER_MENU_ITEM_TITLE": "Átküldés...",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Ön egy biztonságos Chromium-oldalt tekint meg.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_ERROR": "Emellett az oldal más forrásokat is tartalmaz, amelyek nem biztonságosak. Ezeket a forrásokat mások is megtekinthetik átvitel közben, és megváltoztatásukkal a támadók módosíthatják az oldal viselkedését.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_WARNING": "Emellett az oldal azonban más forrásokat is tartalmaz, amelyek nem biztonságosak. Ezeket a forrásokat mások is megtekinthetik átvitel közben, és megváltoztatásukkal a támadók módosíthatják az oldal viselkedését.",
   "IDS_PAGE_INFO_SECURITY_TAB_WEAK_ENCRYPTION_CONNECTION_TEXT": "A(z) $1 domainnel való kapcsolata elavult kriptográfiával van titkosítva.",

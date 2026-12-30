@@ -192,7 +192,7 @@
   "IDS_OMNIBOX_KEYWORD_HINT": "Kliknij przycisk $1, aby przeszukać witrynę $2",
   "IDS_OMNIBOX_TAB_SUGGEST_HINT": "Przełącz na kartę",
   "IDS_PAGE_INFO_COOKIES_TOOLTIP": "Pokaż pliki cookie",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Przeglądasz bezpieczną stronę Chromium",
+  "IDS_PAGE_INFO_INTERNAL_PAGE": "Przeglądasz bezpieczną stronę Google Chromium",
   "IDS_PAGE_INFO_INVALID_CERTIFICATE_DESCRIPTION": "Wyłączyłeś ostrzeżenia dotyczące bezpieczeństwa tej witryny.",
   "IDS_PAGE_INFO_MIXED_CONTENT_SUMMARY_SHORT": "Twoje połączenie z tą witryną nie jest w pełni bezpieczne",
   "IDS_PAGE_INFO_NOT_SECURE_DETAILS": "Nie podawaj żadnych informacji poufnych (takich jak hasła czy karty kredytowe) w tej witrynie, bo osoby atakujące będą mogły je wykraść.",

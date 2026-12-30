@@ -181,7 +181,7 @@
   "IDS_OMNIBOX_KEYWORD_HINT": "Premi $1 per cercare su $2",
   "IDS_OMNIBOX_TAB_SUGGEST_HINT": "Passa alla scheda",
   "IDS_PAGE_INFO_COOKIES_TOOLTIP": "Mostra cookie",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "È visualizzata una pagina protetta di Chromium",
+  "IDS_PAGE_INFO_INTERNAL_PAGE": "È visualizzata una pagina protetta di Google Chromium",
   "IDS_PAGE_INFO_INVALID_CERTIFICATE_DESCRIPTION": "Hai scelto di disattivare gli avvisi di sicurezza per questo sito.",
   "IDS_PAGE_INFO_MIXED_CONTENT_DETAILS": "Gli utenti malintenzionati potrebbero riuscire a vedere le immagini che visualizzi in questo sito e ingannarti modificandole.",
   "IDS_PAGE_INFO_MIXED_CONTENT_SUMMARY_SHORT": "La connessione a questo sito non è completamente protetta",

@@ -118,7 +118,6 @@
   "IDS_MICROPHONE_CAMERA_BLOCKED": "Na-block ang pahinang ito sa pag-access ng iyong camera at mikropono.",
   "IDS_NEW_INCOGNITO_WINDOW": "Bagong &incognito window",
   "IDS_NEW_TAB_TITLE": "Bagong Tab",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Tinitingnan mo ang isang secure na pahina ng Chromium.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_ERROR": "Bukod pa rito, ang page na ito ay may iba pang mga mapagkukunang hindi secure. Makikita ng iba ang mga mapagkukunang ito habang ipinadadala, at maaaring baguhin ng isang umaatake upang baguhin ang gawi ng page.",
   "IDS_PAGE_INFO_SECURITY_TAB_ENCRYPTED_INSECURE_CONTENT_WARNING": "Bukod pa rito, ang page na ito ay may iba pang mga mapagkukunang hindi secure. Makikita ng iba ang mga mapagkukunang ito habang ipinadadala, at maaaring baguhin ng isang umaatake upang baguhin ang hitsura ng page.",
   "IDS_PAGE_INFO_SECURITY_TAB_WEAK_ENCRYPTION_CONNECTION_TEXT": "Naka-encrypt ang iyong koneksyon sa $1 gamit ang isang hindi na ginagamit na cipher suite.",

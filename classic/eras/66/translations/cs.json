@@ -149,7 +149,7 @@
   "IDS_OMNIBOX_KEYWORD_HINT": "Stiskněte $1 pro vyhledávání $2",
   "IDS_OMNIBOX_TAB_SUGGEST_HINT": "Přepnout na kartu",
   "IDS_PAGE_INFO_COOKIES_TOOLTIP": "Zobrazit soubory cookie",
-  "IDS_PAGE_INFO_INTERNAL_PAGE": "Prohlížíte si zabezpečenou stránku vygenerovanou prohlížečem Chromium",
+  "IDS_PAGE_INFO_INTERNAL_PAGE": "Prohlížíte si zabezpečenou stránku vygenerovanou prohlížečem Google Chromium",
   "IDS_PAGE_INFO_INVALID_CERTIFICATE_DESCRIPTION": "U tohoto webu jste deaktivovali bezpečnostní upozornění.",
   "IDS_PAGE_INFO_MIXED_CONTENT_SUMMARY_SHORT": "Spojení s tímto webem není plně zabezpečené",
   "IDS_PAGE_INFO_NOT_SECURE_SUMMARY_SHORT": "Spojení s tímto webem není bezpečné",
