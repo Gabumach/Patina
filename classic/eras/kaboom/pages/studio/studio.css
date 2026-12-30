@@ -1,4 +1,0 @@
-#strip > svg { border: 0; display: block; filter: drop-shadow(5px 5px 0 rgba(17, 17, 17, .22)); height: auto; max-width: 100%; }
-#strip [data-do] { cursor: pointer; }
-#strip [data-do]:hover { opacity: .8; }
-#tools { margin-top: 18px; }

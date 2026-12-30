@@ -1,9 +1,0 @@
-#list { display: grid; gap: 14px; }
-.item { display: grid; gap: 4px 16px; grid-template-columns: 84px 1fr; padding: 12px 14px; }
-.item > svg { grid-row: 1 / 5; }
-.item .name { font-size: 17px; font-weight: bold; overflow-wrap: anywhere; }
-.item .url { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.item.danger { background: #ffd9d6; }
-.item.gone .name { text-decoration: line-through; }
-.power { background: #fff; border: 3px solid #111; height: 22px; margin: 4px 0; }
-.power div { background: repeating-linear-gradient(115deg, #e8251f 0 12px, #ff8a3d 12px 24px); height: 100%; }

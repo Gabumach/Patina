@@ -95,18 +95,14 @@ other, `classic/eras/5/pages/eras`; the browser's half is `classic_pages/classic
   print also decide whether it's a page or a window (`options_is_window` and so on).
 - **In `era.json`**: `"title"` and `"about"` are the texts of the card. `preview.png` next to it is
   the picture, 480x320.
-- **A name and logo of its own**: `"brand": {"name": "Opera", "long_name": "Opera Browser"}`.
+- **A name and logo of its own**: `"brand": {"name": "Mine", "long_name": "My Browser"}`.
   Pictures in the era's `brand` folder replace those with the same name in every page.
   `product_logo_16.png`, `32`, `48`, `256`, `product_logo.png` and `product_logo_name_22.png` are
   also the window's icon and the logos in the browser. `#classic-brand` in the flags wins.
 - **Import...** takes a `.zip` with an era's folder and puts it in `classic/eras`, never over one
   that's there. An era's pages can do what the browser's own pages can, so it asks first.
-- **An example with everything**: `classic/eras/opera12`. A joke, and only files. Its pictures are
-  drawn by us, none is Opera's.
-- **As far as it goes**: `classic/eras/kaboom`, a comic book. Also only files, and all drawn by us:
-  slanted tabs, a Go button that says POW!, menu texts, the player, form controls, error pages with
-  a game, and four pages that Chromium doesn't have: `chrome://kaboom` (what's what), `chrome://cast`
-  (the open tabs), `chrome://arcade` and `chrome://studio`. Warnings keep their real texts.
+- **An example that's only files**: `classic/eras/14`, Chrome 14. Numbers, pictures, pages and
+  `preview.png`, on top of Chrome 25.
 
 ## Translations
 
