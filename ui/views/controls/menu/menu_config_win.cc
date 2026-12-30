@@ -48,11 +48,11 @@ void MenuConfig::InitPlatform() {
   }
 
   if (classic::HasFlatMenus()) {
-    // Chrome 66's: square, with rows of 23 px that go from edge to edge.
+    // Chrome 66's: square, with rows of 23 px that go from line to line.
     corner_radius = 0;
     auxiliary_corner_radius = 0;
     nonrounded_menu_vertical_border_size = 3;
-    menu_horizontal_border_size = 0;
+    menu_horizontal_border_size = 1;  // The line. The highlight stops there.
     submenu_horizontal_overlap = 3;
     item_vertical_margin = 4;
     separator_height = 11;
@@ -62,7 +62,7 @@ void MenuConfig::InitPlatform() {
     item_horizontal_border_padding = 0;
     use_outer_border = true;
     arrow_size = 9;
-    arrow_to_edge_padding = classic::Numbers().flat_menu_has_triangles ? 7 : 5;
+    arrow_to_edge_padding = classic::Numbers().flat_menu_has_triangles ? 5 : 3;
     always_reserve_check_region = true;
   }
 
