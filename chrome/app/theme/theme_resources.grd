@@ -535,6 +535,9 @@
            see era_pictures.cc. -->
       <!-- IDR_BRAND_(brand)(era)_(Chromium's name of the picture) -->
       <!-- Chrome 47. Where it had the same picture as Chrome 25, that one is used. See era_pictures_47.cc. -->
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_HISTORY" file="classic/5/history.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA25_HISTORY" file="classic/25/history.png" />
+      <structure type="chrome_scaled_image" name="IDR_ERA47_HISTORY" file="classic/47/history.png" />
       <structure type="chrome_scaled_image" name="IDR_ERA47_APPS_SHORTCUT" file="classic/47/apps_shortcut.png" />
       <structure type="chrome_scaled_image" name="IDR_ERA47_BLOCKED_SCRIPT" file="classic/47/blocked_script.png" />
       <structure type="chrome_scaled_image" name="IDR_ERA47_CHEVRON" file="classic/47/chevron.png" />

@@ -21,6 +21,11 @@ struct Replacement {
 // The files are in chrome/app/theme/default_100_percent/classic/47/. They're
 // Chromium 47's own, only the tab's close button is drawn from its shape there.
 constexpr Replacement kPictures[] = {
+    {IDR_CLASSIC_BUBBLE_ARROW_BOTTOM, IDR_ERA47_BUBBLE_ARROW_BOTTOM},
+    {IDR_CLASSIC_BUBBLE_ARROW_LEFT, IDR_ERA47_BUBBLE_ARROW_LEFT},
+    {IDR_CLASSIC_BUBBLE_ARROW_RIGHT, IDR_ERA47_BUBBLE_ARROW_RIGHT},
+    {IDR_CLASSIC_BUBBLE_ARROW_TOP, IDR_ERA47_BUBBLE_ARROW_TOP},
+    {IDR_CLASSIC_HISTORY, IDR_ERA47_HISTORY},
     {IDR_TAB_CLOSE, IDR_ERA47_TAB_CLOSE},
     {IDR_TAB_CLOSE_H, IDR_ERA47_TAB_CLOSE_H},
     {IDR_TAB_CLOSE_P, IDR_ERA47_TAB_CLOSE_P},

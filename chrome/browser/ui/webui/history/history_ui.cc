@@ -47,8 +47,10 @@
 #if !BUILDFLAG(IS_ANDROID)
 #include "chrome/browser/ui/webui/cr_components/history_embeddings/history_embeddings_handler.h"
 #include "chrome/browser/ui/webui/history_clusters/history_clusters_handler.h"
+#include "chrome/grit/theme_resources.h"
 #include "chrome/browser/ui/webui/page_not_available_for_guest/page_not_available_for_guest_ui.h"  // nogncheck
 #include "components/tabs/public/tab_interface.h"
+#include "ui/classic/look.h"
 #endif  // !BUILDFLAG(IS_ANDROID)
 
 namespace {
@@ -204,7 +206,8 @@ DEFINE_CLASS_ELEMENT_IDENTIFIER_VALUE(HistoryUI,
 scoped_refptr<base::RefCountedMemory> HistoryUI::GetFaviconResourceBytes(
     ui::ResourceScaleFactor scale_factor) {
   return ui::ResourceBundle::GetSharedInstance().LoadDataResourceBytesForScale(
-      IDR_HISTORY_FAVICON, scale_factor);
+      classic::HasOldMenuItems() ? IDR_CLASSIC_HISTORY : IDR_HISTORY_FAVICON,
+      scale_factor);
 }
 
 #if !BUILDFLAG(IS_ANDROID)
