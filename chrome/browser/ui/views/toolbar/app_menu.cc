@@ -91,6 +91,7 @@
 #include "ui/classic/classic_era.h"
 #include "ui/classic/era_numbers.h"
 #include "ui/classic/look.h"
+#include "ui/classic/menus.h"
 #include "ui/color/color_id.h"
 #include "ui/color/color_provider.h"
 #include "ui/compositor/layer_tree_owner.h"
@@ -229,6 +230,24 @@ int ComputeTargetProfileRowHeight(int default_margin, ui::MenuModel* model) {
   return target_height;
 }
 
+// Chrome 14 and 25: rows of buttons with words and a frame, in a menu that looks
+// like one of Windows.
+bool HasOldButtonRows() {
+  return classic::HasOldMenus() && classic::GetMenu(classic::kMainMenu);
+}
+// Either those or Chrome 47's and 66's: no icons, but words.
+bool HasWordsInRows() {
+  return classic::HasFlatMenus() || HasOldButtonRows();
+}
+
+// In those: beside the words, and before the full screen button.
+constexpr int kOldPadding = 6;
+
+// The text before the buttons. `label` is from the menu, if it has one.
+std::u16string GetRowTitle(const std::u16string& label, int default_id) {
+  return label.empty() ? l10n_util::GetStringUTF16(default_id) : label;
+}
+
 // Combination border/background for the buttons contained in the menu. The
 // painting of the border/background is done here as LabelButton does not always
 // paint the border.
@@ -243,6 +262,13 @@ class InMenuButtonBackground : public views::Background {
 
     // A button with no drawn border and a rounded background.
     kRoundedButton,
+
+    // The old ones. Buttons next to each other share a frame. Chrome 25:
+    // MenuButtonBackground::ButtonType
+    kOldLeft,
+    kOldCenter,
+    kOldRight,
+    kOldSingle,
   };
 
   enum class ButtonShape {
@@ -261,6 +287,10 @@ class InMenuButtonBackground : public views::Background {
 
   // Overridden from views::Background.
   void Paint(gfx::Canvas* canvas, View* view) const override {
+    if (type_ >= ButtonType::kOldLeft) {
+      PaintOldButton(canvas, view);
+      return;
+    }
     // Draw leading border if desired.
     gfx::Rect bounds = view->GetLocalBounds();
     if (type_ == ButtonType::kLeadingBorder) {
@@ -289,6 +319,82 @@ class InMenuButtonBackground : public views::Background {
   }
 
  private:
+  // Chrome 25: MenuButtonBackground::Paint()
+  void PaintOldButton(gfx::Canvas* canvas, const views::View* view) const {
+    const auto get_state = [](const views::View* button) {
+      const auto* const as_button = views::AsViewClass<views::Button>(button);
+      return as_button ? as_button->GetState() : views::Button::STATE_NORMAL;
+    };
+    const auto get_border_color = [&](const views::View* button) {
+      const views::Button::ButtonState state = get_state(button);
+      return SkColorSetA(SK_ColorBLACK, state == views::Button::STATE_HOVERED ||
+                                                state ==
+                                                    views::Button::STATE_PRESSED
+                                            ? 72
+                                            : 36);
+    };
+    const views::Button::ButtonState state = get_state(view);
+    const SkColor background =
+        state == views::Button::STATE_HOVERED
+            ? SkColorSetA(SK_ColorWHITE, 204)
+        : state == views::Button::STATE_PRESSED ? SkColorSetA(SK_ColorBLACK, 13)
+                                                : SkColorSetA(SK_ColorWHITE,
+                                                              102);
+    const SkColor border = get_border_color(view);
+
+    ButtonType type = type_;
+    if (base::i18n::IsRTL() && type == ButtonType::kOldLeft) {
+      type = ButtonType::kOldRight;
+    } else if (base::i18n::IsRTL() && type == ButtonType::kOldRight) {
+      type = ButtonType::kOldLeft;
+    }
+    const bool is_round_left =
+        type == ButtonType::kOldLeft || type == ButtonType::kOldSingle;
+    const bool is_round_right =
+        type == ButtonType::kOldRight || type == ButtonType::kOldSingle;
+    const int w = view->width();
+    const int h = view->height();
+    const int left = is_round_left ? 2 : type == ButtonType::kOldCenter ? 1 : 0;
+    const int right =
+        w - (is_round_right ? 2 : type == ButtonType::kOldCenter ? 1 : 0);
+    // Only the center one draws the lines between them.
+    const int inner_left = type == ButtonType::kOldRight ? 0 : 1;
+    const int inner_right = type == ButtonType::kOldLeft ? w : w - 1;
+    canvas->FillRect(gfx::Rect(inner_left, 1, inner_right - inner_left, h - 2),
+                     background);
+    canvas->FillRect(gfx::Rect(left, 0, right - left, 1), border);
+    canvas->FillRect(gfx::Rect(left, h - 1, right - left, 1), border);
+    if (is_round_left) {
+      canvas->FillRect(gfx::Rect(1, 1, 1, 1), border);
+      canvas->FillRect(gfx::Rect(0, 2, 1, h - 4), border);
+      canvas->FillRect(gfx::Rect(1, h - 2, 1, 1), border);
+    }
+    if (is_round_right) {
+      canvas->FillRect(gfx::Rect(w - 2, 1, 1, 1), border);
+      canvas->FillRect(gfx::Rect(w - 1, 2, 1, h - 4), border);
+      canvas->FillRect(gfx::Rect(w - 2, h - 2, 1, 1), border);
+    }
+    if (type == ButtonType::kOldCenter) {
+      // Darker too if the mouse is over the button next to it.
+      const views::View* first = view;
+      const views::View* last = view;
+      const auto& siblings = view->parent()->children();
+      for (const views::View* sibling : siblings) {
+        if (sibling->bounds().right() == view->x()) {
+          first = sibling;
+        } else if (sibling->x() == view->bounds().right()) {
+          last = sibling;
+        }
+      }
+      const bool is_normal = state == views::Button::STATE_NORMAL ||
+                             state == views::Button::STATE_DISABLED;
+      canvas->FillRect(gfx::Rect(0, 0, 1, h),
+                       is_normal ? get_border_color(first) : border);
+      canvas->FillRect(gfx::Rect(w - 1, 0, 1, h),
+                       is_normal ? get_border_color(last) : border);
+    }
+  }
+
   void DrawBackground(gfx::Canvas* canvas,
                       const views::View* view,
                       const gfx::Rect& bounds,
@@ -379,8 +485,23 @@ class InMenuButton : public LabelButton {
     SetTextColor(views::Button::STATE_PRESSED,
                  ui::kColorMenuItemForegroundSelected);
     SetTextColor(views::Button::STATE_NORMAL, ui::kColorMenuItemForeground);
+    if (HasOldButtonRows()) {
+      // The background doesn't get the color of a selected item.
+      SetTextColor(views::Button::STATE_HOVERED, ui::kColorMenuItemForeground);
+      SetTextColor(views::Button::STATE_PRESSED, ui::kColorMenuItemForeground);
+      SetBorder(views::CreateEmptyBorder(gfx::Insets::VH(0, kOldPadding)));
+    }
 
     GetViewAccessibility().SetRole(ax::mojom::Role::kMenuItem);
+  }
+
+  // LabelButton:
+  void StateChanged(ButtonState old_state) override {
+    LabelButton::StateChanged(old_state);
+    // The next button has a part of the frame.
+    if (parent() && HasOldButtonRows()) {
+      parent()->SchedulePaint();
+    }
   }
 };
 
@@ -536,7 +657,7 @@ class AppMenuView : public views::View {
     DCHECK(menu_);
 
     std::unique_ptr<views::Button> menu_button;
-    if (classic::HasFlatMenus()) {
+    if (HasWordsInRows()) {
       // Chrome 66 had words here: Cut, Copy, Paste.
       auto button = std::make_unique<InMenuButton>(
           std::move(callback),
@@ -669,16 +790,23 @@ class AppMenu::CutCopyPasteView : public AppMenuView {
     CreateAndConfigureButton(
         base::BindRepeating(cancel_and_evaluate, base::Unretained(menu),
                             menu_model, cut_index),
-        IDS_CUT, InMenuButtonBackground::ButtonType::kLeadingBorder, cut_index);
+        IDS_CUT,
+        HasOldButtonRows() ? InMenuButtonBackground::ButtonType::kOldLeft
+                           : InMenuButtonBackground::ButtonType::kLeadingBorder,
+        cut_index);
     CreateAndConfigureButton(
         base::BindRepeating(cancel_and_evaluate, base::Unretained(menu),
                             menu_model, copy_index),
-        IDS_COPY, InMenuButtonBackground::ButtonType::kLeadingBorder,
+        IDS_COPY,
+        HasOldButtonRows() ? InMenuButtonBackground::ButtonType::kOldCenter
+                           : InMenuButtonBackground::ButtonType::kLeadingBorder,
         copy_index);
     CreateAndConfigureButton(
         base::BindRepeating(cancel_and_evaluate, base::Unretained(menu),
                             menu_model, paste_index),
-        IDS_PASTE, InMenuButtonBackground::ButtonType::kLeadingBorder,
+        IDS_PASTE,
+        HasOldButtonRows() ? InMenuButtonBackground::ButtonType::kOldRight
+                           : InMenuButtonBackground::ButtonType::kLeadingBorder,
         paste_index);
   }
   CutCopyPasteView(const CutCopyPasteView&) = delete;
@@ -753,7 +881,8 @@ class AppMenu::ZoomView : public AppMenuView, public views::WidgetObserver {
     decrement_button_ = CreateButtonWithAccessibleName(
         base::BindRepeating(activate, menu_model, decrement_index),
         IDS_ZOOM_MINUS2,
-        classic::HasFlatMenus()
+        HasOldButtonRows() ? InMenuButtonBackground::ButtonType::kOldLeft
+        : classic::HasFlatMenus()
             ? InMenuButtonBackground::ButtonType::kLeadingBorder
             : InMenuButtonBackground::ButtonType::kNoBorder,
         decrement_index, IDS_ACCNAME_ZOOM_MINUS2,
@@ -769,6 +898,13 @@ class AppMenu::ZoomView : public AppMenuView, public views::WidgetObserver {
     zoom_label->SetBorder(views::CreateEmptyBorder(gfx::Insets::TLBR(
         0, kZoomLabelHorizontalPadding, 0, kZoomLabelHorizontalPadding)));
     zoom_label->SetEnabledColor(ui::kColorMenuItemForeground);
+    if (HasOldButtonRows()) {
+      zoom_label->SetHorizontalAlignment(gfx::ALIGN_CENTER);
+      zoom_label->SetBorder(
+          views::CreateEmptyBorder(gfx::Insets::VH(0, kOldPadding)));
+      zoom_label->SetBackground(std::make_unique<InMenuButtonBackground>(
+          InMenuButtonBackground::ButtonType::kOldCenter));
+    }
 
     // Need to set a font list for the zoom label width calculations.
     zoom_label->SetFontList(MenuConfig::instance().font_list);
@@ -792,7 +928,9 @@ class AppMenu::ZoomView : public AppMenuView, public views::WidgetObserver {
 
     increment_button_ = CreateButtonWithAccessibleName(
         base::BindRepeating(activate, menu_model, increment_index),
-        IDS_ZOOM_PLUS2, InMenuButtonBackground::ButtonType::kNoBorder,
+        IDS_ZOOM_PLUS2,
+        HasOldButtonRows() ? InMenuButtonBackground::ButtonType::kOldRight
+                           : InMenuButtonBackground::ButtonType::kNoBorder,
         increment_index, IDS_ACCNAME_ZOOM_PLUS2, /*add_accelerator_text=*/false,
         /*use_accessible_name_as_tooltip_text=*/true,
         /*vector_icon=*/
@@ -833,6 +971,22 @@ class AppMenu::ZoomView : public AppMenuView, public views::WidgetObserver {
       fullscreen_button->SetImageModel(ImageButton::STATE_PRESSED, selected);
     }
 
+    if (HasOldButtonRows()) {
+      const auto picture = ui::ImageModel::FromImageSkia(
+          *ui::ResourceBundle::GetSharedInstance().GetImageSkiaNamed(
+              IDR_ERA25_FULLSCREEN));
+      for (const auto state : {ImageButton::STATE_NORMAL,
+                               ImageButton::STATE_HOVERED,
+                               ImageButton::STATE_PRESSED}) {
+        fullscreen_button->SetImageModel(state, picture);
+      }
+      // Half of it: CalculatePreferredSize() counts it twice.
+      fullscreen_button->SetBorder(
+          views::CreateEmptyBorder(gfx::Insets::VH(0, kOldPadding / 2)));
+      fullscreen_button->SetBackground(std::make_unique<InMenuButtonBackground>(
+          InMenuButtonBackground::ButtonType::kOldSingle));
+    }
+
     // all buttons on menu should must be a custom button in order for
     // the keyboard navigation to work.
     DCHECK(views::IsViewClass<views::Button>(fullscreen_button.get()));
@@ -855,7 +1009,8 @@ class AppMenu::ZoomView : public AppMenuView, public views::WidgetObserver {
     int button_width = std::max(increment_button_->GetPreferredSize().width(),
                                 decrement_button_->GetPreferredSize().width());
     int fullscreen_width =
-        fullscreen_button_->GetPreferredSize().width() + kFullscreenPadding;
+        fullscreen_button_->GetPreferredSize().width() +
+        (HasOldButtonRows() ? kOldPadding : kFullscreenPadding);
     // Returned height doesn't matter as MenuItemView forces everything to the
     // height of the menuitemview. Note that we have overridden the height when
     // constructing the menu.
@@ -882,10 +1037,10 @@ class AppMenu::ZoomView : public AppMenuView, public views::WidgetObserver {
     bounds.set_width(button_width);
     increment_button_->SetBoundsRect(bounds);
 
-    x += bounds.width();
+    x += bounds.width() + (HasOldButtonRows() ? kOldPadding : 0);
     bounds.set_x(x);
     bounds.set_width(fullscreen_button_->GetPreferredSize().width() +
-                     kFullscreenPadding);
+                     (HasOldButtonRows() ? 0 : kFullscreenPadding));
     fullscreen_button_->SetBoundsRect(bounds);
   }
 
@@ -1690,10 +1845,10 @@ void AppMenu::PopulateMenu(MenuItemView* parent, MenuModel* model) {
         DCHECK_EQ(IDC_CUT, submodel->GetCommandIdAt(0));
         DCHECK_EQ(IDC_COPY, submodel->GetCommandIdAt(1));
         DCHECK_EQ(IDC_PASTE, submodel->GetCommandIdAt(2));
-        item->SetTitle(l10n_util::GetStringUTF16(IDS_EDIT2));
+        item->SetTitle(GetRowTitle(model->GetLabelAt(i), IDS_EDIT2));
         item->AddChildView(
             std::make_unique<CutCopyPasteView>(this, submodel, 0, 1, 2));
-        item->set_children_use_full_width(true);
+        item->set_children_use_full_width(!HasOldButtonRows());
         break;
       }
 
@@ -1702,9 +1857,9 @@ void AppMenu::PopulateMenu(MenuItemView* parent, MenuModel* model) {
         DCHECK_EQ(IDC_ZOOM_MINUS, submodel->GetCommandIdAt(0));
         DCHECK_EQ(IDC_ZOOM_PLUS, submodel->GetCommandIdAt(1));
         DCHECK_EQ(IDC_FULLSCREEN, submodel->GetCommandIdAt(2));
-        item->SetTitle(l10n_util::GetStringUTF16(IDS_ZOOM_MENU2));
+        item->SetTitle(GetRowTitle(model->GetLabelAt(i), IDS_ZOOM_MENU2));
         item->AddChildView(std::make_unique<ZoomView>(this, submodel, 0, 1, 2));
-        item->set_children_use_full_width(true);
+        item->set_children_use_full_width(!HasOldButtonRows());
         break;
       }
 
