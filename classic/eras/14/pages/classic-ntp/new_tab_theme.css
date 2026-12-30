@@ -1,0 +1,162 @@
+/* Chrome 14's C++ put a theme's values into this file. Now they come as
+ * variables from chrome://theme/css/classic_theme.css, and what's written here
+ * is for whatever the theme doesn't have. */
+:root {
+  --background: var(--theme-ntp-background, rgb(255, 255, 255));
+  --text: var(--theme-ntp-text, rgb(0, 0, 0));
+  --link: var(--theme-ntp-link, rgb(0, 102, 204));
+  --header: var(--theme-ntp-header, rgb(150, 150, 150));
+  --section: var(--theme-ntp-section, rgb(229, 229, 229));
+  --section-text: var(--theme-ntp-section-text, rgb(0, 0, 0));
+  --section-link: var(--theme-ntp-section-link, rgb(6, 55, 116));
+}
+
+html,
+.section > h2 span,
+#most-visited-settings {
+  background-attachment: fixed;
+  background-color: var(--background); /* COLOR_NTP_BACKGROUND */
+  background-image: var(--theme-ntp-background-image, none);
+  background-position: var(--theme-ntp-background-position, -64px);
+  background-repeat: var(--theme-ntp-background-repeat, no-repeat);
+}
+
+html[bookmarkbarattached='true'],
+html[bookmarkbarattached='true'] .section > h2 span,
+html[bookmarkbarattached='true'] #most-visited-settings {
+  background-position: var(--theme-ntp-background-position, -64px);
+}
+
+body {
+  color: var(--text); /* COLOR_NTP_TEXT */
+  height: 100%;
+  overflow: auto;
+}
+
+/* TODO(aa): Is this still in use? The styling may be incorrect with M7 NTP
+   rework. */
+#notification.first-run {
+  background-color: var(--section); /* COLOR_NTP_SECTION */
+  border-color: rgb(from var(--header) r g b / 0.31); /* COLOR_NTP_SECTION_BORDER */
+}
+
+#notification.first-run .link {
+   color: rgb(from var(--link) r g b / 0.33); /* COLOR_NTP_LINK_UNDERLINE */
+}
+
+#notification.first-run .link-color {
+  color: var(--link); /* COLOR_NTP_LINK */
+}
+
+.thumbnail {
+  border-color: var(--section); /* COLOR_NTP_SECTION */
+}
+
+.thumbnail-container,
+.thumbnail-container > .title {
+  color: var(--text); /* COLOR_NTP_TEXT */
+}
+
+.thumbnail-container:focus .thumbnail,
+.thumbnail-container:hover .thumbnail {
+  border-color: var(--header); /* COLOR_NTP_HEADER */
+}
+
+.thumbnail-container:focus .edit-bar,
+.thumbnail-container:hover .edit-bar {
+  background-color: var(--header); /* COLOR_NTP_HEADER */
+  background-image: -webkit-linear-gradient(
+                        hsl(from var(--header) h s calc(l + (100 - l) * 0.33)), /* COLOR_HEADER_GRADIENT_LIGHT */
+                        var(--header)); /* COLOR_NTP_HEADER */
+}
+.thumbnail-container:hover > .edit-mode-border {
+  background-color: var(--header); /* COLOR_NTP_HEADER */
+}
+
+.filler .thumbnail-wrapper {
+  border: 3px solid var(--section); /* COLOR_NTP_SECTION */
+  background-color: var(--background); /* COLOR_NTP_BACKGROUND */
+}
+
+.filler .thumbnail {
+  border: 1px solid var(--background); /* COLOR_NTP_BACKGROUND */
+  background-color: var(--section); /* COLOR_NTP_SECTION */
+}
+
+.miniview {
+  color: var(--text); /* COLOR_NTP_TEXT */
+}
+
+.miniview > span {
+  color: rgb(from var(--link) r g b / 0.33); /* COLOR_NTP_LINK_UNDERLINE */
+  text-decoration: underline;
+}
+
+.miniview > span > .item {
+  color: var(--link); /* COLOR_NTP_LINK */
+  text-decoration: none;
+}
+
+#attribution {
+  color: var(--link); /* COLOR_NTP_LINK */
+}
+
+#tip-line {
+  color: var(--text); /* COLOR_NTP_TEXT */
+}
+
+.link-color {
+  color: var(--link); /* COLOR_NTP_LINK */
+}
+
+:link,
+:visited,
+.link {
+  color: rgb(from var(--link) r g b / 0.33); /* COLOR_NTP_LINK_UNDERLINE */
+}
+
+.section > h2,
+#closed-sections-bar > button {
+  color: hsl(from var(--text) h s calc(l + (100 - l) * 0.3)); /* COLOR_NTP_SECTION_HEADER_TEXT */
+}
+
+.section:not(.hidden) > h2 {
+  color: var(--text); /* COLOR_NTP_SECTION_HEADER_TEXT_HOVER */
+}
+
+.section.hidden:not([noexpand]) > h2:hover,
+#closed-sections-bar > button:hover {
+  color: var(--text); /* COLOR_NTP_SECTION_HEADER_TEXT_HOVER */
+}
+
+.section > h2 .back,
+#closed-sections-bar[chromeos] {
+  border-top: 1px solid var(--section); /* COLOR_NTP_SECTION  */
+}
+
+.section.hidden > h2 .back {
+  background: none;
+  border-color-top: hsl(from var(--text) h s calc(l + (100 - l) * 0.86)); /* COLOR_NTP_SECTION_HEADER_RULE_LIGHT */
+}
+
+.section.hidden:hover > h2 .back {
+  border-color-top: hsl(from var(--text) h s calc(l + (100 - l) * 0.7)); /* COLOR_NTP_SECTION_HEADER_RULE */
+}
+
+.app a {
+  color: var(--text); /* COLOR_NTP_TEXT */
+}
+
+.app:hover > a,
+.app.dragging > a {
+  color: var(--section-text); /* COLOR_NTP_SECTION_TEXT */
+  background-color: var(--section); /* COLOR_NTP_SECTION */;
+}
+
+#apps-promo-hide {
+  color: var(--link); /* COLOR_NTP_LINK */
+}
+
+#apps-promo-text2 {
+  color: hsl(from var(--text) h s calc(l + (100 - l) * 0.4)); /* COLOR_NTP_TEXT_LIGHT */
+}

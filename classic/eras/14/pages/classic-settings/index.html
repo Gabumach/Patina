@@ -1,0 +1,520 @@
+<!DOCTYPE HTML>
+<html dir="ltr" os="win" toolkit="views">
+<head>
+<meta charset="utf-8">
+<title>Options - Basics</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="shared/v14/css/button.css">
+<link rel="stylesheet" href="shared/v14/css/list.css">
+<link rel="stylesheet" href="shared/v14/css/chrome_shared.css">
+<link rel="stylesheet" href="shared/v14/css/select.css">
+<link rel="stylesheet" href="shared/v14/css/throbber.css">
+<link rel="stylesheet" href="options.css">
+</head>
+<body style="font-family: Arial, sans-serif">
+<div id="overlay" class="overlay" hidden>
+<div id="clearBrowserDataOverlay" class="page" hidden>
+  <h1>Clear Browsing Data</h1>
+  <div id="cbdContentArea" class="content-area">
+    <span>Obliterate the following items from:</span>
+    <select id="clearBrowserDataTimePeriod">
+      <option value="0">the past hour</option>
+      <option value="1">the past day</option>
+      <option value="2">the past week</option>
+      <option value="3">the last 4 weeks</option>
+      <option value="4">the beginning of time</option>
+    </select>
+    <div id="clear-data-checkboxes">
+      <div class="checkbox">
+        <label>
+          <input id="deleteBrowsingHistoryCheckbox"
+              pref="browser.clear_data.browsing_history" type="checkbox">
+          <span>Clear browsing history</span>
+        </label>
+      </div>
+      <div class="checkbox">
+        <label>
+          <input id="deleteDownloadHistoryCheckbox"
+              pref="browser.clear_data.download_history" type="checkbox">
+          <span>Clear download history</span>
+        </label>
+      </div>
+      <div class="checkbox">
+        <label>
+          <input id="deleteCacheCheckbox"
+              pref="browser.clear_data.cache" type="checkbox">
+          <span>Empty the cache</span>
+        </label>
+      </div>
+      <div class="checkbox">
+        <label>
+          <input id="deleteCookiesCheckbox"
+              pref="browser.clear_data.cookies" type="checkbox">
+          <span
+              class="clear-plugin-lso-data-enabled">Delete cookies and other site and plug-in data</span>
+          <span
+              class="clear-plugin-lso-data-disabled">Delete cookies and other site data</span>
+        </label>
+      </div>
+      <div class="checkbox">
+        <label>
+          <input id="deletePasswordsCheckbox"
+              pref="browser.clear_data.passwords" type="checkbox">
+          <span>Clear saved passwords</span>
+        </label>
+      </div>
+      <div class="checkbox">
+        <label>
+          <input id="deleteFormDataCheckbox"
+              pref="browser.clear_data.form_data" type="checkbox">
+          <span>Clear saved Autofill form data</span>
+        </label>
+      </div>
+    </div>
+  </div>
+  <div class="action-area">
+    <div class="action-area-right">
+      <div id="cbdThrobber" class="throbber"></div>
+      <div class="button-strip">
+        <button id="clearBrowserDataDismiss">Cancel</button>
+        <button id="clearBrowserDataCommit">Clear browsing data</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="manage-profile-overlay" class="page profile-overlay" hidden>
+  <h1>Manage profile</h1>
+  <div class="content-area manage-profile-content">
+    <div class="manage-profile-name-div">
+      <span class="manage-profile-name-label">Profile name:</span>
+      <input id="manage-profile-name" type="text">
+    </div>
+    <div id="manage-profile-error-bubble" class="manage-profile-duplicate-name-error" hidden></div>
+    <div class="manage-profile-icon-label">Profile icon:</div>
+    <grid id="manage-profile-icon-grid" class="manage-profile-icon-grid" tabindex="0"></grid>
+  </div>
+  <div class="action-area">
+    <div class="button-strip">
+      <button id="manage-profile-ok">OK</button>
+      <button id="manage-profile-cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+<div id="create-profile-overlay" class="page profile-overlay" hidden>
+  <h1>Create New Profile</h1>
+  <div class="content-area manage-profile-content">
+    <div class="manage-profile-name-div">
+      <span class="manage-profile-name-label">Profile name:</span>
+      <input id="create-profile-name" type="text">
+    </div>
+    <div id="create-profile-error-bubble" class="manage-profile-duplicate-name-error" hidden></div>
+    <div class="manage-profile-icon-label">Profile icon:</div>
+    <grid id="create-profile-icon-grid" class="manage-profile-icon-grid" tabindex="0"></grid>
+  </div>
+  <div class="action-area">
+    <div class="button-strip">
+      <button id="create-profile-ok">OK</button>
+      <button id="create-profile-cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+<div id="delete-profile-overlay" class="page" hidden>
+  <h1>Delete profile</h1>
+  <div class="content-area">
+    <div id="delete-profile-message"></div>
+  </div>
+  <div class="action-area">
+    <div class="button-strip">
+      <button id="delete-profile-ok">Delete</button>
+      <button id="delete-profile-cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+</div>
+<div id="main-content">
+  <div id="navbar-container">
+    <h1 id="navbar-content-title">Options</h1>
+    <ul id="navbar" role="tablist">
+      <li class="navbar-item"><input id="search-field" type="search" aria-label="Search settings"></li>
+      <li class="navbar-item" data-show="browserPage" role="tab" tabindex="-1">Basics</li>
+      <li class="navbar-item" data-show="personal-page" role="tab" tabindex="-1">Personal Stuff</li>
+      <li class="navbar-item" data-show="advancedPage" role="tab" tabindex="-1">Under the Hood</li>
+    </ul>
+  </div>
+  <div id="mainview">
+    <div id="mainview-content">
+      <div id="page-container">
+<div id="searchPage" class="page" hidden>
+  <h1>Search Results</h1>
+  <div id="searchPageNoMatches">
+    <p>No matches were found.</p>
+    <p><span>Can't find what you're looking for?</span>
+      <a target="_blank" href="https://support.google.com/chrome/">$brand{long} Help</a>
+    </p>
+  </div>
+</div>
+<div id="browserPage" class="page" hidden>
+  <h1>Basics</h1>
+  <div class="displaytable">
+    <section id="startupSection">
+      <h3>On startup</h3>
+      <div>
+        <div class="radio">
+          <label>
+            <input type="radio" name="startup" pref="session.restore_on_startup"
+                id="startupHome" value="5">
+            <span>Open the home page</span>
+          </label>
+        </div>
+        <div class="radio">
+          <label>
+            <input type="radio" name="startup" pref="session.restore_on_startup"
+                value="1">
+            <span>Reopen the pages that were open last</span>
+          </label>
+        </div>
+        <div class="radio">
+          <label>
+            <input id="startupShowPagesButton" type="radio" name="startup"
+                pref="session.restore_on_startup" value="4">
+            <span id="startupShowPagesLabel">Open the following pages:</span>
+          </label>
+        </div>
+        <div class="suboption">
+          <div id="startupPageManagement" class="settings-list">
+            <list id="startupPagesList"></list>
+            <div>
+              <button id="startupUseCurrentButton">Use current pages</button>
+            </div>
+          </div>
+          <div id="startupPagesListDropmarker"></div>
+        </div>
+      </div>
+    </section>
+    <section>
+      <h3>Home page</h3>
+      <div>
+        <div class="radio">
+          <label>
+            <input id="homepageUseNTPButton" type="radio" name="homepage"
+                value="true">
+            <span>Use the New Tab page</span>
+          </label>
+        </div>
+        <div id="customHomePageGroup">
+          <div class="radio">
+            <label>
+              <input id="homepageUseURLButton" type="radio" name="homepage"
+                  value="false">
+              <span>Open this page:</span>
+            </label>
+          </div>
+          <div>
+            <input id="homepageURL" class="weakrtl favicon-cell" type="url">
+          </div>
+        </div>
+      </div>
+    </section>
+    <section>
+      <h3>Toolbar</h3>
+      <div>
+        <div class="checkbox">
+          <label>
+            <input id="toolbarShowHomeButton" pref="browser.show_home_button" type="checkbox">
+            <span>Show Home button</span>
+          </label>
+        </div>
+        <div class="checkbox">
+          <label>
+            <input id="toolbarShowBookmarksBar"
+                pref="bookmark_bar.show_on_all_tabs" type="checkbox">
+            <span>Always show the bookmarks bar</span>
+          </label>
+        </div>
+      </div>
+    </section>
+    <section>
+      <h3>Search</h3>
+        <div id="defaultSearchEngineGroup">
+          <div>
+            <select id="defaultSearchEngine" class="weakrtl"></select>
+            <button id="defaultSearchManageEnginesButton" data-page="searchEngines">Manage search engines...</button>
+          </div>
+          <div id="instantOption" class="checkbox">
+            <label>
+              
+              <input id="instantFieldTrialCheckbox" type="checkbox"
+                  checked="checked" hidden>
+              <input id="instantEnabledCheckbox" type="checkbox"
+                  pref="instant.enabled" title="Today's $brand{short} has no Instant.">
+              <span>Enable Instant for faster searching and browsing</span>
+            </label>
+          </div>
+          <div class="suboption informational-text">
+            <span>Omnibox input may be logged</span>
+            <a target="_blank" href="https://support.google.com/chrome/">Learn more</a>
+          </div>
+        </div>
+    </section>
+    <section>
+      <h3>Default browser</h3>
+      <div>
+        <button id="defaultBrowserUseAsDefaultButton">Make $brand{long} my default browser</button>
+        <div id="defaultBrowserState">$brand{long} cannot determine or set the default browser.</div>
+      </div>
+    </section>
+  </div>
+</div>
+<div id="personal-page" class="page" hidden>
+  <h1>Personal Stuff</h1>
+  <div class="displaytable">
+    <section id="sync-section">
+      <h3>Sync</h3>
+      <div>
+        <div id="sync-overview">
+          <div>$brand{long} securely syncs your data with your Google account.</div>
+          <div>Keep everything synced or choose what data to sync from this computer.</div>
+        </div>
+        <div id="sync-status" hidden>
+          <span id="sync-status-text"></span>
+          <button id="sync-action-link" class="link-button"></button>
+        </div>
+        <div id="sync-buttons">
+          <button id="start-stop-sync" data-page="people">Set up sync...</button>
+          <button id="customize-sync" hidden>Customize...</button>
+        </div>
+      </div>
+    </section>
+    <section id="profiles-section" hidden>
+      <h3>Profile</h3>
+      <div>
+        <list id="profiles-list" class="settings-list" hidden></list>
+        <button id="profiles-create">Create new profile...</button>
+        <button id="profiles-manage" disabled>Manage...</button>
+        <button id="profiles-delete" disabled>Delete...</button>
+      </div>
+    </section>
+    <section>
+      <h3>Passwords</h3>
+      <div>
+        <div class="radio">
+          <label>
+            <input id="passwords-offersave" type="radio" name="passwords_radio"
+                value="true" pref="credentials_enable_service">
+            <span>Offer to save passwords</span>
+          </label>
+        </div>
+        <div class="radio">
+          <label>
+            <input id="passwords-neversave" type="radio" name="passwords_radio"
+                value="false" pref="credentials_enable_service">
+            <span>Never save passwords</span>
+          </label>
+        </div>
+        <div><button id="manage-passwords" data-page="chrome://password-manager/">Manage saved passwords...</button></div>
+        
+        <input name="password_allow_show_hidden" type="text"
+            pref="profile.password_manager_allow_show_passwords" hidden>
+        <div class="checkbox" id="enable-auto-login-checkbox" hidden>
+          <label>
+            <input id="enable-auto-login" pref="autologin.enabled" type="checkbox">
+            <span>Enable automatic sign in for Google sites</span>
+          </label>
+        </div>
+      </div>
+    </section>
+    <section>
+      <h3>Form autofill</h3>
+      <div>
+        <div class="checkbox">
+          <label>
+            <input id="autofill-enabled" pref="autofill.profile_enabled" type="checkbox">
+            <span>Enable Autofill to fill out web forms in a single click</span>
+          </label>
+        </div>
+        <button id="autofill-settings" data-page="autofill">Manage Autofill settings...</button>
+      </div>
+    </section>
+    <section>
+      <h3>Browsing data</h3>
+      <div>
+        <button id="import-data" data-page="importData">Import data from another browser...</button>
+      </div>
+    </section>
+    <section>
+      <h3>Themes</h3>
+      <div>
+        <div>
+          <button id="themes-reset">Reset to default theme</button>
+        </div>
+        <div id="themes-gallery-div">
+          <a id="themes-gallery" href="https://chromewebstore.google.com/category/themes" target="_blank">Get themes</a>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+<div id="advancedPage" class="page" hidden>
+  <h1>Under the Hood</h1>
+  <div class="displaytable">
+    <section>
+      <h3>Privacy</h3>
+      <div>
+        <div class="section-group">
+          <button id="privacyContentSettingsButton" data-page="content">Content settings...</button>
+          <button id="privacyClearDataButton">Clear browsing data...</button>
+        </div>
+        <div
+            class="informational-text">Chromium may use web services to improve your browsing experience.</div>
+        <div>
+          <span
+              class="informational-text">You may optionally disable these services</span>
+          <a target="_blank" href="https://support.google.com/chrome/answer/114836">Learn more</a>
+        </div>
+        <div class="checkbox">
+          <label>
+            <input id="alternateErrorPagesEnabled"
+                pref="alternate_error_pages.enabled" type="checkbox">
+            <span>Use a web service to help resolve navigation errors</span>
+          </label>
+        </div>
+        <div class="checkbox">
+          <label>
+            <input id="searchSuggestEnabled" pref="search.suggest_enabled" type="checkbox">
+            <span>Use a prediction service to help complete searches and URLs typed in the address bar</span>
+          </label>
+        </div>
+        <div class="checkbox">
+          <label>
+            <input id="dnsPrefetchingEnabled" pref="net.network_prediction_options" data-on="0" data-off="2" type="checkbox">
+            <span>Predict network actions to improve page load performance</span>
+          </label>
+        </div>
+        <div class="checkbox">
+          <label>
+            <input id="safeBrowsingEnabled" pref="generated.safe_browsing" data-on="1" data-off="0" type="checkbox">
+            <span>Enable phishing and malware protection</span>
+          </label>
+        </div>
+      </div>
+    </section>
+    <section>
+      <h3>Web Content</h3>
+      <div>
+        <div class="section-group">
+          <label class="web-content-select-label">
+            <span>Font size:</span>
+            <select id="defaultFontSize" pref="webkit.webprefs.default_font_size" data-type="number">
+              <option value="9">Very Small</option>
+              <option value="12">Small</option>
+              <option value="16">Medium</option>
+              <option value="20">Large</option>
+              <option value="24">Very Large</option>
+            </select>
+          </label>
+          <button id="fontSettingsCustomizeFontsButton" data-page="fonts">Customize fonts...</button>
+        </div>
+        <div class="section-group">
+          <label class="web-content-select-label">
+            <span>Page zoom:</span>
+            <select id="defaultZoomLevel"></select>
+          </label>
+        </div>
+        <div class="section-group">
+          <button id="language-button" data-page="languages">Languages and spell-checker settings...</button>
+        </div>
+      </div>
+    </section>
+    <section>
+      <h3>Network</h3>
+      <div>
+        <div id="proxiesLabel">$brand{long} is using your computer's system proxy settings to connect to the network.</div>
+        <div class="section-group">
+          <button id="proxiesConfigureButton">Change proxy settings...</button>
+        </div>
+      </div>
+    </section>
+    <section>
+      <h3>Translate</h3>
+      <div class="checkbox">
+        <label>
+          <input id="enableTranslate" pref="translate.enabled" type="checkbox">
+          <span>Offer to translate pages that aren't in a language I read</span>
+        </label>
+      </div>
+    </section>
+    <section>
+      <h3>Downloads</h3>
+      <div>
+        <div id="download-location-group">
+          <label>
+            <span>Download location:</span>
+            <input id="downloadLocationPath" class="weakrtl" type="text" size="36" disabled>
+          </label>
+          <button id="downloadLocationChangeButton">Change...</button>
+        </div>
+        <div class="checkbox">
+          <label>
+            <input id="promptForDownload" pref="download.prompt_for_download"
+                type="checkbox">
+            <span id="promptForDownloadLabel">Ask where to save each file before downloading</span>
+          </label>
+        </div>
+        <div id="auto-open-file-types-label">You have chosen to open certain file types automatically after downloading.</div>
+        <div class="section-group">
+          <button id="autoOpenFileTypesResetToDefault">Clear auto-opening settings</button>
+        </div>
+      </div>
+    </section>
+  <section>
+      <h3>HTTPS/SSL</h3>
+      <div>
+        <div><button id="certificatesManageButton" data-page="chrome://certificate-manager/">Manage certificates...</button></div>
+        <div class="checkbox">
+          <label>
+            <input id="sslCheckRevocation" pref="ssl.rev_checking.enabled" type="checkbox">
+            <span>Check for server certificate revocation</span>
+          </label>
+        </div>
+        <div class="checkbox">
+          <label>
+            <input id="sslUseSSL3" pref="ssl.ssl3.enabled" type="checkbox">
+            <span>Use SSL 3.0</span>
+          </label>
+        </div>
+        <div class="checkbox">
+          <label>
+            <input id="sslUseTLS1" pref="ssl.tls1.enabled" type="checkbox">
+            <span>Use TLS 1.0</span>
+          </label>
+        </div>
+      </div>
+    </section>
+    <section id="background-section">
+      <h3>Background Apps</h3>
+      <div class="checkbox">
+        <label>
+          <input id="backgroundModeCheckbox" pref="background_mode.enabled" type="checkbox">
+          <span>Continue running background apps when Chromium is closed</span>
+        </label>
+      </div>
+    </section>
+    <section id="everything-section">
+      <h3>Everything else</h3>
+      <div>
+        <button data-page="people">Show all of today's settings...</button>
+      </div>
+    </section>
+  </div>
+</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="shared/translations.js"></script>
+<script>T.page(document.documentElement);</script>
+<script src="shared/js/picture.js"></script>
+<script src="settings.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+// The words on this page.
+var templateData = T.all({
+  "title": "Downloads",
+  "searchbutton": "Search downloads",
+  "no_results": "Search downloads",
+  "searchresultsfor": "Search results for '$1'",
+  "downloads": "Downloads",
+  "clear_all": "Clear all",
+  "status_cancelled": "Canceled",
+  "status_removed": "Removed",
+  "status_paused": "Paused",
+  "status_interrupted": "Interrupted",
+  "danger_file_desc": "This type of file can harm your computer. Do you want to keep $1 anyway?",
+  "danger_url_desc": "This file is malicious. Do you want to keep it anyway?",
+  "danger_save": "Keep",
+  "danger_discard": "Discard",
+  "control_pause": "Pause",
+  "control_showinfolder": "Show in folder",
+  "control_retry": "Retry download",
+  "control_cancel": "Cancel",
+  "control_resume": "Resume",
+  "control_removefromlist": "Remove from list",
+  "fontfamily": "Arial",
+  "fontsize": "84%",
+  "textdirection": "ltr"
+});

@@ -1,0 +1,78 @@
+// Chrome 14, September 2011: between Chrome 5 and 25. Numbers and pictures are
+// from the source of 14.0.835.204; what isn't said here comes from Chrome 25.
+{
+  "based_on": "25",
+  "title": "Chrome 14",
+  "about": "September 2011. The wrench, Options in a tab, and the new tab page with apps.",
+
+  // Tabs, still with the shape of Chrome 5: tab.cc and tab_strip.cc.
+  "tab_height": 26,
+  "tab_width": 210,
+  "tab_strip_indent": 0,
+  "tab_overlap": 16,
+  "tab_top_padding": 6,
+  "tab_left_padding": 16,
+  "tab_right_padding": 14,
+  "tab_title_y": 0,
+  "tab_shadow_height": 2,
+  "tab_close_button_size": 12,
+  "new_tab_button_x": -5,
+  "new_tab_button_y": 5,
+  "space_above_tabs": 11,
+  "tabs_above_screen": 1,
+  "glass_tab_opacity": 255,
+  "has_filled_new_tab_button": false,
+  "incognito_avatar_gap": 2,
+  "incognito_avatar_top_maximized": 1,
+
+  // Toolbar: toolbar_view.cc, location_bar_view.cc.
+  "toolbar_top": 3,
+  "toolbar_button_gap": 1,
+  "toolbar_right": 3,
+  "toolbar_menu_button_gap": 4,
+  "toolbar_address_bar_gap": 4,
+  "address_bar_vertical_margin": 2,
+  "address_bar_edge_padding": 4,
+  "bookmark_bar_top": 0,
+  "bookmark_bar_right": 0,
+  "bookmark_text_color": "#123272",
+  "new_tab_bar_outline_color": "#4B8CDC",
+  "text_selection_color": "#3399FF",
+  "text_selection_text_color": "#FFFFFF",
+  "has_user_picture": false,
+
+  // Find bar, dialogs and bubbles: find_bar_view.cc, layout_constants.h,
+  // bubble_border.cc.
+  "find_bar_toolbar_overlap": 0,
+  "find_bar_count_offset": 0,
+  "find_bar_count_color": "#B2B2B2",
+  "dialog_button_side_margin": 7,
+  "dialog_button_bottom_margin": 6,
+  "bubble_corner_radius": 4,
+  "bubble_arrow_height": 7,
+  "bubble_overlap": 8,
+  "bubble_bottom_margin": 9,
+
+  // Info bars are yellow and blue.
+  "info_bar_notice_top_color": "#FFF2B7",
+  "info_bar_notice_bottom_color": "#FAE691",
+  "info_bar_permission_top_color": "#DAE7F9",
+  "info_bar_permission_bottom_color": "#B3CAE7",
+
+  // Menus.
+  "menu_shortcut_color": "#A1A1A1",
+  "menu_space_after_text": 0,
+  "menu_space_before_shortcut": 9,
+  "menu_space_at_end": 22,
+
+  // "X is now installed.", the crashed tab without a button, and the black
+  // message of full screen: extension_installed_bubble.cc, sad_tab_view.cc,
+  // fullscreen_exit_bubble.cc.
+  "installed_bubble_is_short": true,
+  "sad_tab_style": 5,
+  "full_screen_message_style": 5,
+
+  "about_is_window": true,
+  "notification_style": 5,
+  "has_zoom_icon": false
+}
