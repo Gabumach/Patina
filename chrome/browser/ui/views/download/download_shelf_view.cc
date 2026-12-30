@@ -63,24 +63,13 @@ namespace {
 // Padding above and below the content.
 constexpr int kTopBottomPadding = 2;
 
-// Padding from left edge and first download view.
-constexpr int kStartPadding = 2;
-
-// Padding from right edge and close button.
-constexpr int kEndPadding = 10;
-
 // Padding between the show all link and close button.
 constexpr int kCloseAndLinkPadding = 14;
-
-// Padding between the download views and the arrow in front of the link.
-constexpr int kDownloadPadding = 10;
 
 // Padding between the arrow and the show all link.
 constexpr int kArrowAndLinkPadding = 4;
 
-// Chrome 66: the same distances with its button.
-constexpr int kButtonStartPadding = 4;
-constexpr int kButtonEndPadding = 6;
+// Chrome 66 has a button instead of both.
 constexpr int kCloseAndButtonPadding = 6;
 
 bool HasButton() {
@@ -167,10 +156,11 @@ views::View* DownloadShelfView::GetView() {
 gfx::Size DownloadShelfView::CalculatePreferredSize(
     const views::SizeBounds& /*available_size*/) const {
   gfx::Size prefsize(
-      HasButton() ? kButtonEndPadding + kButtonStartPadding +
-                        kCloseAndButtonPadding
-                  : kEndPadding + kStartPadding + kCloseAndLinkPadding +
-                        kArrowAndLinkPadding + kDownloadPadding,
+      classic::Numbers().download_bar_left_space +
+          classic::Numbers().download_bar_gap +
+          classic::Numbers().download_bar_right_space +
+          (HasButton() ? kCloseAndButtonPadding
+                       : kCloseAndLinkPadding + kArrowAndLinkPadding),
       0);
 
   // Enlarge the preferred size enough to hold various other views side-by-side.
@@ -195,18 +185,18 @@ gfx::Size DownloadShelfView::CalculatePreferredSize(
 }
 
 void DownloadShelfView::Layout(PassKey) {
-  const int start = HasButton() ? kButtonStartPadding : kStartPadding;
+  const int start = classic::Numbers().download_bar_left_space;
   int x = start;
   const gfx::Size arrow_size =
       HasButton() ? gfx::Size() : arrow_image_->GetPreferredSize();
   arrow_image_->SetSize(arrow_size);
   views::View* const show_all = GetShowAllView();
   show_all->SizeToPreferredSize();
-  const int end_padding = HasButton() ? kButtonEndPadding : kEndPadding;
+  const int end_padding = classic::Numbers().download_bar_right_space;
   const int close_padding =
       HasButton() ? kCloseAndButtonPadding : kCloseAndLinkPadding;
   const int arrow_padding = HasButton() ? 0 : kArrowAndLinkPadding;
-  const int download_padding = HasButton() ? 0 : kDownloadPadding;
+  const int download_padding = classic::Numbers().download_bar_gap;
   const gfx::Size close_size = close_button_->GetPreferredSize();
   const int download_items_end = std::max(
       0, width() - end_padding - close_size.width() - close_padding -

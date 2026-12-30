@@ -128,7 +128,6 @@ constexpr int kNextWindowOffset = 15;
 constexpr int kSideMargin = 18;
 constexpr int kBubbleMarginTop = 4;
 constexpr int kBubbleMarginBottom = 10;
-constexpr int kMinContentWidth = 300;
 constexpr int kMaxBubbleWidth = 500;
 constexpr int kSiteNameFontSize = 14;
 constexpr SkColor kVerifiedColor = SkColorSetRGB(0x29, 0x8A, 0x27);
@@ -149,7 +148,6 @@ constexpr int kMenuMarkerGap = 3;
 
 // Chrome 14: page_info_bubble_view.cc. Only what Chrome 25 has in its second
 // tab.
-constexpr int kListWidth = 300;
 constexpr int kListIconGap = 8;
 constexpr auto kListMargins = gfx::Insets::TLBR(6, 6, 9, 6);
 constexpr auto kListFirstPadding = gfx::Insets::TLBR(8, 11, 14, 10);
@@ -168,7 +166,6 @@ constexpr int kLaterCookiesTop = 5;
 constexpr int kLaterCookiesBottom = 6;
 
 // Chrome 66: page_info_bubble_view.cc.
-constexpr int kNewerWidth = 320;
 constexpr int kNewerMargin = 16;
 constexpr int kNewerListSpacing = 8;
 constexpr int kNewerDetailsTop = 7;
@@ -787,7 +784,7 @@ class TabbedPages : public views::View {
   // views::View:
   gfx::Size CalculatePreferredSize(
       const views::SizeBounds& available_size) const override {
-    const int width = available_size.width().value_or(kMinContentWidth);
+    const int width = available_size.width().value_or(classic::Numbers().page_info_width);
     int height = 0;
     for (const views::View* page : pages_) {
       height = std::max(height, page->GetHeightForWidth(width));
@@ -1101,7 +1098,7 @@ class InfoRow : public views::Button {
   // views::Button:
   gfx::Size CalculatePreferredSize(
       const views::SizeBounds& available_size) const override {
-    return gfx::Size(kNewerWidth, kNewerRowHeight);
+    return gfx::Size(classic::Numbers().page_info_width, kNewerRowHeight);
   }
   void StateChanged(ButtonState old_state) override {
     views::Button::StateChanged(old_state);
@@ -1316,18 +1313,18 @@ class WebsiteSettingsBubble : public PageInfoBubbleViewBase, public PageInfoUI {
   gfx::Size CalculatePreferredSize(
       const views::SizeBounds& available_size) const override {
     if (IsNewer()) {
-      return gfx::Size(kNewerWidth,
+      return gfx::Size(classic::Numbers().page_info_width,
                        GetLayoutManager()->GetPreferredHeightForWidth(
-                           this, kNewerWidth));
+                           this, classic::Numbers().page_info_width));
     }
     if (IsList()) {
-      return gfx::Size(kListWidth,
+      return gfx::Size(classic::Numbers().page_info_width,
                        GetLayoutManager()->GetPreferredHeightForWidth(
-                           this, kListWidth));
+                           this, classic::Numbers().page_info_width));
     }
     // Chrome 25: as wide as the permissions need, texts wrap.
     const int content =
-        std::max({kMinContentWidth, cookies_->GetPreferredSize({}).width(),
+        std::max({classic::Numbers().page_info_width, cookies_->GetPreferredSize({}).width(),
                   permissions_->GetPreferredSize({}).width()});
     const int width = std::min(content + (IsLater() ? 2 : 1) * kSideMargin,
                                kMaxBubbleWidth);
@@ -1825,7 +1822,7 @@ std::unique_ptr<views::View> CreateInternalPageView() {
   view->AddChildView(CreateLabel(GetText(IDS_PAGE_INFO_INTERNAL_PAGE)));
   gfx::Size size = view->GetPreferredSize({});
   if (is_list) {
-    size.set_width(std::max(size.width(), kListWidth));
+    size.set_width(std::max(size.width(), classic::Numbers().page_info_width));
   }
   view->SetPreferredSize(size);
   return view;

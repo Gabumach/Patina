@@ -52,12 +52,8 @@ namespace {
 
 // From Chrome 5's find_bar_view.cc, with its names.
 constexpr int kWhiteSpaceAfterMatchCountLabel = 1;
-constexpr int kMarginLeftOfCloseButton = 3;
 constexpr int kMarginRightOfCloseButton = 7;
 constexpr int kMarginLeftOfFindTextfield = 12;
-// "About 300px" for the text box and the number in it, as 43 letters. In the
-// font of Chrome 5's time that was this.
-constexpr int kTextBoxWidth = 258;
 constexpr SkColor kBackgroundColorNoMatch = SkColorSetRGB(255, 102, 102);
 // The space left and right of the text in the text box.
 constexpr int kTextMargin = 3;
@@ -65,7 +61,6 @@ constexpr int kTextMargin = 3;
 constexpr int kAnimatingEdgeHeight = 5;
 
 // Chrome 66's box, without the shadow and the line around it.
-constexpr gfx::Size kBoxSize(340, 44);
 constexpr int kBoxLineHeight = 28;
 constexpr int kBoxMargin = 15;
 constexpr int kBoxGap = 8;
@@ -136,7 +131,7 @@ void FindBarView::ApplyClassicStyle() {
     set_margins(match_count_label(), 0, kWhiteSpaceAfterMatchCountLabel);
     set_margins(find_previous_button_, 0, 0);
     set_margins(find_next_button_, 0, 0);
-    set_margins(close_button_, kMarginLeftOfCloseButton,
+    set_margins(close_button_, classic::Numbers().find_bar_button_gap,
                 kMarginRightOfCloseButton);
   }
 
@@ -198,14 +193,16 @@ void FindBarView::OnThemeChanged() {
 
 gfx::Size FindBarView::GetClassicPreferredSize() const {
   if (classic::Numbers().find_bar_is_box) {
-    gfx::Size size = kBoxSize;
+    gfx::Size size(classic::Numbers().find_bar_box_width,
+                   classic::Numbers().find_bar_box_height);
     size.Enlarge(GetInsets().width(), GetInsets().height());
     return size;
   }
   return gfx::Size(
-      kMarginLeftOfFindTextfield + kTextBoxWidth +
+      kMarginLeftOfFindTextfield + classic::Numbers().find_bar_text_width +
           Picture(IDR_FINDINPAGE_PREV).width() +
-          Picture(IDR_FINDINPAGE_NEXT).width() + kMarginLeftOfCloseButton +
+          Picture(IDR_FINDINPAGE_NEXT).width() +
+          classic::Numbers().find_bar_button_gap +
           Picture(IDR_FINDINPAGE_CLOSE).width() + kMarginRightOfCloseButton,
       Picture(IDR_FIND_DIALOG_MIDDLE).height());
 }
