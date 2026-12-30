@@ -1103,5 +1103,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Próba nawiązania połączenia między przeglądarką {productName} a serwerem <strong>{hostName}</strong> nie powiodła się. Witryna może być wyłączona lub sieć może być niepoprawnie skonfigurowana.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>nie będzie zapisywać</em>: <ul> <li>Twojej historii przeglądania; <li>plików cookie i danych ze stron internetowych; <li>informacji, które wpisujesz w formularzach. </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Teraz możesz korzystać z internetu w trybie prywatnym. Inne osoby używające tego urządzenia nie zobaczą Twojej aktywności. Pamiętaj tylko, że zakładki i pobrane pliki są zapisywane.",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Twoja aktywność <em>może być nadal widoczna</em> dla: <ul> <li>stron internetowych, które odwiedzasz; <li>Twojego pracodawcy lub Twojej szkoły; <li>dostawcy usług internetowych. </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Twoja aktywność <em>może być nadal widoczna</em> dla: <ul> <li>stron internetowych, które odwiedzasz; <li>Twojego pracodawcy lub Twojej szkoły; <li>dostawcy usług internetowych. </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "Certyfikat",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(Nieważny)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(Ważny)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "$1 z innych witryn",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "$1 z tej witryny",
+  "IDS_CLASSIC_COOKIES_IN_USE": "(W użyciu: $1)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "Zarządzaj blokowaniem wyskakujących okienek...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "Twoje połączenie z tą witryną nie jest prywatne.",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "Twoje połączenie z tą witryną jest prywatne.",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "Ustawienia witryny",
+  "IDS_CLASSIC_PASTE_AND_GO": "Wk&lej i otwórz",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "Wk&lej i wyszukaj",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "Następujące wyskakujące okienka na tej stronie zostały zablokowane:",
+  "IDS_CLASSIC_SIGN_IN": "Serwer $1 wymaga nazwy użytkownika i hasła.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "Serwer $1 wymaga nazwy użytkownika i hasła. Komunikat serwera: $2.",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "Czy $1 ma zapisać hasło do tej strony?"
 }

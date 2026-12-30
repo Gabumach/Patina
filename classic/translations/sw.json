@@ -1109,5 +1109,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "jaribio la muunganisho wa {productName} katika <strong>{hostName}</strong> lilikataliwa. Huenda tovuti haifanyi kazi, au mtandao wako huenda haujasanidiwa inavyofaa.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>haitahifadhi</em> maelezo yafuatayo: <ul> <li>Historia yako ya kuvinjari <li>Data ya vidakuzi na tovuti <li>Maelezo unayojaza katika fomu </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Sasa unaweza kuvinjari kwa faragha na watu wengine wanaotumia kifaa hiki hawataona shughuli zako. Hata hivyo, vipakuliwa na alamisho zitahifadhiwa.",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Huenda bado shughuli zako <em>Zitaonwa</em> na: <ul> <li>Tovuti utakazotembelea <li>Mwajiri au shule yako <li>Anayetoa huduma unayotumia ya mtandao </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Huenda bado shughuli zako <em>Zitaonwa</em> na: <ul> <li>Tovuti utakazotembelea <li>Mwajiri au shule yako <li>Anayetoa huduma unayotumia ya mtandao </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "Cheti",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(Si sahihi)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(Sahihi)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "$1 kutoka kwenye tovuti nyingine",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "$1 kutoka kwenye tovuti hii",
+  "IDS_CLASSIC_COOKIES_IN_USE": "( $1 vinatumika)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "Dhibiti uzuiaji wa madirisha ibukizi...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "Muunganisho wako kwenye tovuti hii si wa faragha.",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "Muunganisho wako kwenye tovuti hii ni wa faragha.",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "Mipangilio ya tovuti",
+  "IDS_CLASSIC_PASTE_AND_GO": "&Bandika na uende",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "&Bandika na utafute",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "Madirisha ibukizi yafuatayo yalizuiwa kwenye ukurasa huu:",
+  "IDS_CLASSIC_SIGN_IN": "Seva $1 inahitaji jina la mtumiaji na nenosiri.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "Seva $1 inahitaji jina la mtumiaji na nenosiri. Seva inasema: $2 .",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "Je, unataka $1 kuhifadhi nenosiri lako kwa tovuti hii?"
 }

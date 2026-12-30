@@ -92,6 +92,10 @@ VIEWS_EXPORT extern const ui::ClassProperty<LayoutAlignment*>* const
 VIEWS_EXPORT extern const ui::ClassProperty<LayoutAlignment*>* const
     kTableVertAlignKey;
 
+// A blue button (Chrome 47: BlueButton) where the look has only white ones.
+VIEWS_EXPORT extern const ui::ClassProperty<bool>* const
+    kIsClassicBlueButtonKey;
+
 // Property indicating whether a view should be ignored by a layout. Supported
 // by View::DefaultFillLayout, BoxLayout, and all LayoutManagerBase-derived
 // layouts including FlexLayout.

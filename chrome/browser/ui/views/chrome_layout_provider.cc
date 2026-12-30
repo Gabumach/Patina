@@ -11,6 +11,8 @@
 #include "chrome/browser/ui/views/chrome_typography.h"
 #include "components/omnibox/common/omnibox_features.h"
 #include "ui/base/pointer/touch_ui_controller.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "ui/gfx/shadow_value.h"
 
 namespace {
@@ -48,11 +50,12 @@ gfx::Insets ChromeLayoutProvider::GetInsetsMetric(int metric) const {
   switch (metric) {
     case views::INSETS_DIALOG:
     case views::INSETS_DIALOG_SUBSECTION: {
-      // Chrome 5: kPanelHorizMargin and kPanelVertMargin. 156 originally: 20.
-      return gfx::Insets::VH(13, 13);
+      // Chrome 5: kPanelHorizMargin and kPanelVertMargin, 13. 156 originally: 20.
+      return gfx::Insets(classic::Numbers().dialog_margin);
     }
     case views::INSETS_DIALOG_FOOTNOTE: {
-      return gfx::Insets::TLBR(10, 13, 13, 13);
+      const int margin = classic::Numbers().dialog_margin;
+      return gfx::Insets::TLBR(10, margin, 13, margin);
     }
     case views::INSETS_CHECKBOX_RADIO_BUTTON: {
       gfx::Insets insets = LayoutProvider::GetInsetsMetric(metric);

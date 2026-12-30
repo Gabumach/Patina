@@ -1106,5 +1106,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName} 試圖連線至 <strong>{hostName}</strong> 的要求遭到拒絕。網站可能無法使用，或是您的網路設定可能有誤。",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>不會儲存</em>下列資訊： <ul> <li>你的瀏覽記錄 <li>Cookie 和網站資料 <li>你在表單中輸入的資訊 </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "現在，你可以進行私密瀏覽了。共用這部裝置的其他使用者不會看到你的活動，不過，你下載的內容和新增的書籤仍會保留在裝置上。",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "以下各方<em>可能仍會看到</em>你的活動： <ul> <li>你造訪的網站 <li>你的雇主或學校 <li>你的網際網路服務供應商 </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "以下各方<em>可能仍會看到</em>你的活動： <ul> <li>你造訪的網站 <li>你的雇主或學校 <li>你的網際網路服務供應商 </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "憑證",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(無效)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(有效)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "有 $1 個 Cookie 來自其他網站",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "有 $1 個 Cookie 來自這個網站",
+  "IDS_CLASSIC_COOKIES_IN_USE": "(目前使用 $1 個 Cookie)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "管理封鎖彈出式視窗設定...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "您與這個網站建立了非私人連線。",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "您與這個網站建立了私人連線。",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "網站設定",
+  "IDS_CLASSIC_PASTE_AND_GO": "貼上及前往(&S)",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "貼上及搜尋(&S)",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "系統已封鎖此網頁的下列彈出式視窗：",
+  "IDS_CLASSIC_SIGN_IN": "$1 伺服器要求提供使用者名稱和密碼。",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "$1 伺服器要求提供使用者名稱和密碼，伺服器訊息：$2。",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "您要讓 $1 儲存您在這個網站設定的密碼嗎？"
 }

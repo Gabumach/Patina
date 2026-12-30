@@ -29,6 +29,9 @@ class ClassicBubbleBorder : public BubbleBorder {
 
   static int GetCornerRadius();
 
+  // A bubble without an arrow, but at the same place.
+  void set_has_no_arrow() { has_no_arrow_ = true; }
+
   // BubbleBorder:
   gfx::Rect GetBounds(const gfx::Rect& anchor_rect,
                       const gfx::Size& contents_size) const override;
@@ -37,6 +40,7 @@ class ClassicBubbleBorder : public BubbleBorder {
   gfx::Size GetMinimumSize() const override;
 
  private:
+  bool ShowsArrow() const;
   bool IsArrowAboveOrBelow() const;
 
   // Where the tip is, from the left or the top of a border of this size.
@@ -48,6 +52,8 @@ class ClassicBubbleBorder : public BubbleBorder {
                  int edge_picture,
                  int arrow_picture,
                  int tip);
+
+  bool has_no_arrow_ = false;
 };
 
 }  // namespace views

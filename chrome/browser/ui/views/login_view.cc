@@ -11,6 +11,8 @@
 #include "chrome/browser/ui/views/chrome_typography.h"
 #include "components/strings/grit/components_strings.h"
 #include "ui/base/l10n/l10n_util.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/base/models/combobox_model.h"
 #include "ui/views/accessibility/view_accessibility.h"
@@ -57,6 +59,11 @@ LoginView::LoginView(const std::u16string& authority,
 
   auto* fields_container =
       AddChildView(std::make_unique<views::TableLayoutView>());
+  // kTextfieldStackHorizontalSpacing
+  if (classic::Numbers().sign_in_names_realm) {
+    fields_container->SetBorder(
+        views::CreateEmptyBorder(gfx::Insets::VH(0, 30)));
+  }
   fields_container
       ->AddColumn(views::LayoutAlignment::kStart,
                   views::LayoutAlignment::kCenter,

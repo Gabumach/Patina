@@ -1107,5 +1107,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName} mēģinājums izveidot savienojumu ar <strong>{hostName}</strong> tika noraidīts. Iespējams, vietne nedarbojas vai tīkls nav pareizi konfigurēts.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Pārlūkā Chrome <em>netiks saglabāta</em> šāda informācija: <ul> <li>jūsu pārlūkošanas vēsture; <li>sīkfaili un vietņu dati; <li>veidlapās ievadītā informācija. </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Tagad varat privāti pārlūkot saturu, un citas personas, kas izmanto šo ierīci, nevarēs redzēt jūsu darbības. Tomēr lejupielādes un grāmatzīmes tiks saglabātas.",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Iespējams, jūsu darbības <em>joprojām būs redzamas</em>: <ul> <li>jūsu apmeklētajām vietnēm; <li>jūsu darba devējam vai mācību iestādei; <li>jūsu interneta pakalpojumu sniedzējam. </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Iespējams, jūsu darbības <em>joprojām būs redzamas</em>: <ul> <li>jūsu apmeklētajām vietnēm; <li>jūsu darba devējam vai mācību iestādei; <li>jūsu interneta pakalpojumu sniedzējam. </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "Sertifikāts",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(nederīgs)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(derīgs)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "$1 no citām vietnēm",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "$1 no šīs vietnes",
+  "IDS_CLASSIC_COOKIES_IN_USE": "($1 tiek lietoti)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "Pārvaldīt uznirstošo logu bloķēšanas iestatījumus...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "Jūsu savienojums ar šo vietni nav privāts.",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "Jūsu savienojums ar šo vietni ir privāts.",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "Vietnes iestatījumi",
+  "IDS_CLASSIC_PASTE_AND_GO": "Ielīmēt un doties",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "Ielīmēt un meklēt",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "Lapā tika bloķēti šādi uznirstošie logi:",
+  "IDS_CLASSIC_SIGN_IN": "Lietotājvārds un parole serverī $1 ir obligāti.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "Serverim $1 nepieciešams lietotājvārds un parole. Serverī redzams šāds ziņojums: $2.",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "Vai vēlaties, lai $1 saglabātu šīs vietnes paroli?"
 }

@@ -1109,5 +1109,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "<strong>{hostName}</strong> ರಿಗೆ {productName} ನ ಸಂಪರ್ಕದ ಪ್ರಯತ್ನವನ್ನು ನಿರಾಕರಿಸಲಾಗಿದೆ. ವೆಬ್‌ಸೈಟ್ ಸ್ಥಗಿತಗೊಂಡಿರಬಹುದು ಅಥವಾ ನಿಮ್ಮ ನೆಟ್‌ವರ್ಕ್ ಸರಿಯಾಗಿ ಕಾನ್ಫಿಗರ್ ಮಾಡದಿರಬಹುದು.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "ಈ ಮುಂದಿನ ಮಾಹಿತಿಯನ್ನು Chrome ಗೆ <em>ಉಳಿಸಲು ಆಗುವುದಿಲ್ಲ</em>: <ul> <li>ನಿಮ್ಮ ಬ್ರೌಸಿಂಗ್ ಇತಿಹಾಸ <li>ಕುಕೀಸ್ ಮತ್ತು ಸೈಟ್ ಡೇಟಾ <li>ಫಾರ್ಮ್‌ಗಳಲ್ಲಿ ನಮೂದಿಸಿದ ಮಾಹಿತಿ </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "ನೀವೀಗ ಖಾಸಗಿಯಾಗಿ ಬ್ರೌಸ್ ಮಾಡಬಹುದು. ಈ ಸಾಧನವನ್ನು ಬಳಸುವ ಬೇರೆ ಯಾರಿಗೂ ನಿಮ್ಮ ಚಟುವಟಿಕೆ ಕಾಣಿಸುವುದಿಲ್ಲ. ಆದರೂ, ಡೌನ್‌ಲೋಡ್‌ಗಳು ಮತ್ತು ಬುಕ್‌ಮಾರ್ಕ್‌ಗಳು ಉಳಿದಿರುತ್ತವೆ.",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "ನಿಮ್ಮ ಚಟುವಟಿಕೆಗಳು <em>ಇನ್ನೂ ಇವರಿಗೆ ಕಾಣಿಸಿಕೊಳ್ಳಬಹುದು</em> : <ul> <li>ನೀವು ಭೇಟಿ ನೀಡಿದ ವೆಬ್‌ಸೈಟ್‌ಗಳು <li>ನಿಮ್ಮ ಉದ್ಯೋಗದಾತರು ಅಥವಾ ಶಾಲೆ <li>ನಿಮಗೆ ಇಂಟರ್ನೆಟ್ ಸೇವೆ ಒದಗಿಸುವವರು </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "ನಿಮ್ಮ ಚಟುವಟಿಕೆಗಳು <em>ಇನ್ನೂ ಇವರಿಗೆ ಕಾಣಿಸಿಕೊಳ್ಳಬಹುದು</em> : <ul> <li>ನೀವು ಭೇಟಿ ನೀಡಿದ ವೆಬ್‌ಸೈಟ್‌ಗಳು <li>ನಿಮ್ಮ ಉದ್ಯೋಗದಾತರು ಅಥವಾ ಶಾಲೆ <li>ನಿಮಗೆ ಇಂಟರ್ನೆಟ್ ಸೇವೆ ಒದಗಿಸುವವರು </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "ಪ್ರಮಾಣಪತ್ರ",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(ಅಮಾನ್ಯ)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(ಮಾನ್ಯವಾಗಿದೆ)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "ಇತರ ಸೈಟ್‌ಗಳಿಂದ $1",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "ಈ ಸೈಟ್‌ನಿಂದ $1",
+  "IDS_CLASSIC_COOKIES_IN_USE": "($1 ಬಳಕೆಯಲ್ಲಿದೆ)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "ಪಾಪ್-ಅಪ್ ನಿರ್ಬಂಧಿಸುವಿಕೆಯನ್ನು ನಿರ್ವಹಿಸಿ...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "ಈ ಸೈಟ್‌ಗೆ ನಿಮ್ಮ ಸಂಪರ್ಕವು ಖಾಸಗಿಯಾಗಿಲ್ಲ.",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "ಈ ಸೈಟ್‌ಗೆ ನಿಮ್ಮ ಸಂಪರ್ಕವು ಖಾಸಗಿಯಾಗಿದೆ.",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "ಸೈಟ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
+  "IDS_CLASSIC_PASTE_AND_GO": "ಅಂ&ಟಿಸಿ ಮತ್ತು ಹೋಗಿ",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "ಅಂಟಿ&ಸಿ ಮತ್ತು ಹುಡುಕಾಡಿ",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "ಕೆಳಗಿನ ಪಾಪ್-ಅಪ್‌ಗಳನ್ನು ಈ ಪುಟದಲ್ಲಿ ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ:",
+  "IDS_CLASSIC_SIGN_IN": "ಸರ್ವರ್ $1 ಗೆ ಬಳಕೆದಾರಹೆಸರು ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ಅಗತ್ಯವಿದೆ.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "$1 ಸರ್ವರ್‌ಗೆ ಬಳಕೆದಾರಹೆಸರು ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್‌ನ ಅಗತ್ಯವಿದೆ. ಸರ್ವರ್ ಹೀಗೆಂದು ಹೇಳುತ್ತದೆ: $2.",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್‌ ಅನ್ನು ಈ ಸೈಟ್‌ಗಾಗಿ $1 ಗೆ ಉಳಿಸಬೇಕೇ?"
 }

@@ -1109,5 +1109,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Попытка {productName} подключиться к <strong>{hostName}</strong> была отклонена. Сайт недоступен или ваша сеть настроена неправильно.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "В Chrome <em>не будет сохраняться</em> следующая информация: <ul> <li>история просмотров; <li>файлы cookie и данные сайтов; <li>сведения, которые вы указываете в формах. </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Ваши действия в режиме инкогнито будут недоступны другим пользователям этого устройства. Однако закладки и скачанные файлы сохранятся.",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Ваши действия <em>будут видны</em>: <ul> <li>сайтам, которые вы посещаете; <li>вашему системному администратору; <li>интернет-провайдеру. </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Ваши действия <em>будут видны</em>: <ul> <li>сайтам, которые вы посещаете; <li>вашему системному администратору; <li>интернет-провайдеру. </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "Сертификат",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(недействительный)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(действительный)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "$1 на других сайтах",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "$1 на этом сайте",
+  "IDS_CLASSIC_COOKIES_IN_USE": "(используется $1 файла)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "Настройки блокирования всплывающих окон…",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "Подключение к веб-сайту не защищено",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "Подключение к веб-сайту защищено",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "Настройки сайта",
+  "IDS_CLASSIC_PASTE_AND_GO": "Вс&тавить из буфера и перейти",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "Вст&авить из буфера и найти",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "Заблокированы следующие всплывающие окна:",
+  "IDS_CLASSIC_SIGN_IN": "Для доступа на сервер $1 требуется указать имя пользователя и пароль.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "Для доступа на сервер $1 требуется указать имя пользователя и пароль. Сообщение сервера: $2.",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "Сохранить пароль для этого сайта в сервисе \"$1\"?"
 }

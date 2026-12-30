@@ -1106,5 +1106,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "“{productName}”到 <strong>{hostName}</strong> 的连接尝试遭到拒绝。原因可能是该网站已崩溃，也可能是您的网络配置不正确。",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>不会保存</em>以下信息： <ul> <li>您的浏览记录 <li>Cookie 和网站数据 <li>在表单中填写的信息 </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "现在，您便可进行私密浏览了。共用此设备的其他用户将不会看到您的活动，但您下载的内容和添加的书签仍会保存在设备上。",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "以下各方<em>可能仍会看到</em>您的活动： <ul> <li>您访问的网站 <li>您的雇主或您所在的学校 <li>您的互联网服务提供商 </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "以下各方<em>可能仍会看到</em>您的活动： <ul> <li>您访问的网站 <li>您的雇主或您所在的学校 <li>您的互联网服务提供商 </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "证书",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "（无效）",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "（有效）",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "有 $1 个来自其他网站",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "有 $1 个来自此网站",
+  "IDS_CLASSIC_COOKIES_IN_USE": "（目前使用了 $1 个）",
+  "IDS_CLASSIC_MANAGE_POPUPS": "管理弹出式窗口拦截…",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "您与此网站建立的不是私密连接。",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "您与此网站建立的是私密连接。",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "网站设置",
+  "IDS_CLASSIC_PASTE_AND_GO": "粘贴并转到(&S)",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "粘贴并搜索(&S)",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "已拦截此网页上的下列弹出式窗口：",
+  "IDS_CLASSIC_SIGN_IN": "$1 服务器要求提供用户名和密码。",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "服务器 $1 要求用户输入用户名和密码。服务器提示：$2。",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "希望$1保存您在此网站上使用的密码吗？"
 }

@@ -1106,5 +1106,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "<strong>{hostName}</strong>కు {productName} యొక్క కనెక్షన్ ప్రయత్నం తిరస్కరించబడింది. వెబ్‌సైట్ డౌన్ అయ్యి ఉండవచ్చు, లేదా మీ నెట్‌వర్క్ సరిగా కాన్ఫిగర్ అయి ఉండకపోవచ్చు.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome ఈ కింది సమాచారాన్ని <em>సేవ్ చేయదు</em>: <ul> <li>మీ బ్రౌజింగ్ చరిత్ర <li>కుక్కీలు మరియు సైట్ డేటా <li>ఫారమ్‌లలో నమోదు చేసిన సమాచారం </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "‌ఇప్పుడు మీరు వ్యక్తిగతంగా బ్రౌజ్ చేయవచ్చు మరియు ఈ పరికరాన్ని ఉపయోగించే ఇతర వ్యక్తులకు మీ కార్యాచరణ కనిపించదు. అయినప్పటికీ, డౌన్‌లోడ్‌లు మరియు బుక్‌మార్క్‌లు సేవ్ చేయబడతాయి.",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "మీ కార్యాచరణ వీరికి <em>ఇప్పటికీ కనిపించవచ్చు</em>: <ul> <li>మీరు సందర్శించే వెబ్‌సైట్‌లు <li>మీ యజమాని లేదా పాఠశాల నిర్వాహకులు <li>మీ ఇంటర్నెట్ సేవా ప్రదాత </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "మీ కార్యాచరణ వీరికి <em>ఇప్పటికీ కనిపించవచ్చు</em>: <ul> <li>మీరు సందర్శించే వెబ్‌సైట్‌లు <li>మీ యజమాని లేదా పాఠశాల నిర్వాహకులు <li>మీ ఇంటర్నెట్ సేవా ప్రదాత </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "సర్టిఫికెట్",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(చెల్లదు)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(చెల్లుతుంది)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "ఇతర సైట్‌ల నుండి $1",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "ఈ సైట్ నుండి $1",
+  "IDS_CLASSIC_COOKIES_IN_USE": "($1 వినియోగంలో ఉన్నాయి)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "పాప్-అప్‌ను నిరోధించడాన్ని నిర్వహించు...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "ఈ సైట్‌కి మీ కనెక్షన్ ప్రైవేట్ కాదు.",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "ఈ సైట్‌కి మీ కనెక్షన్ ప్రైవేట్‌గా ఉంది.",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "సైట్ సెట్టింగ్‌లు",
+  "IDS_CLASSIC_PASTE_AND_GO": "పే&స్ట్ చేసి ముందుకు వెళ్ళండి",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "పే&స్ట్ చేసి మరియు శోధించండి",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "ఈ పేజీపై క్రింది పాప్-అప్‌లు నిరోధించబడ్డాయి:",
+  "IDS_CLASSIC_SIGN_IN": "సర్వర్‌ $1కు ఒక యూజర్‌పేరు మరియు పాస్‌వర్డ్ అవసరం.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "సర్వర్ $1కు వినియోగదారుపేరు మరియు పాస్‌వర్డ్ అవసరం. సర్వర్ ఈ విధంగా చెప్తుంది: $2.",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "ఈ సైట్ కోసం $1 మీ పాస్‌వర్డ్‌ను సేవ్ చేయాలని మీరు కోరుకుంటున్నారా?"
 }

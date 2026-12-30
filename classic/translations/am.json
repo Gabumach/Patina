@@ -1103,5 +1103,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName} ከ <strong>{hostName}</strong> ጋር ለመገናኘት ያደረገው ሙከራ ተቀባይነት አላገኘም። ድር ጣቢያው ከስራ ውጪ ወይም አውታረ መረብዎ በአግባቡ አልተዋቀረም ሊሆን ይችላል።",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome የሚከተሉትን መረጃዎች <em>አያስቀምጥም</em>፦ <ul> <li>የእርስዎ የአሰሳ ታሪክ <li>ኩኪዎች እና የጣቢያ ውሂብ <li>በቅጾች ውስጥ የገባ መረጃ </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "አሁን በግል ማሰስ ይችላሉ፣ እና ይህን መሣሪያ የሚጠቀሙ ሰዎች የእርስዎን እንቅስቃሴ አይመለከቱም። ይሁንና፣ ውርዶች እና ዕልባቶች ይቀመጣሉ።",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "የእርስዎ እንቅስቃሴ ለሚከተሉት <em>አሁንም የሚታይ ሊሆን ይችላል</em>፦ <ul> <li>እርስዎ የሚጎበኟቸው ድር ጣቢያዎች <li>የእርስዎ አሰሪ ወይም ትምህርት ቤት <li>የእርስዎ በይነመረብ አገልግሎት አቅራቢ </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "የእርስዎ እንቅስቃሴ ለሚከተሉት <em>አሁንም የሚታይ ሊሆን ይችላል</em>፦ <ul> <li>እርስዎ የሚጎበኟቸው ድር ጣቢያዎች <li>የእርስዎ አሰሪ ወይም ትምህርት ቤት <li>የእርስዎ በይነመረብ አገልግሎት አቅራቢ </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "ሰርቲፊኬት",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(ልክ ያልሆነ)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(የሚሰራ)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "$1 ከሌሎች ጣቢያዎች",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "$1 ከዚህ ጣቢያ",
+  "IDS_CLASSIC_COOKIES_IN_USE": "($1 ጥቅም ላይ)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "የብቅ-ባይ (pop-up)፡እገዳን አቀናብር…",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "ወደዚህ ጣቢያ ያልዎት ግንኙነት የግልዎ አይደለም።",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "ወደዚህ ጣቢያ ያልዎት ግንኙነት የግልዎ ነው።",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "የጣቢያ ቅንብሮች",
+  "IDS_CLASSIC_PASTE_AND_GO": "ለ&ጥፍና እና ሂድ",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "ለ&ጥፍ እና ፈልግ",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "በዚህ ገጽ ላይ የሚከተሉት ብቅ-ባዮች ታግደዋል፦",
+  "IDS_CLASSIC_SIGN_IN": "አገልጋዩ $1 የተጠቃሚ ስም እና የይለፈ ቃል ይፈልጋል።",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "የ$1 አገልጋይ የተጠቃሚ ስም እና የይለፍ ቃል ይፈልጋል። አገልጋዩ እንዲህ ይላል፦ $2።",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "$1 የዚህን ጣቢያ የይለፍ ቃልዎን እንዲያስቀምጥልዎ ይፈልጋሉ?"
 }

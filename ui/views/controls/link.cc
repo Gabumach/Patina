@@ -10,6 +10,8 @@
 #include "ui/accessibility/ax_enums.mojom.h"
 #include "ui/base/cursor/cursor.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "ui/color/color_id.h"
 #include "ui/color/color_provider.h"
 #include "ui/color/color_variant.h"
@@ -26,6 +28,10 @@ namespace views {
 
 Link::Link(const std::u16string& title, int text_context, int text_style)
     : Label(title, text_context, text_style) {
+  // Chrome 66: only while the mouse is over them.
+  if (classic::Numbers().bubble_style >= 66) {
+    force_underline_ = false;
+  }
   RecalculateFont();
 
   enabled_changed_subscription_ = AddEnabledInViewsSubtreeChangedCallback(

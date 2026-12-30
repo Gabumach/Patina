@@ -15,6 +15,8 @@
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/base/mojom/dialog_button.mojom.h"
 #include "ui/base/mojom/ui_base_types.mojom-shared.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "ui/strings/grit/ui_strings.h"
 #include "ui/views/accessibility/view_accessibility.h"
 #include "ui/views/bubble/bubble_frame_view.h"
@@ -42,7 +44,7 @@ std::u16string JavaScriptTabModalDialogViewViews::GetWindowTitle() const {
 }
 
 bool JavaScriptTabModalDialogViewViews::ShouldShowCloseButton() const {
-  return false;
+  return classic::Numbers().dialogs_are_flat;  // 156 originally: false.
 }
 
 views::View* JavaScriptTabModalDialogViewViews::GetInitiallyFocusedView() {

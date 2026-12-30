@@ -1111,5 +1111,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Опитът на {productName} да се свърже с/ъс <strong>{hostName}</strong> бе отхвърлен. Може да няма достъп до уебсайта или мрежата ви да не е конфигурирана правилно.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>няма да съхранява</em> следната информация: <ul> <li>историята на сърфирането ви; <li>„бисквитките“ и данните за сайтове; <li>въведените във формуляри данни. </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Вече можете да сърфирате частно. Така другите хора, които използват това устройство, няма да виждат активността ви. Изтеглянията и отметките обаче ще се запазват.",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Активността ви <em>може да остане видима</em> за: <ul> <li>уебсайтовете, които посещавате; <li>работодателя ви или учебното ви заведение; <li>доставчика ви на интернет услуги. </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Активността ви <em>може да остане видима</em> за: <ul> <li>уебсайтовете, които посещавате; <li>работодателя ви или учебното ви заведение; <li>доставчика ви на интернет услуги. </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "Сертификат",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(невалиден)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(валиден)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "$1 от други сайтове",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "$1 от този сайт",
+  "IDS_CLASSIC_COOKIES_IN_USE": "(използват се $1)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "Управление на блокирането на изскачащи прозорци...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "Връзката ви с този сайт не е поверителна.",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "Връзката ви с този сайт е частна.",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "Настройки за сайта",
+  "IDS_CLASSIC_PASTE_AND_GO": "&Поставяне и старт",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "Поставяне и търсе&не",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "Следните изскачащи прозорци са блокирани на тази страница:",
+  "IDS_CLASSIC_SIGN_IN": "Изискват се потребителско име и парола за сървъра $1.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "Изискват се потребителско име и парола за сървъра $1. Той казва: $2.",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "Искате ли $1 да запази паролата ви за този сайт?"
 }

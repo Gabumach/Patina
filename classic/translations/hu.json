@@ -1108,5 +1108,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "<strong>{hostName}</strong> elutasította a {productName} kapcsolódási kísérletét. Lehet, hogy a honlap leállt, vagy a hálózat nincs megfelelően konfigurálva.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "A Chrome <em>nem menti</em> a következő adatokat: <ul> <li>Böngészési előzmények <li>Cookie-k és webhelyadatok <li>Űrlapokon megadott adatok </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Most privát módon böngészhet, így az eszközt használó többi személy nem láthatja az Ön tevékenységeit. A letöltéseket és a könyvjelzőket azonban menti a rendszer.",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Tevékenysége <em>továbbra is látható maradhat</em> a következők számára: <ul> <li>A megtekintett webhelyek <li>Munkaadója vagy iskolája <li>Internetszolgáltatója </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Tevékenysége <em>továbbra is látható maradhat</em> a következők számára: <ul> <li>A megtekintett webhelyek <li>Munkaadója vagy iskolája <li>Internetszolgáltatója </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "Tanúsítvány",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(Érvénytelen)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(Érvényes)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "$1 elem más webhelyekről",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "$1 elem erről a webhelyről",
+  "IDS_CLASSIC_COOKIES_IN_USE": "($1 van használatban)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "Előugró ablakok letiltásának kezelése...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "A webhellyel való kapcsolata nem privát.",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "A webhellyel való kapcsolata privát.",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "Webhelybeállítások",
+  "IDS_CLASSIC_PASTE_AND_GO": "Beille&sztés és ugrás",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "Beille&sztés és keresés",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "A következő előugró ablakokat letiltottuk ezen az oldalon:",
+  "IDS_CLASSIC_SIGN_IN": "A(z) $1 szerverhez felhasználónév és jelszó szükséges.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "A(z) $1 szerver felhasználónevet és jelszót kér. A következőt mondja: $2.",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "Szeretné, hogy a(z) $1 mentse az oldalhoz tartozó jelszót?"
 }

@@ -1106,5 +1106,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Pokus o připojení prohlížeče {productName} k serveru <strong>{hostName}</strong> byl zamítnut. Webové stránky možná nejsou v provozu nebo není správně nakonfigurována síť.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>nebude ukládat</em> následující informace: <ul> <li>vaši historii prohlížení, <li>soubory cookie a data webů, <li>údaje zadané do formulářů. </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Nyní můžete procházet internet v soukromí a ostatní uživatelé tohoto zařízení vaši aktivitu neuvidí. Stažené soubory a záložky budou uloženy.",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Vaše aktivita <em>může být nadále viditelná</em> pro následující subjekty: <ul> <li>navštívené weby, <li>váš zaměstnavatel nebo škola, <li>váš poskytovatel internetových služeb. </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Vaše aktivita <em>může být nadále viditelná</em> pro následující subjekty: <ul> <li>navštívené weby, <li>váš zaměstnavatel nebo škola, <li>váš poskytovatel internetových služeb. </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "Certifikát",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(neplatný)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(platný)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "Z jiných webů: $1",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "Z tohoto webu: $1",
+  "IDS_CLASSIC_COOKIES_IN_USE": "(používá se $1)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "Spravovat blokování vyskakovacích oken...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "Spojení s tímto webem není soukromé.",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "Spojení s tímto webem je soukromé.",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "Nastavení webu",
+  "IDS_CLASSIC_PASTE_AND_GO": "Vložit a rovnou otevřít",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "Vložit a vyhledat",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "Na této stránce byla zablokována následující vyskakovací okna:",
+  "IDS_CLASSIC_SIGN_IN": "Server $1 vyžaduje zadání uživatelského jména a hesla.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "Server $1 vyžaduje uživatelské jméno a heslo. Odpověď serveru: $2.",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "Chcete, aby aplikace $1 uložila vaše heslo pro tyto stránky?"
 }

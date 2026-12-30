@@ -23,6 +23,7 @@
 #include "chrome/browser/ui/views/controls/rich_hover_button.h"
 #include "chrome/browser/ui/views/sub_apps_permission_explanation.h"
 #include "chrome/grit/generated_resources.h"
+#include "chrome/grit/theme_resources.h"
 #include "components/strings/grit/components_strings.h"
 #include "components/url_formatter/elide_url.h"
 #include "components/vector_icons/vector_icons.h"
@@ -33,7 +34,10 @@
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/base/models/image_model.h"
 #include "ui/base/mojom/dialog_button.mojom.h"
+#include "ui/base/resource/resource_bundle.h"
 #include "ui/base/ui_base_features.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "ui/color/color_id.h"
 #include "ui/color/color_provider.h"
 #include "ui/gfx/geometry/insets.h"
@@ -101,6 +105,30 @@ enum class LayoutRowType {
   INDENTED,
   FULL_WIDTH,
 };
+
+// Whether it's the bubble about blocked pop-ups, the only one with both.
+bool IsAboutPopups(const ContentSettingBubbleModel::BubbleContent& content) {
+  return !content.list_items.empty() && !content.radio_group.radio_items.empty();
+}
+
+// Until Chrome 47: a small bubble with an arrow, without a title or an x.
+bool IsOldBubble() {
+  return classic::Numbers().bubble_style <= 47;
+}
+
+// Chrome 47, from a picture of it.
+constexpr int kOldWidth = 308;
+constexpr int kOldMargin = 6;
+
+// Chrome 66: the text below the title.
+constexpr SkColor kOldTextColor = SkColorSetRGB(0x75, 0x75, 0x75);
+
+std::unique_ptr<views::Label> CreateParagraph(const std::u16string& text) {
+  auto label = std::make_unique<views::Label>(text);
+  label->SetMultiLine(true);
+  label->SetHorizontalAlignment(gfx::ALIGN_LEFT);
+  return label;
+}
 
 // Represents a row containing a single view in the layout. The type determines
 // the view's horizontal margins.
@@ -218,7 +246,14 @@ void ContentSettingBubbleContents::ListItemContainer::AddItem(
   std::unique_ptr<views::View> item_contents;
   if (item.has_link) {
     std::unique_ptr<views::Link> link;
-    if (item.url.is_valid()) {
+    if (IsOldBubble()) {
+      // The icon of a page instead of a dot.
+      link = std::make_unique<views::Link>(base::UTF8ToUTF16(item.url.spec()));
+      link->SetElideBehavior(gfx::ELIDE_MIDDLE);
+      item_icon->SetImage(ui::ImageModel::FromImageSkia(
+          *ui::ResourceBundle::GetSharedInstance().GetImageSkiaNamed(
+              IDR_CLASSIC_DEFAULT_FAVICON)));
+    } else if (item.url.is_valid()) {
       link = std::make_unique<BulletUrlLink>(item.url, item.title);
     } else {
       link = std::make_unique<views::Link>(item.title);
@@ -379,8 +414,14 @@ ContentSettingBubbleContents::ContentSettingBubbleContents(
                        base::Unretained(content_setting_bubble_model_.get())));
   }
 
-  set_fixed_width(views::LayoutProvider::Get()->GetDistanceMetric(
-      views::DISTANCE_BUBBLE_PREFERRED_WIDTH));
+  if (IsOldBubble()) {
+    set_fixed_width(kOldWidth);
+    set_margins(gfx::Insets(kOldMargin));
+    SetShowTitle(false);
+  } else {
+    set_fixed_width(views::LayoutProvider::Get()->GetDistanceMetric(
+        views::DISTANCE_BUBBLE_PREFERRED_WIDTH));
+  }
 
   SetProperty(views::kElementIdentifierKey, kMainElementId);
 }
@@ -432,7 +473,7 @@ std::u16string ContentSettingBubbleContents::GetWindowTitle() const {
 }
 
 bool ContentSettingBubbleContents::ShouldShowCloseButton() const {
-  return true;
+  return !IsOldBubble();
 }
 
 void ContentSettingBubbleContents::Init() {
@@ -447,6 +488,16 @@ void ContentSettingBubbleContents::Init() {
 
   const ContentSettingBubbleModel::BubbleContent& bubble_content =
       content_setting_bubble_model_->bubble_content();
+
+  if (IsOldBubble()) {
+    rows.push_back({CreateParagraph(bubble_content.title),
+                    LayoutRowType::DEFAULT});
+  } else if (IsAboutPopups(bubble_content)) {
+    auto text = CreateParagraph(
+        l10n_util::GetStringUTF16(IDS_CLASSIC_POPUPS_BLOCKED));
+    text->SetEnabledColor(kOldTextColor);
+    rows.push_back({std::move(text), LayoutRowType::DEFAULT});
+  }
 
   if (!bubble_content.subtitle.empty()) {
     SetSubtitle(bubble_content.subtitle);
@@ -581,6 +632,12 @@ void ContentSettingBubbleContents::Init() {
     rows.push_back({std::move(site_settings_link), LayoutRowType::FULL_WIDTH});
   }
 
+  if (IsOldBubble()) {
+    // A line above the buttons.
+    rows.push_back(
+        {std::make_unique<views::Separator>(), LayoutRowType::DEFAULT});
+  }
+
   // We have to apply the left and right margins manually, because rows using
   // LayoutRowType::FULL_WIDTH need to not have them applied to look correct.
   const int left_margin = margins().left();
@@ -638,20 +695,34 @@ ContentSettingBubbleContents::CreateHelpAndManageView() {
     if (title.empty()) {
       title = l10n_util::GetStringUTF16(IDS_MANAGE);
     }
-    auto manage_button = std::make_unique<views::MdTextButton>(
-        base::BindRepeating(
-            [](ContentSettingBubbleContents* bubble) {
-              bubble->GetWidget()->Close();
-              bubble->content_setting_bubble_model_->OnManageButtonClicked();
-            },
-            base::Unretained(this)),
-        title);
-    manage_button->SetMinSize(gfx::Size(
-        layout->GetDistanceMetric(views::DISTANCE_DIALOG_BUTTON_MINIMUM_WIDTH),
-        0));
-    manage_button->SetStyle(ui::ButtonStyle::kTonal);
-    manage_button_ = manage_button.get();
-    extra_views.push_back(std::move(manage_button));
+    if (IsOldBubble()) {
+      auto link = std::make_unique<views::Link>(
+          IsAboutPopups(bubble_content)
+              ? l10n_util::GetStringUTF16(IDS_CLASSIC_MANAGE_POPUPS)
+              : title);
+      link->SetCallback(base::BindRepeating(
+          [](ContentSettingBubbleContents* bubble) {
+            bubble->GetWidget()->Close();
+            bubble->content_setting_bubble_model_->OnManageButtonClicked();
+          },
+          base::Unretained(this)));
+      extra_views.push_back(std::move(link));
+    } else {
+      auto manage_button = std::make_unique<views::MdTextButton>(
+          base::BindRepeating(
+              [](ContentSettingBubbleContents* bubble) {
+                bubble->GetWidget()->Close();
+                bubble->content_setting_bubble_model_->OnManageButtonClicked();
+              },
+              base::Unretained(this)),
+          title);
+      manage_button->SetMinSize(gfx::Size(
+          layout->GetDistanceMetric(views::DISTANCE_DIALOG_BUTTON_MINIMUM_WIDTH),
+          0));
+      manage_button->SetStyle(ui::ButtonStyle::kTonal);
+      manage_button_ = manage_button.get();
+      extra_views.push_back(std::move(manage_button));
+    }
   }
   if (extra_views.empty()) {
     return nullptr;

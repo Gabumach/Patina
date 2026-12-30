@@ -114,22 +114,31 @@ const EraNumbers kChrome47Numbers = {
     .find_bar_right_space = 0,
     .find_bar_toolbar_overlap = 1,
     .find_bar_count_offset = 1,
+    .find_bar_is_box = false,
 
     // Dialogs
     .dialog_button_side_margin = 20,    // (13)
     .dialog_button_bottom_margin = 20,  // (9)
     .dialog_title_has_http = false,
+    .question_has_allow_once = false,
+    .sign_in_names_realm = true,
+    .dialog_margin = 20,
+    .dialog_title_size = 15,
     .install_icon_on_the_right = true,
     .dialogs_are_flat = true,  // (false)
     .default_button_is_blue = false,
     .devtools_version = 66,  // (25)
     .sad_tab_style = 47,
     .bubble_corner_radius = 2,  // (3)
-    .bubble_arrow_height = 0,   // (9)
-    .bubble_overlap = 4,        // (6)
+    .bubble_arrow_height = 6,   // (9)
+    .star_bubble_has_arrow = false,
+    .bubble_overlap = 8,        // (6)
     .bubble_bottom_margin = 6,
     .installed_bubble_is_short = false,
+    .download_shelf_has_button = false,
     .page_info_is_window = false,
+    .page_info_is_list = false,
+    .bubble_style = 47,
     .task_manager_is_a_list = true,
     .task_manager_height = 230,
     .task_manager_button_gap = 5,
@@ -163,7 +172,7 @@ const EraNumbers kChrome47Numbers = {
     // Small things in the address bar and around the page
     .has_zoom_icon = true,
     .shows_blocked_text = true,
-    .full_screen_message_style = 25,
+    .full_screen_message_style = 47,
 
     // Form controls in pages
     .windows_controls = false,    // (true)
@@ -182,13 +191,16 @@ const EraNumbers kChrome47Numbers = {
     // Menus
     .has_old_menus = true,
     .menus_are_flat = true,      // (false)
-    .flat_menu_row_height = 23,  // (24)
+    .flat_menu_row_height = 24,
     .flat_menu_icon_row_height = 23,
     .flat_menu_has_triangles = true,  // (false)
     .flat_menu_selected_color = Rgb(66, 129, 244),
     .flat_menu_selected_text_color = Rgb(255, 255, 255),
-    .context_menu_has_shortcuts = false,
-    .context_menu_is_newer = false,
+    .context_menu_has_shortcuts = true,  // (false)
+    .tab_menu_has_shortcuts = true,
+    .context_menu_is_newer = true,  // (false)
+    .menu_has_cast = false,
+    .address_menu_has_delete = true,
     .menu_has_plain_paste = true,
     .menu_line_height = 6,
     .menu_space_after_text = 10,

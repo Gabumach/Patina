@@ -40,6 +40,8 @@
 #include "ui/base/mojom/menu_source_type.mojom.h"
 #include "ui/base/resource/resource_bundle.h"
 #include "ui/base/ui_base_features.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "ui/color/color_id.h"
 #include "ui/color/color_provider.h"
 #include "ui/compositor/canvas_painter.h"
@@ -740,6 +742,12 @@ gfx::Size Textfield::CalculatePreferredSize(
     const SizeBounds& available_size) const {
   DCHECK_GE(default_width_in_chars_, minimum_width_in_chars_);
 #if BUILDFLAG(IS_WIN)
+  // Chrome 47 and 66.
+  if (classic::Numbers().dialogs_are_flat) {
+    constexpr int kFlatHeight = 28;
+    return gfx::Size(CharsToDips(default_width_in_chars_),
+                     std::max(kFlatHeight, GetFontList().GetHeight() + 5));
+  }
   constexpr int kClassicVerticalPadding = 7;
   if (use_default_border_) {
     return gfx::Size(CharsToDips(default_width_in_chars_),

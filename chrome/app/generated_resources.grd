@@ -7483,6 +7483,57 @@ Keep your key file in a safe place. You will need it to create new versions of y
       <message name="IDS_BOOKMARK_BAR_IMPORT_LINK" desc="Chrome 5: link on the empty bookmark bar" translateable="false">
         Import bookmarks now...
       </message>
+      <!-- The bubbles about a page: page info, blocked pop-ups and saving a password. -->
+      <message name="IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE" desc="Chrome 47: title of the bubble" translateable="false">
+        Do you want <ph name="PRODUCT">$1<ex>Chromium</ex></ph> to save your password for this site?
+      </message>
+      <message name="IDS_CLASSIC_COOKIES_FROM_SITE" desc="Chrome 47: page info" translateable="false">
+        <ph name="COUNT">$1<ex>1</ex></ph> from this site
+      </message>
+      <message name="IDS_CLASSIC_COOKIES_FROM_OTHERS" desc="Chrome 47: page info" translateable="false">
+        <ph name="COUNT">$1<ex>1</ex></ph> from other sites
+      </message>
+      <message name="IDS_CLASSIC_COOKIES_IN_USE" desc="Chrome 66: page info, after the word Cookies" translateable="false">
+        (<ph name="COUNT">$1<ex>1</ex></ph> in use)
+      </message>
+      <message name="IDS_CLASSIC_CERTIFICATE" desc="Chrome 66: page info" translateable="false">
+        Certificate
+      </message>
+      <message name="IDS_CLASSIC_CERTIFICATE_VALID" desc="Chrome 66: page info, after the word Certificate" translateable="false">
+        (Valid)
+      </message>
+      <message name="IDS_CLASSIC_CERTIFICATE_INVALID" desc="Chrome 66: page info, after the word Certificate" translateable="false">
+        (Invalid)
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS" desc="Chrome 47: page info" translateable="false">
+        Site settings
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_PRIVATE" desc="Chrome 47: page info" translateable="false">
+        Your connection to this site is private.
+      </message>
+      <message name="IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE" desc="Chrome 47: page info" translateable="false">
+        Your connection to this site is not private.
+      </message>
+      <message name="IDS_CLASSIC_POPUPS_BLOCKED" desc="Chrome 5: above the list of pop-ups" translateable="false">
+        The following pop-ups were blocked on this page:
+      </message>
+      <message name="IDS_CLASSIC_MANAGE_POPUPS" desc="Chrome 5: link to the settings" translateable="false">
+        Manage pop-up blocking...
+      </message>
+      <!-- The address bar's menu. -->
+      <message name="IDS_CLASSIC_PASTE_AND_GO" desc="Chrome 5: go to the copied address" translateable="false">
+        Pa&amp;ste and go
+      </message>
+      <message name="IDS_CLASSIC_PASTE_AND_SEARCH" desc="Chrome 5: search for the copied text" translateable="false">
+        Pa&amp;ste and search
+      </message>
+      <!-- The window for a user name and a password, until Chrome 47. -->
+      <message name="IDS_CLASSIC_SIGN_IN_WITH_REALM" desc="Chrome 5: what the window for a user name and a password says" translateable="false">
+        The server <ph name="DOMAIN">$1<ex>http://google.com:80</ex></ph> requires a username and password. The server says: <ph name="REALM">$2<ex>opaque string</ex></ph>.
+      </message>
+      <message name="IDS_CLASSIC_SIGN_IN" desc="Chrome 5: the same if the server says nothing" translateable="false">
+        The server <ph name="DOMAIN">$1<ex>http://google.com:80</ex></ph> requires a username and password.
+      </message>
       <!-- Chrome 5's bookmark bubble and editor. -->
       <message name="IDS_CLASSIC_BOOKMARK_BUBBLE_ADDED" desc="Chrome 5: title of the bubble after clicking the star" translateable="false">
         Bookmark Added!

@@ -2,6 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "ui/views/bubble/bubble_frame_view.h"
 
 #include <algorithm>
@@ -649,8 +651,8 @@ void BubbleFrameView::Layout(PassKey) {
     button_area_rect.Union(button->bounds());
   }
 
-  // Add spacing between the title and buttons.
-  if (!button_area_rect.IsEmpty()) {
+  // Add spacing between the title and buttons. Chrome 66: none.
+  if (!button_area_rect.IsEmpty() && !classic::Numbers().dialogs_are_flat) {
     button_area_rect.Outset(
         gfx::Outsets::TLBR(0,
                            LayoutProvider::Get()->GetDistanceMetric(
@@ -1269,6 +1271,11 @@ int BubbleFrameView::GetFrameWidthForClientWidth(int client_width) const {
   bool snapping =
       dialog_delegate && dialog_delegate->buttons() !=
                              static_cast<int>(ui::mojom::DialogButton::kNone);
+  // Chrome 47: the width a bubble asked for is the one it gets.
+  if (classic::Numbers().bubble_style == 47 && dialog_delegate &&
+      dialog_delegate->fixed_width() > 0) {
+    snapping = false;
+  }
   return snapping ? LayoutProvider::Get()->GetSnappedDialogWidth(frame_width)
                   : frame_width;
 }
@@ -1414,6 +1421,14 @@ gfx::Point BubbleFrameView::GetButtonAreaTopRight() const {
   // If the buttons are positioned at the end of the title row.
   DCHECK_EQ(GetButtonsPositioning(), ButtonsPositioning::kInTitleRow);
 
+  // Chrome 47 and 66: closer to the corner than the title.
+  if (classic::Numbers().dialogs_are_flat) {
+    constexpr int kFromCorner = 16;
+    return gfx::Point(
+        contents_bounds.right() - kFromCorner + close_->width() / 2,
+        contents_bounds.y() + kFromCorner - close_->height() / 2);
+  }
+
   gfx::Rect inner_bounds = contents_bounds;
   inner_bounds.Inset(title_margins_);
   // Extend the button rect beyond the inner content bounds by the size
@@ -1440,9 +1455,11 @@ gfx::Size BubbleFrameView::GetButtonAreaSize() const {
   }
 
   int total_width = close_->width() * button_count;
-  // Add left padding.
-  total_width += LayoutProvider::Get()->GetDistanceMetric(
-      DISTANCE_RELATED_LABEL_HORIZONTAL);
+  // Add left padding. Chrome 66: the title goes up to the x.
+  if (!classic::Numbers().dialogs_are_flat) {
+    total_width += LayoutProvider::Get()->GetDistanceMetric(
+        DISTANCE_RELATED_LABEL_HORIZONTAL);
+  }
   // Add spacing between buttons.
   if (button_count == 2) {
     total_width += LayoutProvider::Get()->GetDistanceMetric(

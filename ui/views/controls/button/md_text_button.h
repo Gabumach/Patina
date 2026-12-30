@@ -49,6 +49,9 @@ class VIEWS_EXPORT MdTextButton : public LabelButton {
   void SetStyle(ui::ButtonStyle button_style);
   ui::ButtonStyle GetStyle() const;
 
+  // Chrome 47's blue button, which is not the same as the default one.
+  void SetIsClassicBlue();
+
   // Sets the background color id to use. Cannot be called if
   // `bg_color_override_` has already been set.
   void SetBgColorIdOverride(const std::optional<ui::ColorId> color_id);

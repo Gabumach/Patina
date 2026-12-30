@@ -1092,5 +1092,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "A tentativa de conexão do {productName} para <strong>{hostName}</strong> foi rejeitada. O site está em manutenção ou sua rede não está configurada corretamente.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "O Chrome <em>não salvará</em> as seguintes informações: <ul> <li>seu histórico de navegação <li>cookies e dados de sites <li>informações fornecidas em formulários </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Agora você pode navegar com privacidade. Outras pessoas que usarem este dispositivo não verão sua atividade, mas os downloads e favoritos serão salvos.",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "É possível que sua atividade <em>ainda esteja visível</em> para: <ul> <li>os websites que você visita <li>seu empregador ou sua escola <li>seu provedor de acesso à Internet </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "É possível que sua atividade <em>ainda esteja visível</em> para: <ul> <li>os websites que você visita <li>seu empregador ou sua escola <li>seu provedor de acesso à Internet </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "Certificado",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(inválido)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(válido)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "$1 de outros sites",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "$1 desse site",
+  "IDS_CLASSIC_COOKIES_IN_USE": "($1 em uso)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "Gerenciar o bloqueio de pop-ups...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "Sua conexão a este site não é particular.",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "Sua conexão a este site é particular.",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "Configurações do site",
+  "IDS_CLASSIC_PASTE_AND_GO": "Co&lar e ir",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "&Colar e pesquisar",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "Os seguintes pop-ups foram bloqueados nesta página:",
+  "IDS_CLASSIC_SIGN_IN": "O servidor $1 requer um nome de usuário e uma senha.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "O servidor $1 requer um nome de usuário e senha. O servidor diz: $2.",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "Deseja que $1 salve sua senha para este site?"
 }

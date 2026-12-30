@@ -1097,5 +1097,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Încercarea {productName} de conectare la <strong>{hostName}</strong> a fost respinsă. Este posibil ca site-ul să nu funcţioneze sau reţeaua dvs. să nu fie configurată corect.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>nu va salva</em> următoarele informații: <ul> <li>istoricul de navigare; <li>cookie-urile și datele privind site-urile; <li>informațiile introduse în formulare. </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Acum poți naviga în mod privat, iar celelalte persoane care folosesc acest dispozitiv nu îți vor vedea activitatea. Cu toate acestea, descărcările și marcajele vor fi salvate.",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Este posibil ca activitatea ta <em>să fie în continuare vizibilă</em> pentru: <ul> <li>site-urile pe care le accesezi; <li>angajatorul sau școala ta; <li>furnizorul de servicii de internet. </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Este posibil ca activitatea ta <em>să fie în continuare vizibilă</em> pentru: <ul> <li>site-urile pe care le accesezi; <li>angajatorul sau școala ta; <li>furnizorul de servicii de internet. </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "Certificat",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(Nevalid)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(Valid)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "$1 de pe alte site-uri",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "$1 de pe acest site",
+  "IDS_CLASSIC_COOKIES_IN_USE": "($1 în uz)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "Gestionează blocarea ferestrelor pop-up...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "Conexiunea la acest site nu este privată.",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "Conexiunea la acest site este privată.",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "Setări pentru site-uri",
+  "IDS_CLASSIC_PASTE_AND_GO": "In&serează și accesează",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "In&serează și caută",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "Următoarele ferestre pop-up au fost blocate pe această pagină:",
+  "IDS_CLASSIC_SIGN_IN": "Pentru a accesa serverul $1, trebuie să introduci un nume de utilizator și o parolă.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "Serverul $1 necesită un nume de utilizator și o parolă. Mesajul serverului este: $2.",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "Dorești ca $1 să îți salveze parola pentru acest site?"
 }

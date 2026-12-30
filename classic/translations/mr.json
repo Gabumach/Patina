@@ -1107,5 +1107,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName} च्या <strong>{hostName}</strong> शी कनेक्शन प्रयत्नास नकार दिला गेला आहे. कदाचित वेबसाइट डाउन झाली आहे किंवा आपले नेटवर्क योग्यरित्या कॉन्फिगर केलेले नाही.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome पुढील माहिती <em>सेव्ह करणार नाही</em>: <ul> <li>आपला ब्राउझिंग इतिहास <li>कुकीज आणि साइट डेटा <li>फॉर्ममध्ये टाकलेली माहिती </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "आता आपण खाजगीरित्या ब्राउझ करू शकता आणि हे डिव्हाइस वापरणारे इतर लोक आपले क्रियाकलाप पाहू शकणार नाहीत. तथापि, डाउनलोड आणि बुकमार्क सेव्ह केले जातील.",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "आपले पुढील क्रियाकलाप <em>अद्याप दिसतील</em>: <ul> <li>आपण पाहत असलेल्या वेबसाइट <li>आपला नियोक्ता किंवा शाळा <li>आपला इंटरनेट सेवा प्रदाता </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "आपले पुढील क्रियाकलाप <em>अद्याप दिसतील</em>: <ul> <li>आपण पाहत असलेल्या वेबसाइट <li>आपला नियोक्ता किंवा शाळा <li>आपला इंटरनेट सेवा प्रदाता </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "प्रमाणपत्र",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(अवैध)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(वैध)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "अन्य साइट वरील $1",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "या साइट वरील $1",
+  "IDS_CLASSIC_COOKIES_IN_USE": "($1 वापरात आहेत)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "पॉप-अप अवरोधित करणे व्यवस्थापित करा...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "या साइटवर आपले कनेक्शन खाजगी नाही.",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "या साइटवर आपले कनेक्शन खाजगी आहे.",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "साइट सेटिंग्ज",
+  "IDS_CLASSIC_PASTE_AND_GO": "पे&स्ट करा आणि जा",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "पे&स्ट करा आणि शोधा",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "खालील पॉप-अप या पृष्ठावर अवरोधित केलेली आहेत:",
+  "IDS_CLASSIC_SIGN_IN": "सर्व्हर $1 साठी वापरकर्तानाव आणि संकेतशब्द आवश्यक आहेत.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "सर्व्हर $1 साठी वापरकर्तानाव आणि संकेतशब्द आवश्यक आहे. सर्व्हर म्हणते: $2.",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "आपण या साइटसाठी $1 ने आपला संकेतशब्द जतन करू इच्छिता?"
 }

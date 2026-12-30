@@ -10,6 +10,8 @@
 #include "ui/base/default_style.h"
 #include "ui/base/resource/resource_bundle.h"
 #include "ui/base/theme_provider.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "ui/color/color_id.h"
 #include "ui/gfx/color_palette.h"
 #include "ui/gfx/color_utils.h"
@@ -59,6 +61,14 @@ ui::ResourceBundle::FontDetails ChromeTypographyProvider::GetFontDetailsImpl(
     int style) const {
   if (style > views::style::STYLE_OVERRIDE_TYPOGRAPHY_START &&
       style < views::style::STYLE_OVERRIDE_TYPOGRAPHY_END) {
+    // The titles of dialogs. 156 originally: 16 px, medium or bold.
+    if (style == views::style::STYLE_HEADLINE_4 ||
+        style == views::style::STYLE_HEADLINE_4_BOLD) {
+      ui::ResourceBundle::FontDetails title;
+      title.size_delta = gfx::PlatformFont::GetFontSizeDelta(
+          classic::Numbers().dialog_title_size);
+      return title;
+    }
     return TypographyProvider::GetFontDetailsImpl(context, style);
   }
 

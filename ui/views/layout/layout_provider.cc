@@ -55,7 +55,7 @@ gfx::Insets LayoutProvider::GetInsetsMetric(int metric) const {
     case InsetsMetric::INSETS_DIALOG:
     case InsetsMetric::INSETS_DIALOG_SUBSECTION:
     case InsetsMetric::INSETS_DIALOG_FOOTNOTE:
-      return gfx::Insets(13);
+      return gfx::Insets(classic::Numbers().dialog_margin);
     case InsetsMetric::INSETS_DIALOG_BUTTON_ROW: {
       // Chrome 5: kDialogButtonContentSpacing, kButtonHEdgeMargin and
       // kButtonVEdgeMargin.

@@ -48,6 +48,8 @@
 #include "components/page_info/page_info_ui.h"
 #include "components/permissions/permission_util.h"
 #include "components/security_state/core/security_state.h"
+#include "components/strings/grit/components_strings.h"
+#include "components/vector_icons/vector_icons.h"
 #include "content/public/browser/web_contents.h"
 #include "net/base/registry_controlled_domains/registry_controlled_domain.h"
 #include "net/cert/x509_certificate.h"
@@ -69,10 +71,15 @@
 #include "ui/gfx/font_list.h"
 #include "ui/gfx/image/image_skia.h"
 #include "ui/gfx/image/image_skia_operations.h"
+#include "ui/gfx/range/range.h"
 #include "ui/gfx/text_utils.h"
+#include "ui/gfx/vector_icon_types.h"
 #include "ui/menus/simple_menu_model.h"
 #include "ui/views/accessibility/view_accessibility.h"
+#include "ui/views/background.h"
 #include "ui/views/border.h"
+#include "ui/views/bubble/bubble_frame_view.h"
+#include "ui/views/controls/button/button.h"
 #include "ui/views/controls/button/image_button.h"
 #include "ui/views/controls/button/label_button.h"
 #include "ui/views/controls/button/label_button_border.h"
@@ -81,6 +88,7 @@
 #include "ui/views/controls/label.h"
 #include "ui/views/controls/link.h"
 #include "ui/views/controls/menu/menu_runner.h"
+#include "ui/views/controls/styled_label.h"
 #include "ui/views/layout/box_layout.h"
 #include "ui/views/layout/fill_layout.h"
 #include "ui/views/metadata/view_factory.h"
@@ -132,6 +140,47 @@ constexpr int kPermissionRowSpacing = 2;
 constexpr int kPermissionIconWidth = 20;
 constexpr int kCookieRowSpacing = 11;
 constexpr int kMenuMarkerGap = 3;
+
+// Chrome 14: page_info_bubble_view.cc. Only what Chrome 25 has in its second
+// tab.
+constexpr int kListWidth = 300;
+constexpr int kListIconGap = 8;
+constexpr auto kListMargins = gfx::Insets::TLBR(6, 6, 9, 6);
+constexpr auto kListFirstPadding = gfx::Insets::TLBR(8, 11, 14, 10);
+constexpr auto kListPadding = gfx::Insets::TLBR(14, 11, 14, 10);
+constexpr auto kListLinksPadding = gfx::Insets::TLBR(7, 45, 0, 10);
+
+// Chrome 47: the same file.
+constexpr int kLaterHeaderLess = 4;
+constexpr int kLaterCookiesTop = 5;
+constexpr int kLaterCookiesBottom = 6;
+
+// Chrome 66: page_info_bubble_view.cc.
+constexpr int kNewerWidth = 320;
+constexpr int kNewerMargin = 16;
+constexpr int kNewerListSpacing = 8;
+constexpr int kNewerDetailsTop = 7;
+constexpr int kNewerRowHeight = 42;
+constexpr int kNewerIconGap = 10;
+// The pictures have some space around them.
+constexpr int kNewerIconSize = 20;
+constexpr SkColor kNewerRed = SkColorSetRGB(0xC5, 0x22, 0x1F);
+constexpr SkColor kNewerGreen = SkColorSetRGB(0x0B, 0x80, 0x43);
+constexpr SkColor kNewerIconColor = SkColorSetRGB(0x75, 0x75, 0x75);
+constexpr SkColor kNewerHintColor = SkColorSetRGB(0x75, 0x75, 0x75);
+constexpr SkColor kNewerHoverColor = SkColorSetARGB(0x0D, 0, 0, 0);
+
+bool IsLater() {
+  return classic::Numbers().bubble_style == 47;
+}
+
+bool IsNewer() {
+  return classic::Numbers().bubble_style >= 66;
+}
+
+bool IsList() {
+  return classic::Numbers().page_info_is_list;
+}
 
 // Chrome 25: native_tabbed_pane_views.cc.
 constexpr int kTabOffset = 18;
@@ -946,6 +995,60 @@ class LineView : public views::View {
 BEGIN_METADATA(LineView)
 END_METADATA
 
+// Chrome 66: an icon, a text and something gray after it. The whole row can be
+// clicked.
+class InfoRow : public views::Button {
+  METADATA_HEADER(InfoRow, views::Button)
+
+ public:
+  InfoRow(PressedCallback callback, const gfx::VectorIcon& icon, int text_id)
+      : views::Button(std::move(callback)) {
+    SetLayoutManager(std::make_unique<views::BoxLayout>(
+                         views::BoxLayout::Orientation::kHorizontal,
+                         gfx::Insets::VH(0, kNewerMargin), kNewerIconGap))
+        ->set_cross_axis_alignment(
+            views::BoxLayout::CrossAxisAlignment::kCenter);
+    AddChildView(std::make_unique<views::ImageView>())
+        ->SetImage(ui::ImageModel::FromVectorIcon(
+            icon, kNewerIconColor, kNewerIconSize));
+    auto* texts = AddChildView(std::make_unique<views::View>());
+    texts->SetLayoutManager(std::make_unique<views::BoxLayout>(
+        views::BoxLayout::Orientation::kHorizontal, gfx::Insets(), 4));
+    texts->AddChildView(CreateLabel(GetText(text_id)));
+    hint_ = texts->AddChildView(CreateLabel(std::u16string()));
+    hint_->SetEnabledColor(kNewerHintColor);
+    hint_->SetVisible(false);
+    for (views::View* child : children()) {
+      child->SetCanProcessEventsWithinSubtree(false);
+    }
+    GetViewAccessibility().SetName(GetText(text_id));
+  }
+
+  void SetHint(const std::u16string& hint) {
+    hint_->SetText(hint);
+    hint_->SetVisible(!hint.empty());
+  }
+
+  // views::Button:
+  gfx::Size CalculatePreferredSize(
+      const views::SizeBounds& available_size) const override {
+    return gfx::Size(kNewerWidth, kNewerRowHeight);
+  }
+  void StateChanged(ButtonState old_state) override {
+    views::Button::StateChanged(old_state);
+    const bool is_active =
+        GetState() == STATE_HOVERED || GetState() == STATE_PRESSED;
+    SetBackground(is_active ? views::CreateSolidBackground(kNewerHoverColor)
+                            : nullptr);
+  }
+
+ private:
+  raw_ptr<views::Label> hint_;
+};
+
+BEGIN_METADATA(InfoRow)
+END_METADATA
+
 class WebsiteSettingsBubble : public PageInfoBubbleViewBase, public PageInfoUI {
   METADATA_HEADER(WebsiteSettingsBubble, PageInfoBubbleViewBase)
 
@@ -960,31 +1063,47 @@ class WebsiteSettingsBubble : public PageInfoBubbleViewBase, public PageInfoUI {
         url_(specification.url()),
         host_(base::UTF8ToUTF16(url_.host())),
         closing_callback_(specification.page_info_closing_callback()) {
-    SetShowTitle(false);
-    SetShowCloseButton(false);
-    set_margins(gfx::Insets::TLBR(kBubbleMarginTop, 0, kBubbleMarginBottom, 0));
     SetLayoutManager(std::make_unique<views::BoxLayout>(
         views::BoxLayout::Orientation::kVertical));
-
-    AddHeader();
-    tabs_ = AddChildView(std::make_unique<TabbedPages>());
-    tabs_->AddPage(IDS_CLASSIC_PAGE_INFO_PERMISSIONS, CreatePermissionsPage());
-    tabs_->AddPage(IDS_CLASSIC_PAGE_INFO_CONNECTION, CreateConnectionPage());
+    if (IsNewer()) {
+      set_margins(gfx::Insets::TLBR(0, 0, kNewerListSpacing, 0));
+      AddNewerContent();
+    } else if (IsList()) {
+      SetShowTitle(false);
+      SetShowCloseButton(false);
+      set_margins(kListMargins);
+      AddChildView(CreateConnectionPage());
+    } else {
+      SetShowTitle(false);
+      SetShowCloseButton(false);
+      set_margins(
+          gfx::Insets::TLBR(kBubbleMarginTop, 0, kBubbleMarginBottom, 0));
+      AddHeader();
+      tabs_ = AddChildView(std::make_unique<TabbedPages>());
+      tabs_->AddPage(IDS_CLASSIC_PAGE_INFO_PERMISSIONS,
+                     CreatePermissionsPage());
+      tabs_->AddPage(IDS_CLASSIC_PAGE_INFO_CONNECTION, CreateConnectionPage());
+    }
 
     auto delegate = std::make_unique<ChromePageInfoDelegate>(
         web_contents(), specification.get_browser_callback());
     delegate_ = delegate.get();
     page_info_ =
         std::make_unique<PageInfo>(std::move(delegate), web_contents(), url_);
-    SetTitle(page_info_->GetSubjectNameForDisplay());
+    if (!IsNewer()) {
+      SetTitle(page_info_->GetSubjectNameForDisplay());
+    }
     page_info_->InitializeUiState(this, specification.initialized_callback());
     ShowCookies();
-    GetVisitText(web_contents(), url_, &tracker_,
-                 base::BindOnce(&WebsiteSettingsBubble::OnVisitText,
-                                base::Unretained(this)));
+    if (!IsNewer()) {
+      GetVisitText(web_contents(), url_, &tracker_,
+                   base::BindOnce(&WebsiteSettingsBubble::OnVisitText,
+                                  base::Unretained(this)));
+    }
 
     views::BubbleDialogDelegateView::CreateBubble(this);
     ready_ = true;
+    UpdateTitleColor();
   }
 
   ~WebsiteSettingsBubble() override = default;
@@ -992,7 +1111,22 @@ class WebsiteSettingsBubble : public PageInfoBubbleViewBase, public PageInfoUI {
   // PageInfoUI:
   void SetPermissionInfo(const PermissionInfoList& shown,
                          ChosenObjectInfoList chosen_objects) override {
+    if (!permissions_) {
+      return;
+    }
     permissions_->RemoveAllChildViews();
+    // Chrome 47 and newer: also only those.
+    if (IsLater() || IsNewer()) {
+      for (const PageInfo::PermissionInfo& permission : shown) {
+        AddPermission(permission);
+      }
+      if (permissions_headline_) {
+        permissions_headline_->SetVisible(!shown.empty());
+      }
+      permissions_->SetVisible(!shown.empty());
+      UpdateSize();
+      return;
+    }
     // Chrome 25 always showed the same ones, 156 only those that a site asked
     // for or that aren't the default. Both here.
     PermissionInfoList rest = shown;
@@ -1019,15 +1153,31 @@ class WebsiteSettingsBubble : public PageInfoBubbleViewBase, public PageInfoUI {
   }
 
   void SetIdentityInfo(const IdentityInfo& info) override {
+    if (IsNewer()) {
+      SetNewerIdentityInfo(info);
+      return;
+    }
     const bool verified = IsVerified(info.identity_status);
-    name_->SetText(info.identity_status ==
-                           PageInfo::SITE_IDENTITY_STATUS_EV_CERT
-                       ? base::UTF8ToUTF16(info.site_identity)
-                       : host_);
-    status_->SetText(
-        GetText(verified ? IDS_CLASSIC_PAGE_INFO_IDENTITY_VERIFIED
-                         : IDS_CLASSIC_PAGE_INFO_IDENTITY_NOT_VERIFIED));
-    status_->SetEnabledColor(verified ? kVerifiedColor : SK_ColorBLACK);
+    if (name_) {
+      name_->SetText(info.identity_status ==
+                             PageInfo::SITE_IDENTITY_STATUS_EV_CERT
+                         ? base::UTF8ToUTF16(info.site_identity)
+                         : host_);
+      status_->SetText(
+          GetText(verified ? IDS_CLASSIC_PAGE_INFO_IDENTITY_VERIFIED
+                           : IDS_CLASSIC_PAGE_INFO_IDENTITY_NOT_VERIFIED));
+      status_->SetEnabledColor(verified ? kVerifiedColor : SK_ColorBLACK);
+    }
+    if (IsLater()) {
+      if (url_.has_port()) {
+        name_->SetText(base::StrCat({host_, u":", base::UTF8ToUTF16(url_.port())}));
+      }
+      const bool is_private =
+          info.connection_status == PageInfo::SITE_CONNECTION_STATUS_ENCRYPTED;
+      status_->SetText(GetText(is_private ? IDS_CLASSIC_PAGE_INFO_PRIVATE
+                                          : IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE));
+      status_->SetEnabledColor(SK_ColorBLACK);
+    }
 
     int identity_picture = IDR_CLASSIC_PAGEINFO_WARNING_MAJOR;
     if (verified) {
@@ -1083,11 +1233,22 @@ class WebsiteSettingsBubble : public PageInfoBubbleViewBase, public PageInfoUI {
   // views::BubbleDialogDelegateView:
   gfx::Size CalculatePreferredSize(
       const views::SizeBounds& available_size) const override {
+    if (IsNewer()) {
+      return gfx::Size(kNewerWidth,
+                       GetLayoutManager()->GetPreferredHeightForWidth(
+                           this, kNewerWidth));
+    }
+    if (IsList()) {
+      return gfx::Size(kListWidth,
+                       GetLayoutManager()->GetPreferredHeightForWidth(
+                           this, kListWidth));
+    }
     // Chrome 25: as wide as the permissions need, texts wrap.
     const int content =
         std::max({kMinContentWidth, cookies_->GetPreferredSize({}).width(),
                   permissions_->GetPreferredSize({}).width()});
-    const int width = std::min(content + kSideMargin, kMaxBubbleWidth);
+    const int width = std::min(content + (IsLater() ? 2 : 1) * kSideMargin,
+                               kMaxBubbleWidth);
     return gfx::Size(
         width, GetLayoutManager()->GetPreferredHeightForWidth(this, width));
   }
@@ -1104,22 +1265,95 @@ class WebsiteSettingsBubble : public PageInfoBubbleViewBase, public PageInfoUI {
   }
 
  private:
+  void AddNewerContent() {
+    details_ = AddChildView(std::make_unique<views::StyledLabel>());
+    details_->SetProperty(
+        views::kMarginsKey,
+        gfx::Insets::TLBR(kNewerDetailsTop, kNewerMargin, kNewerMargin,
+                          kNewerMargin));
+    permissions_ = AddChildView(CreateColumn(
+        gfx::Insets::TLBR(0, kNewerMargin, kNewerListSpacing, kNewerMargin),
+        kNewerListSpacing));
+    AddChildView(std::make_unique<LineView>());
+    auto* rows = AddChildView(
+        CreateColumn(gfx::Insets::TLBR(kNewerListSpacing, 0, 0, 0), 0));
+    certificate_row_ = rows->AddChildView(std::make_unique<InfoRow>(
+        base::BindRepeating(&WebsiteSettingsBubble::ShowNewerCertificate,
+                            base::Unretained(this)),
+        vector_icons::kCertificateOldIcon, IDS_CLASSIC_CERTIFICATE));
+    certificate_row_->SetVisible(false);
+    cookies_row_ = rows->AddChildView(std::make_unique<InfoRow>(
+        base::BindRepeating(&WebsiteSettingsBubble::OpenCookies,
+                            base::Unretained(this)),
+        vector_icons::kCookieIcon,
+        IDS_CLASSIC_PAGE_INFO_COOKIES));
+    rows->AddChildView(std::make_unique<InfoRow>(
+        base::BindRepeating(&WebsiteSettingsBubble::OpenSiteSettings,
+                            base::Unretained(this)),
+        vector_icons::kSettingsOldIcon, IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS));
+  }
+
+  void SetNewerIdentityInfo(const IdentityInfo& info) {
+    const std::unique_ptr<SecurityDescription> description =
+        GetSecurityDescription(info);
+    SetTitle(description->summary);
+    title_color_ = description->summary_style == SecuritySummaryColor::GREEN
+                       ? kNewerGreen
+                       : kNewerRed;
+    UpdateTitleColor();
+
+    const std::u16string link = GetText(IDS_LEARN_MORE);
+    details_->SetText(base::StrCat({description->details, u" ", link}));
+    details_->AddStyleRange(
+        gfx::Range(description->details.size() + 1,
+                   description->details.size() + 1 + link.size()),
+        views::StyledLabel::RangeStyleInfo::CreateForLink(base::BindRepeating(
+            &WebsiteSettingsBubble::OpenHelp, base::Unretained(this))));
+
+    certificate_ = info.certificate;
+    certificate_row_->SetVisible(!!certificate_);
+    certificate_row_->SetHint(GetText(
+        info.identity_status == PageInfo::SITE_IDENTITY_STATUS_ERROR
+            ? IDS_CLASSIC_CERTIFICATE_INVALID
+            : IDS_CLASSIC_CERTIFICATE_VALID));
+    UpdateSize();
+  }
+
+  void ShowNewerCertificate() {
+    if (certificate_) {
+      ShowCertificate(certificate_);
+    }
+  }
+
+  void UpdateTitleColor() {
+    if (!IsNewer() || !GetWidget()) {
+      return;
+    }
+    static_cast<views::Label*>(GetBubbleFrameView()->title())
+        ->SetEnabledColor(title_color_);
+  }
+
   void AddHeader() {
     auto* header = AddChildView(std::make_unique<views::View>());
     auto* layout = header->SetLayoutManager(std::make_unique<views::BoxLayout>(
         views::BoxLayout::Orientation::kHorizontal,
         gfx::Insets::TLBR(kHeaderPadding, kSideMargin,
-                          kHeaderPadding + kHeaderMarginBottom,
+                          kHeaderPadding + kHeaderMarginBottom -
+                              (IsLater() ? kLaterHeaderLess : 0),
                           kHeaderPaddingRight)));
     layout->set_cross_axis_alignment(
         views::BoxLayout::CrossAxisAlignment::kStart);
 
     auto* texts =
-        header->AddChildView(CreateColumn(gfx::Insets(), kHeaderRowSpacing));
+        header->AddChildView(CreateColumn(
+            gfx::Insets(),
+            kHeaderRowSpacing - (IsLater() ? kLaterHeaderLess : 0)));
     layout->SetFlexForView(texts, 1);
     name_ = texts->AddChildView(CreateLabel(std::u16string(), /*bold=*/true));
-    name_->SetFontList(name_->font_list().DeriveWithSizeDelta(
-        kSiteNameFontSize - name_->font_list().GetFontSize()));
+    if (!IsLater()) {
+      name_->SetFontList(name_->font_list().DeriveWithSizeDelta(
+          kSiteNameFontSize - name_->font_list().GetFontSize()));
+    }
     name_->SetElideBehavior(gfx::ELIDE_HEAD);
     status_ = texts->AddChildView(CreateLabel(std::u16string()));
 
@@ -1139,6 +1373,9 @@ class WebsiteSettingsBubble : public PageInfoBubbleViewBase, public PageInfoUI {
   }
 
   std::unique_ptr<views::View> CreatePermissionsPage() {
+    if (IsLater()) {
+      return CreateLaterPermissionsPage();
+    }
     auto page = CreateColumn(gfx::Insets(), 0);
     auto add_section = [&](int headline_id, int row_spacing, int link_id,
                            base::RepeatingClosure link_callback) {
@@ -1170,10 +1407,49 @@ class WebsiteSettingsBubble : public PageInfoBubbleViewBase, public PageInfoUI {
     return page;
   }
 
+  // Chrome 47: the count of the cookies is the link, and the permissions are
+  // only there if one was changed.
+  std::unique_ptr<views::View> CreateLaterPermissionsPage() {
+    auto page = CreateColumn(gfx::Insets(), 1);
+    auto* section = page->AddChildView(
+        CreateColumn(gfx::Insets::TLBR(kPermissionsPaddingTop, kSideMargin,
+                                       kPermissionsPaddingBottom, 0),
+                     0));
+    section->AddChildView(
+        CreateLabel(GetText(IDS_CLASSIC_PAGE_INFO_COOKIES), /*bold=*/true));
+    cookies_ = section->AddChildView(CreateColumn(
+        gfx::Insets::TLBR(kPermissionsHeadlineMargin + kLaterCookiesTop, 0,
+                          kLaterCookiesBottom, 0),
+        0));
+
+    section = page->AddChildView(CreateColumn(
+        gfx::Insets::TLBR(0, kSideMargin, kPermissionsPaddingBottom, 0), 0));
+    permissions_headline_ = section->AddChildView(CreateLabel(
+        GetText(IDS_CLASSIC_PAGE_INFO_PERMISSIONS), /*bold=*/true));
+    permissions_headline_->SetBorder(views::CreateEmptyBorder(
+        gfx::Insets::TLBR(kPermissionsPaddingTop, 0, 0, 0)));
+    permissions_ = section->AddChildView(CreateColumn(
+        gfx::Insets::TLBR(kPermissionsHeadlineMargin, 0, 0, 0),
+        kPermissionRowSpacing));
+
+    auto* row = page->AddChildView(std::make_unique<views::View>());
+    row->SetLayoutManager(std::make_unique<views::BoxLayout>(
+        views::BoxLayout::Orientation::kHorizontal,
+        gfx::Insets::VH(kLinkMargin, kSideMargin)));
+    row->AddChildView(
+        CreateLink(IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS,
+                   base::BindRepeating(&WebsiteSettingsBubble::OpenSiteSettings,
+                                       base::Unretained(this))));
+    return page;
+  }
+
   std::unique_ptr<views::View> CreateConnectionPage() {
     auto page = CreateColumn(gfx::Insets(), 0);
-    const auto padding = gfx::Insets::VH(kConnectionPadding, kSideMargin);
-    identity_ = page->AddChildView(CreateColumn(padding, 0));
+    const auto padding =
+        IsList() ? kListPadding
+                 : gfx::Insets::VH(kConnectionPadding, kSideMargin);
+    identity_ = page->AddChildView(
+        CreateColumn(IsList() ? kListFirstPadding : padding, 0));
     page->AddChildView(std::make_unique<LineView>());
     connection_ = page->AddChildView(CreateColumn(padding, 0));
     page->AddChildView(std::make_unique<LineView>());
@@ -1185,7 +1461,9 @@ class WebsiteSettingsBubble : public PageInfoBubbleViewBase, public PageInfoUI {
     auto* links = page->AddChildView(std::make_unique<views::View>());
     links->SetLayoutManager(std::make_unique<views::BoxLayout>(
         views::BoxLayout::Orientation::kHorizontal,
-        gfx::Insets::VH(kLinkMargin, kSideMargin), kSideMargin));
+        IsList() ? kListLinksPadding
+                 : gfx::Insets::VH(kLinkMargin, kSideMargin),
+        kSideMargin));
     links->AddChildView(
         CreateLink(IDS_CLASSIC_PAGE_INFO_HELP,
                    base::BindRepeating(&WebsiteSettingsBubble::OpenHelp,
@@ -1207,9 +1485,11 @@ class WebsiteSettingsBubble : public PageInfoBubbleViewBase, public PageInfoUI {
     section->RemoveAllChildViews();
     auto* row = section->AddChildView(std::make_unique<views::View>());
     auto* layout = row->SetLayoutManager(std::make_unique<views::BoxLayout>(
-        views::BoxLayout::Orientation::kHorizontal, gfx::Insets(), kIconGap));
+        views::BoxLayout::Orientation::kHorizontal, gfx::Insets(),
+        IsList() ? kListIconGap : kIconGap));
     layout->set_cross_axis_alignment(
-        views::BoxLayout::CrossAxisAlignment::kStart);
+        IsList() ? views::BoxLayout::CrossAxisAlignment::kCenter
+                 : views::BoxLayout::CrossAxisAlignment::kStart);
     row->AddChildView(std::make_unique<views::ImageView>())
         ->SetImage(ui::ImageModel::FromImageSkia(GetPicture(picture_id)));
 
@@ -1228,7 +1508,11 @@ class WebsiteSettingsBubble : public PageInfoBubbleViewBase, public PageInfoUI {
   }
 
   void ShowCookies() {
-    cookies_->RemoveAllChildViews();
+    if (cookies_) {
+      cookies_->RemoveAllChildViews();
+    } else if (!IsNewer()) {
+      return;
+    }
     auto* settings = content_settings::PageSpecificContentSettings::GetForPage(
         web_contents()->GetPrimaryPage());
     // This site's, and those of others.
@@ -1238,23 +1522,50 @@ class WebsiteSettingsBubble : public PageInfoBubbleViewBase, public PageInfoUI {
       Count(settings->allowed_browsing_data_model(), allowed);
       Count(settings->blocked_browsing_data_model(), blocked);
     }
+    if (IsNewer()) {
+      cookies_row_->SetHint(l10n_util::GetStringFUTF16(
+          IDS_CLASSIC_COOKIES_IN_USE,
+          base::NumberToString16(allowed[0] + allowed[1])));
+      return;
+    }
+    if (IsLater()) {
+      auto* row = AddCookieRow();
+      auto link = std::make_unique<views::Link>(
+          l10n_util::GetStringFUTF16(IDS_CLASSIC_COOKIES_FROM_SITE,
+                                     base::NumberToString16(allowed[0])));
+      link->SetCallback(base::BindRepeating(&WebsiteSettingsBubble::OpenCookies,
+                                            base::Unretained(this)));
+      auto* texts = row->AddChildView(std::make_unique<views::View>());
+      texts->SetLayoutManager(std::make_unique<views::BoxLayout>());
+      texts->AddChildView(std::move(link));
+      texts->AddChildView(CreateLabel(base::StrCat(
+          {u", ",
+           l10n_util::GetStringFUTF16(IDS_CLASSIC_COOKIES_FROM_OTHERS,
+                                      base::NumberToString16(allowed[1]))})));
+      return;
+    }
     const std::array names = {host_, GetText(IDS_CLASSIC_PAGE_INFO_OTHERS)};
     for (size_t i = 0; i < names.size(); ++i) {
-      auto* row = cookies_->AddChildView(std::make_unique<views::View>());
-      auto* layout = row->SetLayoutManager(std::make_unique<views::BoxLayout>(
-          views::BoxLayout::Orientation::kHorizontal, gfx::Insets(), kIconGap));
-      layout->set_cross_axis_alignment(
-          views::BoxLayout::CrossAxisAlignment::kCenter);
-      auto* icon = row->AddChildView(std::make_unique<views::ImageView>());
-      icon->SetImage(ui::ImageModel::FromImageSkia(
-          GetPicture(IDR_CLASSIC_ACCESSED_COOKIES)));
-      icon->SetPreferredSize(
-          gfx::Size(kPermissionIconWidth, icon->GetPreferredSize({}).height()));
-      row->AddChildView(CreateLabel(l10n_util::GetStringFUTF16(
+      AddCookieRow()->AddChildView(CreateLabel(l10n_util::GetStringFUTF16(
           IDS_CLASSIC_PAGE_INFO_COOKIE_COUNT, names[i],
           base::NumberToString16(allowed[i]),
           base::NumberToString16(blocked[i]))));
     }
+  }
+
+  // A row with the picture of a cookie.
+  views::View* AddCookieRow() {
+    auto* row = cookies_->AddChildView(std::make_unique<views::View>());
+    auto* layout = row->SetLayoutManager(std::make_unique<views::BoxLayout>(
+        views::BoxLayout::Orientation::kHorizontal, gfx::Insets(), kIconGap));
+    layout->set_cross_axis_alignment(
+        views::BoxLayout::CrossAxisAlignment::kCenter);
+    auto* icon = row->AddChildView(std::make_unique<views::ImageView>());
+    icon->SetImage(ui::ImageModel::FromImageSkia(
+        GetPicture(IDR_CLASSIC_ACCESSED_COOKIES)));
+    icon->SetPreferredSize(
+        gfx::Size(kPermissionIconWidth, icon->GetPreferredSize({}).height()));
+    return row;
   }
 
   void Count(BrowsingDataModel* model, std::array<int, 2>& counts) const {
@@ -1308,7 +1619,10 @@ class WebsiteSettingsBubble : public PageInfoBubbleViewBase, public PageInfoUI {
   }
 
   void OnVisitText(bool visited_before, const std::u16string& text) {
-    FillSection(visits_, IDR_CLASSIC_PAGEINFO_INFO,
+    // Chrome 14: a warning if it's the first time.
+    FillSection(visits_,
+                IsList() && !visited_before ? IDR_CLASSIC_PAGEINFO_WARNING_MAJOR
+                                            : IDR_CLASSIC_PAGEINFO_INFO,
                 GetText(IDS_CLASSIC_PAGE_INFO_SITE_INFORMATION), text, nullptr);
     visits_->SetVisible(true);
     visits_line_->SetVisible(true);
@@ -1356,10 +1670,18 @@ class WebsiteSettingsBubble : public PageInfoBubbleViewBase, public PageInfoUI {
   raw_ptr<TabbedPages> tabs_ = nullptr;
   raw_ptr<views::View> cookies_ = nullptr;
   raw_ptr<views::View> permissions_ = nullptr;
+  // Only Chrome 47.
+  raw_ptr<views::Label> permissions_headline_ = nullptr;
   raw_ptr<views::View> identity_ = nullptr;
   raw_ptr<views::View> connection_ = nullptr;
   raw_ptr<views::View> visits_ = nullptr;
   raw_ptr<views::View> visits_line_ = nullptr;
+  // Only Chrome 66, which has none of the others but `permissions_`.
+  raw_ptr<views::StyledLabel> details_ = nullptr;
+  raw_ptr<InfoRow> certificate_row_ = nullptr;
+  raw_ptr<InfoRow> cookies_row_ = nullptr;
+  scoped_refptr<net::X509Certificate> certificate_;
+  SkColor title_color_ = kNewerRed;
   base::CancelableTaskTracker tracker_;
 };
 

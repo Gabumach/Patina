@@ -1107,5 +1107,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "ความพยายามในการเชื่อมต่อของ {productName} ไปยัง <strong>{hostName}</strong> ถูกปฏิเสธ เว็บไซต์อาจล่ม หรือเครือข่ายของคุณอาจได้รับการกำหนดค่าไว้ไม่ถูกต้อง",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>จะไม่บันทึก</em>ข้อมูลต่อไปนี้: <ul> <li>ประวัติการท่องเว็บของคุณ <li>คุกกี้และข้อมูลไซต์ <li>ข้อมูลที่กรอกในฟอร์ม </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "ขณะนี้คุณสามารถท่องเว็บแบบเป็นส่วนตัว และผู้อื่นที่ใช้อุปกรณ์เครื่องนี้จะไม่เห็นกิจกรรมของคุณ แต่จะมีการบันทึกการดาวน์โหลดและบุ๊กมาร์กไว้",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "ผู้อื่น<em>อาจยังมองเห็น</em>กิจกรรมของคุณ: <ul> <li>เว็บไซต์ที่คุณเข้าชม <li>นายจ้างหรือโรงเรียน <li>ผู้ให้บริการอินเทอร์เน็ต </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "ผู้อื่น<em>อาจยังมองเห็น</em>กิจกรรมของคุณ: <ul> <li>เว็บไซต์ที่คุณเข้าชม <li>นายจ้างหรือโรงเรียน <li>ผู้ให้บริการอินเทอร์เน็ต </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "ใบรับรอง",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(ไม่ถูกต้อง)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(ถูกต้อง)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "$1 รายการจากเว็บไซต์อื่น",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "$1 รายการจากเว็บไซต์นี้",
+  "IDS_CLASSIC_COOKIES_IN_USE": "(ใช้งานอยู่ $1 รายการ)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "จัดการการบล็อกป๊อปอัป...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "การเชื่อมต่อกับไซต์นี้ไม่ได้เป็นส่วนตัว",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "การเชื่อมต่อกับไซต์นี้เป็นแบบส่วนตัว",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "การตั้งค่าไซต์",
+  "IDS_CLASSIC_PASTE_AND_GO": "&วางแล้วไป",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "&วางและค้นหา",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "หน้าเว็บนี้บล็อกป๊อปอัปต่อไปนี้:",
+  "IDS_CLASSIC_SIGN_IN": "เซิร์ฟเวอร์ $1 จำเป็นต้องมีชื่อผู้ใช้และรหัสผ่าน",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "เซิร์ฟเวอร์ $1 ต้องการทราบชื่อผู้ใช้และรหัสผ่าน เซิร์ฟเวอร์แจ้งว่า: $2",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "คุณต้องการให้ $1 บันทึกรหัสผ่านของเว็บไซต์นี้ไหม"
 }

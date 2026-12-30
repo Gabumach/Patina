@@ -33,6 +33,8 @@
 #include "ui/base/models/menu_separator_types.h"
 #include "ui/base/mojom/menu_source_type.mojom.h"
 #include "ui/base/ui_base_features.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "ui/color/color_provider.h"
 #include "ui/events/event.h"
 #include "ui/events/types/event_type.h"
@@ -489,7 +491,12 @@ void EditableCombobox::UpdateMenu() {
 gfx::Size EditableCombobox::CalculatePreferredSize(
     const SizeBounds& available_size) const {
   gfx::Size preferred_size = textfield_->GetPreferredSize({});
-  preferred_size.SetToMax(control_elements_container_->GetPreferredSize({}));
+  const gfx::Size elements = control_elements_container_->GetPreferredSize({});
+  preferred_size.SetToMax(elements);
+  if (classic::Numbers().dialogs_are_flat) {
+    // Chrome 66: no higher than the other text fields.
+    preferred_size.set_height(textfield_->GetPreferredSize({}).height());
+  }
   return preferred_size;
 }
 

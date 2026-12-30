@@ -1113,5 +1113,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "تم رفض محاولة {productName} للاتصال بـ <strong>{hostName}</strong>. قد يكون موقع الويب معطلاً أو لم تتم تهيئة الشبكة بشكل صحيح.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "‏لن يحفظ <em>Chrome</em> المعلومات التالية: <ul> <li>سجل التصفّح لديك <li>ملفات تعريف الارتباط وبيانات الموقع <li>المعلومات التي تم إدخالها في النماذج </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "يمكنك الآن التصفح بشكلٍ سري، ولن يتمكّن الأشخاص الآخرون الذين يستخدمون هذا الجهاز من مشاهدة نشاطك. ولكن، سيتم حفظ عمليات التنزيل والإشارات المرجعيّة.",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "قد يظل <em>نشاطك مرئيًا</em> للجهات التالية: <ul> <li>مواقع الويب التي تزورها <li>صاحب العمل أو المدرسة <li>مزوّد خدمة الإنترنت </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "قد يظل <em>نشاطك مرئيًا</em> للجهات التالية: <ul> <li>مواقع الويب التي تزورها <li>صاحب العمل أو المدرسة <li>مزوّد خدمة الإنترنت </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "شهادة",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(غير صالحة)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(صالح)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "$1 من المواقع الأخرى",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "$1 من هذا الموقع",
+  "IDS_CLASSIC_COOKIES_IN_USE": "($1 قيد الاستخدام)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "إدارة منع عرض النوافذ المنبثقة...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "إن اتصالك بهذا الموقع ليس له خصوصية.",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "إن اتصالك بهذا الموقع له خصوصية.",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "إعدادات الموقع",
+  "IDS_CLASSIC_PASTE_AND_GO": "‏&لصق عنوان URL والدخول إليه",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "ل&صق وبحث",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "تم منع عرض النوافذ المنبثقة التالية في هذه الصفحة:",
+  "IDS_CLASSIC_SIGN_IN": "يتطلب الخادم $1 اسم مستخدم وكلمة مرور.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "يتطلب الخادم $1 إدخال اسم مستخدم وكلمة مرور. يعرض الخادم: $2.",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "هل تريد من $1 حفظ كلمة المرور لهذا الموقع؟"
 }

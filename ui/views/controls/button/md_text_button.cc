@@ -41,6 +41,7 @@
 #include "ui/views/style/platform_style.h"
 #include "ui/views/style/typography.h"
 #include "ui/views/style/typography_provider.h"
+#include "ui/views/view_class_properties.h"
 #include "ui/views/view_utils.h"
 
 #if BUILDFLAG(IS_WIN)
@@ -322,6 +323,11 @@ gfx::Insets MdTextButton::CalculateDefaultPadding() const {
 #endif
 }
 
+void MdTextButton::SetIsClassicBlue() {
+  SetProperty(kIsClassicBlueButtonKey, true);
+  UpdateColors();
+}
+
 void MdTextButton::UpdateTextColor() {
   if (explicitly_set_normal_color()) {
     return;
@@ -333,8 +339,9 @@ void MdTextButton::UpdateTextColor() {
     const auto classic_colors = explicitly_set_colors();
     if (classic::Numbers().dialogs_are_flat) {
       const bool blue =
-          classic::Numbers().default_button_is_blue &&
-          (GetIsDefault() || style_ == ui::ButtonStyle::kProminent);
+          GetProperty(kIsClassicBlueButtonKey) ||
+          (classic::Numbers().default_button_is_blue &&
+           (GetIsDefault() || style_ == ui::ButtonStyle::kProminent));
       LabelButton::SetEnabledTextColors(blue ? SK_ColorWHITE
                                              : SkColorSetRGB(0x5A, 0x5A, 0x5A));
       LabelButton::SetTextColor(STATE_DISABLED,

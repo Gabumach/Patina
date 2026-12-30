@@ -1035,5 +1035,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "سعی در اتصال {productName} به <strong>{hostName}</strong> رد شده است. وب سایت‌ها ممکن است خراب باشند یا شبکه شما بدرستی پیکربندی نشده باشد.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "‏Chrome اطلاعات زیر را <em>ذخیره نخواهد کرد</em>: <ul> <li>سابقه مرور <li>کوکی‌ها و داده‌های سایت <li>اطلاعات واردشده در فرم‌ها </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "اکنون می‌توانید به‌طور خصوصی مرور کنید و سایر افرادی که از این دستگاه استفاده می‌کنند فعالیت شما را نخواهند دید. بااین‌وجود بارگیری‌ها و نشانک‌ها ذخیره خواهند شد.",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "فعالیت شما <em>ممکن است در موارد زیر قابل‌رؤیت باشد</em>: <ul> <li>در وب‌سایت‌هایی که بازدید می‌کنید <li>برای کارفرما یا مدرسه‌‌تان <li>برای ارائه‌دهنده خدمات اینترنت شما </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "فعالیت شما <em>ممکن است در موارد زیر قابل‌رؤیت باشد</em>: <ul> <li>در وب‌سایت‌هایی که بازدید می‌کنید <li>برای کارفرما یا مدرسه‌‌تان <li>برای ارائه‌دهنده خدمات اینترنت شما </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "گواهی",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(نامعتبر)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(معتبر)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "$1 از این سایت‌ها",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "$1 از این سایت",
+  "IDS_CLASSIC_COOKIES_IN_USE": "($1 کوکی درحال استفاده)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "مدیریت انسداد پنجره بازشو",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "اتصال شما به این سایت خصوصی نیست.",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "اتصال شما به این سایت خصوصی است.",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "تنظیمات سایت",
+  "IDS_CLASSIC_PASTE_AND_GO": "جا&گذاری و رفتن",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "جا&گذاری و جستجو",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "پنجره‌های بازشوی زیر در این صفحه مسدود شده‌اند:",
+  "IDS_CLASSIC_SIGN_IN": "سرور $1 به نام کاربری و گذرواژه نیاز دارد.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "سرور $1 به نام کاربری و گذرواژه نیاز دارد. سرور می‌گوید: $2.",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "آیا می‌خواهید $1 گذرواژه شما را برای این سایت ذخیره کند؟"
 }

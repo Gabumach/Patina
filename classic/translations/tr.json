@@ -1106,5 +1106,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName} uygulamasının <strong>{hostName}</strong> ana makinesine bağlanma denemesi reddedildi. Web sitesi kapalı olabilir veya ağınız doğru bir şekilde yapılandırılmamış olabilir.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome aşağıdaki bilgileri <em>kaydetmez</em>: <ul> <li>Tarama geçmişiniz <li>Çerezler ve site verileri <li>Formlara girilen bilgiler </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Artık gizli olarak göz atabilirsiniz ve bu cihazı kullanan diğer kişiler etkinliğinizi görmez. Yine de indirdikleriniz ve yer işaretleri kaydedilir.",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Etkinliğiniz şunlar tarafından <em>yine de görülebilir</em>: <ul> <li>Ziyaret ettiğiniz web siteleri <li>İşvereniniz veya okulunuz <li>İnternet servis sağlayıcınız </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Etkinliğiniz şunlar tarafından <em>yine de görülebilir</em>: <ul> <li>Ziyaret ettiğiniz web siteleri <li>İşvereniniz veya okulunuz <li>İnternet servis sağlayıcınız </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "Sertifika",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(Geçersiz)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(Geçerli)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "Diğer sitelerden $1 çerez",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "Bu siteden $1 çerez",
+  "IDS_CLASSIC_COOKIES_IN_USE": "($1 çerez kullanımda)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "Pop-up engellemeyi yönet...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "Bu siteye bağlantınız gizli değil.",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "Bu siteye bağlantınız gizli.",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "Site ayarları",
+  "IDS_CLASSIC_PASTE_AND_GO": "Ya&pıştır ve git",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "Ya&pıştır ve ara",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "Bu sayfada engellenen pop-up'lar:",
+  "IDS_CLASSIC_SIGN_IN": "$1 sunucusu için kullanıcı adı ve şifre gerekiyor.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "$1 sunucusu bir kullanıcı adı ve şifre gerektiriyor. Sunucudan gelen bilgi: $2.",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "Bu siteye ait şifrenizin $1 tarafından kaydedilmesini ister misiniz?"
 }

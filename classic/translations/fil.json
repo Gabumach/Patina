@@ -1050,5 +1050,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Tinanggihan ang pagtatangka sa pagkonekta ng {productName} sa <strong>{hostName}</strong>. Maaaring hindi gumagana ang website, o maaaring hindi maayos na na-configure ang iyong network.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "<em>Hindi ise-save</em> ng Chrome ang sumusunod na impormasyon: <ul> <li>Iyong history ng pag-browse <li>Cookies at data ng site <li>Impormasyong nilagay sa mga form </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Makakapag-browse ka na ngayon nang pribado, at hindi makikita ng ibang taong gumagamit sa device na ito ang iyong aktibidad. Gayunpaman, mase-save ang mga download at bookmark.",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Ang iyong aktibidad <em>ay maaari pa ring makita</em> ng: <ul> <li>Mga binibisita mong website <li>Iyong employer o paaralan <li>Internet service provider mo </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Ang iyong aktibidad <em>ay maaari pa ring makita</em> ng: <ul> <li>Mga binibisita mong website <li>Iyong employer o paaralan <li>Internet service provider mo </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "Certificate",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(Invalid)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(Valid)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "$1 mula sa iba pang mga site",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "$1 mula sa site na ito",
+  "IDS_CLASSIC_COOKIES_IN_USE": "($1 ang ginagamit)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "Pamahalaan ang pagharang ng pop-up...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "Hindi pribado ang iyong koneksyon sa site na ito.",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "Pribado ang iyong koneksyon sa site na ito.",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "Mga setting ng site",
+  "IDS_CLASSIC_PASTE_AND_GO": "Pa&ste at umalis",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "Pa&ste at paghahanap",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "Hinarang ang mga sumusunod na pop-up sa pahinang ito:",
+  "IDS_CLASSIC_SIGN_IN": "Ang server na $1 ay nangangailangan ng isang username at password.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "Nangangailangan ang server na $1 ng username at password. Sinasabi ng server na: $2.",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "Gusto mo bang i-save ng $1 ang iyong password para sa site na ito?"
 }

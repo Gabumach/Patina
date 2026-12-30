@@ -1092,5 +1092,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "S'ha rebutjat l'intent de connexió de {productName} a <strong>{hostName}</strong>. Pot ser que el lloc web estigui fora de servei o que la xarxa no estigui configurada correctament.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>no desarà</em> la informació següent: <ul> <li>El teu historial de navegació <li>Les galetes i les dades de llocs web <li>La informació que introdueixis en formularis </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Ara pots navegar de manera privada i les altres persones que utilitzin aquest dispositiu no veuran la teva activitat. Tanmateix, les baixades i les adreces d'interès sí que es desaran.",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "És possible que la teva activitat <em>continuï sent visible</em> en: <ul> <li>Els llocs web que visitis <li>La teva empresa o el teu centre educatiu <li>El teu proveïdor de serveis d'Internet </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "És possible que la teva activitat <em>continuï sent visible</em> en: <ul> <li>Els llocs web que visitis <li>La teva empresa o el teu centre educatiu <li>El teu proveïdor de serveis d'Internet </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "Certificat",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(No vàlid)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(Vàlid)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "$1 d'altres llocs",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "$1 d'aquest lloc",
+  "IDS_CLASSIC_COOKIES_IN_USE": "($1 en ús)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "Gestiona el bloqueig de finestres emergents...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "La vostra connexió amb aquest lloc no és privada.",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "La vostra connexió amb aquest lloc és privada.",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "Configuració del lloc",
+  "IDS_CLASSIC_PASTE_AND_GO": "En&ganxa i vés",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "En&ganxa i cerca",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "S'han bloquejat les finestres emergents següents en aquesta pàgina:",
+  "IDS_CLASSIC_SIGN_IN": "El servidor $1 necessita un nom d'usuari i una contrasenya.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "El domini $1 del servidor requereix un nom d'usuari i una contrasenya. El servidor diu: $2.",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "Voleu que $1 desi la vostra contrasenya per a aquest lloc?"
 }

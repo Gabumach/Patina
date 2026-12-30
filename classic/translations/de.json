@@ -1078,5 +1078,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Der Versuch, eine Verbindung zwischen {productName} und <strong>{hostName}</strong> herzustellen, wurde abgelehnt. Möglicherweise ist die Website inaktiv oder Ihr Netzwerk ist nicht richtig konfiguriert.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>speichert die folgenden Informationen nicht</em>: <ul> <li>Ihren Browserverlauf <li>Cookies und Websitedaten <li>In Formulare eingegebene Informationen </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Sie können jetzt privat surfen. Für andere Personen, die dieses Gerät nutzen, sind Ihre Aktivitäten nicht sichtbar. Ihre Downloads und Lesezeichen werden jedoch gespeichert.",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Ihre Aktivitäten <em>sind eventuell weiterhin sichtbar</em> für: <ul> <li>Von Ihnen besuchte Websites <li>Ihren Arbeitgeber oder Ihre Bildungseinrichtung <li>Ihren Internetanbieter </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Ihre Aktivitäten <em>sind eventuell weiterhin sichtbar</em> für: <ul> <li>Von Ihnen besuchte Websites <li>Ihren Arbeitgeber oder Ihre Bildungseinrichtung <li>Ihren Internetanbieter </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "Zertifikat",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(Ungültig)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(Gültig)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "$1 von anderen Websites",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "$1 von dieser Website",
+  "IDS_CLASSIC_COOKIES_IN_USE": "($1 werden verwendet)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "Pop-up-Blockierung verwalten...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "Die Verbindung zu dieser Website ist nicht sicher.",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "Ihre Verbindung zu dieser Website ist privat.",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "Website-Einstellungen",
+  "IDS_CLASSIC_PASTE_AND_GO": "Einfügen und &fortfahren",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "Einfügen und &suchen",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "Die folgenden Pop-ups wurden auf dieser Seite blockiert:",
+  "IDS_CLASSIC_SIGN_IN": "Für den Server $1 ist ein Nutzername und ein Passwort erforderlich.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "Für den Server $1 ist ein Nutzername und ein Passwort erforderlich. Der Server meldet Folgendes: $2.",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "Soll $1 Ihr Passwort für diese Website speichern?"
 }

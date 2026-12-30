@@ -52,6 +52,7 @@
 #include "ui/views/accessibility/view_accessibility.h"
 #include "ui/views/bubble/bubble_dialog_delegate_view.h"
 #include "ui/views/bubble/bubble_frame_view.h"
+#include "ui/views/bubble/classic_bubble_border.h"
 #include "ui/views/controls/label.h"
 #include "ui/views/controls/link.h"
 #include "ui/views/controls/textfield/textfield.h"
@@ -146,10 +147,18 @@ class BookmarkBubbleView::BookmarkBubbleDelegate
     SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
     // Between the frame and what's in it. Chrome 5: BorderContents.
     // Chrome 47 had more room and no arrow.
-    set_margins(is_flat_ ? gfx::Insets::TLBR(15, 20, 21, 20)
-                         : gfx::Insets::TLBR(6, 6, 9, 6));
-    SetBackgroundColor(is_flat_ ? SkColorSetRGB(0xFB, 0xFB, 0xFB)
-                                : SK_ColorWHITE);
+    set_margins(is_newer_  ? gfx::Insets(16)
+                : is_flat_ ? gfx::Insets::TLBR(15, 20, 21, 20)
+                           : gfx::Insets::TLBR(6, 6, 9, 6));
+    SetBackgroundColor(is_flat_ && !is_newer_ ? SkColorSetRGB(0xFB, 0xFB, 0xFB)
+                                              : SK_ColorWHITE);
+    if (is_newer_) {
+      // Chrome 66: like the other bubbles.
+      SetTitle(GetTitleText());
+      SetShowTitle(true);
+      SetShowCloseButton(true);
+      set_margins(gfx::Insets::TLBR(14, 16, 16, 16));
+    }
     SetHighlightedElement(kBookmarkStarViewElementId);
     SetAccessibleTitle(GetTitleText());
     RegisterWindowClosingCallback(base::BindOnce(
@@ -172,6 +181,14 @@ class BookmarkBubbleView::BookmarkBubbleDelegate
       views::Widget* widget) override {
     auto frame = BubbleDialogDelegate::CreateFrameView(widget);
     if (is_flat_) {
+      if (!classic::Numbers().star_bubble_has_arrow) {
+        auto border =
+            std::make_unique<views::ClassicBubbleBorder>(this->arrow());
+        border->set_background_color(background_color());
+        border->set_has_no_arrow();
+        static_cast<views::BubbleFrameView*>(frame.get())
+            ->SetBubbleBorder(std::move(border));
+      }
       return frame;
     }
     auto border = std::make_unique<ClassicBubbleBorder>(this->arrow());
@@ -219,7 +236,9 @@ class BookmarkBubbleView::BookmarkBubbleDelegate
     auto* const layout =
         contents->SetLayoutManager(std::make_unique<views::BoxLayout>(
             views::BoxLayout::Orientation::kVertical, gfx::Insets(),
-            is_flat_ ? 11 : kRelatedControlSmallVerticalSpacing));
+            is_newer_  ? 24
+            : is_flat_ ? 11
+                       : kRelatedControlSmallVerticalSpacing));
     layout->set_cross_axis_alignment(
         views::BoxLayout::CrossAxisAlignment::kStretch);
 
@@ -242,6 +261,7 @@ class BookmarkBubbleView::BookmarkBubbleDelegate
     title->SetFontList(title->font_list().DeriveWithSizeDelta(3));
     title->SetEnabledColor(is_flat_ ? kFlatTextColor : kTitleColor);
     title->SetAutoColorReadabilityEnabled(false);
+    title_row->SetVisible(!is_newer_);
     if (!is_flat_) {
       auto* const remove =
           title_row->AddChildView(std::make_unique<views::Link>(
@@ -255,7 +275,7 @@ class BookmarkBubbleView::BookmarkBubbleDelegate
 
     // Name:   [                                                           ]
     // Folder: [                                                           ]
-    const int row_height = is_flat_ ? 24 : 0;  // 0: as high as what's in it.
+    const int row_height = is_newer_ ? 28 : is_flat_ ? 24 : 0;  // 0: as high as what's in it.
     auto* const fields = contents->AddChildView(std::make_unique<views::View>());
     fields->SetLayoutManager(std::make_unique<views::TableLayout>())
         ->AddColumn(views::LayoutAlignment::kStart,
@@ -263,7 +283,9 @@ class BookmarkBubbleView::BookmarkBubbleDelegate
                     views::TableLayout::kFixedSize,
                     views::TableLayout::ColumnSize::kUsePreferred, 0, 0)
         .AddPaddingColumn(views::TableLayout::kFixedSize,
-                          is_flat_ ? 10 : kRelatedControlHorizontalSpacing)
+                          is_newer_  ? 16
+                          : is_flat_ ? 10
+                                     : kRelatedControlHorizontalSpacing)
         .AddColumn(views::LayoutAlignment::kStretch,
                    is_flat_ ? views::LayoutAlignment::kStretch
                             : views::LayoutAlignment::kCenter,
@@ -326,7 +348,25 @@ class BookmarkBubbleView::BookmarkBubbleDelegate
             l10n_util::GetStringUTF16(IDS_DONE), /*is_default=*/true));
     close_button->SetProperty(views::kElementIdentifierKey,
                               kBookmarkBubbleOkButtonId);
-    if (is_flat_) {
+    if (is_newer_) {
+      // [More...]                                   [ Done ] [Remove]
+      buttons->ReorderChildView(edit_button_, 0);
+      buttons->ReorderChildView(close_button, 1);
+      auto* const row =
+          static_cast<views::BoxLayout*>(buttons->GetLayoutManager());
+      row->set_between_child_spacing(8);
+      views::View* const gap =
+          buttons->AddChildViewAt(std::make_unique<views::View>(), 1);
+      row->SetFlexForView(gap, 1);
+      for (views::View* const button : buttons->children()) {
+        button->ClearProperty(views::kMarginsKey);
+        if (button != gap) {
+          auto* const native = static_cast<ClassicNativeButton*>(button);
+          native->SetIgnoreMinimumSize();
+          native->SetMinSize(gfx::Size(77, 28));
+        }
+      }
+    } else if (is_flat_) {
       for (views::View* const button : buttons->children()) {
         auto* const native = static_cast<ClassicNativeButton*>(button);
         native->SetIgnoreMinimumSize();
@@ -337,14 +377,17 @@ class BookmarkBubbleView::BookmarkBubbleDelegate
     return contents;
   }
 
-  static std::unique_ptr<views::Label> MakeLabel(const std::u16string& text) {
+  std::unique_ptr<views::Label> MakeLabel(const std::u16string& text) const {
     auto label = std::make_unique<views::Label>(text);
-    label->SetEnabledColor(SK_ColorBLACK);
+    label->SetEnabledColor(is_newer_ ? SkColorSetRGB(0x21, 0x21, 0x21)
+                                     : SK_ColorBLACK);
     return label;
   }
 
   // Chrome 47's layout.
   const bool is_flat_ = classic::Numbers().dialogs_are_flat;
+  // Chrome 66's.
+  const bool is_newer_ = classic::Numbers().bubble_style >= 66;
 
   std::u16string GetTitleText() const {
     return l10n_util::GetStringUTF16(

@@ -1111,5 +1111,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "הניסיון של {productName} להתחבר אל <strong>{hostName}</strong> נדחה. ייתכן שהאתר מושבת או שתצורת הרשת שלך אינה מוגדרת כהלכה.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "‏Chrome <em>לא ישמור</em> את המידע הבא: <ul> <li>היסטוריית הגלישה שלך <li>קובצי Cookie ונתוני אתרים <li>מידע שהוזן בטפסים </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "עכשיו באפשרותך לגלוש באופן פרטי, ואנשים אחרים שמשתמשים במכשיר הזה לא יראו את הפעילות שלך. עם זאת, עדיין תתבצע שמירה של הורדות וסימניות.",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "הפעילות שלך <em>עדיין עשויה להיות מוצגת</em> בפני: <ul> <li>אתרים שאליהם נכנסת <li>המעסיק שלך או בית הספר <li>ספק האינטרנט שלך </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "הפעילות שלך <em>עדיין עשויה להיות מוצגת</em> בפני: <ul> <li>אתרים שאליהם נכנסת <li>המעסיק שלך או בית הספר <li>ספק האינטרנט שלך </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "אישור",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(לא חוקי)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(חוקי)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "$1 מאתרים אחרים",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "$1 מאתר זה",
+  "IDS_CLASSIC_COOKIES_IN_USE": "($1 נמצאים בשימוש)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "נהל חסימת חלונות קופצים...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "החיבור שלך לאתר זה אינו פרטי.",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "החיבור שלך לאתר זה הוא פרטי.",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "הגדרות אתרים",
+  "IDS_CLASSIC_PASTE_AND_GO": "הדבק והמשך",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "הדבק וחפש",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "ההודעות הקופצות הבאות נחסמו בדף זה:",
+  "IDS_CLASSIC_SIGN_IN": "השרת $1 מצריך שם משתמש וסיסמה.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "השרת $1 דורש שם משתמש וסיסמה. השרת אומר: $2.",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "האם ברצונך ש-$1 ישמור את הסיסמה בשביל האתר הזה?"
 }

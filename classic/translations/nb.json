@@ -1099,5 +1099,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName} sitt forsøk på tilkobling til <strong>{hostName}</strong> ble avvist. Nettstedet kan være nede, eller det kan hende at nettverket ditt ikke er riktig konfigurert.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>lagrer ikke</em> <ul> <li>nettleserloggen din <li>informasjonskapsler og nettstedsdata <li>informasjon du skriver inn i skjemaer </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Nå kan du surfe privat. Andre som bruker denne enheten, ser ikke aktiviteten din, men nedlastinger og bokmerker blir lagret.",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Aktiviteten din <em>kan fortsatt være synlig</em> for <ul> <li>nettsteder du besøker <li>arbeidsgiveren eller skolen din <li>Internett-leverandøren din </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Aktiviteten din <em>kan fortsatt være synlig</em> for <ul> <li>nettsteder du besøker <li>arbeidsgiveren eller skolen din <li>Internett-leverandøren din </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "Sertifikat",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(Ugyldig)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(Gyldig)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "$1 fra andre nettsteder",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "$1 fra dette nettstedet",
+  "IDS_CLASSIC_COOKIES_IN_USE": "($1 er i bruk)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "Administrer blokkering av forgrunnsvinduer",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "Tilkoblingen til dette nettstedet er ikke privat.",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "Tilkoblingen til dette nettstedet er privat.",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "Nettstedsinnstillinger",
+  "IDS_CLASSIC_PASTE_AND_GO": "&Lim inn og gå til",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "Lim inn og &søk",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "Følgende forgrunnsvinduer er blokkert på siden:",
+  "IDS_CLASSIC_SIGN_IN": "Tjeneren $1 krever brukernavn og passord.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "Tjeneren $1 krever brukernavn og passord. Tjeneren sier: $2.",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "Vil du at $1 skal lagre passordet ditt for dette nettstedet?"
 }

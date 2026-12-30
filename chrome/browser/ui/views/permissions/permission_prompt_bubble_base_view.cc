@@ -25,6 +25,8 @@
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/base/mojom/dialog_button.mojom.h"
 #include "ui/base/ui_base_types.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "ui/gfx/geometry/insets.h"
 #include "ui/gfx/geometry/size.h"
 #include "ui/views/bubble/bubble_dialog_delegate_view.h"
@@ -77,8 +79,11 @@ PermissionPromptBubbleBaseView::PermissionPromptBubbleBaseView(
       DISTANCE_BUTTON_VERTICAL));
 
   set_close_on_deactivate(false);
-  set_fixed_width(views::LayoutProvider::Get()->GetDistanceMetric(
-      views::DISTANCE_BUBBLE_PREFERRED_WIDTH));
+  // Chrome 47: as wide as what's in it.
+  if (!classic::Numbers().bubble_arrow_height) {
+    set_fixed_width(views::LayoutProvider::Get()->GetDistanceMetric(
+        views::DISTANCE_BUBBLE_PREFERRED_WIDTH));
+  }
 
   SetProperty(views::kElementIdentifierKey, kMainViewId);
 }
@@ -176,8 +181,6 @@ void PermissionPromptBubbleBaseView::CreatePermissionButtons(
         &PermissionPromptBubbleBaseView::RunButtonCallback,
         base::Unretained(this), GetViewId(PermissionDialogButton::kDeny)));
 
-    SetButtonStyle(ui::mojom::DialogButton::kOk, ui::ButtonStyle::kTonal);
-    SetButtonStyle(ui::mojom::DialogButton::kCancel, ui::ButtonStyle::kTonal);
   }
 }
 
@@ -353,6 +356,10 @@ std::u16string PermissionPromptBubbleBaseView::GetPermissionFragmentForTesting()
 bool PermissionPromptBubbleBaseView::IsOneTimePermission(
     permissions::PermissionPrompt::Delegate& delegate) {
   CHECK_GT(delegate.Requests().size(), 0u);
+  // The old window only has "Allow" and "Block", like the old bars.
+  if (!classic::Numbers().question_has_allow_once) {
+    return false;
+  }
   for (const auto& request : delegate.Requests()) {
     auto content_setting_type =
         permissions::RequestTypeToContentSettingsType(request->request_type());

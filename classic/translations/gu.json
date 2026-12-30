@@ -1108,5 +1108,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName} નો <strong>{hostName}</strong> સાથેનો કનેક્શનનો પ્રયાસ નકારાયો હતો. વેબસાઇટ બંધ હશે, અથવા તમારું નેટવર્ક યોગ્ય રીતે ગોઠવાયેલું નહીં હોય.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome નિમ્નલિખિત માહિતી <em>સાચવશે નહીં</em>: <ul> <li>તમારો બ્રાઉઝિંગ ઇતિહાસ <li>કુકી અને સાઇટ ડેટા <li>ફોર્મમાં દાખલ કરેલી માહિતી </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "હવે તમે ખાનગીમાં બ્રાઉઝ કરી શકો છો અને અન્ય લોકો જે આ ઉપકરણનો ઉપયોગ કરે છે તે પણ તમારી પ્રવૃત્તિ જોઇ શકશે નહીં. જો કે ડાઉનલોડ અને બુકમાર્ક સાચવવામાં આવશે.",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "તમારી પ્રવૃત્તિ <em>હજીપણ દૃશ્યક્ષમ હોઈ શકે છે</em>: <ul> <li>વેબસાઇટો જેની તમે મુલાકાત લેતા હો <li>તમારા નિયોક્તા અથવા તમારી નિશાળ <li>તમારા ઇન્ટરનેટ સેવા પ્રદાતા </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "તમારી પ્રવૃત્તિ <em>હજીપણ દૃશ્યક્ષમ હોઈ શકે છે</em>: <ul> <li>વેબસાઇટો જેની તમે મુલાકાત લેતા હો <li>તમારા નિયોક્તા અથવા તમારી નિશાળ <li>તમારા ઇન્ટરનેટ સેવા પ્રદાતા </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "પ્રમાણપત્ર",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(અમાન્ય)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(માન્ય)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "અન્ય સાઇટ્સ પરથી $1",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "આ સાઇટ પરથી $1",
+  "IDS_CLASSIC_COOKIES_IN_USE": "($1 ઉપયોગમાં છે)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "પૉપ-અપ અવરોધિત કરવાનું મેનેજ કરો...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "આ સાઇટ પરનું તમારું કનેક્શન ખાનગી નથી.",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "આ સાઇટ પરનું તમારું કનેક્શન ખાનગી છે.",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "સાઇટ સેટિંગ્સ",
+  "IDS_CLASSIC_PASTE_AND_GO": "પે&સ્ટ કરો અને જાઓ",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "પેસ્ટ& કરો અને શોધો",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "આ પૃષ્ઠ પર નીચેના પૉપ-અપ્સ અવરોધિત હતા:",
+  "IDS_CLASSIC_SIGN_IN": "સર્વર $1 ને વપરાશકર્તાનામ અને પાસવર્ડની જરૂર છે.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "સર્વર $1 ને વપરાશકર્તાનામ અને  પાસવર્ડની આવશ્યકતા છે. સર્વર કહે છે :$2",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "શું તમે ઇચ્છો છો કે $1 આ સાઇટ માટે તમારો પાસવર્ડ સાચવે?"
 }

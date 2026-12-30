@@ -1104,5 +1104,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName} が <strong>{hostName}</strong> に接続しようとしましたが、拒否されました。ウェブサイトがダウンしているか、ネットワークが正しく設定されていない可能性があります。",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome には、<em>次の情報は</em>保存されません。 <ul> <li>閲覧履歴 <li>Cookie とサイトデータ <li>フォームに入力した情報 </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "現在、シークレット モードで閲覧しています。あなたのアクティビティは、この端末を利用する他のユーザーには表示されません。ただし、ダウンロードしたファイルとブックマークは通常どおり保存されます。",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "ただし、次の相手に<em>あなたのアクティビティが知られる</em>可能性はあります。 <ul> <li>訪問先のウェブサイト <li>雇用主または学校 <li>ご利用のインターネット サービス プロバイダ </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "ただし、次の相手に<em>あなたのアクティビティが知られる</em>可能性はあります。 <ul> <li>訪問先のウェブサイト <li>雇用主または学校 <li>ご利用のインターネット サービス プロバイダ </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "証明書",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "（無効）",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "（有効）",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "他のサイトから $1 個",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "このサイトから $1 個",
+  "IDS_CLASSIC_COOKIES_IN_USE": "（$1 個が使用中）",
+  "IDS_CLASSIC_MANAGE_POPUPS": "ポップアップのブロックを管理...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "このサイトへの接続はプライベート接続ではありません。",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "このサイトへの接続はプライベート接続です。",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "サイトの設定",
+  "IDS_CLASSIC_PASTE_AND_GO": "貼り付けて移動(&S)",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "貼り付けて検索(&S)",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "このページの次のポップアップがブロックされました:",
+  "IDS_CLASSIC_SIGN_IN": "$1 サーバーでは、ユーザー名とパスワードが必要です。",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "$1 サーバーでは、ユーザー名とパスワードが必要です。サーバーからのメッセージ: $2",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "$1 でこのサイトのパスワードを保存しますか？"
 }

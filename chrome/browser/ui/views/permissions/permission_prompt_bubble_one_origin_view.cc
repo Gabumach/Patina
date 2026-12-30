@@ -28,9 +28,12 @@
 #include "components/permissions/request_type.h"
 #include "components/strings/grit/components_strings.h"
 #include "components/url_formatter/elide_url.h"
+#include "components/vector_icons/vector_icons.h"
 #include "content/public/browser/web_contents.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/models/image_model.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "ui/color/color_id.h"
 #include "ui/gfx/geometry/insets.h"
 #include "ui/gfx/text_constants.h"
@@ -98,6 +101,23 @@ std::vector<permissions::PermissionRequest*> GetVisibleRequests(
   return visible_requests;
 }
 
+// Chrome 47 and 66: filled pictures.
+const gfx::VectorIcon& GetOldIcon(permissions::RequestType type) {
+  switch (type) {
+    case permissions::RequestType::kCameraStream:
+    case permissions::RequestType::kCameraPanTiltZoom:
+      return vector_icons::kVideocamOldIcon;
+    case permissions::RequestType::kMicStream:
+      return vector_icons::kMicOldIcon;
+    case permissions::RequestType::kGeolocation:
+      return vector_icons::kLocationOnOldIcon;
+    case permissions::RequestType::kNotifications:
+      return vector_icons::kNotificationsOldIcon;
+    default:
+      return permissions::GetIconId(type);
+  }
+}
+
 // Get extra information to display for the permission, if any.
 std::optional<std::u16string> GetExtraText(
     permissions::PermissionPrompt::Delegate& delegate) {
@@ -131,14 +151,8 @@ PermissionPromptBubbleOneOriginView::PermissionPromptBubbleOneOriginView(
   SetAccessibleTitle(GetAccessibleWindowTitleInternal(
       GetUrlIdentityObject().name, visible_requests));
 
-  size_t title_offset;
   SetTitle(l10n_util::GetStringFUTF16(IDS_PERMISSIONS_BUBBLE_PROMPT,
-                                      GetUrlIdentityObject().name,
-                                      &title_offset));
-  // Calculate the range of $ORIGIN which should be bold. It will be used while
-  // creating title label via `CreateTitleOriginLabel()`.
-  SetTitleBoldedRanges(
-      {{title_offset, title_offset + GetUrlIdentityObject().name.length()}});
+                                      GetUrlIdentityObject().name));
 
   auto extra_text = GetExtraText(*delegate.get());
   if (extra_text.has_value()) {
@@ -197,10 +211,10 @@ void PermissionPromptBubbleOneOriginView::AddRequestLine(
       provider->GetDistanceMetric(
           DISTANCE_PERMISSION_PROMPT_HORIZONTAL_ICON_LABEL_PADDING)));
 
-  constexpr int kPermissionIconSize = 20;
+  constexpr int kPermissionIconSize = 18;  // 156 originally: 20.
   auto* icon = line_container->AddChildView(
       std::make_unique<views::ImageView>(ui::ImageModel::FromVectorIcon(
-          permissions::GetIconId(request->request_type()), ui::kColorIcon,
+          GetOldIcon(request->request_type()), ui::kColorIcon,
           kPermissionIconSize)));
   icon->SetVerticalAlignment(views::ImageView::Alignment::kCenter);
 
@@ -221,20 +235,16 @@ void PermissionPromptBubbleOneOriginView::AddRequestLine(
   }
 #endif
 
-  label->SetTextStyle(views::style::STYLE_BODY_3);
-  label->SetEnabledColor(kColorPermissionPromptRequestText);
-
-  if (index == 0u) {
-    constexpr int kPermissionBodyTopMargin = 10;
-    line_container->SetProperty(
-        views::kMarginsKey, gfx::Insets().set_top(kPermissionBodyTopMargin));
-  }
 }
 
 void PermissionPromptBubbleOneOriginView::MaybeAddMediaPreview(
     std::vector<std::string> requested_audio_capture_device_ids,
     std::vector<std::string> requested_video_capture_device_ids,
     size_t index) {
+  // The old windows had no picture of the camera.
+  if (!classic::Numbers().question_has_allow_once) {
+    return;
+  }
 #if !BUILDFLAG(IS_CHROMEOS)
   // Unit tests call this without initializing the host window, but this should
   // not happen in production code.

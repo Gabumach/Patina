@@ -213,6 +213,8 @@ or 66 ("Press F11 to exit full screen" on a dark box).
 
 ## Windows for a page that hangs, and for its cookies
 
+`"page_info_is_list": true`: page info without tabs, like Chrome 14. `"bubble_style"`: whose bubbles
+about a page, 25, 47 or 66. `"find_bar_is_box": true`: the find bar of 66.
 `"hung_window_has_picture": true`: the frozen tab. `"cookie_window_style"`: 25 or 47, or 0 for
 156's own (`site_data/classic_cookie_window.cc`).
 

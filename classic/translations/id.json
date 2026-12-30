@@ -1088,5 +1088,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Upaya koneksi {productName} ke <strong>{hostName}</strong> ditolak. Situs web mungkin sedang tidak aktif atau jaringan Anda tidak dikonfigurasi dengan benar.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>tidak akan menyimpan</em> informasi berikut: <ul> <li>Histori penjelajahan Anda <li>Cookie dan data situs <li>Informasi yang dimasukkan dalam formulir </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Anda kini dapat mengakses secara rahasia, dan orang lain yang menggunakan perangkat ini tidak akan melihat aktivitas Anda. Namun, hasil download dan bookmark akan disimpan.",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Aktivitas Anda <em>mungkin tetap dapat dilihat</em> oleh: <ul> <li>Situs yang Anda buka <li>Pihak sekolah atau atasan Anda <li>Internet Service Provider Anda </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Aktivitas Anda <em>mungkin tetap dapat dilihat</em> oleh: <ul> <li>Situs yang Anda buka <li>Pihak sekolah atau atasan Anda <li>Internet Service Provider Anda </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "Sertifikat",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(Tidak valid)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(Valid)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "$1 dari situs lain",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "$1 dari situs ini",
+  "IDS_CLASSIC_COOKIES_IN_USE": "($1 terpakai)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "Kelola pencekalan munculan...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "Sambungan Anda ke situs ini tidak bersifat pribadi.",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "Sambungan Anda ke situs ini bersifat pribadi.",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "Setelan situs",
+  "IDS_CLASSIC_PASTE_AND_GO": "Tem&pel lalu buka",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "Tempel dan telu&sur",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "Munculan berikut dicekal di laman ini:",
+  "IDS_CLASSIC_SIGN_IN": "Server $1 memerlukan nama pengguna dan sandi.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "Server $1 memerlukan nama pengguna dan sandi. Server menyatakan: $2.",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "Ingin $1 menyimpan sandi untuk situs ini?"
 }

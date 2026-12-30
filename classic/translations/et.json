@@ -1109,5 +1109,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName}'i ühenduspüüe hostiga <strong>{hostName}</strong> lükati tagasi. Veebisait võib olla maas või teie võrk ei pruugi olla õigesti seadistatud.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>ei salvesta</em> järgmist teavet: <ul> <li>teie sirvimisajalugu; <li>küpsisefailid ja saidi andmed; <li>vormidesse sisestatud teave. </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Nüüd saate sirvida privaatselt ja teised seadme kasutajad ei näe teie tegevusi. Allalaaditud failid ja järjehoidjad siiski salvestatakse.",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Teie tegevused <em>võivad siiski olla nähtavad</em>: <ul> <li>teie külastatud veebisaitidele; <li>teie tööandjale või koolile; <li>teie Interneti-teenusepakkujale. </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Teie tegevused <em>võivad siiski olla nähtavad</em>: <ul> <li>teie külastatud veebisaitidele; <li>teie tööandjale või koolile; <li>teie Interneti-teenusepakkujale. </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "Sertifikaat",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(Kehtetu)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(Kehtiv)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "$1 muudelt saitidelt",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "$1 sellelt saidilt",
+  "IDS_CLASSIC_COOKIES_IN_USE": "(kasutusel on $1)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "Hüpikakende blokeerimise haldamine...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "Teie ühendus selle saidiga pole privaatne.",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "Teie ühendus selle saidiga on privaatne.",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "Saidi seaded",
+  "IDS_CLASSIC_PASTE_AND_GO": "Kl&eebi ja mine",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "Kl&eebi ja otsi",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "Sellel lehel blokeeriti järgmised hüpikaknad:",
+  "IDS_CLASSIC_SIGN_IN": "Server $1 nõuab kasutajanime ja parooli.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "Server $1 nõuab kasutajanime ja parooli. Server ütleb: $2.",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "Kas soovite, et rakendus $1 salvestaks parooli selle saidi jaoks?"
 }

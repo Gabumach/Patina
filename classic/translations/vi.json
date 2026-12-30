@@ -1105,5 +1105,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Cố gắng kết nối của {productName} tới <strong>{hostName}</strong> bị từ chối. Trang web có thể ngừng hoạt động hoặc mạng của bạn có thể không được định cấu hình đúng cách.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>sẽ không lưu</em> thông tin sau đây: <ul> <li>Lịch sử duyệt web của bạn <li>Cookie và dữ liệu trang web <li>Thông tin đã nhập trong biểu mẫu </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Giờ đây, bạn có thể duyệt web riêng tư và người khác sử dụng thiết bị này sẽ không thấy hoạt động của bạn. Tuy nhiên, tài nguyên đã tải xuống và dấu trang sẽ được lưu.",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Hoạt động của bạn <em>có thể vẫn hiển thị</em> với: <ul> <li>Trang web bạn truy cập <li>Chủ lao động hoặc trường học của bạn <li>Nhà cung cấp dịch vụ Internet của bạn </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Hoạt động của bạn <em>có thể vẫn hiển thị</em> với: <ul> <li>Trang web bạn truy cập <li>Chủ lao động hoặc trường học của bạn <li>Nhà cung cấp dịch vụ Internet của bạn </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "Chứng chỉ",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(Không hợp lệ)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(Hợp lệ)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "$1 từ trang web khác",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "$1 từ trang web này",
+  "IDS_CLASSIC_COOKIES_IN_USE": "(Đang sử dụng $1 cookie)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "Quản lý chặn cửa sổ bật lên...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "Kết nối của bạn tới trang web này không ở chế độ riêng tư.",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "Kết nối của bạn tới trang web này ở chế độ riêng tư.",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "Cài đặt trang web",
+  "IDS_CLASSIC_PASTE_AND_GO": "Dán và tru&y cập",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "Dán &và tìm kiếm",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "Các cửa sổ bật lên sau đã bị chặn trên trang này:",
+  "IDS_CLASSIC_SIGN_IN": "Máy chủ $1 yêu cầu tên người dùng và mật khẩu.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "Máy chủ $1 yêu cầu tên người dùng và mật khẩu. Máy chủ cho biết: $2.",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "Bạn có muốn $1 lưu mật khẩu của mình cho trang web này không?"
 }

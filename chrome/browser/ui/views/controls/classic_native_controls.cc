@@ -97,6 +97,10 @@ ClassicNativeButton::ClassicNativeButton(PressedCallback callback,
   SetEnabledTextColors(skia::COLORREFToSkColor(::GetSysColor(COLOR_BTNTEXT)));
   SetTextColor(STATE_DISABLED,
                skia::COLORREFToSkColor(::GetSysColor(COLOR_GRAYTEXT)));
+  if (classic::Numbers().default_button_is_blue && !is_default) {
+    // Chrome 66, like MdTextButton.
+    SetEnabledTextColors(SkColorSetRGB(0x5A, 0x5A, 0x5A));
+  }
   if (classic::Numbers().dialogs_are_flat && is_default) {
     if (classic::Numbers().default_button_is_blue) {
       SetEnabledTextColors(SK_ColorWHITE);

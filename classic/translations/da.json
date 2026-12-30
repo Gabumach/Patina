@@ -1085,5 +1085,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName}s forsøg på at oprette forbindelse til <strong>{hostName}</strong> blev afvist. Websitet er muligvis nede, eller dit netværk er måske ikke konfigureret korrekt.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>gemmer ikke</em> følgende oplysninger: <ul> <li>Din browserhistorik <li>Cookies og websitedata <li>Oplysninger, du angiver i formularer </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Nu kan du gå på nettet privat, og andre brugere på denne enhed kan ikke se din aktivitet. Downloads og bogmærker gemmes dog stadig.",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Din aktivitet <em>er muligvis stadig synlig</em> for: <ul> <li>Websites, du besøger <li>Din arbejdsgiver eller skole <li>Din internetudbyder </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Din aktivitet <em>er muligvis stadig synlig</em> for: <ul> <li>Websites, du besøger <li>Din arbejdsgiver eller skole <li>Din internetudbyder </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "Certifikat",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(ugyldigt)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(gyldigt)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "$1 fra andre websites",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "$1 fra dette website",
+  "IDS_CLASSIC_COOKIES_IN_USE": "($1 i brug)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "Administrer blokering af pop op-vinduer...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "Din forbindelse til dette website er ikke privat.",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "Din forbindelse til dette website er privat.",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "Indstillinger for website",
+  "IDS_CLASSIC_PASTE_AND_GO": "Indsæt og fortsæt",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "Indsæt og søg",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "Følgende pop op-vinduer blev blokeret på denne side:",
+  "IDS_CLASSIC_SIGN_IN": "Serveren $1 kræver et brugernavn og en adgangskode.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "Serveren $1 kræver et brugernavn og en adgangskode. Serveren siger: $2.",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "Skal $1 gemme din adgangskode for dette website?"
 }

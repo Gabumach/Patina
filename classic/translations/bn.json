@@ -1107,5 +1107,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "<strong>{hostName}</strong>-এ {productName}-এর সংযোগ প্রয়াস বাতিল হয়েছে৷ ওয়েবসাইট ডাউন হতে পারে, অথবা আপনার নেটওয়ার্ক ঠিকভাবে কনফিগার নাও থাকতে পারে৷",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome এ নিম্নলিখিত তথ্য <em>সংরক্ষণ করা হয় না</em>: <ul> <li>আপনার ব্রাউজিং এর ইতিহাস <li>কুকিজ এবং সাইটের ডেটা <li>আপনি ফর্মে যে তথ্য দিয়েছেন </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "এখন আপনি গোপনভাবে ব্রাউজ করতে পারেন, এবং অন্য যেসব বক্তি এই ডিভাইস ব্যবহার করেন তারা আপনার কার্যকলাপ দেখতে পাবেন না। তবে, আপনার ডাউনলোড এবং বুকমার্কগুলি সংরক্ষণ করা হবে।",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "এগুলিতে আপনার কার্যকলাপ <em>এখনও দেখা যেতে পারে</em>: <ul> <li>যে ওয়েবসাইট আপনি দেখেছেন <li>আপনার নিয়োগকর্তা অথবা স্কুল <li>আপনার ইন্টারনেট পরিষেবা প্রদানকারী </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "এগুলিতে আপনার কার্যকলাপ <em>এখনও দেখা যেতে পারে</em>: <ul> <li>যে ওয়েবসাইট আপনি দেখেছেন <li>আপনার নিয়োগকর্তা অথবা স্কুল <li>আপনার ইন্টারনেট পরিষেবা প্রদানকারী </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "শংসাপত্র",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(সঠিক নয়)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(সঠিক)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "অন্যান্য সাইট থেকে $1টি",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "এই সাইট থেকে $1টি",
+  "IDS_CLASSIC_COOKIES_IN_USE": "($1টি ব্যবহৃত হচ্ছে)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "পপ-আপ ব্লক করা পরিচালনা করুন...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "এই সাইটে আপনার সংযোগ ব্যক্তিগত নয়।",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "এই সাইটে আপনার সংযোগ ব্যক্তিগত।",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "সাইটের সেটিংস",
+  "IDS_CLASSIC_PASTE_AND_GO": "প্র&তিলেপন করুন ও যান",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "প্রতি&লেপন এবং অনুসন্ধান করুন",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "এই পৃষ্ঠাতে নিম্নোক্ত পপ-আপগুলি ব্লক করা হয়েছে:",
+  "IDS_CLASSIC_SIGN_IN": "$1 সার্ভারটির একটি ব্যবহারকারী নাম এবং পাসওয়ার্ড প্রয়োজন৷",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "$1 সার্ভারের একটি ব্যবহারকারী নাম ও পাসওয়ার্ড দরকার৷ সাভারটি বলে: $2৷",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "এই সাইটটির জন্য আপনার পাসওয়ার্ড সংরক্ষণ করতে আপনি কী $1 চান?"
 }

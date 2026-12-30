@@ -1109,5 +1109,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Спробу {productName} з’єднатися з хостом <strong>{hostName}</strong> відхилено. Можливо веб-сайт не працює або вашу мережу не налаштовано належним чином.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>не зберігатиме</em>: <ul> <li>історію веб-перегляду <li>файли cookie та дані із сайтів <li>дані, які ви заповнюєте у формах </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Тепер ви можете переглядати вміст анонімно. Інші користувачі вашого пристрою не бачитимуть дані про вашу активність. Однак завантаження та закладки зберігатимуться.",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Дані про вашу активність <em>усе ще можуть бачити</em>: <ul> <li>адміністратори веб-сайтів, які ви відвідуєте <li>роботодавець або керівник навчального закладу <li>постачальник послуг Інтернету </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Дані про вашу активність <em>усе ще можуть бачити</em>: <ul> <li>адміністратори веб-сайтів, які ви відвідуєте <li>роботодавець або керівник навчального закладу <li>постачальник послуг Інтернету </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "Сертифікат",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(Недійсний)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(Дійсний)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "$1 з інших сайтів",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "$1 з цього сайту",
+  "IDS_CLASSIC_COOKIES_IN_USE": "(Використовуються $1 файлу)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "Керувати блокуванням модулів...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "Ваше з’єднання з цим сайтом не конфіденційне.",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "Ваше з’єднання з цим сайтом конфіденційне.",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "Налаштування сайту",
+  "IDS_CLASSIC_PASTE_AND_GO": "Вста&вити та перейти",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "Вста&вити та здійснити пошук",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "На цій сторінці заблоковано такі спливаючі вікна:",
+  "IDS_CLASSIC_SIGN_IN": "Сервер $1 потребує введення імені користувача та пароля.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "Для сервера $1 потрібне ім’я користувача та пароль. Повідомлення із сервера $2.",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "Зберегти пароль для цього сайту в $1?"
 }

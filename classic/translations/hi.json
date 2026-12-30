@@ -1108,5 +1108,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName} का <strong>{hostName}</strong> से कनेक्शन प्रयास अस्वीकृत कर दिया गया था. हो सकता है कि वेबसाइट कार्य नहीं कर रही हो, या आपका नेटवर्क ठीक तरह से कॉन्फ़िगर न किया गया हो.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome नीचे दी गई जानकारी को <em>सेव नहीं करेगा</em>: <ul> <li>आपका ब्राउज़िंग इतिहास <li>कुकी और साइट डेटा <li>फ़ॉर्म में डाली गई जानकारी </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "अब आप निजी रूप से ब्राउज़ कर सकते हैं और इस डिवाइस का उपयोग करने वाले दूसरे लोगों को आपकी गतिविधि दिखाई नहीं देगी. लेकिन डाउनलोड और बुकमार्क सेव होंगे.",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "आपकी गतिविधि इन्हें <em>अभी भी दिखाई दे सकती है</em>: <ul> <li>जिन वेबसाइट पर आप जाते हैं <li>आपका नियोक्ता या विद्यालय <li>आपका इंटरनेट सेवा प्रदाता </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "आपकी गतिविधि इन्हें <em>अभी भी दिखाई दे सकती है</em>: <ul> <li>जिन वेबसाइट पर आप जाते हैं <li>आपका नियोक्ता या विद्यालय <li>आपका इंटरनेट सेवा प्रदाता </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "प्रमाणपत्र",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(मान्य नहीं है)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(मान्य)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "अन्‍य साइटों से $1",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "इस साइट से $1",
+  "IDS_CLASSIC_COOKIES_IN_USE": "($1 इस्तेमाल में हैं)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "पॉप-अप अवरोधन प्रबंधित करें...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "इस साइट से आपका कनेक्‍शन निजी नहीं है.",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "इस साइट से आपका कनेक्‍शन निजी है.",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "साइट सेटिंग",
+  "IDS_CLASSIC_PASTE_AND_GO": "&चिपकाएं और जाएं",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "चिप&काएं और खोजें",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "इस पृष्ठ पर निम्न पॉप-अप अवरोधित कर दिए गए थे:",
+  "IDS_CLASSIC_SIGN_IN": "$1 सर्वर के लिए उपयोगकर्ता नाम और पासवर्ड की आवश्यकता है.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "$1 सर्वर को उपयोगकर्ता नाम और पासवर्ड की आवश्‍यकता है. सर्वर बताता है: $2.",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "क्या आप चाहते हैं कि इस साइट के लिए $1 आपका पासवर्ड सहेजे?"
 }

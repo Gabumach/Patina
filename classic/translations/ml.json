@@ -1107,5 +1107,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "<strong>{hostName}</strong> എന്നതിലേക്കുള്ള {productName} എന്നതിന്‍റെ കണക്ഷന്‍ ശ്രമം നിരസിച്ചു. വെബ്സൈറ്റ് ഡൌണ്‍ ആയിരിക്കാം, അല്ലെങ്കില്‍ നിങ്ങളുടെ നെറ്റ്‌വര്‍ക്ക് ശരിയായി കോണ്‍ഫിഗര്‍ ചെയ്തിട്ടുണ്ടാകില്ല.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome ഇനിപ്പറയുന്ന വിവരങ്ങൾ <em>സംരക്ഷിക്കില്ല</em>: <ul> <li>നിങ്ങളുടെ ബ്രൗസിംഗ് ചരിത്രം <li>കുക്കികളും സൈറ്റ് ഡാറ്റയും <li>ഫോമുകളിൽ നൽകുന്ന വിവരങ്ങൾ </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "നിങ്ങൾക്കിപ്പോൾ സ്വകാര്യമായി ബ്രൗസ് ചെയ്യാം, ഈ ഉപകരണം ഉപയോഗിക്കുന്ന മറ്റ് ആളുകൾക്ക് നിങ്ങളുടെ ആക്‌റ്റിവിറ്റി കാണാനാവില്ല. എന്നാൽ ഡൗൺലോഡുകളും ബുക്ക്‌മാർക്കുകളും സംരക്ഷിക്കപ്പെടും.",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "നിങ്ങളുടെ ആക്‌റ്റിവിറ്റി ഇനിപ്പറയുന്നവയ്‌ക്ക് <em>തുടർന്നും ദൃശ്യമായേക്കും</em>: <ul> <li>നിങ്ങൾ സന്ദർശിക്കുന്ന വെബ്‌സൈറ്റുകൾക്ക് <li>നിങ്ങളുടെ നെറ്റ്‌വർക്ക് അഡ്‌മിനിസ്ട്രേറ്ററിന് <li>നിങ്ങളുടെ ഇന്റർനെറ്റ് സേവന ദാതാവിന് </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "നിങ്ങളുടെ ആക്‌റ്റിവിറ്റി ഇനിപ്പറയുന്നവയ്‌ക്ക് <em>തുടർന്നും ദൃശ്യമായേക്കും</em>: <ul> <li>നിങ്ങൾ സന്ദർശിക്കുന്ന വെബ്‌സൈറ്റുകൾക്ക് <li>നിങ്ങളുടെ നെറ്റ്‌വർക്ക് അഡ്‌മിനിസ്ട്രേറ്ററിന് <li>നിങ്ങളുടെ ഇന്റർനെറ്റ് സേവന ദാതാവിന് </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "സര്‍‌ട്ടിഫിക്കറ്റ്",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(അസാധുവാണ്)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(സാധുതയുള്ളത്)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "മറ്റ് സൈറ്റുകളിൽ നിന്നും $1 എണ്ണം",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "ഈ സൈറ്റിൽ നിന്നും $1 എണ്ണം",
+  "IDS_CLASSIC_COOKIES_IN_USE": "($1 എണ്ണം ഉപയോഗത്തിലുണ്ട്)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "പോപ്പ്-അപ്പ് തടയുന്നത് മാനേജുചെയ്യുക...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "ഈ സൈറ്റിലേക്കുള്ള നിങ്ങളുടെ കണക്ഷൻ സ്വകാര്യമല്ല.",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "ഈ സൈറ്റിലേക്കുള്ള നിങ്ങളുടെ കണക്ഷൻ സ്വകാര്യമാണ്.",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "സൈറ്റ് ക്രമീകരണങ്ങൾ",
+  "IDS_CLASSIC_PASTE_AND_GO": "ഒട്ടി&ക്കൂ കൂടാതെ പോകൂ",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "ഒട്ടി&ച്ച് തിരയൂ",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "ഈ പേജില്‍‌ ഇനിപ്പറയുന്ന പോപ്പ്-അപ്പുകളെ തടഞ്ഞു:",
+  "IDS_CLASSIC_SIGN_IN": "സെര്‍വര്‍ $1 ന് ഒരു ഉപയോക്തൃനാമവും പാസ്‌വേഡും ആവശ്യമാണ്.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "$1 എന്ന സെര്‍വറിന് ഒരു ഉപയോക്തൃ നാമവും പാസ്‌വേഡും ആവശ്യമാണ്. സെര്‍വര്‍ പറയുന്നത്: $2.",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "ഈ സൈറ്റിനായുള്ള നിങ്ങളുടെ പാസ്‌വേഡ് $1 സംരക്ഷിക്കണോ?"
 }

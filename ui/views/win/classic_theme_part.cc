@@ -26,6 +26,7 @@
 #include "ui/views/background.h"
 #include "ui/views/border.h"
 #include "ui/views/view.h"
+#include "ui/views/view_class_properties.h"
 
 namespace views {
 
@@ -106,7 +107,9 @@ void PaintFlatPushButton(gfx::Canvas* canvas,
                          const View& view,
                          Button::ButtonState state,
                          bool is_default) {
-  const bool is_blue = is_default && classic::Numbers().default_button_is_blue;
+  const bool is_blue =
+      view.GetProperty(kIsClassicBlueButtonKey) ||
+      (is_default && classic::Numbers().default_button_is_blue);
   const bool disabled = state == Button::STATE_DISABLED;
   gfx::RectF rect(view.GetLocalBounds());
   cc::PaintFlags flags;

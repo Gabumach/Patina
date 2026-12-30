@@ -216,11 +216,23 @@ struct EraNumbers {
   int find_bar_toolbar_overlap;
   // How far "1 of 5" is moved down. The typed text always is by 1.
   int find_bar_count_offset;
+  // Chrome 66: a white box with a shadow, instead of a part of the toolbar.
+  bool find_bar_is_box;
   // Dialogs: the free space beside and below their buttons.
   int dialog_button_side_margin;
   int dialog_button_bottom_margin;
   // "The page at http://www.google.com/ says:", or without the "http://".
   bool dialog_title_has_http;
+  // "Allow this time" in the window that asks for the microphone, your place
+  // and so on, and a picture of the camera.
+  bool question_has_allow_once;
+  // The window for a user name and a password has a sentence with the server's
+  // own name for it, and the fields are moved in.
+  bool sign_in_names_realm;
+  // The free space at the sides of dialogs and bubbles, and above their title.
+  int dialog_margin;
+  // The size of their title.
+  int dialog_title_size;
   // The window that asks if you want an extension: Chrome 25 has the icon on
   // the right.
   bool install_icon_on_the_right;
@@ -241,6 +253,8 @@ struct EraNumbers {
   int bubble_corner_radius;
   // From the inside of the bubble to the tip of its arrow.
   int bubble_arrow_height;
+  // Bubbles that belong to a window's own button (the star) have no arrow.
+  bool star_bubble_has_arrow;
   // How much of what it points at the picture of the arrow covers. Most of
   // that is empty.
   int bubble_overlap;
@@ -249,9 +263,16 @@ struct EraNumbers {
   int bubble_bottom_margin;
   // "X is now installed", without how to use it.
   bool installed_bubble_is_short;
+  // "Show all" in the download bar is a button instead of a link.
+  bool download_shelf_has_button;
 
   // Page info: a window, "Security Information", or a bubble with two tabs.
   bool page_info_is_window;
+  // Page info: no tabs, only who it is, the connection and the visits.
+  bool page_info_is_list;
+  // Whose bubbles about a page they are: 25, 47 or 66. Page info, blocked
+  // pop-ups and saving a password. (5: like 25.)
+  int bubble_style;
 
   // The task manager. A list of Windows, without 156's tabs and search.
   bool task_manager_is_a_list;
@@ -327,8 +348,8 @@ struct EraNumbers {
   bool has_zoom_icon;
   // "Pop-up blocked" next to the icon for a moment.
   bool shows_blocked_text;
-  // The full screen message. 5: black at the top edge. 25: white below it. 66:
-  // dark, with the key in a box.
+  // The full screen message. 5: black at the top edge. 25: white below it. 47:
+  // the same, larger. 66: dark, with the key in a box.
   int full_screen_message_style;
 
   // ---- Form controls in pages
@@ -378,9 +399,15 @@ struct EraNumbers {
   uint32_t flat_menu_selected_text_color;
   // Shortcuts for everything when you right-click a page, not only for text.
   bool context_menu_has_shortcuts;
+  // And when you right-click a tab.
+  bool tab_menu_has_shortcuts;
   // The items of Chrome 48 and newer: "Inspect" without a line above it,
   // "Cast", and no "View page info".
   bool context_menu_is_newer;
+  // "Cast..." in the menus.
+  bool menu_has_cast;
+  // "Delete" in the address bar's menu.
+  bool address_menu_has_delete;
   // "Paste as plain text" when you right-click a text field.
   bool menu_has_plain_paste;
   // In menus without icons: the space with a line between two items, ...

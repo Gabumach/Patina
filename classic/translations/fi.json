@@ -1104,5 +1104,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName} ei voinut muodostaa yhteyttä osoitteeseen <strong>{hostName}</strong>. Sivusto voi olla pois käytöstä tai verkon asetuksissa voi olla virhe.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>ei tallenna</em> <ul> <li>selaushistoriaasi <li>evästeitä ja sivuston tietoja <li>lomakkeisiin syötettyjä tietoja. </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Nyt voit selata verkkoa yksityisesti. Laitteen muut käyttäjät eivät näe selaushistoriaasi. Lataukset ja kirjanmerkit kuitenkin tallennetaan.",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Toimintasi <em>saattaa silti näkyä</em> <ul> <li>käymillesi verkkosivustoille <li>työnantajallesi tai oppilaitoksellesi <li>internetpalveluntarjoajallesi. </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Toimintasi <em>saattaa silti näkyä</em> <ul> <li>käymillesi verkkosivustoille <li>työnantajallesi tai oppilaitoksellesi <li>internetpalveluntarjoajallesi. </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "Varmenne",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(Virheellinen)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(Voimassa)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "$1 muilta sivustoilta",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "$1 tältä sivustolta",
+  "IDS_CLASSIC_COOKIES_IN_USE": "($1 käytössä)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "Hallinnoi ponnahdusikkunoiden estoa...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "Sivustoon ei ole muodostettu salattua yhteyttä.",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "Sivustoon on muodostettu salattu yhteys.",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "Sivustoasetukset",
+  "IDS_CLASSIC_PASTE_AND_GO": "&Liitä ja avaa",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "&Liitä ja tee haku",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "Seuraavat ponnahdusikkunat estettiin tällä sivulla:",
+  "IDS_CLASSIC_SIGN_IN": "$1-palvelin vaatii käyttäjänimen ja salasanan.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "Palvelin $1 vaatii käyttäjänimen ja salasanan. Palvelimen viesti: $2.",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "Haluatko, että $1 tallentaa tämän sivuston salasanasi?"
 }

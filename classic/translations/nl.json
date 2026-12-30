@@ -1090,5 +1090,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "De verbindingspoging van {productName} met <strong>{hostName}</strong> is geweigerd. De website is mogelijk offline, of misschien is uw netwerk niet correct geconfigureerd.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "De volgende gegevens worden <em>niet opgeslagen</em> in Chrome: <ul> <li>Je browsegeschiedenis <li>Cookies en sitegegevens <li>Informatie die is opgegeven in formulieren </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Je kunt nu privé browsen, zodat andere mensen die dit apparaat gebruiken, jouw activiteit niet kunnen zien. Downloads en bladwijzers worden echter wel opgeslagen.",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Je activiteit is mogelijk <em>nog wel zichtbaar</em> voor: <ul> <li>Websites die je bezoekt <li>Je werkgever of school <li>Je internetprovider </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Je activiteit is mogelijk <em>nog wel zichtbaar</em> voor: <ul> <li>Websites die je bezoekt <li>Je werkgever of school <li>Je internetprovider </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "Certificaat",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(Ongeldig)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(Geldig)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "$1 van andere sites",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "$1 van deze site",
+  "IDS_CLASSIC_COOKIES_IN_USE": "($1 in gebruik)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "Blokkeren van pop-ups beheren...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "Je verbinding met deze site is niet privé.",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "Je verbinding met deze site is privé.",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "Site-instellingen",
+  "IDS_CLASSIC_PASTE_AND_GO": "Pla&kken en gaan",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "&Plakken en zoeken",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "De volgende pop-ups zijn op deze pagina geblokkeerd:",
+  "IDS_CLASSIC_SIGN_IN": "Voor de server $1 zijn een gebruikersnaam en wachtwoord nodig.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "Voor de server $1 zijn een gebruikersnaam en wachtwoord vereist. De server geeft aan: $2.",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "Wil je dat $1 je wachtwoord voor deze site opslaat?"
 }

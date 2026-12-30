@@ -30,6 +30,8 @@
 #include "ui/base/base_window.h"
 #include "ui/base/interaction/element_tracker.h"
 #include "ui/base/l10n/l10n_util.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/base/mojom/dialog_button.mojom.h"
 #include "ui/views/widget/widget.h"
@@ -121,8 +123,15 @@ void PermissionPromptBaseView::AddedToWidget() {
   if (url_identity_.type == UrlIdentity::Type::kDefault) {
     // There is a risk of URL spoofing from origins that are too wide to fit in
     // the bubble; elide origins from the front to prevent this.
-    GetBubbleFrameView()->SetTitleView(
-        CreateTitleOriginLabel(GetWindowTitle(), GetTitleBoldedRanges()));
+    auto title =
+        CreateTitleOriginLabel(GetWindowTitle(), GetTitleBoldedRanges());
+    // Chrome 47: BaseFont.
+    if (classic::Numbers().bubble_arrow_height) {
+      title->SetTextStyle(views::style::STYLE_BODY_4);
+      title->SetMultiLine(false);
+      title->SetElideBehavior(gfx::ELIDE_HEAD);
+    }
+    GetBubbleFrameView()->SetTitleView(std::move(title));
   }
 
   permissions::PermissionUmaUtil::RecordPromptShownInActiveBrowser(

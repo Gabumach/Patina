@@ -1112,5 +1112,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "„{productName}“ bandymas prisijungti prie <strong>{hostName}</strong> buvo atmestas. Gali neveikti svetainė arba jūsų tinklas yra netinkamai sukonfigūruotas.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "„Chrome“ <em>nesaugos</em> šios informacijos: <ul> <li>naršymo istorijos; <li>slapukų ir svetainių duomenų; <li>formose įvestos informacijos. </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Dabar galite naršyti privačiai, o kiti šį įrenginį naudojantys žmonės nematys jūsų veiklos. Tačiau atsisiuntimai ir žymės bus išsaugoti.",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Veiklą <em>vis tiek gali peržiūrėti</em>: <ul> <li>lankomos svetainės; <li>darbdavys arba mokykla; <li>interneto paslaugų teikėjas. </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Veiklą <em>vis tiek gali peržiūrėti</em>: <ul> <li>lankomos svetainės; <li>darbdavys arba mokykla; <li>interneto paslaugų teikėjas. </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "Sertifikatas",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(netinkamas)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(tinkamas)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "$1 iš kitų svetainių",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "$1 iš šios svetainės",
+  "IDS_CLASSIC_COOKIES_IN_USE": "(naudojama: $1)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "Valdyti iššokančiųjų langų blokavimą...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "Jūsų ryšys su šia svetaine nėra privatus.",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "Jūsų ryšys su šia svetaine privatus.",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "Svetainės nustatymai",
+  "IDS_CLASSIC_PASTE_AND_GO": "Įklij&uoti ir eiti",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "Įkl&ijuoti ir ieškoti",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "Šiame puslapyje šie iššokantieji langai buvo užblokuoti:",
+  "IDS_CLASSIC_SIGN_IN": "Serveris $1 adresu reikalauja naudotojo vardo ir slaptažodžio.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "Serveriui $1 reikalingas naudotojo vardas ir slaptažodis. Serverio pranešimas: „$2“.",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "Ar norite, kad „$1“ išsaugotų šios svetainės slaptažodį?"
 }

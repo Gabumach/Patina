@@ -1106,5 +1106,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Poskus povezave brskalnika {productName} z gostiteljem <strong>{hostName}</strong> je bil zavrnjen. Spletno mesto morda ne deluje ali vaše omrežje ni pravilno nastavljeno.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>ne shrani</em> teh podatkov: <ul> <li>zgodovine brskanja, <li>piškotkov in podatkov spletnih mest, <li>podatkov, vnesenih v obrazce. </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Zdaj je mogoče brskati zasebno in drugi, ki uporabljajo to napravo, ne bodo videli vaše dejavnosti. Prenosi in zaznamki bodo vseeno shranjeni.",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Vaša dejavnost <em>je morda še vedno vidna</em>: <ul> <li>spletnim mestom, ki jih obiščete, <li>delodajalcu ali šoli, <li>ponudniku internetnih storitev. </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Vaša dejavnost <em>je morda še vedno vidna</em>: <ul> <li>spletnim mestom, ki jih obiščete, <li>delodajalcu ali šoli, <li>ponudniku internetnih storitev. </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "Potrdilo",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(neveljavno)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(veljavno)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "$1 z drugih spletnih mest",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "$1 s tega spletnega mesta",
+  "IDS_CLASSIC_COOKIES_IN_USE": "($1 v uporabi)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "Upravljanje blokiranja pojavnih oken ...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "Povezava s tem mestom ni zasebna.",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "Povezava s tem mestom je zasebna.",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "Nastavitve spletnega mesta",
+  "IDS_CLASSIC_PASTE_AND_GO": "Pr&ilepi in nadaljuj",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "Pri&lepi in išči",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "Na tej strani so blokirana ta pojavna okna:",
+  "IDS_CLASSIC_SIGN_IN": "Strežnik $1 zahteva uporabniško ime in geslo.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "Strežnik $1 zahteva uporabniško ime in geslo. Sporočilo strežnika: $2.",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "Ali želite, da $1 shrani geslo za to spletno mesto?"
 }

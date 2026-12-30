@@ -1107,5 +1107,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Покушај производа {productName} да се повеже са хостом <strong>{hostName}</strong> је одбијен. Можда је веб сајт неисправан или мрежа није правилно конфигурисана.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>не чува</em> следеће информације: <ul> <li>историју прегледања <li>колачиће и податке о сајтовима <li>информације које уносите у обрасцима </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Сада можете да прегледате приватно и други људи који користе овај уређај неће видети ваше активности. Међутим, преузимања и обележивачи ће бити сачувани.",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Активности ће <em>можда ипак бити видљиве</em> за: <ul> <li>веб-сајтове које посећујете <li>послодавца или школу <li>интернет провајдера </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Активности ће <em>можда ипак бити видљиве</em> за: <ul> <li>веб-сајтове које посећујете <li>послодавца или школу <li>интернет провајдера </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "Сертификат",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(Неважеће)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(Важећи)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "$1 са других сајтова",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "$1 са овог сајта",
+  "IDS_CLASSIC_COOKIES_IN_USE": "(Користи се $1)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "Управљај блокирањем искачућих прозора...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "Веза са овим сајтом није приватна.",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "Веза са овим сајтом је приватна.",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "Подешавања сајта",
+  "IDS_CLASSIC_PASTE_AND_GO": "На&лепи и иди",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "На&лепи и претражи",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "Следећи искачући прозори су блокирани на овој страници:",
+  "IDS_CLASSIC_SIGN_IN": "Сервер $1 захтева корисничко име и лозинку.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "Сервер $1 захтева корисничко име и лозинку. Сервер каже: $2 .",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "Желите ли да $1 сачува лозинку за овај сајт?"
 }

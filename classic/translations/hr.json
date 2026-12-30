@@ -1105,5 +1105,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Pokušaj povezivanja proizvoda {productName} s hostom <strong>{hostName}</strong> odbijen je. Web-lokacija možda je neaktivna ili vaša mreža nije ispravno konfigurirana.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>neće spremati</em> sljedeće informacije: <ul> <li>vašu povijest pregledavanja <li>kolačiće i podatke o web-lokacijama <li>informacije koje unesete u obrasce. </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Sada možete pregledavati privatno i ostali korisnici ovog uređaja neće vidjeti vaše aktivnosti. No spremit će se preuzimanja i oznake.",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Vaše aktivnosti <em>i dalje mogu biti vidljive</em>: <ul> <li>web-lokacijama koje posjećujete <li>vašem poslodavcu ili školi <li>vašem davatelju internetskih usluga. </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Vaše aktivnosti <em>i dalje mogu biti vidljive</em>: <ul> <li>web-lokacijama koje posjećujete <li>vašem poslodavcu ili školi <li>vašem davatelju internetskih usluga. </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "Certifikat",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(Nije važeće)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(Važeći)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "$1 s drugih web-lokacija",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "$1 s ove web-lokacije",
+  "IDS_CLASSIC_COOKIES_IN_USE": "($1 u upotrebi)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "Upravljanje blokiranjem skočnih prozora...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "Veza s web-lokacijom nije privatna.",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "Veza s web-lokacijom privatna je.",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "Postavke web-lokacije",
+  "IDS_CLASSIC_PASTE_AND_GO": "Za&lijepi i idi",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "Za&lijepi i pretraži",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "Na ovoj su stranici blokirani sljedeći skočni prozori:",
+  "IDS_CLASSIC_SIGN_IN": "Poslužitelj $1 zahtijeva korisničko ime i zaporku.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "Poslužitelj $1 zahtijeva korisničko ime i zaporku. Poslužitelj kaže: $2.",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "Želite li da $1 spremi vašu zaporku za ovu web-lokaciju?"
 }

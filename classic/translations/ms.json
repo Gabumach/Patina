@@ -1027,5 +1027,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Sambungan {productName} mencuba untuk <strong>{hostName}</strong> telah ditolak. Tapak web mungkin tergendala, atau rangkaian anda mungkin tidak dikonfigurasi dengan betul.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>tidak akan menyimpan</em> maklumat berikut: <ul> <li>Sejarah semak imbas anda <li>Kuki dan data tapak <li>Maklumat yang dimasukkan dalam borang </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Kini, anda boleh menyemak imbas secara sulit dan orang lain yang menggunakan peranti ini tidak akan melihat aktiviti anda. Namun begitu, muat turun dan penanda halaman akan disimpan.",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Aktiviti anda <em>mungkin masih boleh dilihat</em> oleh: <ul> <li>Tapak web yang anda lawati <li>Majikan atau institusi pengajian anda <li>Penyedia perkhidmatan Internet anda </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Aktiviti anda <em>mungkin masih boleh dilihat</em> oleh: <ul> <li>Tapak web yang anda lawati <li>Majikan atau institusi pengajian anda <li>Penyedia perkhidmatan Internet anda </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "Sijil",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(Tidak sah)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(Sah)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "$1 daripada tapak lain",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "$1 daripada tapak ini",
+  "IDS_CLASSIC_COOKIES_IN_USE": "($1 sedang digunakan)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "Uruskan menyekat pop muncul...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "Sambungan anda ke tapak ini tidak berciri peribadi.",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "Sambungan anda ke tapak ini berciri peribadi.",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "Tetapan tapak",
+  "IDS_CLASSIC_PASTE_AND_GO": "Ta&mpal dan pergi",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "Ta&mpal dan cari",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "Pop muncul berikut disekat pada halaman ini:",
+  "IDS_CLASSIC_SIGN_IN": "Pelayan $1 memerlukan nama pengguna dan kata laluan.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "Pelayan $1 memerlukan nama pengguna dan kata laluan. Pelayan menyatakan: $2.",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "Adakah anda mahu $1 menyimpan kata laluan anda untuk tapak ini?"
 }

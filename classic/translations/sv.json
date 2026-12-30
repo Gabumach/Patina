@@ -1098,5 +1098,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "{productName}s försök att ansluta till <strong>{hostName}</strong> avvisades. Webbplatsen kanske är nere, eller så är ditt nätverk inte konfigurerat korrekt.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Följande information <em>sparas inte</em> i Chrome: <ul> <li>webbhistoriken <li>cookies och webbplatsdata <li>uppgifter som angetts i formulär. </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Nu kan du surfa privat. Din aktivitet visas inte för andra som använder enheten, men nedladdningar och bokmärken sparas.",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Din aktivitet <em>kanske fortfarande är synlig</em> för: <ul> <li>webbplatser som du besöker <li>din arbetsgivare eller skola <li>din internetleverantör. </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Din aktivitet <em>kanske fortfarande är synlig</em> för: <ul> <li>webbplatser som du besöker <li>din arbetsgivare eller skola <li>din internetleverantör. </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "Certifikat",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(Ogiltigt)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(Giltigt)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "$1 från andra webbplatser",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "$1 från den här webbplatsen",
+  "IDS_CLASSIC_COOKIES_IN_USE": "($1 används)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "Hantera blockering av popup-program...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "Din anslutning till webbplatsen är inte privat.",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "Din anslutning till webbplatsen är privat.",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "Platsinställningar",
+  "IDS_CLASSIC_PASTE_AND_GO": "Kl&istra in och öppna",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "Kl&istra in och sök",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "Följande popup-fönster blockerades på den här sidan:",
+  "IDS_CLASSIC_SIGN_IN": "Servern $1 kräver användarnamn och lösenord.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "Servern $1 kräver användarnamn och lösenord. Servern säger: $2.",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "Vill du spara lösenordet för den här webbplatsen med $1?"
 }

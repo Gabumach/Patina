@@ -1107,5 +1107,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Η προσπάθεια σύνδεσης του {productName} στον ιστότοπο <strong>{hostName}</strong> απορρίφθηκε. Ο ιστότοπος ενδέχεται να είναι εκτός λειτουργίας ή να μην είναι σωστά διαμορφωμένο το δίκτυό σας.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Το Chrome <em>δεν θα αποθηκεύει</em> τις παρακάτω πληροφορίες: <ul> <li>Το ιστορικό περιήγησής σας <li>Cookie και δεδομένα ιστοτόπου <li>Πληροφορίες που εισάγετε σε φόρμες </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Στο εξής μπορείτε να περιηγηθείτε ιδιωτικά και η δραστηριότητά σας δεν θα είναι ορατή στα άλλα άτομα που χρησιμοποιούν αυτήν τη συσκευή. Ωστόσο, οι λήψεις και οι σελιδοδείκτες θα αποθηκεύονται",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Η δραστηριότητά σας <em>μπορεί να εξακολουθήσει να είναι ορατή</em>: <ul> <li>Στους ιστοτόπους που επισκέπτεστε <li>Στον εργοδότη ή στο σχολείο σας <li>Στον παροχέα υπηρεσιών διαδικτύου σας </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Η δραστηριότητά σας <em>μπορεί να εξακολουθήσει να είναι ορατή</em>: <ul> <li>Στους ιστοτόπους που επισκέπτεστε <li>Στον εργοδότη ή στο σχολείο σας <li>Στον παροχέα υπηρεσιών διαδικτύου σας </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "Πιστοποιητικό",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(Μη έγκυρο)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(Έγκυρο)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "$1 από άλλους ιστότοπους",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "$1 από αυτόν τον ιστότοπο",
+  "IDS_CLASSIC_COOKIES_IN_USE": "($1 σε χρήση)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "Διαχείριση αποκλεισμού αναδυόμενων παραθύρων...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "Η σύνδεσή σας σε αυτόν τον ιστότοπο δεν είναι ιδιωτική.",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "Η σύνδεσή σας σε αυτόν τον ιστότοπο είναι ιδιωτική.",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "Ρυθμίσεις ιστότοπου",
+  "IDS_CLASSIC_PASTE_AND_GO": "Επικό&λληση και μετάβαση",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "Επικό&λληση και αναζήτηση",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "Έγινε αποκλεισμός των ακόλουθων αναδυόμενων παραθύρων σε αυτήν τη σελίδα:",
+  "IDS_CLASSIC_SIGN_IN": "Απαιτείται όνομα χρήστη και κωδικός πρόσβασης για το διακομιστή $1.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "Ο διακομιστής $1 απαιτεί ένα όνομα χρήστη και κωδικό πρόσβασης. Ο διακομιστής αναφέρει: $2.",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "Θέλετε το $1 να αποθηκεύσει τον κωδικό πρόσβασής σας γι' αυτόν τον ιστότοπο;"
 }

@@ -97,6 +97,10 @@
         <structure type="chrome_scaled_image" name="IDR_CLASSIC_BUBBLE_TOP_LEFT" file="classic/5/bubble_top_left.png" />
         <structure type="chrome_scaled_image" name="IDR_CLASSIC_BUBBLE_TOP_RIGHT" file="classic/5/bubble_top_right.png" />
         <structure type="chrome_scaled_image" name="IDR_ERA47_DEFAULT_FAVICON" file="classic/47/default_favicon.png" />
+        <structure type="chrome_scaled_image" name="IDR_ERA47_BUBBLE_ARROW_BOTTOM" file="classic/47/bubble_arrow_bottom.png" />
+        <structure type="chrome_scaled_image" name="IDR_ERA47_BUBBLE_ARROW_LEFT" file="classic/47/bubble_arrow_left.png" />
+        <structure type="chrome_scaled_image" name="IDR_ERA47_BUBBLE_ARROW_RIGHT" file="classic/47/bubble_arrow_right.png" />
+        <structure type="chrome_scaled_image" name="IDR_ERA47_BUBBLE_ARROW_TOP" file="classic/47/bubble_arrow_top.png" />
         <structure type="chrome_scaled_image" name="IDR_ERA47_MENU_ARROW" file="classic/47/menu_arrow.png" />
         <structure type="chrome_scaled_image" name="IDR_ERA25_BUBBLE_ARROW_BOTTOM" file="classic/25/bubble_arrow_bottom.png" />
         <structure type="chrome_scaled_image" name="IDR_ERA25_BUBBLE_ARROW_LEFT" file="classic/25/bubble_arrow_left.png" />

@@ -1108,5 +1108,21 @@
   "{productName}'s connection attempt to <strong>{hostName}</strong> was rejected. The website may be down, or your network may not be properly configured.": "Pokus o pripojenie aplikácie {productName} k stránkam <strong>{hostName}</strong> bol zamietnutý. Webové stránky možno nie sú v prevádzke alebo nie je správne nakonfigurovaná sieť.",
   "Chrome <em>won’t save</em> the following information: <ul> <li>Your browsing history <li>Cookies and site data <li>Information entered in forms </ul>": "Chrome <em>nebude ukladať</em> tieto informácie: <ul> <li>vašu históriu prehliadania <li>súbory cookie a dáta webov <li>údaje zadané do formulárov </ul>",
   "Now you can browse privately, and other people who use this device won’t see your activity. However, downloads and bookmarks will be saved.": "Teraz môžete prehliadať internet v súkromí a ostatní používatelia tohto zariadenia vašu aktivitu neuvidia. Stiahnuté súbory a záložky však budú uložené.",
-  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Vašu aktivitu <em>stále môžu vidieť</em>: <ul> <li>navštívené weby <li>váš zamestnávateľ alebo škola <li>váš poskytovateľ internetu </ul>"
+  "Your activity <em>might still be visible</em> to: <ul> <li>Websites you visit <li>Your employer or school <li>Your internet service provider </ul>": "Vašu aktivitu <em>stále môžu vidieť</em>: <ul> <li>navštívené weby <li>váš zamestnávateľ alebo škola <li>váš poskytovateľ internetu </ul>",
+  "IDS_CLASSIC_CERTIFICATE": "Certifikát",
+  "IDS_CLASSIC_CERTIFICATE_INVALID": "(Neplatný)",
+  "IDS_CLASSIC_CERTIFICATE_VALID": "(Platný)",
+  "IDS_CLASSIC_COOKIES_FROM_OTHERS": "$1 z iných webov",
+  "IDS_CLASSIC_COOKIES_FROM_SITE": "$1 z tohto webu",
+  "IDS_CLASSIC_COOKIES_IN_USE": "(Používa sa $1)",
+  "IDS_CLASSIC_MANAGE_POPUPS": "Spravovať blokovanie kontextových okien...",
+  "IDS_CLASSIC_PAGE_INFO_NOT_PRIVATE": "Vaše pripojenie k týmto stránkam nie je súkromné.",
+  "IDS_CLASSIC_PAGE_INFO_PRIVATE": "Vaše pripojenie k týmto stránkam je súkromné.",
+  "IDS_CLASSIC_PAGE_INFO_SITE_SETTINGS": "Nastavenia webu",
+  "IDS_CLASSIC_PASTE_AND_GO": "Vl&ožiť a otvoriť",
+  "IDS_CLASSIC_PASTE_AND_SEARCH": "Vl&ožiť a hľadať",
+  "IDS_CLASSIC_POPUPS_BLOCKED": "Na tejto stránke boli zablokované nasledujúce kontextové okná:",
+  "IDS_CLASSIC_SIGN_IN": "Server $1 vyžaduje používateľské meno a heslo.",
+  "IDS_CLASSIC_SIGN_IN_WITH_REALM": "Server $1 vyžaduje používateľské meno a heslo. Odpoveď servera: $2.",
+  "IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE": "Chcete, aby produkt $1 ukladal heslá pre tieto stránky?"
 }

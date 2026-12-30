@@ -94,10 +94,13 @@ class PasswordSaveUpdateView : public PasswordBubbleViewBase,
   ui::ImageModel GetWindowIcon() override;
 
   // View:
+  void OnWidgetInitialized() override;
   void AddedToWidget() override;
 
   bool IsSaveBubbleDropdownExperimentEnabled() const;
   bool IsTrustedVaultErrorResolutionEnabled() const;
+  // If there is something to say below the buttons.
+  bool HasFooter() const;
   void UpdateUsernameAndPasswordInModel();
   void UpdateBubbleUIElements();
   std::unique_ptr<views::View> CreateFooterView();

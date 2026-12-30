@@ -80,7 +80,12 @@ gfx::Rect ClassicBubbleBorder::GetBounds(const gfx::Rect& anchor_rect,
 
   // The tip is over the edge of the anchor by this much. There's also room for
   // the shadow in the picture of the arrow.
-  const int overlap = classic::Numbers().bubble_overlap;
+  // Without the arrow there's less of that room.
+  const int overlap =
+      classic::Numbers().bubble_overlap -
+      (has_no_arrow_ ? Height(IDR_CLASSIC_BUBBLE_ARROW_TOP) -
+                           Height(IDR_CLASSIC_BUBBLE_TOP)
+                     : 0);
   // 156 moves the bubble by `arrow_offset()` so that it stays on the screen,
   // GetTipPosition() moves the arrow the other way.
   const int tip = GetTipPosition(size);
@@ -110,7 +115,7 @@ gfx::Insets ClassicBubbleBorder::GetInsets() const {
   auto insets = gfx::Insets::TLBR(
       Height(IDR_CLASSIC_BUBBLE_TOP), Width(IDR_CLASSIC_BUBBLE_LEFT),
       Height(IDR_CLASSIC_BUBBLE_BOTTOM), Width(IDR_CLASSIC_BUBBLE_RIGHT));
-  if (!has_arrow(arrow())) {
+  if (!ShowsArrow()) {
     return insets;
   }
   if (IsArrowAboveOrBelow()) {
@@ -148,9 +153,9 @@ void ClassicBubbleBorder::Paint(const View& view, gfx::Canvas* canvas) {
   gfx::Rect inside(view.size());
   inside.Inset(insets);
 
-  const int tip = has_arrow(arrow()) ? GetTipPosition(view.size()) : 0;
+  const int tip = ShowsArrow() ? GetTipPosition(view.size()) : 0;
   int arrow_side = -1;
-  if (has_arrow(arrow())) {
+  if (ShowsArrow()) {
     arrow_side = IsArrowAboveOrBelow() ? (int{arrow()} & BOTTOM ? 2 : 0)
                                        : (int{arrow()} & RIGHT ? 1 : 3);
 
@@ -217,6 +222,10 @@ void ClassicBubbleBorder::Paint(const View& view, gfx::Canvas* canvas) {
                        bottom);
   canvas->DrawImageInt(GetPicture(IDR_CLASSIC_BUBBLE_BOTTOM_RIGHT),
                        bottom_right, bottom);
+}
+
+bool ClassicBubbleBorder::ShowsArrow() const {
+  return has_arrow(arrow()) && !has_no_arrow_;
 }
 
 bool ClassicBubbleBorder::IsArrowAboveOrBelow() const {

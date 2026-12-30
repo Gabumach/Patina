@@ -22,6 +22,8 @@
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/mojom/dialog_button.mojom.h"
 #include "ui/base/mojom/ui_base_types.mojom-shared.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "ui/views/widget/widget.h"
 #include "ui/views/window/dialog_delegate.h"
 
@@ -215,7 +217,7 @@ void LoginHandlerViewsDialog::CloseDialog() {
 }
 
 bool LoginHandlerViewsDialog::ShouldShowCloseButton() const {
-  return false;
+  return classic::Numbers().dialogs_are_flat;  // 156 originally: false.
 }
 
 std::u16string LoginHandlerViewsDialog::GetWindowTitle() const {

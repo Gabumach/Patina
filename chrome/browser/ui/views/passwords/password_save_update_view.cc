@@ -39,15 +39,19 @@
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/base/mojom/dialog_button.mojom.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "ui/events/keycodes/keyboard_codes.h"
 #include "ui/views/accessibility/view_accessibility.h"
 #include "ui/views/controls/button/button.h"
 #include "ui/views/controls/button/md_text_button.h"
 #include "ui/views/controls/editable_combobox/editable_combobox.h"
 #include "ui/views/controls/editable_combobox/editable_password_combobox.h"
+#include "ui/views/controls/label.h"
 #include "ui/views/controls/menu/menu_runner.h"
 #include "ui/views/controls/menu/menu_types.h"
 #include "ui/views/controls/styled_label.h"
+#include "ui/views/layout/box_layout_view.h"
 #include "ui/views/layout/fill_layout.h"
 #include "ui/views/layout/flex_layout.h"
 #include "ui/views/vector_icons.h"
@@ -55,6 +59,11 @@
 #include "ui/views/view_utils.h"
 
 namespace {
+
+// Chrome 47.
+constexpr int kClassicWidth = 382;
+// Chrome 66.
+constexpr int kNewerWidth = 320;
 
 // This Split Button is a composite UI control consisting of two clickable
 // zones:
@@ -225,6 +234,29 @@ class CancelSplitButton : public views::View,
 BEGIN_METADATA(CancelSplitButton)
 END_METADATA
 
+// Chrome 47: manage_password_items_view.cc. The name and stars for the
+// password, each in one half.
+std::unique_ptr<views::View> CreateClassicCredentialRow(
+    const password_manager::PasswordForm& form) {
+  auto row = std::make_unique<views::BoxLayoutView>();
+  row->SetOrientation(views::BoxLayout::Orientation::kHorizontal);
+  const std::u16string name =
+      form.username_value.empty()
+          ? l10n_util::GetStringUTF16(IDS_PASSWORD_MANAGER_EMPTY_LOGIN)
+          : form.username_value;
+  for (const std::u16string& text :
+       {name, std::u16string(form.password_value.size(), u'*')}) {
+    auto* label = row->AddChildView(std::make_unique<views::Label>(text));
+    label->SetHorizontalAlignment(gfx::ALIGN_LEFT);
+    label->SetElideBehavior(gfx::ELIDE_TAIL);
+    // The same width for both.
+    label->SetPreferredSize(
+        gfx::Size(1, label->GetPreferredSize({}).height()));
+    row->SetFlexForView(label, 1);
+  }
+  return row;
+}
+
 }  // namespace
 
 // A custom horizontal button row used when the save password bubble dropdown
@@ -305,6 +337,12 @@ PasswordSaveUpdateView::PasswordSaveUpdateView(
          controller_.state() ==
              password_manager::ui::PENDING_PASSWORD_UPDATE_STATE);
 
+  if (classic::Numbers().bubble_style <= 47) {
+    set_fixed_width(kClassicWidth);
+  } else {
+    set_fixed_width(kNewerWidth);
+  }
+
   const password_manager::PasswordForm& password_form =
       controller_.pending_password();
   views::View* root_view = nullptr;
@@ -332,17 +370,6 @@ PasswordSaveUpdateView::PasswordSaveUpdateView(
             web_contents->GetPrimaryMainFrame()->GetLastCommittedOrigin()))
         ->SetEnabled(false);
   } else {
-    std::unique_ptr<views::EditableCombobox> username_dropdown =
-        CreateUsernameEditableCombobox(password_form);
-    username_dropdown->SetCallback(base::BindRepeating(
-        &PasswordSaveUpdateView::OnContentChanged, base::Unretained(this)));
-    std::unique_ptr<views::EditablePasswordCombobox> password_dropdown =
-        CreateEditablePasswordCombobox(
-            password_form,
-            base::BindRepeating(&PasswordSaveUpdateView::TogglePasswordRevealed,
-                                base::Unretained(this)));
-    password_dropdown->SetCallback(base::BindRepeating(
-        &PasswordSaveUpdateView::OnContentChanged, base::Unretained(this)));
     // Set up layout:
     SetLayoutManager(std::make_unique<views::FillLayout>());
     root_view = AddChildView(std::make_unique<views::View>());
@@ -365,10 +392,26 @@ PasswordSaveUpdateView::PasswordSaveUpdateView(
                                 views::DISTANCE_CONTROL_LIST_VERTICAL),
                             0));
 
-    username_dropdown_ = username_dropdown.get();
-    password_dropdown_ = password_dropdown.get();
-    BuildCredentialRows(root_view, std::move(username_dropdown),
-                        std::move(password_dropdown));
+    if (classic::Numbers().bubble_style <= 47) {
+      // Chrome 47: they can't be changed here.
+      root_view->AddChildView(CreateClassicCredentialRow(password_form));
+    } else {
+      std::unique_ptr<views::EditableCombobox> username_dropdown =
+          CreateUsernameEditableCombobox(password_form);
+      username_dropdown->SetCallback(base::BindRepeating(
+          &PasswordSaveUpdateView::OnContentChanged, base::Unretained(this)));
+      std::unique_ptr<views::EditablePasswordCombobox> password_dropdown =
+          CreateEditablePasswordCombobox(
+              password_form,
+              base::BindRepeating(&PasswordSaveUpdateView::TogglePasswordRevealed,
+                                  base::Unretained(this)));
+      password_dropdown->SetCallback(base::BindRepeating(
+          &PasswordSaveUpdateView::OnContentChanged, base::Unretained(this)));
+      username_dropdown_ = username_dropdown.get();
+      password_dropdown_ = password_dropdown.get();
+      BuildCredentialRows(root_view, std::move(username_dropdown),
+                          std::move(password_dropdown));
+    }
 
     // Only non-federated credentials bubble has a username field and can
     // change states between Save and Update. Therefore, we need to have the
@@ -441,7 +484,8 @@ PasswordSaveUpdateView::PasswordSaveUpdateView(
         SetCancelCallback(base::BindOnce(button_clicked, base::Unretained(this),
                                          &Controller::OnNotNowClicked));
       }
-    } else if (base::FeatureList::IsEnabled(
+    } else if (classic::Numbers().bubble_style < 47 &&
+               base::FeatureList::IsEnabled(
                    features::kThreeButtonPasswordSaveDialog)) {
       SetCancelCallback(base::BindOnce(button_clicked, base::Unretained(this),
                                        &Controller::OnNotNowClicked));
@@ -465,8 +509,10 @@ PasswordSaveUpdateView::PasswordSaveUpdateView(
     }
   }
 
-  SetShowIcon(true);
-  SetFootnoteView(CreateFooterView());
+  // 156 originally: an icon, a picture above the title and a note below.
+  if (HasFooter()) {
+    SetFootnoteView(CreateFooterView());
+  }
 
   AddAccelerator(ui::Accelerator(ui::VKEY_RETURN, ui::EF_NONE));
 
@@ -498,6 +544,11 @@ bool PasswordSaveUpdateView::IsSaveBubbleDropdownExperimentEnabled() const {
   return !is_update_bubble_ &&
          base::FeatureList::IsEnabled(
              features::kPasswordSaveUpdateDropdownMenuExperiment);
+}
+
+bool PasswordSaveUpdateView::HasFooter() const {
+  return IsTrustedVaultErrorResolutionEnabled() &&
+         controller_.IsSavingBlockedByTrustedVaultError();
 }
 
 bool PasswordSaveUpdateView::IsTrustedVaultErrorResolutionEnabled() const {
@@ -603,10 +654,17 @@ ui::ImageModel PasswordSaveUpdateView::GetWindowIcon() {
                                         ui::kColorIcon);
 }
 
+void PasswordSaveUpdateView::OnWidgetInitialized() {
+  PasswordBubbleViewBase::OnWidgetInitialized();
+  // Chrome 47: the only bubble with a blue button.
+  if (classic::Numbers().bubble_style == 47 && GetOkButton()) {
+    GetOkButton()->SetIsClassicBlue();
+  }
+}
+
 void PasswordSaveUpdateView::AddedToWidget() {
   static_cast<views::Label*>(GetBubbleFrameView()->title())
       ->SetAllowCharacterBreak(true);
-  SetBubbleHeaderLottie(IDR_AUTOFILL_SAVE_PASSWORD_LOTTIE);
   GetBubbleFrameView()->SetProperty(views::kElementIdentifierKey,
                                     kPasswordBubbleElementId);
   if (BrowserUserEducationInterface* user_ed =
@@ -701,6 +759,15 @@ void PasswordSaveUpdateView::UpdateBubbleUIElements() {
                                             ? IDS_UPDATE_PASSWORD
                                             : IDS_SAVE_PASSWORD);
     }
+  }
+
+  // The old ones asked, instead of "Save password?". For another site than the
+  // one in the address bar, 156's text has its name.
+  if (!controller_.IsCurrentStateUpdate() &&
+      !controller_.pending_password().IsFederatedCredential() &&
+      !controller_.GetDomainForSubhead()) {
+    title = l10n_util::GetStringFUTF16(
+        IDS_CLASSIC_SAVE_PASSWORD_FOR_SITE, l10n_util::GetStringUTF16(IDS_PRODUCT_NAME));
   }
 
   // If the title is going to change, we should announce it to the screen
@@ -800,7 +867,9 @@ void PasswordSaveUpdateView::OnContentChanged() {
 
 void PasswordSaveUpdateView::UpdateFootnote() {
   DCHECK(GetBubbleFrameView());
-  GetBubbleFrameView()->SetFootnoteView(CreateFooterView());
+  if (HasFooter()) {
+    GetBubbleFrameView()->SetFootnoteView(CreateFooterView());
+  }
 }
 
 void PasswordSaveUpdateView::TogglePasswordRevealed() {

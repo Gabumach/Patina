@@ -302,6 +302,12 @@ void AddNativeNonHighContrastColors(ui::ColorMixer& mixer,
   // 1 px client edge in OpaqueBrowserFrameView::PaintClientEdge().
   if (UseClassicColors(key)) {
     mixer[kColorToolbar] = {SkColor{classic::Numbers().toolbar_color}};
+    // Chrome 66's texts aren't quite black.
+    if (classic::Numbers().bubble_style >= 66) {
+      mixer[ui::kColorLabelForeground] = {SkColorSetRGB(0x21, 0x21, 0x21)};
+    } else if (classic::Numbers().bubble_style == 47) {
+      mixer[ui::kColorBubbleBackground] = {SkColorSetRGB(0xFB, 0xFB, 0xFB)};
+    }
     // Chrome 5's selected tab is the same colour as the toolbar under it.
     mixer[kColorTabBackgroundActiveFrameActive] = {kColorToolbar};
     mixer[kColorTabBackgroundActiveFrameInactive] = {kColorToolbar};

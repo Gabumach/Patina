@@ -12,12 +12,15 @@
 #include "base/command_line.h"
 #include "base/feature_list.h"
 #include "base/functional/bind.h"
+#include "base/strings/strcat.h"
+#include "base/strings/string_number_conversions.h"
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/synchronization/lock.h"
 #include "build/build_config.h"
 #include "chrome/browser/password_manager/chrome_password_manager_client.h"
 #include "chrome/browser/tab_contents/tab_util.h"
+#include "chrome/grit/generated_resources.h"
 #include "components/autofill/core/browser/logging/log_manager.h"
 #include "components/autofill/core/browser/logging/log_router.h"
 #include "components/password_manager/core/browser/browser_save_password_progress_logger.h"
@@ -43,6 +46,8 @@
 #include "services/network/public/cpp/is_potentially_trustworthy.h"
 #include "third_party/blink/public/common/loader/network_utils.h"
 #include "ui/base/l10n/l10n_util.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "ui/gfx/text_elider.h"
 #include "url/origin.h"
 
@@ -398,6 +403,25 @@ void LoginHandler::GetDialogStrings(const GURL& request_url,
                                     const net::AuthChallengeInfo& auth_info,
                                     std::u16string* authority,
                                     std::u16string* explanation) {
+  // Chrome 5 to 47: one sentence. "The realm is controlled by the remote
+  // server, so there is no reason to believe it is of a reasonable length."
+  if (classic::Numbers().sign_in_names_realm) {
+    explanation->clear();
+    const std::u16string server = base::ASCIIToUTF16(
+        auth_info.is_proxy
+            ? auth_info.challenger.Serialize()
+            : base::StrCat({request_url.scheme(), "://",
+                            auth_info.challenger.host(), ":",
+                            base::NumberToString(auth_info.challenger.port())}));
+    std::u16string realm;
+    gfx::ElideString(base::UTF8ToUTF16(auth_info.realm), 120, &realm);
+    *authority = realm.empty()
+                     ? l10n_util::GetStringFUTF16(IDS_CLASSIC_SIGN_IN, server)
+                     : l10n_util::GetStringFUTF16(
+                           IDS_CLASSIC_SIGN_IN_WITH_REALM, server, realm);
+    return;
+  }
+
   GURL authority_url;
 
   if (auth_info.is_proxy) {
