@@ -5,9 +5,9 @@
 // The old looks and other files that can be changed: the "classic" folder. It's
 // next to the browser's own folder, so that updates can leave people's own looks
 // alone:
-//   GabuChrome\Application\chrome.exe
-//   GabuChrome\classic\eras\47\
-//   GabuChrome\classic\installed.txt    what setup.exe put there
+//   Patina\Application\chrome.exe
+//   Patina\classic\eras\47\
+//   Patina\classic\installed.txt    what setup.exe put there
 #ifndef CHROME_INSTALLER_SETUP_CLASSIC_FILES_H_
 #define CHROME_INSTALLER_SETUP_CLASSIC_FILES_H_
 

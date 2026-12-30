@@ -72,6 +72,7 @@
 #include "chrome/install_static/install_details.h"
 #include "chrome/install_static/install_util.h"
 #include "chrome/installer/setup/brand_behaviors.h"
+#include "chrome/installer/setup/classic_era_choice.h"
 #include "chrome/installer/setup/classic_files.h"
 #include "chrome/installer/setup/classic_setup_window.h"
 #include "chrome/installer/setup/configure_app_container_sandbox.h"
@@ -1741,16 +1742,26 @@ int SetupMain() {
         !installer::WaitUntilBrowserIsClosed(installer_state.target_path())) {
       return installer::INSTALL_FAILED;
     }
-    {
-      std::optional<installer::ClassicSetupWindow> window;
-      if (!is_quiet) {
-        window.emplace();
+    // Only the first time: an update leaves the look as it is.
+    base::FilePath user_data_dir;
+    if (!is_quiet && !original_state.GetProductState(system_install) &&
+        base::PathService::Get(chrome::DIR_USER_DATA, &user_data_dir)) {
+      const std::optional<std::string> era = installer::AskForClassicEra(
+          installer::ReadClassicEra(user_data_dir));
+      if (!era) {
+        return installer::INSTALL_FAILED;
       }
-      install_status = InstallProducts(original_state, setup_exe, cmd_line,
-                                       prefs, &installer_state);
+      installer::SaveClassicEra(user_data_dir, *era);
     }
+    std::optional<installer::ClassicSetupWindow> window;
     if (!is_quiet) {
-      installer::ShowInstallResult(install_status);
+      window.emplace();
+    }
+    install_status = InstallProducts(original_state, setup_exe, cmd_line, prefs,
+                                     &installer_state);
+    if (window) {
+      window->ShowResult(install_status);
+      window.reset();
     }
     DoLegacyCleanups(installer_state, install_status);
   }

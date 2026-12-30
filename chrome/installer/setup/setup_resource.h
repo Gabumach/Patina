@@ -11,6 +11,26 @@
 //
 #define IDI_SETUP 101
 
+// Classic: see classic_setup_window.h.
+#define IDD_PROGRESS 200
+#define IDC_CLOSE 201
+#define IDC_PROGRESS 202
+#define IDC_INSTALLER_STATE_TEXT 203
+#define IDC_ERROR_TEXT 204
+#define IDD_ERA 210
+#define IDC_ERA_PICTURE 211
+// The buttons one after the other, for CheckRadioButton().
+#define IDC_ERA_5 212
+#define IDC_ERA_14 213
+#define IDC_ERA_25 214
+#define IDC_ERA_47 215
+#define IDC_ERA_66 216
+#define IDR_ERA_5 220
+#define IDR_ERA_14 221
+#define IDR_ERA_25 222
+#define IDR_ERA_47 223
+#define IDR_ERA_66 224
+
 // Next default values for new objects
 //
 #ifdef APSTUDIO_INVOKED

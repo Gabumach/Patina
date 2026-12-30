@@ -55,6 +55,8 @@ if (is_win) {
     sources = [
       "${branding_path_product}_behaviors.cc",
       "brand_behaviors.h",
+      "classic_era_choice.cc",
+      "classic_era_choice.h",
       "classic_files.cc",
       "classic_files.h",
       "classic_setup_window.cc",
@@ -105,7 +107,11 @@ if (is_win) {
       "wof_compression.h",
     ]
 
-    libs = [ "comctl32.lib" ]
+    libs = [
+      "comctl32.lib",
+      "shlwapi.lib",
+      "windowscodecs.lib",
+    ]
 
     public_deps = [
       "//base",

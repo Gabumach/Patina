@@ -11,6 +11,10 @@
 #include "windows.h"
 #undef APSTUDIO_HIDDEN_SYMBOLS
 
+#ifndef IDC_STATIC
+#define IDC_STATIC -1
+#endif
+
 /////////////////////////////////////////////////////////////////////////////
 #undef APSTUDIO_READONLY_SYMBOLS
 
@@ -55,6 +59,49 @@ END
 // Icon with lowest ID value placed first to ensure application icon
 // remains consistent on all systems.
 IDI_SETUP               ICON                    "../../app/theme/chromium/win/chromium.ico"
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Classic: the windows, see classic_setup_window.h.
+//
+
+// From Omaha, goopdate/resources/shared_resources.rc: Copyright 2007-2010 Google
+// Inc., Apache License 2.0. Without the parts for downloading and restarting.
+// The code hides what is only for errors: NOT WS_VISIBLE does not compile here.
+IDD_PROGRESS DIALOGEX 0, 0, 325, 80
+STYLE DS_SETFONT | DS_MODALFRAME | DS_3DLOOK | DS_FIXEDSYS | WS_MINIMIZEBOX |
+    WS_POPUP | WS_CLIPSIBLINGS | WS_CAPTION | WS_SYSMENU
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x0
+BEGIN
+    PUSHBUTTON  "Close",IDC_CLOSE,248,57,70,16
+    CONTROL     "",IDC_PROGRESS,"msctls_progress32",0x08 /* PBS_MARQUEE */,7,36,311,10
+    LTEXT       "",IDC_INSTALLER_STATE_TEXT,7,7,197,16
+    LTEXT       "",IDC_ERROR_TEXT,7,7,311,42
+END
+
+IDD_ERA DIALOGEX 0, 0, 325, 150
+STYLE DS_SETFONT | DS_MODALFRAME | DS_3DLOOK | DS_FIXEDSYS | WS_MINIMIZEBOX |
+    WS_POPUP | WS_VISIBLE | WS_CLIPSIBLINGS | WS_CAPTION | WS_SYSMENU
+FONT 8, "MS Shell Dlg 2", 0, 0, 0x0
+BEGIN
+    LTEXT           "What era do you want to use?",IDC_STATIC,7,7,311,10
+    CONTROL         "Chrome &5 (2010)",IDC_ERA_5,"Button",BS_AUTORADIOBUTTON | WS_GROUP | WS_TABSTOP,12,28,136,10
+    CONTROL         "Chrome &14 (2011)",IDC_ERA_14,"Button",BS_AUTORADIOBUTTON,12,46,136,10
+    CONTROL         "Chrome &25 (2013)",IDC_ERA_25,"Button",BS_AUTORADIOBUTTON,12,64,136,10
+    CONTROL         "Chrome &47 (2015)",IDC_ERA_47,"Button",BS_AUTORADIOBUTTON,12,82,136,10
+    CONTROL         "Chrome &66 (2018)",IDC_ERA_66,"Button",BS_AUTORADIOBUTTON,12,100,136,10
+    CONTROL         "",IDC_ERA_PICTURE,"Static",SS_BITMAP | SS_REALSIZECONTROL,158,22,160,98
+    LTEXT           "You can change it later on chrome://eras.",IDC_STATIC,7,131,160,8,WS_GROUP
+    DEFPUSHBUTTON   "Install",IDOK,174,127,70,16,WS_GROUP
+    PUSHBUTTON      "Cancel",IDCANCEL,248,127,70,16
+END
+
+// The same pictures as on chrome://eras.
+IDR_ERA_5               RCDATA                  "../../../classic/eras/5/pages/eras/preview/5.png"
+IDR_ERA_14              RCDATA                  "../../../classic/eras/14/preview.png"
+IDR_ERA_25              RCDATA                  "../../../classic/eras/5/pages/eras/preview/25.png"
+IDR_ERA_47              RCDATA                  "../../../classic/eras/5/pages/eras/preview/47.png"
+IDR_ERA_66              RCDATA                  "../../../classic/eras/5/pages/eras/preview/66.png"
 #endif    // English (U.S.) resources
 /////////////////////////////////////////////////////////////////////////////
 

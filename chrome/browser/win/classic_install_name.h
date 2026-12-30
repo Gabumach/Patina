@@ -12,7 +12,7 @@
 // For texts about the program in Windows (shortcuts, uninstalling): the name
 // it's installed under, see TEXT_REPLACEMENTS in create_installer_string_rc.py.
 inline std::u16string WithInstallName(std::u16string text) {
-  base::ReplaceSubstringsAfterOffset(&text, 0, u"Chromium", u"GabuChrome");
+  base::ReplaceSubstringsAfterOffset(&text, 0, u"Chromium", u"Patina");
   return text;
 }
 

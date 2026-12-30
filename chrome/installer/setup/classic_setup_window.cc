@@ -4,14 +4,21 @@
 
 #include "chrome/installer/setup/classic_setup_window.h"
 
-#include <commctrl.h>
+#include <objbase.h>
 
-#include <string>
+#include <commctrl.h>
+#include <wincodec.h>
+#include <wrl/client.h>
+
+#include <array>
 
 #include "base/files/file_path.h"
+#include "base/logging.h"
 #include "base/strings/strcat_win.h"
 #include "base/strings/string_number_conversions_win.h"
 #include "base/win/current_module.h"
+#include "base/win/scoped_gdi_object.h"
+#include "base/win/shlwapi.h"
 #include "chrome/installer/setup/setup_resource.h"
 #include "chrome/installer/util/conditional_work_item.h"
 #include "chrome/installer/util/install_util.h"
@@ -22,29 +29,25 @@ namespace installer {
 
 namespace {
 
-constexpr wchar_t kWindowClass[] = L"GabuChromeSetup";
+using Microsoft::WRL::ComPtr;
 
-LRESULT CALLBACK WindowProc(HWND window,
-                            UINT message,
-                            WPARAM w_param,
-                            LPARAM l_param) {
-  switch (message) {
-    case WM_CLOSE:
-      // Only ~ClassicSetupWindow() may, with this number: stopping halfway
-      // isn't possible.
-      if (w_param == 1) {
-        ::DestroyWindow(window);
-      }
-      return 0;
-    case WM_DESTROY:
-      ::PostQuitMessage(0);
-      return 0;
-    case WM_CTLCOLORSTATIC:
-      ::SetBkMode(reinterpret_cast<HDC>(w_param), TRANSPARENT);
-      return reinterpret_cast<LRESULT>(::GetSysColorBrush(COLOR_WINDOW));
-  }
-  return ::DefWindowProc(window, message, w_param, l_param);
-}
+constexpr UINT kCloseMessage = WM_APP + 1;
+constexpr UINT kErrorMessage = WM_APP + 2;
+// As in Omaha's worker/ui.h.
+constexpr LPARAM kMarqueeUpdateMs = 75;
+
+struct EraChoice {
+  const char* name;
+  int button;
+  int picture;
+};
+constexpr auto kEras = std::to_array<EraChoice>({
+    {"5", IDC_ERA_5, IDR_ERA_5},
+    {"14", IDC_ERA_14, IDR_ERA_14},
+    {"25", IDC_ERA_25, IDR_ERA_25},
+    {"47", IDC_ERA_47, IDR_ERA_47},
+    {"66", IDC_ERA_66, IDR_ERA_66},
+});
 
 std::wstring Title() {
   return base::StrCat({InstallUtil::GetDisplayName(), L" Installer"});
@@ -55,7 +58,172 @@ int ShowMessage(const std::wstring& text, UINT type) {
                       type | MB_SETFOREGROUND);
 }
 
+// Title, icon, and in the middle of the screen's free part.
+void SetUpWindow(HWND window) {
+  ::SetWindowText(window, Title().c_str());
+  for (const int size : {ICON_SMALL, ICON_BIG}) {
+    const bool is_big = size == ICON_BIG;
+    ::SendMessage(
+        window, WM_SETICON, size,
+        reinterpret_cast<LPARAM>(::LoadImage(
+            CURRENT_MODULE(), MAKEINTRESOURCE(IDI_SETUP), IMAGE_ICON,
+            ::GetSystemMetrics(is_big ? SM_CXICON : SM_CXSMICON),
+            ::GetSystemMetrics(is_big ? SM_CYICON : SM_CYSMICON), LR_SHARED)));
+  }
+  RECT screen = {};
+  RECT bounds = {};
+  if (::SystemParametersInfo(SPI_GETWORKAREA, 0, &screen, 0) &&
+      ::GetWindowRect(window, &bounds)) {
+    ::SetWindowPos(
+        window, nullptr,
+        (screen.left + screen.right - (bounds.right - bounds.left)) / 2,
+        (screen.top + screen.bottom - (bounds.bottom - bounds.top)) / 2, 0, 0,
+        SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+  }
+}
+
+// A PNG file in setup.rc, in another size.
+base::win::ScopedGDIObject<HBITMAP> LoadPicture(int id, SIZE size) {
+  base::win::ScopedGDIObject<HBITMAP> bitmap;
+  const HRSRC resource =
+      ::FindResource(CURRENT_MODULE(), MAKEINTRESOURCE(id), RT_RCDATA);
+  const HGLOBAL data =
+      resource ? ::LoadResource(CURRENT_MODULE(), resource) : nullptr;
+  if (!data) {
+    return bitmap;
+  }
+  ComPtr<IStream> stream;
+  stream.Attach(::SHCreateMemStream(
+      static_cast<const BYTE*>(::LockResource(data)),
+      ::SizeofResource(CURRENT_MODULE(), resource)));
+  // The first version of the factory: Windows 7 has no newer one.
+  ComPtr<IWICImagingFactory> factory;
+  ComPtr<IWICBitmapDecoder> decoder;
+  ComPtr<IWICBitmapFrameDecode> frame;
+  ComPtr<IWICBitmapScaler> scaler;
+  ComPtr<IWICFormatConverter> pixels;
+  if (!stream ||
+      FAILED(::CoCreateInstance(CLSID_WICImagingFactory1, nullptr,
+                                CLSCTX_INPROC_SERVER,
+                                IID_PPV_ARGS(&factory))) ||
+      FAILED(factory->CreateDecoderFromStream(stream.Get(), nullptr,
+                                              WICDecodeMetadataCacheOnDemand,
+                                              &decoder)) ||
+      FAILED(decoder->GetFrame(0, &frame)) ||
+      FAILED(factory->CreateFormatConverter(&pixels)) ||
+      FAILED(pixels->Initialize(frame.Get(), GUID_WICPixelFormat32bppBGR,
+                                WICBitmapDitherTypeNone, nullptr, 0,
+                                WICBitmapPaletteTypeCustom)) ||
+      FAILED(factory->CreateBitmapScaler(&scaler)) ||
+      FAILED(scaler->Initialize(pixels.Get(), size.cx, size.cy,
+                                WICBitmapInterpolationModeFant))) {
+    LOG(ERROR) << "Can't show picture " << id;
+    return bitmap;
+  }
+  const BITMAPINFO info = {.bmiHeader = {.biSize = sizeof(BITMAPINFOHEADER),
+                                         .biWidth = size.cx,
+                                         .biHeight = -size.cy,  // Top down.
+                                         .biPlanes = 1,
+                                         .biBitCount = 32,
+                                         .biCompression = BI_RGB}};
+  void* bits = nullptr;
+  bitmap.reset(
+      ::CreateDIBSection(nullptr, &info, DIB_RGB_COLORS, &bits, nullptr, 0));
+  if (bitmap.is_valid() &&
+      FAILED(scaler->CopyPixels(nullptr, size.cx * 4, size.cx * size.cy * 4,
+                                static_cast<BYTE*>(bits)))) {
+    bitmap.reset();
+  }
+  return bitmap;
+}
+
+// The question's state, on the stack of AskForClassicEra().
+struct EraQuestion {
+  std::string era;
+  base::win::ScopedGDIObject<HBITMAP> picture;
+};
+
+void ShowPicture(HWND window, EraQuestion& question) {
+  for (const EraChoice& choice : kEras) {
+    if (choice.name != question.era) {
+      continue;
+    }
+    HWND control = ::GetDlgItem(window, IDC_ERA_PICTURE);
+    RECT bounds = {};
+    ::GetClientRect(control, &bounds);
+    base::win::ScopedGDIObject<HBITMAP> picture =
+        LoadPicture(choice.picture, {bounds.right, bounds.bottom});
+    ::SendMessage(control, STM_SETIMAGE, IMAGE_BITMAP,
+                  reinterpret_cast<LPARAM>(picture.get()));
+    // Only now: the control used the old one until here.
+    question.picture = std::move(picture);
+  }
+}
+
+INT_PTR CALLBACK EraDialogProc(HWND window,
+                               UINT message,
+                               WPARAM w_param,
+                               LPARAM l_param) {
+  if (message == WM_INITDIALOG) {
+    ::SetWindowLongPtr(window, DWLP_USER, l_param);
+  }
+  auto* const question =
+      reinterpret_cast<EraQuestion*>(::GetWindowLongPtr(window, DWLP_USER));
+  if (!question) {
+    return FALSE;
+  }
+  switch (message) {
+    case WM_INITDIALOG: {
+      SetUpWindow(window);
+      const EraChoice* checked = nullptr;
+      for (const EraChoice& choice : kEras) {
+        if (choice.name == question->era) {
+          checked = &choice;
+        }
+      }
+      if (!checked) {
+        // Someone's own look from before. None is checked, and it stays unless
+        // another one is chosen.
+        return TRUE;
+      }
+      ::CheckRadioButton(window, IDC_ERA_5, IDC_ERA_66, checked->button);
+      ShowPicture(window, *question);
+      ::SetFocus(::GetDlgItem(window, checked->button));
+      return FALSE;  // The focus is set.
+    }
+    case WM_COMMAND: {
+      const int id = LOWORD(w_param);
+      if (id == IDOK || id == IDCANCEL) {
+        ::EndDialog(window, id);
+        return TRUE;
+      }
+      for (const EraChoice& choice : kEras) {
+        if (choice.button == id && HIWORD(w_param) == BN_CLICKED) {
+          question->era = choice.name;
+          ShowPicture(window, *question);
+          return TRUE;
+        }
+      }
+      return FALSE;
+    }
+  }
+  return FALSE;
+}
+
 }  // namespace
+
+std::optional<std::string> AskForClassicEra(const std::string& current) {
+  EraQuestion question = {.era = current};
+  const INT_PTR result = ::DialogBoxParam(
+      CURRENT_MODULE(), MAKEINTRESOURCE(IDD_ERA), nullptr, &EraDialogProc,
+      reinterpret_cast<LPARAM>(&question));
+  if (result == IDCANCEL) {
+    return std::nullopt;
+  }
+  // If the window can't be shown, it installs with the usual look.
+  PLOG_IF(ERROR, result != IDOK) << "Can't ask for the look";
+  return question.era;
+}
 
 ClassicSetupWindow::ClassicSetupWindow() : thread_(this, "SetupWindow") {
   thread_.Start();
@@ -63,95 +231,15 @@ ClassicSetupWindow::ClassicSetupWindow() : thread_(this, "SetupWindow") {
 }
 
 ClassicSetupWindow::~ClassicSetupWindow() {
-  if (window_) {
-    ::PostMessage(window_, WM_CLOSE, /*wParam=*/1, 0);
+  if (window_ && error_.empty()) {
+    ::PostMessage(window_, kCloseMessage, 0, 0);
   }
-  thread_.Join();
+  if (!thread_.HasBeenJoined()) {
+    thread_.Join();
+  }
 }
 
-void ClassicSetupWindow::Run() {
-  const INITCOMMONCONTROLSEX controls = {
-      .dwSize = sizeof(controls),
-      .dwICC = ICC_PROGRESS_CLASS | ICC_STANDARD_CLASSES};
-  ::InitCommonControlsEx(&controls);
-
-  const HINSTANCE instance = CURRENT_MODULE();
-  const WNDCLASSEX window_class = {
-      .cbSize = sizeof(window_class),
-      .lpfnWndProc = &WindowProc,
-      .hInstance = instance,
-      .hIcon = ::LoadIcon(instance, MAKEINTRESOURCE(IDI_SETUP)),
-      .hCursor = ::LoadCursor(nullptr, IDC_ARROW),
-      .hbrBackground = ::GetSysColorBrush(COLOR_WINDOW),
-      .lpszClassName = kWindowClass};
-  ::RegisterClassEx(&window_class);
-
-  HDC screen = ::GetDC(nullptr);
-  const int dpi = ::GetDeviceCaps(screen, LOGPIXELSY);
-  ::ReleaseDC(nullptr, screen);
-  const auto scaled = [dpi](int size) { return ::MulDiv(size, dpi, 96); };
-
-  constexpr DWORD kStyle = WS_POPUP | WS_CAPTION | WS_SYSMENU;
-  RECT bounds = {0, 0, scaled(380), scaled(96)};
-  ::AdjustWindowRectEx(&bounds, kStyle, /*bMenu=*/FALSE, /*dwExStyle=*/0);
-  const int width = bounds.right - bounds.left;
-  const int height = bounds.bottom - bounds.top;
-  HWND window = ::CreateWindowEx(
-      0, kWindowClass, Title().c_str(), kStyle,
-      (::GetSystemMetrics(SM_CXSCREEN) - width) / 2,
-      (::GetSystemMetrics(SM_CYSCREEN) - height) / 2, width, height, nullptr,
-      nullptr, instance, nullptr);
-  if (!window) {
-    // Installs without it.
-    is_ready_.Signal();
-    return;
-  }
-  ::EnableMenuItem(::GetSystemMenu(window, /*bRevert=*/FALSE), SC_CLOSE,
-                   MF_BYCOMMAND | MF_GRAYED);
-
-  NONCLIENTMETRICS metrics = {.cbSize = sizeof(metrics)};
-  ::SystemParametersInfo(SPI_GETNONCLIENTMETRICS, sizeof(metrics), &metrics, 0);
-  HFONT font = ::CreateFontIndirect(&metrics.lfMessageFont);
-  HWND text = ::CreateWindowEx(
-      0, L"STATIC",
-      base::StrCat({L"Installing ", InstallUtil::GetDisplayName(), L"..."})
-          .c_str(),
-      WS_CHILD | WS_VISIBLE | SS_NOPREFIX, scaled(20), scaled(20), scaled(340),
-      scaled(20), window, nullptr, instance, nullptr);
-  ::SendMessage(text, WM_SETFONT, reinterpret_cast<WPARAM>(font), TRUE);
-  HWND progress = ::CreateWindowEx(
-      0, PROGRESS_CLASS, nullptr, WS_CHILD | WS_VISIBLE | PBS_MARQUEE,
-      scaled(20), scaled(48), scaled(340), scaled(18), window, nullptr,
-      instance, nullptr);
-  ::SendMessage(progress, PBM_SETMARQUEE, TRUE, 0);
-
-  ::ShowWindow(window, SW_SHOWNORMAL);
-  ::SetForegroundWindow(window);
-  window_ = window;
-  is_ready_.Signal();
-
-  MSG message;
-  while (::GetMessage(&message, nullptr, 0, 0) > 0) {
-    ::TranslateMessage(&message);
-    ::DispatchMessage(&message);
-  }
-  ::DeleteObject(font);
-}
-
-bool WaitUntilBrowserIsClosed(const base::FilePath& target_path) {
-  ConditionFileInUse is_open(target_path.Append(kChromeExe));
-  while (is_open.ShouldRun()) {
-    const std::wstring name = InstallUtil::GetDisplayName();
-    if (ShowMessage(base::StrCat({name, L" is open. Close all its windows, then "
-                                        L"choose Retry."}),
-                    MB_RETRYCANCEL | MB_ICONINFORMATION) != IDRETRY) {
-      return false;
-    }
-  }
-  return true;
-}
-
-void ShowInstallResult(InstallStatus status) {
+void ClassicSetupWindow::ShowResult(InstallStatus status) {
   if (InstallUtil::GetInstallReturnCode(status) == 0) {
     return;
   }
@@ -172,10 +260,112 @@ void ShowInstallResult(InstallStatus status) {
     default:
       break;
   }
-  ShowMessage(base::StrCat({GetLocalizedString(text), L"\n\n(",
-                            base::NumberToWString(static_cast<int>(status)),
-                            L")"}),
-              MB_ICONERROR);
+  error_ = base::StrCat({GetLocalizedString(text), L" Error code = ",
+                         base::NumberToWString(static_cast<int>(status)),
+                         L"."});
+  if (!window_) {
+    ShowMessage(error_, MB_ICONERROR);
+    return;
+  }
+  ::PostMessage(window_, kErrorMessage, 0, 0);
+  thread_.Join();
+}
+
+void ClassicSetupWindow::Run() {
+  const INITCOMMONCONTROLSEX controls = {
+      .dwSize = sizeof(controls),
+      .dwICC = ICC_PROGRESS_CLASS | ICC_STANDARD_CLASSES};
+  ::InitCommonControlsEx(&controls);
+  HWND window = ::CreateDialogParam(
+      CURRENT_MODULE(), MAKEINTRESOURCE(IDD_PROGRESS), nullptr,
+      &ClassicSetupWindow::DialogProc, reinterpret_cast<LPARAM>(this));
+  PLOG_IF(ERROR, !window) << "Can't show the window";
+  window_ = window;
+  if (window) {
+    ::ShowWindow(window, SW_SHOWNORMAL);
+    ::SetForegroundWindow(window);
+  }
+  is_ready_.Signal();
+  if (!window) {
+    return;  // Installs without it.
+  }
+  MSG message;
+  while (::GetMessage(&message, nullptr, 0, 0) > 0) {
+    if (!::IsDialogMessage(window, &message)) {
+      ::TranslateMessage(&message);
+      ::DispatchMessage(&message);
+    }
+  }
+}
+
+// static
+INT_PTR CALLBACK ClassicSetupWindow::DialogProc(HWND window,
+                                                UINT message,
+                                                WPARAM w_param,
+                                                LPARAM l_param) {
+  if (message == WM_INITDIALOG) {
+    ::SetWindowLongPtr(window, DWLP_USER, l_param);
+  }
+  const auto* const self = reinterpret_cast<ClassicSetupWindow*>(
+      ::GetWindowLongPtr(window, DWLP_USER));
+  const auto show = [window](int id, bool is_shown) {
+    ::ShowWindow(::GetDlgItem(window, id), is_shown ? SW_SHOW : SW_HIDE);
+  };
+  switch (message) {
+    case WM_INITDIALOG:
+      SetUpWindow(window);
+      show(IDC_ERROR_TEXT, false);
+      show(IDC_CLOSE, false);
+      ::SetDlgItemText(
+          window, IDC_INSTALLER_STATE_TEXT,
+          base::StrCat({L"Installing ", InstallUtil::GetDisplayName(), L"..."})
+              .c_str());
+      ::SendDlgItemMessage(window, IDC_PROGRESS, PBM_SETMARQUEE, TRUE,
+                           kMarqueeUpdateMs);
+      // Stopping halfway isn't possible, and wasn't in the old one.
+      ::EnableMenuItem(::GetSystemMenu(window, /*bRevert=*/FALSE), SC_CLOSE,
+                       MF_BYCOMMAND | MF_GRAYED);
+      return TRUE;
+    case kErrorMessage:
+      show(IDC_INSTALLER_STATE_TEXT, false);
+      show(IDC_PROGRESS, false);
+      ::SetDlgItemText(window, IDC_ERROR_TEXT, self->error_.c_str());
+      show(IDC_ERROR_TEXT, true);
+      show(IDC_CLOSE, true);
+      ::EnableMenuItem(::GetSystemMenu(window, /*bRevert=*/FALSE), SC_CLOSE,
+                       MF_BYCOMMAND | MF_ENABLED);
+      ::SendMessage(window, DM_SETDEFID, IDC_CLOSE, 0);
+      ::SetFocus(::GetDlgItem(window, IDC_CLOSE));
+      ::SetForegroundWindow(window);
+      return TRUE;
+    case WM_COMMAND:
+      // IDCANCEL is Esc or the title bar's button.
+      if ((LOWORD(w_param) == IDC_CLOSE || LOWORD(w_param) == IDCANCEL) &&
+          ::IsWindowVisible(::GetDlgItem(window, IDC_CLOSE))) {
+        ::DestroyWindow(window);
+      }
+      return TRUE;
+    case kCloseMessage:
+      ::DestroyWindow(window);
+      return TRUE;
+    case WM_DESTROY:
+      ::PostQuitMessage(0);
+      return TRUE;
+  }
+  return FALSE;
+}
+
+bool WaitUntilBrowserIsClosed(const base::FilePath& target_path) {
+  ConditionFileInUse is_open(target_path.Append(kChromeExe));
+  while (is_open.ShouldRun()) {
+    const std::wstring name = InstallUtil::GetDisplayName();
+    if (ShowMessage(base::StrCat({name, L" is open. Close all its windows, then "
+                                        L"choose Retry."}),
+                    MB_RETRYCANCEL | MB_ICONINFORMATION) != IDRETRY) {
+      return false;
+    }
+  }
+  return true;
 }
 
 }  // namespace installer

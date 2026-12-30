@@ -24,7 +24,7 @@ inline constexpr wchar_t kCompanyPathName[] = L"";
 
 // The brand-specific product name to be included as a component of the install
 // and user data directory paths.
-inline constexpr wchar_t kProductPathName[] = L"GabuChrome";
+inline constexpr wchar_t kProductPathName[] = L"Patina";
 
 // The brand-specific safe browsing client name.
 inline constexpr char kSafeBrowsingName[] = "chromium";
@@ -57,31 +57,31 @@ inline constexpr auto kInstallModes = std::to_array<InstallConstants>({
         .logo_suffix = L"",  // No logo suffix for the primary install mode.
         .app_guid =
             L"",  // Empty app_guid since no integration with Google Update.
-        .base_app_name = L"GabuChrome",            // A distinct base_app_name.
-        .base_app_id = L"GabuChrome",              // A distinct base_app_id.
-        .browser_prog_id_prefix = L"GabuChrHTM",  // Browser ProgID prefix.
+        .base_app_name = L"Patina",            // A distinct base_app_name.
+        .base_app_id = L"Patina",              // A distinct base_app_id.
+        .browser_prog_id_prefix = L"PatinaHTM",   // Browser ProgID prefix.
         .browser_prog_id_description =
-            L"GabuChrome HTML Document",  // Browser ProgID description.
-        .direct_launch_url_scheme = "gabuchrome",
-        .pdf_prog_id_prefix = L"GabuChrPDF",  // PDF ProgID prefix.
+            L"Patina HTML Document",  // Browser ProgID description.
+        .direct_launch_url_scheme = "patina",
+        .pdf_prog_id_prefix = L"PatinaPDF",  // PDF ProgID prefix.
         .pdf_prog_id_description =
-            L"GabuChrome PDF Document",  // PDF ProgID description.
+            L"Patina PDF Document",  // PDF ProgID description.
         .active_setup_guid =
-            L"{B98956FD-5FEF-4214-A60C-2DAC15CEAE11}",  // Active Setup
+            L"{45E3FCB3-03FD-4683-AB52-2A9AC8710961}",  // Active Setup
                                                         // GUID.
         .legacy_command_execute_clsid =
-            L"{C77E3CF2-444D-417D-8E8B-8203768CAB58}",  // CommandExecuteImpl
+            L"{62837715-E4C7-42E1-9196-0BD050B48510}",  // CommandExecuteImpl
                                                         // CLSID.
-        .toast_activator_clsid = {0x5CD66491,
-                                  0x1259,
-                                  0x40DA,
-                                  {0x94, 0x08, 0xE0, 0x77, 0xFD, 0x03, 0xCD,
-                                   0x72}},  // Toast Activator CLSID.
-        .elevator_clsid = {0x2907B83D,
-                           0x9A61,
-                           0x4F52,
-                           {0x83, 0x65, 0x63, 0x78, 0x2E, 0xF3, 0x74,
-                            0x9A}},  // Elevator CLSID.
+        .toast_activator_clsid = {0x9F1A80BC,
+                                  0xF6B3,
+                                  0x4E4A,
+                                  {0xA4, 0x4D, 0x2E, 0x08, 0x77, 0x17, 0x36,
+                                   0x55}},  // Toast Activator CLSID.
+        .elevator_clsid = {0x6897D1B9,
+                           0x85E8,
+                           0x4B21,
+                           {0x90, 0xB0, 0x4F, 0x15, 0x01, 0x50, 0x78,
+                            0x1E}},  // Elevator CLSID.
         .elevator_iid = {0xbb19a0e5,
                          0xc6,
                          0x4966,
@@ -89,11 +89,11 @@ inline constexpr auto kInstallModes = std::to_array<InstallConstants>({
                           0x3a}},  // IElevator IID and TypeLib
         // {BB19A0E5-00C6-4966-94B2-5AFEC6FED93A}.
         .old_elevator_iids = {},
-        .tracing_service_clsid = {0x842D5D51,
-                                  0xB406,
-                                  0x4343,
-                                  {0xB7, 0x7B, 0xA4, 0x9B, 0x71, 0x72, 0xD2,
-                                   0xED}},  // SystemTraceSession CLSID.
+        .tracing_service_clsid = {0xF5A17679,
+                                  0xF956,
+                                  0x4523,
+                                  {0x95, 0x9D, 0xCC, 0x66, 0xED, 0xD1, 0xCB,
+                                   0xAF}},  // SystemTraceSession CLSID.
         .tracing_service_iid = {0xe0b03e2d,
                                 0x7682,
                                 0x4d83,
@@ -115,8 +115,9 @@ inline constexpr auto kInstallModes = std::to_array<InstallConstants>({
         .pdf_doc_icon_resource_index =
             icon_resources::kPDFDocIndex,  // PDF doc icon resource index.
         .sandbox_sid_prefix =
-            L"S-1-15-2-901830528-1665163831-2791276847-"
-            L"603619476-3659815174-1687822479-",  // App container sid prefix for sandbox.
+            L"S-1-15-2-3738623198-3622745212-3732403192-"
+            L"3691160166-1507948329-1804558002-",  // App container sid prefix
+                                                     // for sandbox.
     },
 });
 

@@ -331,8 +331,9 @@ windows right away and stay after a restart. All other flags count from the next
 |---|---|
 | `#classic-era` | `--classic-era=25` |
 | `#classic-brand` | `--classic-brand=chrome` |
-| `#window-frame`, Windows' own | `--disable-windows10-custom-titlebar` |
+| `#window-frame`, Windows' own (the default) | `--disable-windows10-custom-titlebar` |
 | `#window-frame`, Classic blue | `--enable-features=ForceXpTheme` |
+| `#window-frame`, Flat | `--classic-frame-flag=flat` |
 | `#classic-avatar` (User picture) | `--classic-avatar=always` or `never` |
 | `#classic-menus` (Menus) | `--classic-menus=old`, `native` or `modern` |
 | `#classic-zoom` (Zoom) | `--classic-zoom=icon`, `bubble` or `none` |
@@ -516,12 +517,13 @@ Only needed if it should work without the `classic` folder.
     autoninja -C out/Win7 mini_installer     # writes out/Win7/mini_installer.exe
 
 - It's Chromium's own, for one user and without admin rights. It installs as
-  "GabuChrome": the name, folder and IDs are in `chromium_install_modes.h`, the texts are
+  "Patina": the name, folder and IDs are in `chromium_install_modes.h`, the texts are
   renamed by `create_installer_string_rc.py`. Never change them once people have it: an
   update wouldn't find the old one.
-- Unlike Chromium's it shows a window and messages (`classic_setup_window.cc`), and it
+- Unlike Chromium's it shows windows (`classic_setup_window.cc`): the one that Chrome's
+  installer had from 2009 to 2013, and before it the question which look to use. It
   leaves Windows' entries for `chrome.exe` and `.crx` alone; they're a normal Chrome's.
-- This folder goes to `%LOCALAPPDATA%\GabuChrome\classic` (`classic_files.cc`). An
+- This folder goes to `%LOCALAPPDATA%\Patina\classic` (`classic_files.cc`). An
   update replaces our looks and keeps all others. Only files that git knows get in.
 - `--do-not-launch-chrome` installs without windows. `setup.exe --uninstall
   --force-uninstall` removes it without asking; `--delete-profile` deletes the data too.
