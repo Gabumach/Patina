@@ -16,7 +16,7 @@ namespace classic {
 // What's around the tabs.
 enum class WindowFrame {
   kWindows10,  // The flat title bar that Chromium draws for Windows 10.
-  kWindows,    // Windows' own, with Aero Glass if Windows has it.
+  kWindows,    // Windows' own, with Aero Glass if Windows has it. The default.
   kBlue,       // The one that Chrome drew itself, like on Windows XP.
 };
 
@@ -31,7 +31,7 @@ enum class AvatarChoice {
 struct Look {
   std::string era;     // "25"
   std::string brand;   // "chrome", "chromium"
-  std::string frame;   // "windows", "blue"
+  std::string frame;   // "windows", "blue", "flat"
   std::string avatar;  // "always", "never"
   std::string menus;   // "old", "native", "modern"
   std::string zoom;    // "icon", "bubble", "none"

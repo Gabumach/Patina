@@ -261,9 +261,9 @@ ControlsStyle GetControlsStyle() {
 }
 
 WindowFrame ParseWindowFrame(const std::string& frame) {
-  return frame == "windows" ? WindowFrame::kWindows
-         : frame == "blue"  ? WindowFrame::kBlue
-                            : WindowFrame::kWindows10;
+  return frame == "blue"   ? WindowFrame::kBlue
+         : frame == "flat" ? WindowFrame::kWindows10
+                           : WindowFrame::kWindows;
 }
 
 }  // namespace classic

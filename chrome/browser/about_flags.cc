@@ -533,7 +533,8 @@ const FeatureEntry::Choice kWindowFrameChoices[] = {
     {flags_ui::kGenericExperimentChoiceDefault, "", ""},
     {flag_descriptions::kWindowFrameWindows,
      classic::kFrameFlagSwitch, "windows"},
-    {flag_descriptions::kWindowFrameBlue, classic::kFrameFlagSwitch, "blue"}};
+    {flag_descriptions::kWindowFrameBlue, classic::kFrameFlagSwitch, "blue"},
+    {flag_descriptions::kWindowFrameFlat, classic::kFrameFlagSwitch, "flat"}};
 #endif  // BUILDFLAG(IS_WIN)
 
 const FeatureEntry::FeatureParam kScrollbarModeOverlay[] = {

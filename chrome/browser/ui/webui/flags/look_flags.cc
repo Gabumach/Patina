@@ -72,7 +72,10 @@ void ShowLookFlags(const flags_ui::FlagsStorage& storage) {
   look.brand = has(kBrand, "@1")   ? "chromium"
                : has(kBrand, "@2") ? "chrome"
                                    : "";
-  look.frame = has(kFrame, "@1") ? "windows" : has(kFrame, "@2") ? "blue" : "";
+  look.frame = has(kFrame, "@1")   ? "windows"
+               : has(kFrame, "@2") ? "blue"
+               : has(kFrame, "@3") ? "flat"
+                                   : "";
   look.avatar = has(kAvatar, "@1")   ? "always"
                 : has(kAvatar, "@2") ? "never"
                                      : "";

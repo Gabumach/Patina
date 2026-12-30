@@ -4974,12 +4974,13 @@ inline constexpr char kClassicFlashAlways[] = "Always run";
 
 inline constexpr char kWindowFrameName[] = "Window frame";
 inline constexpr char kWindowFrameDescription[] =
-    "What the old looks have around their tabs. Default is the flat title bar "
-    "for Windows 10. Windows' own is the one every other program has, with "
-    "Aero Glass if Windows has that. Classic blue is drawn by the browser, "
-    "like on Windows XP.";
+    "What the old looks have around their tabs. Default is Windows' own, the "
+    "one every other program has, with Aero Glass if Windows has that. Classic "
+    "blue is drawn by the browser, like on Windows XP. Flat is Chromium's title "
+    "bar for Windows 10.";
 inline constexpr char kWindowFrameWindows[] = "Windows' own (Aero Glass)";
 inline constexpr char kWindowFrameBlue[] = "Classic blue";
+inline constexpr char kWindowFrameFlat[] = "Flat (Windows 10)";
 
 inline constexpr char kUiPartialSwapName[] = "Partial swap";
 inline constexpr char kUiPartialSwapDescription[] =

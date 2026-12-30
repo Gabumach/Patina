@@ -17,7 +17,7 @@ var KNOWN = {
 // The same choices as in chrome://flags, in the same order.
 var LOOKS = [
   ['classic-brand', 'Name and logo', ['Chromium', 'Google Chrome']],
-  ['window-frame', 'Window frame', ['Windows\' own (Aero Glass)', 'Classic blue']],
+  ['window-frame', 'Window frame', ['Windows\' own (Aero Glass)', 'Classic blue', 'Flat (Windows 10)']],
   ['classic-avatar', 'User picture', ['Always', 'Never']],
   ['classic-menus', 'Menus', ['Old', 'Today\'s, with the old look', 'Today\'s']],
   ['classic-zoom', 'Zoom', ['Icon and bubble', 'Only the bubble', 'Nothing']],
