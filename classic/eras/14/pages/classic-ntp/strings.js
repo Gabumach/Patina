@@ -8,7 +8,7 @@ var templateData = T.all({
   "recentlyclosed": "Recently closed",
   "foreignsessions": "Other devices",
   "closedwindowsingle": "1 Tab",
-  "closedwindowmultiple": "%s Tabs",
+  "closedwindowmultiple": "$1 Tabs",
   "attributionintro": "Theme created by",
   "thumbnailremovednotification": "Thumbnail removed.",
   "undothumbnailremove": "Undo",
