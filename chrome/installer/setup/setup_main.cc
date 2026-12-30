@@ -72,6 +72,8 @@
 #include "chrome/install_static/install_details.h"
 #include "chrome/install_static/install_util.h"
 #include "chrome/installer/setup/brand_behaviors.h"
+#include "chrome/installer/setup/classic_files.h"
+#include "chrome/installer/setup/classic_setup_window.h"
 #include "chrome/installer/setup/configure_app_container_sandbox.h"
 #include "chrome/installer/setup/downgrade_cleanup.h"
 #include "chrome/installer/setup/install.h"
@@ -1389,6 +1391,10 @@ InstallStatus InstallProductsHelper(InstallationState& original_state,
 
       install_status =
           InstallOrUpdateProduct(install_params, prefs_source_path, prefs);
+      if (InstallUtil::GetInstallReturnCode(install_status) == 0 &&
+          !InstallClassicFiles(src_path, installer_state.target_path())) {
+        install_status = INSTALL_FAILED;
+      }
 
       int install_msg_base = IDS_INSTALL_FAILED_BASE;
       base::FilePath chrome_exe;
@@ -1436,6 +1442,15 @@ InstallStatus InstallProductsHelper(InstallationState& original_state,
                  (install_status == IN_USE_UPDATED)) {
         DCHECK_NE(chrome_exe.value(), std::wstring());
         RemoveChromeLegacyRegistryKeys(chrome_exe);
+      }
+
+      // Classic: opens after an update too. There's no updater in the
+      // background, someone started this.
+      bool is_quiet = false;
+      prefs.GetBool(initial_preferences::kDoNotLaunchChrome, &is_quiet);
+      if (!is_quiet && (install_status == NEW_VERSION_UPDATED ||
+                        install_status == INSTALL_REPAIRED)) {
+        LaunchChromeBrowser(installer_state.target_path());
       }
     }
   }
@@ -1719,8 +1734,24 @@ int SetupMain() {
         UninstallProducts(original_state, installer_state, setup_exe, cmd_line);
   } else {
     // If --uninstall option is not specified, we assume it is install case.
-    install_status = InstallProducts(original_state, setup_exe, cmd_line, prefs,
-                                     &installer_state);
+    bool is_quiet = false;
+    prefs.GetBool(installer::initial_preferences::kDoNotLaunchChrome,
+                  &is_quiet);
+    if (!is_quiet &&
+        !installer::WaitUntilBrowserIsClosed(installer_state.target_path())) {
+      return installer::INSTALL_FAILED;
+    }
+    {
+      std::optional<installer::ClassicSetupWindow> window;
+      if (!is_quiet) {
+        window.emplace();
+      }
+      install_status = InstallProducts(original_state, setup_exe, cmd_line,
+                                       prefs, &installer_state);
+    }
+    if (!is_quiet) {
+      installer::ShowInstallResult(install_status);
+    }
     DoLegacyCleanups(installer_state, install_status);
   }
 

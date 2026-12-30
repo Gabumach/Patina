@@ -93,3 +93,12 @@ MODE_SPECIFIC_STRINGS = {
     ],
   },
 }
+
+# Classic: the name to install under. Only for the installer: the browser itself
+# keeps the name that chrome://flags/#classic-brand says.
+TEXT_REPLACEMENTS = {
+  'chromium': [('Chromium', 'GabuChrome')],
+}
+WHOLE_TEXTS = {
+  'chromium': {'IDS_ABOUT_VERSION_COMPANY_NAME': 'GabuChrome'},
+}

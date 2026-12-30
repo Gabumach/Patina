@@ -294,6 +294,9 @@ class StringRcMaker(object):
         dictionary.
     """
     self.inputs = inputs
+    # Classic: see create_installer_string_rc.py.
+    self.text_replacements = []
+    self.whole_texts = {}
     self.expected_xtb_input_files = expected_xtb_input_files
     self.expected_xtb_input_files.sort()
     self.header_file = header_file
@@ -306,6 +309,11 @@ class StringRcMaker(object):
 
   def MakeFiles(self):
     translated_strings = self.__ReadSourceAndTranslatedStrings()
+    for string in translated_strings:
+      for old, new in self.text_replacements:
+        string.translation = string.translation.replace(old, new)
+      string.translation = self.whole_texts.get(string.resource_id_str,
+                                                string.translation)
     self.__WriteRCFile(translated_strings)
     self.__WriteHeaderFile(translated_strings)
 
@@ -633,9 +641,14 @@ def main():
 
   inputs = zip(grd_files, xtb_relative_paths)
 
-  StringRcMaker(inputs, args.expected_xtb_input_files, args.header_file,
+  maker = StringRcMaker(inputs, args.expected_xtb_input_files, args.header_file,
     args.rc_file,  brand, args.first_resource_id, string_ids_to_extract,
-    mode_specific_strings).MakeFiles()
+    mode_specific_strings)
+  if extract_datafile:
+    maker.text_replacements = datafile_locals.get(
+      'TEXT_REPLACEMENTS', {}).get(brand, [])
+    maker.whole_texts = datafile_locals.get('WHOLE_TEXTS', {}).get(brand, {})
+  maker.MakeFiles()
   return 0
 
 if '__main__' == __name__:

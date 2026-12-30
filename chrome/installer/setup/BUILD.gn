@@ -55,6 +55,10 @@ if (is_win) {
     sources = [
       "${branding_path_product}_behaviors.cc",
       "brand_behaviors.h",
+      "classic_files.cc",
+      "classic_files.h",
+      "classic_setup_window.cc",
+      "classic_setup_window.h",
       "configure_app_container_sandbox.cc",
       "configure_app_container_sandbox.h",
       "downgrade_cleanup.cc",
@@ -100,6 +104,8 @@ if (is_win) {
       "wof_compression.cc",
       "wof_compression.h",
     ]
+
+    libs = [ "comctl32.lib" ]
 
     public_deps = [
       "//base",

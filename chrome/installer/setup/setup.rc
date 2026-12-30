@@ -54,7 +54,7 @@ END
 
 // Icon with lowest ID value placed first to ensure application icon
 // remains consistent on all systems.
-IDI_SETUP               ICON                    "setup.ico"
+IDI_SETUP               ICON                    "../../app/theme/chromium/win/chromium.ico"
 #endif    // English (U.S.) resources
 /////////////////////////////////////////////////////////////////////////////
 

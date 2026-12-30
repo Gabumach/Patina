@@ -178,10 +178,46 @@ def CopyAllFilesToStagingDir(
             config, 'FFMPEG', staging_dir, build_dir, verbose
         )
 
+    if options.classic_dir:
+        CopyClassicFilesToStagingDir(
+            staging_dir, build_dir, options.classic_dir
+        )
+
     # If build_time specified, overwrite it to every object in the
     # staging folder, making the compressed package deterministic.
     if options.build_time:
         OverwriteStagingBuildTime(options.build_time)
+
+
+def CopyClassicFilesToStagingDir(staging_dir, build_dir, classic_dir):
+    """Copies the old looks. Only files that git knows: someone's own looks can
+    be in the same folder. setup.exe installs them, see classic_files.h there.
+    """
+    parts = [
+        'eras',
+        'devtools',
+        'translations',
+        'template_page',
+        'README.md',
+        'MENUS.md',
+        'origins.json',
+        'new.py',
+    ]
+    names = (
+        subprocess.check_output(
+            ['git', 'ls-files', '-z', '--'] + parts,
+            cwd=classic_dir,
+            shell=sys.platform == 'win32',
+        )
+        .decode()
+        .split('\0')
+    )
+    for name in filter(None, names):
+        src_path = os.path.join(classic_dir, name)
+        dst_path = os.path.join(staging_dir, CHROME_DIR, 'classic', name)
+        os.makedirs(os.path.dirname(dst_path), exist_ok=True)
+        shutil.copy(src_path, dst_path)
+        g_archive_inputs.append(os.path.relpath(src_path, build_dir))
 
 
 # The 'ConfigParser' makes all strings lowercase - which works fine on
@@ -837,6 +873,10 @@ def _ParseOptions():
         '-b',
         '--build_dir',
         help='Build directory. The paths in input_file are relative to this.',
+    )
+    parser.add_option(
+        '--classic_dir',
+        help='The folder with the old looks. Optional.',
     )
     parser.add_option(
         '--staging_dir',

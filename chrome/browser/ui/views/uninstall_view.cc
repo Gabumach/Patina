@@ -10,6 +10,7 @@
 #include "chrome/browser/shell_integration.h"
 #include "chrome/browser/ui/uninstall_browser_prompt.h"
 #include "chrome/browser/ui/views/chrome_layout_provider.h"
+#include "chrome/browser/win/classic_install_name.h"
 #include "chrome/common/chrome_result_codes.h"
 #include "chrome/grit/branded_strings.h"
 #include "chrome/installer/util/shell_util.h"
@@ -54,7 +55,8 @@ void UninstallView::SetupControls() {
       views::Builder<UninstallView>(this)
           .SetButtonLabel(ui::mojom::DialogButton::kOk,
                           l10n_util::GetStringUTF16(IDS_UNINSTALL_BUTTON_TEXT))
-          .SetTitle(IDS_UNINSTALL_CHROME)
+          .SetTitle(WithInstallName(
+              l10n_util::GetStringUTF16(IDS_UNINSTALL_CHROME)))
           .SetAcceptCallback(base::BindOnce(&UninstallView::OnDialogAccepted,
                                             base::Unretained(this)))
           .SetCancelCallback(base::BindOnce(&UninstallView::OnDialogCancelled,
@@ -68,7 +70,8 @@ void UninstallView::SetupControls() {
           .AddChildren(
               // Message to confirm uninstallation.
               views::Builder<views::Label>()
-                  .SetText(l10n_util::GetStringUTF16(IDS_UNINSTALL_VERIFY))
+                  .SetText(WithInstallName(
+                      l10n_util::GetStringUTF16(IDS_UNINSTALL_VERIFY)))
                   .SetHorizontalAlignment(gfx::ALIGN_LEFT)
                   .SetProperty(
                       views::kMarginsKey,

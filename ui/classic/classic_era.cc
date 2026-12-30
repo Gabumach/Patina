@@ -53,6 +53,14 @@ base::FilePath FilesFolder() {
   }
   base::FilePath exe;
   base::PathService::Get(base::DIR_EXE, &exe);
+  // Installed: next to the "Application" folder, see
+  // chrome/installer/setup/classic_files.h.
+  const base::FilePath installed = exe.DirName().AppendASCII("classic");
+  static const bool is_installed =
+      base::PathExists(installed.AppendASCII("installed.txt"));
+  if (is_installed) {
+    return installed;
+  }
   return exe.DirName().DirName().AppendASCII("classic");  // From out/Default.
 }
 

@@ -42,6 +42,7 @@
 #include "chrome/common/chrome_result_codes.h"
 #include "chrome/install_static/install_util.h"
 #include "chrome/installer/setup/brand_behaviors.h"
+#include "chrome/installer/setup/classic_files.h"
 #include "chrome/installer/setup/install.h"
 #include "chrome/installer/setup/install_worker.h"
 #include "chrome/installer/setup/installer_state.h"
@@ -714,34 +715,19 @@ bool DeleteChromeRegistrationKeys(const InstallerState& installer_state,
       root, ShellUtil::kRegRegisteredApplications, WorkItem::kWow64Default,
       install_static::GetBaseAppName().append(browser_entry_suffix));
 
-  // Delete the App Paths and Applications keys that let Explorer find Chrome:
-  // http://msdn.microsoft.com/en-us/library/windows/desktop/ee872121
-  std::wstring app_key(ShellUtil::kRegClasses);
-  app_key.push_back(base::FilePath::kSeparators[0]);
-  app_key.append(L"Applications");
-  app_key.push_back(base::FilePath::kSeparators[0]);
-  app_key.append(installer::kChromeExe);
-  DeleteRegistryKey(root, app_key, WorkItem::kWow64Default);
-
-  std::wstring app_path_key(ShellUtil::kAppPathsRegistryKey);
-  app_path_key.push_back(base::FilePath::kSeparators[0]);
-  app_path_key.append(installer::kChromeExe);
-  DeleteRegistryKey(root, app_path_key, WorkItem::kWow64Default);
+  // Classic: not the App Paths and Applications keys that let Explorer find
+  // Chrome. They're called chrome.exe and belong to a normal Chrome.
 
   // Cleanup OpenWithList and OpenWithProgids:
   // http://msdn.microsoft.com/en-us/library/bb166549
   std::wstring file_assoc_key;
-  std::wstring open_with_list_key;
   std::wstring open_with_progids_key;
   for (auto association : ShellUtil::kPotentialFileAssociations) {
     file_assoc_key.clear();
     base::StrAppend(&file_assoc_key,
                     {ShellUtil::kRegClasses, L"\\", association, L"\\"});
 
-    open_with_list_key.clear();
-    base::StrAppend(&open_with_list_key,
-                    {file_assoc_key, L"OpenWithList\\", installer::kChromeExe});
-    DeleteRegistryKey(root, open_with_list_key, WorkItem::kWow64Default);
+    // Classic: not OpenWithList\chrome.exe either, for the same reason.
 
     open_with_progids_key.clear();
     base::StrAppend(&open_with_progids_key,
@@ -788,36 +774,8 @@ bool DeleteChromeRegistrationKeys(const InstallerState& installer_state,
 }
 
 void RemoveChromeLegacyRegistryKeys(const base::FilePath& chrome_exe) {
-  // We used to register Chrome to handle crx files, but this turned out
-  // to be not worth the hassle. Remove these old registry entries if
-  // they exist. See: http://codereview.chromium.org/210007
-
-#if BUILDFLAG(GOOGLE_CHROME_BRANDING)
-  const wchar_t kChromeExtProgId[] = L"ChromeExt";
-#else
-  const wchar_t kChromeExtProgId[] = L"ChromiumExt";
-#endif  // BUILDFLAG(GOOGLE_CHROME_BRANDING
-
-  HKEY roots[] = {HKEY_LOCAL_MACHINE, HKEY_CURRENT_USER};
-  for (HKEY root : roots) {
-    std::wstring suffix;
-    if (root == HKEY_LOCAL_MACHINE) {
-      suffix = ShellUtil::GetCurrentInstallationSuffix(chrome_exe);
-    }
-
-    // Delete Software\Classes\ChromeExt,
-    std::wstring ext_prog_id(ShellUtil::kRegClasses);
-    ext_prog_id.push_back(base::FilePath::kSeparators[0]);
-    ext_prog_id.append(kChromeExtProgId);
-    ext_prog_id.append(suffix);
-    DeleteRegistryKey(root, ext_prog_id, WorkItem::kWow64Default);
-
-    // Delete Software\Classes\.crx,
-    std::wstring ext_association(ShellUtil::kRegClasses);
-    ext_association.append(L"\\");
-    ext_association.append(L".crx");
-    DeleteRegistryKey(root, ext_association, WorkItem::kWow64Default);
-  }
+  // Classic: nothing. Old Chromes left entries for .crx files, but those aren't
+  // ours to delete.
 }
 
 void UninstallFirewallRules(const base::FilePath& chrome_exe) {
@@ -1104,6 +1062,8 @@ InstallStatus UninstallProduct(const ModifyParams& modify_params,
     ret = installer::UNINSTALL_FAILED;
   else if (delete_result == DELETE_REQUIRES_REBOOT)
     ret = installer::UNINSTALL_REQUIRES_REBOOT;
+
+  DeleteClassicFiles(installer_state.target_path());
 
   if (delete_profile) {
     DeleteUserDataDir(user_data_dir);

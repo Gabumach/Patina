@@ -43,7 +43,14 @@ bool IsIdenticalFileHierarchy(const base::FilePath& src_path,
               << ") vs " << dest_path << "(" << dest_info.size << ")";
       return false;
     }
-#if !defined(OFFICIAL_BUILD)
+#if defined(OFFICIAL_BUILD)
+    // Classic: our versions can have the same number, and then the same size
+    // doesn't mean the same file.
+    if (!base::ContentsEqual(src_path, dest_path)) {
+      VLOG(1) << "Files differ: " << src_path << " vs " << dest_path;
+      return false;
+    }
+#else
     // For developer builds, also check last modification time (to make sure
     // version dir DLLs are replaced on over-install even if the tested change
     // doesn't happen to change a given DLL's size).

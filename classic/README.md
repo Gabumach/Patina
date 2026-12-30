@@ -511,6 +511,21 @@ Only needed if it should work without the `classic` folder.
 3. Copy `era_chrome5.cc`, change the numbers, add the file to `ui/classic/BUILD.gn`.
 4. Pictures: only the ones that differ. The rest stays Chrome 5's.
 
+## Installer
+
+    autoninja -C out/Win7 mini_installer     # writes out/Win7/mini_installer.exe
+
+- It's Chromium's own, for one user and without admin rights. It installs as
+  "GabuChrome": the name, folder and IDs are in `chromium_install_modes.h`, the texts are
+  renamed by `create_installer_string_rc.py`. Never change them once people have it: an
+  update wouldn't find the old one.
+- Unlike Chromium's it shows a window and messages (`classic_setup_window.cc`), and it
+  leaves Windows' entries for `chrome.exe` and `.crx` alone; they're a normal Chrome's.
+- This folder goes to `%LOCALAPPDATA%\GabuChrome\classic` (`classic_files.cc`). An
+  update replaces our looks and keeps all others. Only files that git knows get in.
+- `--do-not-launch-chrome` installs without windows. `setup.exe --uninstall
+  --force-uninstall` removes it without asking; `--delete-profile` deletes the data too.
+
 ## Rules that keep updates easy
 
 An update only hurts in files that are Chromium's *and* changed by us. So:

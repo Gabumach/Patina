@@ -533,15 +533,8 @@ void GetChromeAppRegistrationEntries(
     const base::FilePath& chrome_exe,
     const std::wstring& suffix,
     std::vector<std::unique_ptr<RegistryEntry>>* entries) {
-  std::wstring app_path_key =
-      base::StrCat({ShellUtil::kAppPathsRegistryKey, kFilePathSeparator,
-                    chrome_exe.BaseName().value()});
-  entries->push_back(
-      std::make_unique<RegistryEntry>(app_path_key, chrome_exe.value()));
-  entries->push_back(std::make_unique<RegistryEntry>(
-      app_path_key, ShellUtil::kAppPathsRegistryPathName,
-      chrome_exe.DirName().value()));
-
+  // Classic: no App Paths entry. It would be called chrome.exe like a normal
+  // Chrome's, and take its place in "Run".
   const std::wstring html_prog_id(GetBrowserProgId(suffix));
   for (auto association : ShellUtil::kPotentialFileAssociations) {
     GetAppExtRegistrationEntries(html_prog_id, association, entries);

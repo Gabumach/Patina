@@ -78,6 +78,7 @@
 #include "chrome/browser/web_applications/web_app_registrar.h"
 #include "chrome/browser/win/browser_util.h"
 #include "chrome/browser/win/chrome_elf_init.h"
+#include "chrome/browser/win/classic_install_name.h"
 #include "chrome/browser/win/conflicts/enumerate_input_method_editors.h"
 #include "chrome/browser/win/conflicts/enumerate_shell_extensions.h"
 #include "chrome/browser/win/conflicts/module_database.h"
@@ -335,8 +336,8 @@ bool TryGetModuleTimeDateStamp(void* module_load_address,
 
 void ShowCloseBrowserFirstMessageBox() {
   chrome::ShowWarningMessageBoxAsync(
-      nullptr, l10n_util::GetStringUTF16(IDS_PRODUCT_NAME),
-      l10n_util::GetStringUTF16(IDS_UNINSTALL_CLOSE_APP));
+      nullptr, WithInstallName(l10n_util::GetStringUTF16(IDS_PRODUCT_NAME)),
+      WithInstallName(l10n_util::GetStringUTF16(IDS_UNINSTALL_CLOSE_APP)));
 }
 
 // Updates all Progressive Web App launchers in |profile_dir| to the latest
@@ -928,7 +929,8 @@ std::wstring TranslationDelegate::GetLocalizedString(int installer_string_id) {
     NOTREACHED();
   }
   if (resource_id)
-    return base::UTF16ToWide(l10n_util::GetStringUTF16(resource_id));
+    return base::UTF16ToWide(
+        WithInstallName(l10n_util::GetStringUTF16(resource_id)));
   return std::wstring();
 }
 

@@ -167,6 +167,8 @@ action("mini_installer_archive") {
   args = [
     "--build_dir",
     rebase_path(root_out_dir, root_build_dir),
+    "--classic_dir",
+    rebase_path("//classic", root_build_dir),
     "--staging_dir",
     rebase_path("$target_gen_dir/mini_installer", root_build_dir),
     "--input_file",

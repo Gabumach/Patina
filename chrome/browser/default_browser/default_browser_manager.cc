@@ -107,7 +107,7 @@ std::wstring GetProgIdFromRegistry(const wchar_t user_choice_path[]) {
 constexpr bool IsProgIdChrome(const std::u16string& prog_id) {
   constexpr std::array<std::u16string_view, 5> kChromeProgIds = {
       u"ChromeHTML", u"ChromeBHTML", u"ChromeDHTML", u"ChromeSSHTM",
-      u"ChromiumHTM"};
+      u"GabuChrHTM"};
 
   return std::find(kChromeProgIds.begin(), kChromeProgIds.end(), prog_id) !=
          kChromeProgIds.end();
