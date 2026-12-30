@@ -185,6 +185,8 @@ void SetTexts() {
     std::vector<int> ids = {
 #include "chrome/browser/ui/classic_era/brand_texts.inc"
     };
+    // "Google Chrome is made possible by...", in the old About windows.
+    ids.push_back(IDS_VERSION_UI_LICENSE);
     std::ranges::sort(ids);
     return ids;
   }());
