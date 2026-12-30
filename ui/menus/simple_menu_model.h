@@ -271,6 +271,54 @@ class COMPONENT_EXPORT(UI_MENUS) SimpleMenuModel : public MenuModel {
   void SetExecuteCallbackAt(size_t index,
                             base::RepeatingCallback<void(int)> callback);
 
+  // For chrome/browser/ui/classic_era/menu_commands.h, which puts the items of
+  // a menu in another order.
+  struct COMPONENT_EXPORT(UI_MENUS) Item {
+    Item(Item&&);
+    Item(int command_id, ItemType type, std::u16string label);
+    Item& operator=(Item&&);
+    ~Item();
+
+    int command_id = 0;
+    ItemType type = TYPE_COMMAND;
+    std::u16string label;
+    ui::Accelerator accelerator;
+    std::u16string secondary_label;
+    std::u16string minor_text;
+    bool minor_text_is_url = false;
+    ImageModel minor_icon;
+    ImageModel icon;
+    bool minor_icon_on_right = false;
+    int group_id = -1;
+    raw_ptr<MenuModel, DanglingUntriaged> submenu = nullptr;
+    raw_ptr<ButtonMenuItemModel, DanglingUntriaged> button_model = nullptr;
+    MenuSeparatorType separator_type = NORMAL_SEPARATOR;
+    bool enabled = true;
+    bool visible = true;
+    std::optional<NewBadgeType> new_badge_type = std::nullopt;
+    bool may_have_mnemonics = true;
+    bool force_show_accelerator_for_item = false;
+    std::u16string accessible_name;
+    ElementIdentifier unique_id;
+    base::RepeatingCallback<void(int)> on_execute_callback;
+    // See SetIsOwnItemAt() and the two after it.
+    bool is_own = false;
+    bool has_accelerator = true;
+    bool has_fixed_label = false;
+  };
+  // Leaves the menu empty.
+  std::vector<Item> TakeItems();
+  void AddTakenItem(Item item);
+  // A submenu that this one owns, with the same delegate. The delegate isn't
+  // asked about the item itself.
+  SimpleMenuModel* AddOwnSubMenu(int command_id, const std::u16string& label);
+  // The delegate isn't asked about this item, nor told when it's chosen: only
+  // the callback of SetExecuteCallbackAt() runs.
+  void SetIsOwnItemAt(size_t index);
+  void SetHasNoAcceleratorAt(size_t index);
+  // Also for items that get their label from the delegate.
+  void SetFixedLabelAt(size_t index, const std::u16string& label);
+
   // Clears all items. Note that it does not free MenuModel of submenu.
   void Clear();
 
@@ -334,35 +382,6 @@ class COMPONENT_EXPORT(UI_MENUS) SimpleMenuModel : public MenuModel {
   virtual void MenuItemsChanged();
 
  private:
-  struct Item {
-    Item(Item&&);
-    Item(int command_id, ItemType type, std::u16string label);
-    Item& operator=(Item&&);
-    ~Item();
-
-    int command_id = 0;
-    ItemType type = TYPE_COMMAND;
-    std::u16string label;
-    ui::Accelerator accelerator;
-    std::u16string secondary_label;
-    std::u16string minor_text;
-    bool minor_text_is_url = false;
-    ImageModel minor_icon;
-    ImageModel icon;
-    bool minor_icon_on_right = false;
-    int group_id = -1;
-    raw_ptr<MenuModel, DanglingUntriaged> submenu = nullptr;
-    raw_ptr<ButtonMenuItemModel, DanglingUntriaged> button_model = nullptr;
-    MenuSeparatorType separator_type = NORMAL_SEPARATOR;
-    bool enabled = true;
-    bool visible = true;
-    std::optional<NewBadgeType> new_badge_type = std::nullopt;
-    bool may_have_mnemonics = true;
-    bool force_show_accelerator_for_item = false;
-    std::u16string accessible_name;
-    ElementIdentifier unique_id;
-    base::RepeatingCallback<void(int)> on_execute_callback;
-  };
 
   using ItemVector = std::vector<Item>;
 
@@ -378,6 +397,7 @@ class COMPONENT_EXPORT(UI_MENUS) SimpleMenuModel : public MenuModel {
   void OnMenuClosed();
 
   ItemVector items_;
+  std::vector<std::unique_ptr<SimpleMenuModel>> own_submenus_;
 
   raw_ptr<Delegate, AcrossTasksDanglingUntriaged> delegate_;
 

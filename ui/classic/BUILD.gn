@@ -23,6 +23,8 @@ component("classic") {
     "era_numbers.h",
     "look.cc",
     "look.h",
+    "menus.cc",
+    "menus.h",
     "one_file_page.cc",
     "one_file_page.h",
     "translations.cc",

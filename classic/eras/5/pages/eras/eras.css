@@ -116,6 +116,26 @@ h1 {
   font-size: 12px;
 }
 
+#problems,
+#notes {
+  border: 1px solid #ccc;
+  font-size: 12px;
+  margin-top: 10px;
+  padding: 6px 10px;
+}
+
+#problems {
+  background: #fce5e1;
+  border-color: #e0a69c;
+}
+
+#problems ul,
+#notes ul {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+  padding-inline-start: 18px;
+}
+
 #looks,
 #pages {
   border-spacing: 0 6px;

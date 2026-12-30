@@ -218,6 +218,22 @@ struct EraNumbers {
   int find_bar_count_offset;
   // Chrome 66: a white box with a shadow, instead of a part of the toolbar.
   bool find_bar_is_box;
+  // The text field and the space before the close button. Not for the box.
+  // "About 300px" for the text and the number in it, as 43 letters: in the font
+  // of Chrome 5's time that was 258.
+  int find_bar_text_width;
+  int find_bar_button_gap;
+  // The size of that box, without its shadow.
+  int find_bar_box_width;
+  int find_bar_box_height;
+
+  // ---- Download bar
+  // From the window's left edge to the first download, between two of them, and
+  // from the close button to the right edge.
+  int download_bar_left_space;
+  int download_bar_gap;
+  int download_bar_right_space;
+
   // Dialogs: the free space beside and below their buttons.
   int dialog_button_side_margin;
   int dialog_button_bottom_margin;
@@ -273,6 +289,9 @@ struct EraNumbers {
   // Whose bubbles about a page they are: 25, 47 or 66. Page info, blocked
   // pop-ups and saving a password. (5: like 25.)
   int bubble_style;
+  // The bubble about a page, from the icon in the address bar. Chrome 25 and
+  // 47: only the least, the permissions can need more.
+  int page_info_width;
 
   // The task manager. A list of Windows, without 156's tabs and search.
   bool task_manager_is_a_list;
@@ -386,8 +405,8 @@ struct EraNumbers {
   // Menus as Windows draws them, with the old entries. If not: Chromium's own,
   // and the rest here doesn't count. #classic-menus in chrome://flags wins.
   bool has_old_menus;
-  // Drawn by us instead: white and flat, and the main menu is the one of Chrome
-  // 66, with rows for the zoom and for cut, copy and paste.
+  // Drawn by us instead: white and flat. What's in the menus isn't a number:
+  // see menus.json.
   bool menus_are_flat;
   // In those: the height of a row, small triangles at submenus (and the old
   // full screen picture) or today's arrows, and the row under the mouse.
@@ -401,15 +420,12 @@ struct EraNumbers {
   bool context_menu_has_shortcuts;
   // And when you right-click a tab.
   bool tab_menu_has_shortcuts;
-  // The items of Chrome 48 and newer: "Inspect" without a line above it,
-  // "Cast", and no "View page info".
+  // Items with the names of Chrome 47 and newer: "Copy image address" and not
+  // "Copy image URL".
   bool context_menu_is_newer;
-  // "Cast..." in the menus.
-  bool menu_has_cast;
-  // "Delete" in the address bar's menu.
-  bool address_menu_has_delete;
-  // "Paste as plain text" when you right-click a text field.
-  bool menu_has_plain_paste;
+  // The main menu is one that Windows draws, like the page menu. If not, it can
+  // have rows of buttons: "edit_buttons" and "zoom_buttons" in menus.json.
+  bool main_menu_is_native;
   // In menus without icons: the space with a line between two items, ...
   int menu_line_height;
   // ... the least space after a text and before a shortcut, and after those.

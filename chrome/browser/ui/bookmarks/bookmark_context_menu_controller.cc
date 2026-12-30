@@ -30,6 +30,7 @@
 #include "chrome/browser/ui/bookmarks/bookmark_utils_desktop.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/chrome_pages.h"
+#include "chrome/browser/ui/classic_era/menu_commands.h"
 #include "chrome/browser/ui/tabs/saved_tab_groups/saved_tab_group_utils.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/ui_features.h"
@@ -56,6 +57,7 @@
 #include "content/public/browser/page_navigator.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/window_open_disposition.h"
+#include "ui/classic/menus.h"
 
 using base::UserMetricsAction;
 using bookmarks::BookmarkNode;
@@ -289,6 +291,18 @@ void BookmarkContextMenuController::BuildMenu() {
                     IDS_BOOKMARK_BAR_SHOW_APPS_SHORTCUT);
   }
   AddCheckboxItem(IDC_BOOKMARK_BAR_ALWAYS_SHOW, IDS_CLASSIC_BOOKMARK_SHOW_BAR);
+
+  // What's above is the whole menu without a menus.json.
+  if (classic::GetMenu(classic::kBookmarkMenu)) {
+    if (selection_.size() != 1 || !selection_[0]->is_url()) {
+      const int count = bookmarks::OpenCount(selection_);
+      AddItem(IDC_BOOKMARK_BAR_OPEN_ALL_NEW_TAB_GROUP,
+              l10n_util::GetPluralStringFUTF16(
+                  IDS_BOOKMARK_BAR_OPEN_ALL_COUNT_NEW_TAB_GROUP, count));
+    }
+    classic::ArrangeMenu(classic::kBookmarkMenu, *menu_model_,
+                         classic::OpenPageIn(browser_));
+  }
 }
 
 void BookmarkContextMenuController::AddItem(int id, const std::u16string str) {

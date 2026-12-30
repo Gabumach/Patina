@@ -12,6 +12,7 @@
 #include "base/timer/elapsed_timer.h"
 #include "build/build_config.h"
 #include "chrome/app/chrome_command_ids.h"
+#include "chrome/browser/ui/classic_era/menu_commands.h"
 #include "chrome/browser/ui/safety_hub/safety_hub_constants.h"
 #include "components/prefs/pref_change_registrar.h"
 #include "components/user_education/common/menu/highlighting_simple_menu_model_delegate.h"
@@ -327,8 +328,8 @@ class AppMenuModel : public ui::SimpleMenuModel,
 
   // Builds the menu model, adding appropriate menu items.
   virtual void Build();
-  // The menu of Chrome 66, in classic_app_menu.cc.
-  void BuildClassic();
+  // The menu of an era, in classic_app_menu.cc.
+  void BuildClassic(const classic::MenuList& list);
 
   // Appends a clipboard menu (without separators).
   void CreateCutCopyPasteMenu();
@@ -386,6 +387,9 @@ class AppMenuModel : public ui::SimpleMenuModel,
 
   // Bookmark submenu.
   std::unique_ptr<BookmarkSubMenuModel> bookmark_sub_menu_model_;
+
+  class ClassicBuilder;
+  std::unique_ptr<classic::MenuBuilder> classic_builder_;
 
   // Other submenus.
   std::vector<std::unique_ptr<ui::SimpleMenuModel>> sub_menus_;

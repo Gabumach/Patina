@@ -6,10 +6,12 @@
 #define CHROME_BROWSER_UI_VIEWS_TOOLBAR_CLASSIC_TOOLBAR_MENUS_H_
 
 #include <memory>
-#include <vector>
+#include <string>
+#include <string_view>
 
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
+#include "chrome/browser/ui/classic_era/menu_commands.h"
 #include "chrome/browser/ui/views/toolbar/toolbar_button.h"
 #include "ui/base/metadata/metadata_header_macros.h"
 #include "ui/menus/simple_menu_model.h"
@@ -22,19 +24,18 @@ namespace views {
 class MenuRunner;
 }
 
-// What's in Chrome 5's two menus. Both ask the browser's command list whether
+// The menus that Windows draws, from the era's menus.json. Both ask the browser's command list whether
 // an item is available and what its shortcut is, and run the same commands as
 // those shortcuts.
 class ClassicToolbarMenuModel : public ui::SimpleMenuModel,
-                                public ui::SimpleMenuModel::Delegate {
+                                public ui::SimpleMenuModel::Delegate,
+                                public classic::MenuBuilder {
  public:
   explicit ClassicToolbarMenuModel(ToolbarView* toolbar);
   ~ClassicToolbarMenuModel() override;
 
-  void BuildPageMenu();    // Chrome 5: PageMenuModel::Build()
-  void BuildWrenchMenu();  // Chrome 5: AppMenuModel::Build()
-  // Everything in one menu. Chrome 25: WrenchMenuModel::Build()
-  void BuildSingleMenu();
+  // classic::kMainMenu or kPageButtonMenu.
+  void BuildMenu(std::string_view menu);
 
   // ui::SimpleMenuModel::Delegate:
   bool IsCommandIdChecked(int command_id) const override;
@@ -44,12 +45,14 @@ class ClassicToolbarMenuModel : public ui::SimpleMenuModel,
   void ExecuteCommand(int command_id, int event_flags) override;
 
  private:
-  void AddSubMenuWithItems(int label_id,
-                           const std::vector<std::pair<int, int>>& items);
+  // classic::MenuBuilder:
+  void Add(ui::SimpleMenuModel& model,
+           const classic::MenuCommand& command,
+           const std::u16string& label) override;
+  void Open(const GURL& url) override;
 
   const raw_ptr<ToolbarView> toolbar_;
   const raw_ptr<BrowserWindowInterface> browser_;
-  std::vector<std::unique_ptr<ui::SimpleMenuModel>> submenus_;
 };
 
 // Where Chrome 5 opened the menu of `button`.

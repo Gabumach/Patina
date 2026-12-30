@@ -167,6 +167,8 @@ if (!is_android) {
     ]
 
     deps = [
+
+      "//chrome/browser/ui/classic_era:menu_commands",
       ":tab_menu",
       ":tab_model",
       ":tab_strip",

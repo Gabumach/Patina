@@ -16,6 +16,7 @@
 #include "ui/classic/brand.h"
 #include "ui/classic/classic_era.h"
 #include "ui/classic/era_numbers.h"
+#include "ui/classic/menus.h"
 #include "ui/classic/look.h"
 
 namespace classic {
@@ -93,8 +94,15 @@ struct COMPONENT_EXPORT(UI_CLASSIC) EraData {
   std::map<int, std::u16string> texts;
   // The texts of the old pages: English -> the browser's language.
   std::map<std::string, std::string> page_texts;
+  // menus.json, see menus.h. The nearest era that has the menu.
+  std::map<std::string, EraMenu> menu_lists;
   // Mistakes in the files.
   std::vector<std::string> problems;
+  // Those in menus.json. A menu works without the wrong item, so nobody has to
+  // be told when the browser starts. chrome://eras shows them.
+  std::vector<std::string> menu_problems;
+  // What the menus of the era's own file don't have.
+  std::vector<std::string> menu_notes;
 };
 
 // The names that `error_pages` can have.

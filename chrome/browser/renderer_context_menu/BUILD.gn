@@ -116,6 +116,8 @@ source_set("impl") {
     ]
 
     deps += [
+
+      "//chrome/browser/ui/classic_era:menu_commands",
       "//chrome/app:command_ids",
       "//chrome/app:generated_resources",
       "//chrome/browser:browser_features",

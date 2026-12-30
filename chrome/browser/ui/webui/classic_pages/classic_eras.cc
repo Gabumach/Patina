@@ -42,7 +42,8 @@ namespace {
 constexpr char kEraJson[] = "era.json";
 
 bool IsBuiltIn(std::string_view name) {
-  return name == "5" || name == "25" || name == "47" || name == "66";
+  return name == "5" || name == "14" || name == "25" || name == "47" ||
+         name == "66";
 }
 
 // The name is a folder's and ends up in addresses.
@@ -192,6 +193,20 @@ class ErasHandler : public content::WebUIMessageHandler,
       }
     }
     answer.Set("looks", std::move(looks));
+    // For who makes one: what's wrong in its files, and what isn't in its menus.
+    const auto to_list = [](const std::vector<std::string>& texts) {
+      base::ListValue list;
+      for (const std::string& text : texts) {
+        list.Append(text);
+      }
+      return list;
+    };
+    base::ListValue problems = to_list(CurrentEra().problems);
+    for (const std::string& text : CurrentEra().menu_problems) {
+      problems.Append(text);
+    }
+    answer.Set("problems", std::move(problems));
+    answer.Set("notes", to_list(CurrentEra().menu_notes));
     ResolveJavascriptCallback(callback_id, answer);
   }
 

@@ -34,6 +34,7 @@
 #include "ui/base/ui_base_features.h"
 #include "ui/classic/classic_era.h"
 #include "ui/classic/look.h"
+#include "ui/classic/menus.h"
 #include "ui/compositor/layer.h"
 #include "ui/gfx/animation/throb_animation.h"
 #include "ui/gfx/animation/tween.h"
@@ -101,7 +102,8 @@ void BrowserAppMenuButton::ShowMenuWithFlags(int run_types) {
   }
 #endif  // BUILDFLAG(IS_CHROMEOS)
 
-  if (!classic::HasOldMenuItems() || classic::HasFlatMenus()) {
+  if (!classic::GetMenu(classic::kMainMenu) ||
+      !classic::Numbers().main_menu_is_native) {
     ShowModernMenu(run_types);
     return;
   }
@@ -113,11 +115,7 @@ void BrowserAppMenuButton::ShowMenuWithFlags(int run_types) {
     const base::WeakPtr<BrowserAppMenuButton> weak_this =
         weak_factory_.GetWeakPtr();
     ClassicToolbarMenuModel model(toolbar_view_);
-    if (classic::Numbers().has_page_menu) {
-      model.BuildWrenchMenu();
-    } else {
-      model.BuildSingleMenu();
-    }
+    model.BuildMenu(classic::kMainMenu);
     RunClassicNativeMenu(menu_button_controller(), &model,
                          GetClassicMenuPosition(this));
     if (weak_this) {
@@ -126,12 +124,12 @@ void BrowserAppMenuButton::ShowMenuWithFlags(int run_types) {
   }
 }
 
-// 156's own menu, if chrome://flags/#classic-menus is off.
+// 156's own menu, or an era's with 156's code: AppMenuModel::BuildClassic().
 void BrowserAppMenuButton::ShowModernMenu(int run_types) {
   BrowserWindowInterface* browser = toolbar_view_->browser();
 
   if (base::FeatureList::IsEnabled(features::kAppMenuGlowUp) &&
-      !classic::HasFlatMenus()) {
+      !classic::GetMenu(classic::kMainMenu) && !classic::HasFlatMenus()) {
     RunActionMenu(browser, run_types);
     return;
   }

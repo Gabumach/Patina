@@ -115,6 +115,15 @@ const EraNumbers kChrome47Numbers = {
     .find_bar_toolbar_overlap = 1,
     .find_bar_count_offset = 1,
     .find_bar_is_box = false,
+    .find_bar_text_width = 258,
+    .find_bar_button_gap = 3,
+    .find_bar_box_width = 340,
+    .find_bar_box_height = 44,
+
+    .download_bar_left_space = 2,
+    .download_bar_gap = 10,
+    .download_bar_right_space = 10,
+
 
     // Dialogs
     .dialog_button_side_margin = 20,    // (13)
@@ -139,6 +148,7 @@ const EraNumbers kChrome47Numbers = {
     .page_info_is_window = false,
     .page_info_is_list = false,
     .bubble_style = 47,
+    .page_info_width = 300,
     .task_manager_is_a_list = true,
     .task_manager_height = 230,
     .task_manager_button_gap = 5,
@@ -199,9 +209,7 @@ const EraNumbers kChrome47Numbers = {
     .context_menu_has_shortcuts = true,  // (false)
     .tab_menu_has_shortcuts = true,
     .context_menu_is_newer = true,  // (false)
-    .menu_has_cast = false,
-    .address_menu_has_delete = true,
-    .menu_has_plain_paste = true,
+    .main_menu_is_native = false,
     .menu_line_height = 6,
     .menu_space_after_text = 10,
     .menu_space_before_shortcut = 10,

@@ -1,0 +1,41 @@
+// What's in the menus of this look. All names and what else an item can have
+// are in classic/MENUS.md.
+{
+  "main": [
+    "new_tab", "new_window", "new_incognito_window",
+    "-",
+    "edit_buttons",
+    "-",
+    "zoom_buttons",
+    "-",
+    "save_page", "find", "print",
+    {
+      "name": "IDS_CLASSIC25_TOOLS_MENU",
+      "items": [
+        "create_shortcut",
+        "-",
+        "extensions", "task_manager", "clear_data",
+        "-",
+        "report_issue",
+        "-",
+        "encoding", "view_source", "developer_tools", "javascript_console",
+      ],
+    },
+    "-",
+    {
+      "id": "bookmarks_menu",
+      "items": [
+        {"id": "show_bookmarks_bar", "name": "IDS_CLASSIC25_SHOW_BOOKMARK_BAR"},
+        "bookmark_manager", "import_bookmarks",
+      ],
+    },
+    "history", "downloads",
+    "-",
+    {"id": "settings", "name": "IDS_CLASSIC_OPTIONS"},
+    "about",
+    "help",
+    "-",
+    "exit",
+  ],
+  // The other menus are the ones of Chrome 25, on which this look is based.
+}

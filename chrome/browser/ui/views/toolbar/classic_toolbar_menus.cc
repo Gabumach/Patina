@@ -24,158 +24,94 @@
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/base/mojom/menu_source_type.mojom.h"
+#include "ui/base/window_open_disposition.h"
 #include "ui/classic/look.h"
+#include "ui/classic/menus.h"
 #include "ui/gfx/geometry/point.h"
 #include "ui/views/accessibility/view_accessibility.h"
 #include "ui/views/controls/button/menu_button_controller.h"
 #include "ui/views/controls/menu/menu_runner.h"
-
-namespace {
-
-// Two items that aren't in 156's command list (chrome_command_ids.h).
-enum {
-  // Always grey: 156 has no way left to choose a page's encoding, it finds it
-  // out itself.
-  kEncoding = 1,
-  kSetUpSync,
-};
-
-// A line between the items of a submenu.
-constexpr std::pair<int, int> kLine = {-1, -1};
-
-}  // namespace
 
 ClassicToolbarMenuModel::ClassicToolbarMenuModel(ToolbarView* toolbar)
     : SimpleMenuModel(this), toolbar_(toolbar), browser_(toolbar->browser()) {}
 
 ClassicToolbarMenuModel::~ClassicToolbarMenuModel() = default;
 
-void ClassicToolbarMenuModel::BuildPageMenu() {
-  AddItemWithStringId(IDC_CREATE_SHORTCUT, IDS_CLASSIC_CREATE_SHORTCUTS);
-  AddSeparator(ui::NORMAL_SEPARATOR);
-  AddItemWithStringId(IDC_CUT, IDS_CLASSIC_CUT);
-  AddItemWithStringId(IDC_COPY, IDS_CLASSIC_COPY);
-  AddItemWithStringId(IDC_PASTE, IDS_CLASSIC_PASTE);
-  AddSeparator(ui::NORMAL_SEPARATOR);
-  AddItemWithStringId(IDC_FIND, IDS_CLASSIC_FIND);
-  AddItemWithStringId(IDC_SAVE_PAGE, IDS_CLASSIC_SAVE_PAGE);
-  AddItemWithStringId(IDC_PRINT, IDS_CLASSIC_PRINT);
-  AddSeparator(ui::NORMAL_SEPARATOR);
-  AddSubMenuWithItems(IDS_CLASSIC_ZOOM_MENU,
-                      {{IDC_ZOOM_PLUS, IDS_CLASSIC_ZOOM_PLUS},
-                       {IDC_ZOOM_NORMAL, IDS_CLASSIC_ZOOM_NORMAL},
-                       {IDC_ZOOM_MINUS, IDS_CLASSIC_ZOOM_MINUS}});
-  AddItemWithStringId(kEncoding, IDS_CLASSIC_ENCODING_MENU);
-  AddSeparator(ui::NORMAL_SEPARATOR);
-  AddSubMenuWithItems(IDS_CLASSIC_DEVELOPER_MENU,
-                      {{IDC_VIEW_SOURCE, IDS_CLASSIC_VIEW_SOURCE},
-                       {IDC_DEV_TOOLS, IDS_CLASSIC_DEV_TOOLS},
-                       {IDC_DEV_TOOLS_CONSOLE, IDS_CLASSIC_DEV_TOOLS_CONSOLE},
-                       {IDC_TASK_MANAGER_APP_MENU, IDS_CLASSIC_TASK_MANAGER}});
-  AddSeparator(ui::NORMAL_SEPARATOR);
-  AddItemWithStringId(IDC_FEEDBACK, IDS_CLASSIC_REPORT_BUG);
-}
-
-void ClassicToolbarMenuModel::BuildWrenchMenu() {
-  AddItemWithStringId(IDC_NEW_TAB, IDS_CLASSIC_NEW_TAB);
-  AddItemWithStringId(IDC_NEW_WINDOW, IDS_CLASSIC_NEW_WINDOW);
-  AddItemWithStringId(IDC_NEW_INCOGNITO_WINDOW,
-                      IDS_CLASSIC_NEW_INCOGNITO_WINDOW);
-  AddSeparator(ui::NORMAL_SEPARATOR);
-  AddCheckItemWithStringId(IDC_SHOW_BOOKMARK_BAR,
-                           IDS_CLASSIC_SHOW_BOOKMARK_BAR);
-  AddItemWithStringId(IDC_FULLSCREEN, IDS_CLASSIC_FULLSCREEN);
-  AddSeparator(ui::NORMAL_SEPARATOR);
-  AddItemWithStringId(IDC_SHOW_HISTORY, IDS_CLASSIC_SHOW_HISTORY);
-  AddItemWithStringId(IDC_SHOW_BOOKMARK_MANAGER, IDS_CLASSIC_BOOKMARK_MANAGER);
-  AddItemWithStringId(IDC_SHOW_DOWNLOADS, IDS_CLASSIC_SHOW_DOWNLOADS);
-  AddItemWithStringId(IDC_MANAGE_EXTENSIONS, IDS_CLASSIC_SHOW_EXTENSIONS);
-  AddSeparator(ui::NORMAL_SEPARATOR);
-  AddItemWithStringId(kSetUpSync, IDS_CLASSIC_SET_UP_SYNC);
-  AddSeparator(ui::NORMAL_SEPARATOR);
-  AddItemWithStringId(IDC_OPTIONS, IDS_CLASSIC_OPTIONS);
-  AddItemWithStringId(IDC_ABOUT, IDS_CLASSIC_ABOUT);
-  AddItemWithStringId(IDC_HELP_PAGE_VIA_MENU, IDS_CLASSIC_HELP_PAGE);
-  AddSeparator(ui::NORMAL_SEPARATOR);
-  AddItemWithStringId(IDC_EXIT, IDS_CLASSIC_EXIT);
-}
-
-void ClassicToolbarMenuModel::BuildSingleMenu() {
-  AddItemWithStringId(IDC_NEW_TAB, IDS_CLASSIC_NEW_TAB);
-  AddItemWithStringId(IDC_NEW_WINDOW, IDS_CLASSIC_NEW_WINDOW);
-  AddItemWithStringId(IDC_NEW_INCOGNITO_WINDOW,
-                      IDS_CLASSIC_NEW_INCOGNITO_WINDOW);
-  // The bookmarks submenu isn't made with AddSubMenuWithItems() because of its
-  // check mark and line.
-  auto bookmarks = std::make_unique<ui::SimpleMenuModel>(this);
-  bookmarks->AddCheckItemWithStringId(IDC_SHOW_BOOKMARK_BAR,
-                                      IDS_CLASSIC25_SHOW_BOOKMARK_BAR);
-  bookmarks->AddItemWithStringId(IDC_SHOW_BOOKMARK_MANAGER,
-                                 IDS_CLASSIC_BOOKMARK_MANAGER);
-  bookmarks->AddItemWithStringId(IDC_IMPORT_SETTINGS,
-                                 IDS_CLASSIC25_IMPORT_SETTINGS);
-  bookmarks->AddSeparator(ui::NORMAL_SEPARATOR);
-  bookmarks->AddItemWithStringId(IDC_BOOKMARK_THIS_TAB,
-                                 IDS_CLASSIC25_BOOKMARK_PAGE);
-  AddSubMenuWithStringId(/*command_id=*/0, IDS_CLASSIC25_BOOKMARKS_MENU,
-                         bookmarks.get());
-  submenus_.push_back(std::move(bookmarks));
-  AddSeparator(ui::NORMAL_SEPARATOR);
-  // Chrome 25 had cut, copy and paste as three buttons in one row, and the zoom
-  // the same way. A Windows menu can't, so here they're ordinary items.
-  AddItemWithStringId(IDC_CUT, IDS_CLASSIC_CUT);
-  AddItemWithStringId(IDC_COPY, IDS_CLASSIC_COPY);
-  AddItemWithStringId(IDC_PASTE, IDS_CLASSIC_PASTE);
-  AddSeparator(ui::NORMAL_SEPARATOR);
-  AddSubMenuWithItems(IDS_CLASSIC_ZOOM_MENU,
-                      {{IDC_ZOOM_PLUS, IDS_CLASSIC_ZOOM_PLUS},
-                       {IDC_ZOOM_NORMAL, IDS_CLASSIC_ZOOM_NORMAL},
-                       {IDC_ZOOM_MINUS, IDS_CLASSIC_ZOOM_MINUS},
-                       {IDC_FULLSCREEN, IDS_CLASSIC_FULLSCREEN}});
-  AddSeparator(ui::NORMAL_SEPARATOR);
-  AddItemWithStringId(IDC_SAVE_PAGE, IDS_CLASSIC_SAVE_PAGE);
-  AddItemWithStringId(IDC_FIND, IDS_CLASSIC_FIND);
-  AddItemWithStringId(IDC_PRINT, IDS_CLASSIC_PRINT);
-  AddSubMenuWithItems(
-      IDS_CLASSIC25_TOOLS_MENU,
-      {{IDC_CREATE_SHORTCUT, IDS_CLASSIC_CREATE_SHORTCUTS},
-       kLine,
-       {IDC_MANAGE_EXTENSIONS, IDS_CLASSIC_SHOW_EXTENSIONS},
-       {IDC_TASK_MANAGER_APP_MENU, IDS_CLASSIC_TASK_MANAGER},
-       {IDC_CLEAR_BROWSING_DATA, IDS_CLASSIC25_CLEAR_BROWSING_DATA},
-       kLine,
-       {IDC_FEEDBACK, IDS_CLASSIC25_FEEDBACK},
-       kLine,
-       {kEncoding, IDS_CLASSIC_ENCODING_MENU},
-       {IDC_VIEW_SOURCE, IDS_CLASSIC_VIEW_SOURCE},
-       {IDC_DEV_TOOLS, IDS_CLASSIC_DEV_TOOLS},
-       {IDC_DEV_TOOLS_CONSOLE, IDS_CLASSIC_DEV_TOOLS_CONSOLE}});
-  AddSeparator(ui::NORMAL_SEPARATOR);
-  AddItemWithStringId(IDC_SHOW_HISTORY, IDS_CLASSIC_SHOW_HISTORY);
-  AddItemWithStringId(IDC_SHOW_DOWNLOADS, IDS_CLASSIC_SHOW_DOWNLOADS);
-  AddSeparator(ui::NORMAL_SEPARATOR);
-  AddItemWithStringId(kSetUpSync, IDS_CLASSIC25_SIGN_IN);
-  AddSeparator(ui::NORMAL_SEPARATOR);
-  AddItemWithStringId(IDC_OPTIONS, IDS_CLASSIC25_SETTINGS);
-  AddItemWithStringId(IDC_ABOUT, IDS_CLASSIC_ABOUT);
-  AddItemWithStringId(IDC_HELP_PAGE_VIA_MENU, IDS_CLASSIC_HELP_PAGE);
-  AddSeparator(ui::NORMAL_SEPARATOR);
-  AddItemWithStringId(IDC_EXIT, IDS_CLASSIC_EXIT);
-}
-
-void ClassicToolbarMenuModel::AddSubMenuWithItems(
-    int label_id,
-    const std::vector<std::pair<int, int>>& items) {
-  auto submenu = std::make_unique<ui::SimpleMenuModel>(this);
-  for (const auto& [command_id, string_id] : items) {
-    if (command_id == kLine.first) {
-      submenu->AddSeparator(ui::NORMAL_SEPARATOR);
-    } else {
-      submenu->AddItemWithStringId(command_id, string_id);
-    }
+void ClassicToolbarMenuModel::BuildMenu(std::string_view menu) {
+  if (const classic::MenuList* const list = classic::GetMenu(menu)) {
+    Build(*list, *this);
   }
-  AddSubMenuWithStringId(/*command_id=*/0, label_id, submenu.get());
-  submenus_.push_back(std::move(submenu));
+}
+
+void ClassicToolbarMenuModel::Add(ui::SimpleMenuModel& model,
+                                  const classic::MenuCommand& command,
+                                  const std::u16string& label) {
+  const auto add_command = [&](const char* name) {
+    const classic::MenuCommand& other =
+        *classic::FindMenuCommand(classic::kMainMenu, name);
+    Add(model, other, l10n_util::GetStringUTF16(other.old_text));
+  };
+  const auto add_own = [&](bool enabled) {
+    model.AddItem(NextOwnId(), label);
+    const size_t index = model.GetItemCount() - 1;
+    model.SetIsOwnItemAt(index);
+    model.SetEnabledAt(index, enabled);
+    return index;
+  };
+
+  switch (command.id) {
+    // Windows' menus have no rows of buttons.
+    case classic::kEditButtons:
+      add_command("cut");
+      add_command("copy");
+      add_command("paste");
+      return;
+    case classic::kZoomButtons: {
+      ui::SimpleMenuModel& zoom = *model.AddOwnSubMenu(NextOwnId(), label);
+      for (const char* name :
+           {"zoom_in", "zoom_normal", "zoom_out", "full_screen"}) {
+        const classic::MenuCommand& item =
+            *classic::FindMenuCommand(classic::kMainMenu, name);
+        zoom.AddItem(item.id, l10n_util::GetStringUTF16(item.old_text));
+      }
+      return;
+    }
+    // Nor these submenus, which AppMenu fills.
+    case classic::kHistoryMenu:
+      model.AddItem(IDC_SHOW_HISTORY, label);
+      return;
+    case classic::kBookmarksMenu:
+      model.AddItem(IDC_SHOW_BOOKMARK_MANAGER, label);
+      return;
+    case classic::kTabGroupsMenu:
+      return;
+    case classic::kEncodingItem:
+      // 156 has no way left to choose it, it finds it out itself.
+      add_own(/*enabled=*/false);
+      return;
+    case classic::kSyncItem:
+      model.SetExecuteCallbackAt(
+          add_own(!browser_->GetProfile()->IsOffTheRecord()),
+          base::BindRepeating(
+              [](base::WeakPtr<BrowserWindowInterface> browser,
+                 int event_flags) {
+                if (browser) {
+                  chrome::ShowSettingsSubPage(browser.get(),
+                                              chrome::kSyncSetupSubPage);
+                }
+              },
+              browser_->GetWeakPtr()));
+      return;
+  }
+  if (command.is_check) {
+    model.AddCheckItem(command.id, label);
+  } else {
+    model.AddItem(command.id, label);
+  }
+}
+
+void ClassicToolbarMenuModel::Open(const GURL& url) {
+  browser_->OpenGURL(url, WindowOpenDisposition::NEW_FOREGROUND_TAB);
 }
 
 bool ClassicToolbarMenuModel::IsCommandIdChecked(int command_id) const {
@@ -185,16 +121,7 @@ bool ClassicToolbarMenuModel::IsCommandIdChecked(int command_id) const {
 }
 
 bool ClassicToolbarMenuModel::IsCommandIdEnabled(int command_id) const {
-  switch (command_id) {
-    case 0:  // Submenus.
-      return true;
-    case kEncoding:
-      return false;
-    case kSetUpSync:
-      return !browser_->GetProfile()->IsOffTheRecord();
-    default:
-      return chrome::IsCommandEnabled(browser_, command_id);
-  }
+  return chrome::IsCommandEnabled(browser_, command_id);
 }
 
 bool ClassicToolbarMenuModel::GetAcceleratorForCommandId(
@@ -215,13 +142,7 @@ void ClassicToolbarMenuModel::ExecuteCommand(int command_id, int event_flags) {
       FROM_HERE,
       base::BindOnce(
           [](base::WeakPtr<BrowserWindowInterface> browser, int command_id) {
-            if (!browser) {
-              return;
-            }
-            if (command_id == kSetUpSync) {
-              chrome::ShowSettingsSubPage(browser.get(),
-                                          chrome::kSyncSetupSubPage);
-            } else {
+            if (browser) {
               chrome::ExecuteCommand(browser.get(), command_id);
             }
           },
@@ -273,10 +194,13 @@ bool ClassicPageMenuButton::AcceleratorPressed(
 }
 
 void ClassicPageMenuButton::ShowMenu() {
+  if (!classic::GetMenu(classic::kPageButtonMenu)) {
+    return;
+  }
   if (!classic::HasOldMenus()) {
     modern_runner_.reset();
     modern_model_ = std::make_unique<ClassicToolbarMenuModel>(toolbar_);
-    modern_model_->BuildPageMenu();
+    modern_model_->BuildMenu(classic::kPageButtonMenu);
     modern_runner_ = std::make_unique<views::MenuRunner>(
         modern_model_.get(), views::MenuRunner::HAS_MNEMONICS,
         base::BindRepeating(&ClassicPageMenuButton::OnModernMenuClosed,
@@ -289,7 +213,7 @@ void ClassicPageMenuButton::ShowMenu() {
   }
 
   ClassicToolbarMenuModel model(toolbar_);
-  model.BuildPageMenu();
+  model.BuildMenu(classic::kPageButtonMenu);
   RunClassicNativeMenu(menu_button_controller_, &model,
                        GetClassicMenuPosition(this));
 }

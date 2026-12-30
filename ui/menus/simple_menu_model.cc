@@ -429,6 +429,40 @@ void SimpleMenuModel::SetExecuteCallbackAt(
   items_[ValidateItemIndex(index)].on_execute_callback = callback;
 }
 
+std::vector<SimpleMenuModel::Item> SimpleMenuModel::TakeItems() {
+  std::vector<Item> items = std::move(items_);
+  items_.clear();
+  MenuItemsChanged();
+  return items;
+}
+
+void SimpleMenuModel::AddTakenItem(Item item) {
+  AppendItem(std::move(item));
+}
+
+SimpleMenuModel* SimpleMenuModel::AddOwnSubMenu(int command_id,
+                                                const std::u16string& label) {
+  own_submenus_.push_back(std::make_unique<SimpleMenuModel>(delegate_));
+  SimpleMenuModel* const submenu = own_submenus_.back().get();
+  AddSubMenu(command_id, label, submenu);
+  SetIsOwnItemAt(items_.size() - 1);
+  return submenu;
+}
+
+void SimpleMenuModel::SetIsOwnItemAt(size_t index) {
+  items_[ValidateItemIndex(index)].is_own = true;
+}
+
+void SimpleMenuModel::SetHasNoAcceleratorAt(size_t index) {
+  items_[ValidateItemIndex(index)].has_accelerator = false;
+}
+
+void SimpleMenuModel::SetFixedLabelAt(size_t index,
+                                      const std::u16string& label) {
+  items_[ValidateItemIndex(index)].has_fixed_label = true;
+  SetLabel(index, label);
+}
+
 void SimpleMenuModel::Clear() {
   items_.clear();
   MenuItemsChanged();
@@ -475,7 +509,8 @@ int SimpleMenuModel::GetCommandIdAt(size_t index) const {
 }
 
 std::u16string SimpleMenuModel::GetLabelAt(size_t index) const {
-  if (IsItemDynamicAt(index)) {
+  if (IsItemDynamicAt(index) &&
+      !items_[ValidateItemIndex(index)].has_fixed_label) {
     return delegate_->GetLabelForCommandId(GetCommandIdAt(index));
   }
   return items_[ValidateItemIndex(index)].label;
@@ -503,14 +538,17 @@ bool SimpleMenuModel::GetMinorIconOnRight(
 }
 
 bool SimpleMenuModel::IsItemDynamicAt(size_t index) const {
-  return delegate_ &&
+  return delegate_ && !items_[ValidateItemIndex(index)].is_own &&
          delegate_->IsItemForCommandIdDynamic(GetCommandIdAt(index));
 }
 
 bool SimpleMenuModel::GetAcceleratorAt(size_t index,
                                        ui::Accelerator* accelerator) const {
+  if (!items_[ValidateItemIndex(index)].has_accelerator) {
+    return false;
+  }
   bool has_accelerator = false;
-  if (delegate_) {
+  if (delegate_ && !items_[index].is_own) {
     has_accelerator = delegate_->GetAcceleratorForCommandId(
         GetCommandIdAt(index), accelerator);
   }
@@ -548,7 +586,7 @@ bool SimpleMenuModel::IsEnabledAt(size_t index) const {
   int command_id = GetCommandIdAt(index);
 
   if (!delegate_ || command_id == kSeparatorId || command_id == kTitleId ||
-      GetButtonMenuItemAt(index)) {
+      items_[ValidateItemIndex(index)].is_own || GetButtonMenuItemAt(index)) {
     return items_[ValidateItemIndex(index)].enabled;
   }
 
@@ -559,7 +597,7 @@ bool SimpleMenuModel::IsEnabledAt(size_t index) const {
 bool SimpleMenuModel::IsVisibleAt(size_t index) const {
   int command_id = GetCommandIdAt(index);
   if (!delegate_ || command_id == kSeparatorId || command_id == kTitleId ||
-      GetButtonMenuItemAt(index)) {
+      items_[ValidateItemIndex(index)].is_own || GetButtonMenuItemAt(index)) {
     return items_[ValidateItemIndex(index)].visible;
   }
 
@@ -631,7 +669,9 @@ void SimpleMenuModel::ActivatedAt(size_t index, int event_flags) {
   // MenuControllerTest.OwningDelegate.
   const base::RepeatingCallback<void(int)> on_execute_callback =
       items_[ValidateItemIndex(index)].on_execute_callback;
-  delegate_->ExecuteCommand(GetCommandIdAt(index), event_flags);
+  if (!items_[index].is_own) {
+    delegate_->ExecuteCommand(GetCommandIdAt(index), event_flags);
+  }
   if (on_execute_callback) {
     on_execute_callback.Run(event_flags);
   }

@@ -4,6 +4,7 @@
 
 #include "chrome/browser/ui/tabs/tab_menu_model.h"
 
+#include <algorithm>
 #include <memory>
 #include <optional>
 
@@ -27,6 +28,7 @@
 #include "chrome/browser/ui/browser_element_identifiers.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_features.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/classic_era/menu_commands.h"
 #include "chrome/browser/ui/color/chrome_color_id.h"
 #include "chrome/browser/ui/immersive/immersive_mode_controller.h"
 #include "chrome/browser/ui/send_tab_to_self/send_tab_to_self_context_menu_delegate.h"
@@ -67,6 +69,7 @@
 #include "ui/base/window_open_disposition.h"
 #include "ui/classic/classic_era.h"
 #include "ui/classic/look.h"
+#include "ui/classic/menus.h"
 #include "ui/views/vector_icons.h"
 
 #if BUILDFLAG(ENABLE_EXTENSIONS)
@@ -317,9 +320,12 @@ void TabMenuModel::AppendGlicItems(int index,
 // The items that every Chrome from 5 to 66 had, in the same order.
 void TabMenuModel::BuildClassic(int index, const std::vector<int>& indices) {
   const int num_tabs = indices.size();
-  // Browser commands, see TabContextMenuController.
+  // Everything that menus.json can have. Those with IDC_ are commands of the
+  // browser, see TabContextMenuController.
   AddItemWithStringId(IDC_NEW_TAB, IDS_NEW_TAB);
-  AddSeparator(ui::NORMAL_SEPARATOR);
+  AddItemWithStringId(TabStripModel::CommandNewTabToRight,
+                      base::i18n::IsRTL() ? IDS_TAB_CXMENU_NEWTABTOLEFT
+                                          : IDS_TAB_CXMENU_NEWTABTORIGHT);
   AddItemWithStringId(TabStripModel::CommandReload, IDS_TAB_CXMENU_RELOAD);
   AddItemWithStringId(TabStripModel::CommandDuplicate,
                       IDS_TAB_CXMENU_DUPLICATE);
@@ -328,25 +334,37 @@ void TabMenuModel::BuildClassic(int index, const std::vector<int>& indices) {
                                                ? IDS_TAB_CXMENU_PIN_TAB
                                                : IDS_TAB_CXMENU_UNPIN_TAB,
                                            num_tabs));
-  // As old as the sign for sound in the tabs.
-  if (classic::Numbers().tab_audio_sign) {
-    AddItem(
-        TabStripModel::CommandToggleSiteMuted,
-        l10n_util::GetPluralStringFUTF16(AreAllSitesMuted(*tab_strip_, indices)
-                                             ? IDS_TAB_CXMENU_SOUND_UNMUTE_SITE
-                                             : IDS_TAB_CXMENU_SOUND_MUTE_SITE,
-                                         num_tabs));
+  AddItem(
+      TabStripModel::CommandToggleSiteMuted,
+      l10n_util::GetPluralStringFUTF16(AreAllSitesMuted(*tab_strip_, indices)
+                                           ? IDS_TAB_CXMENU_SOUND_UNMUTE_SITE
+                                           : IDS_TAB_CXMENU_SOUND_MUTE_SITE,
+                                       num_tabs));
+  AddItem(TabStripModel::CommandAddToNewGroup,
+          l10n_util::GetPluralStringFUTF16(IDS_TAB_CXMENU_ADD_TAB_TO_NEW_GROUP,
+                                           num_tabs));
+  if (std::ranges::any_of(indices, [this](int tab) {
+        return tab_strip_->GetTabGroupForTab(tab).has_value();
+      })) {
+    AddItemWithStringId(TabStripModel::CommandRemoveFromGroup,
+                        IDS_TAB_CXMENU_REMOVE_TAB_FROM_GROUP);
   }
-  AddSeparator(ui::NORMAL_SEPARATOR);
+  AddItem(TabStripModel::CommandMoveTabsToNewWindow,
+          l10n_util::GetPluralStringFUTF16(
+              IDS_TAB_CXMENU_MOVE_TABS_TO_NEW_WINDOW, num_tabs));
   AddItem(TabStripModel::CommandCloseTab,
           l10n_util::GetPluralStringFUTF16(IDS_TAB_CXMENU_CLOSETAB, num_tabs));
   AddItemWithStringId(TabStripModel::CommandCloseOtherTabs,
                       IDS_TAB_CXMENU_CLOSEOTHERTABS);
   AddItemWithStringId(TabStripModel::CommandCloseTabsToRight,
                       IDS_TAB_CXMENU_CLOSETABSTORIGHT);
-  AddSeparator(ui::NORMAL_SEPARATOR);
   AddItemWithStringId(IDC_RESTORE_TAB, IDS_RESTORE_TAB);
   AddItemWithStringId(IDC_BOOKMARK_ALL_TABS, IDS_BOOKMARK_ALL_TABS);
+
+  classic::ArrangeMenu(
+      classic::kTabMenu, *this,
+      classic::OpenPageIn(
+          tab_strip_->delegate()->GetBrowserWindowInterface()));
 }
 
 void TabMenuModel::Build(int index) {
@@ -363,7 +381,7 @@ void TabMenuModel::Build(int index) {
 
   int num_tabs = indices.size();
 
-  if (classic::HasOldMenuItems()) {
+  if (classic::GetMenu(classic::kTabMenu)) {
     BuildClassic(index, indices);
     return;
   }

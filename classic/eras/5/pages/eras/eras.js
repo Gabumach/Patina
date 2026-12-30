@@ -3,6 +3,7 @@
 // What isn't in an era.json. The built-in ones have none.
 var KNOWN = {
   '5': ['Chrome 5', '2010. Blue, page and wrench menus.'],
+  '14': ['Chrome 14', '2011. The wrench menu with buttons, sync in the menu.'],
   '25': ['Chrome 25', '2013. Gray, one menu, apps on the new tab page.'],
   '47': ['Chrome 47', '2015. Flat menus, users in the title bar.'],
   '66': ['Chrome 66', '2018. Material Design.'],
@@ -122,6 +123,18 @@ function showEras(eras, current) {
   markCurrent(current);
 }
 
+// Only file names and English: they're for whoever makes the era.
+function showList(id, title, texts) {
+  var box = document.getElementById(id);
+  box.textContent = '';
+  box.hidden = !texts || !texts.length;
+  if (box.hidden)
+    return;
+  box.appendChild(element('b', '', title));
+  var list = box.appendChild(element('ul'));
+  texts.forEach(function(text) { list.appendChild(element('li', '', text)); });
+}
+
 function showLooks(looks) {
   var table = document.getElementById('looks');
   table.textContent = '';
@@ -199,6 +212,8 @@ function refresh(callback) {
     showEras(answer.eras, answer.current);
     showPages(answer.eras, answer.pages);
     showLooks(answer.looks);
+    showList('problems', 'Mistakes in the files of this look', answer.problems);
+    showList('notes', 'Left out of its menus', answer.notes);
     if (callback)
       callback();
   });

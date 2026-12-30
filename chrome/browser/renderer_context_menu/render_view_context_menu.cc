@@ -116,6 +116,7 @@
 #include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
 #include "chrome/browser/ui/bubble_anchor_util.h"
 #include "chrome/browser/ui/chrome_pages.h"
+#include "chrome/browser/ui/classic_era/menu_commands.h"
 #include "chrome/browser/ui/exclusive_access/exclusive_access_manager.h"
 #include "chrome/browser/ui/exclusive_access/keyboard_lock_controller.h"
 #include "chrome/browser/ui/lens/lens_overlay_entry_point_controller.h"
@@ -291,6 +292,7 @@
 #include "ui/classic/classic_era.h"
 #include "ui/classic/era_numbers.h"
 #include "ui/classic/look.h"
+#include "ui/classic/menus.h"
 #include "ui/color/color_provider.h"
 #include "ui/display/types/display_constants.h"
 #include "ui/gfx/favicon_size.h"
@@ -1602,7 +1604,8 @@ void RenderViewContextMenu::InitMenu() {
   }
 
   if (classic::HasOldMenuItems()) {
-    MakeClassicContextMenu(menu_model_, params_);
+    MakeClassicContextMenu(menu_model_, params_,
+                           classic::OpenPageIn(GetBrowser()));
   }
 }
 
@@ -1888,12 +1891,10 @@ void RenderViewContextMenu::AppendDeveloperItems() {
   if (content_type_->SupportsGroup(ContextMenuContentType::ITEM_GROUP_PAGE)) {
     menu_model_.AddItemWithStringId(IDC_VIEW_SOURCE,
                                     IDS_CONTENT_CONTEXT_VIEWPAGESOURCE);
-    // Chrome 5: also page info, and a separator before "Inspect".
-    if (GetBrowser() && classic::HasOldMenuItems() &&
-        !classic::Numbers().context_menu_is_newer) {
+    // Chrome 5: also page info.
+    if (GetBrowser() && classic::GetMenu(classic::kPageMenu)) {
       menu_model_.AddItemWithStringId(IDC_CLASSIC_VIEW_PAGE_INFO,
                                       IDS_CLASSIC_VIEW_PAGE_INFO);
-      menu_model_.AddSeparator(ui::NORMAL_SEPARATOR);
     }
   }
   if (content_type_->SupportsGroup(ContextMenuContentType::ITEM_GROUP_FRAME)) {

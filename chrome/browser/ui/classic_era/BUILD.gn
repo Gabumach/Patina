@@ -56,6 +56,34 @@ source_set("theme_pictures") {
   ]
 }
 
+# What an era's menus.json can have, see ui/classic/menus.h.
+source_set("menu_commands") {
+  sources = [
+    "menu_commands.cc",
+    "menu_commands.h",
+    "text_names.cc",
+    "text_names.h",
+  ]
+  public_deps = [
+    "//base",
+    "//ui/menus",
+  ]
+  deps = [
+    ":text_ids",
+    "//chrome/app:branded_strings",
+    "//chrome/app:command_ids",
+    "//chrome/app:generated_resources",
+    "//chrome/browser/ui/browser_window",
+    "//components/strings:components_strings",
+    "//components/tabs:enum",
+    "//ui/base",
+    "//ui/classic",
+    "//ui/touch_selection",
+    "//ui/views",
+    "//url",
+  ]
+}
+
 source_set("classic_era") {
   sources = [
     "classic_controls.cc",
@@ -76,7 +104,7 @@ source_set("classic_era") {
   public_deps = [ "//chrome/common:mojo_bindings" ]
   deps = [
     ":brand_texts",
-    ":text_ids",
+    ":menu_commands",
     "//base",
     "//chrome/app:branded_strings",
     "//chrome/app/theme:chrome_unscaled_resources",

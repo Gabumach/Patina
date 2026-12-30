@@ -116,6 +116,8 @@ source_set("impl") {
     ]
 
     deps += [
+
+      "//chrome/browser/ui/classic_era:menu_commands",
       "//base",
       "//base:debugging_buildflags",
       "//base:i18n",

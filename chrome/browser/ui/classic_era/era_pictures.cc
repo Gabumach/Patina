@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -23,6 +24,8 @@
 #include "build/build_config.h"
 #include "chrome/browser/ui/classic_era/era_pictures_47.h"
 #include "chrome/browser/ui/classic_era/era_pictures_66.h"
+#include "chrome/browser/ui/classic_era/menu_commands.h"
+#include "chrome/browser/ui/classic_era/text_names.h"
 #include "chrome/grit/branded_strings.h"
 #include "chrome/grit/browser_resources.h"
 #include "chrome/grit/chrome_unscaled_resources.h"
@@ -190,21 +193,10 @@ void SetTexts() {
   SetBrandTexts(*long_name, kNever);
 }
 
-// "IDS_NEW_TAB_TITLE" -> its number. The list is sorted by name.
-struct TextId {
-  std::string_view name;
-  int id;
-};
-constexpr TextId kTextIds[] = {
-#include "chrome/browser/ui/classic_era/text_ids.inc"
-};
-
 void FindTexts(EraData& era) {
   for (const auto& [name, text] : era.named_texts) {
-    const auto it = std::ranges::lower_bound(kTextIds, std::string_view(name),
-                                             {}, &TextId::name);
-    if (it != std::end(kTextIds) && it->name == name) {
-      era.texts[it->id] = text;
+    if (const std::optional<int> id = FindTextId(name)) {
+      era.texts[*id] = text;
     } else {
       // Not a problem to stop for: Chromium renames and removes texts.
       LOG(ERROR) << "Classic: there's no text " << name;
@@ -504,6 +496,7 @@ std::unique_ptr<EraData> LoadEraWithPictures() {
   AddBuiltInPictures(*era);
   LoadPictureFiles(*era);
   FindTexts(*era);
+  CheckMenus(*era);
 
   // These pages are in the list of pictures, and can be another era's.
   constexpr std::pair<const char*, int> kPages[] = {

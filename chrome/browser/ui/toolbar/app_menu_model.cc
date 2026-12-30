@@ -160,7 +160,7 @@
 #include "ui/base/resource/resource_bundle.h"
 #include "ui/base/ui_base_features.h"
 #include "ui/base/window_open_disposition.h"
-#include "ui/classic/look.h"
+#include "ui/classic/menus.h"
 #include "ui/color/color_id.h"
 #include "ui/color/color_provider.h"
 #include "ui/gfx/color_palette.h"
@@ -2093,8 +2093,9 @@ void AppMenuModel::Build() {
   // Build (and, by extension, Init) should only be called once.
   DCHECK_EQ(0u, GetItemCount());
 
-  if (classic::HasFlatMenus() && classic::HasOldMenuItems()) {
-    BuildClassic();
+  if (const classic::MenuList* const list =
+          classic::GetMenu(classic::kMainMenu)) {
+    BuildClassic(*list);
     return;
   }
 

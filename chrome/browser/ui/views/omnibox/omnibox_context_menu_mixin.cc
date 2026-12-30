@@ -16,6 +16,7 @@
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/search_engines/ai_mode_button_service_factory.h"
 #include "chrome/browser/send_tab_to_self/send_tab_to_self_util.h"
+#include "chrome/browser/ui/classic_era/menu_commands.h"
 #include "chrome/browser/ui/lens/lens_overlay_entry_point_controller.h"
 #include "chrome/browser/ui/location_bar/location_bar.h"
 #include "chrome/browser/ui/omnibox/clipboard_utils.h"
@@ -42,6 +43,7 @@
 #include "ui/classic/classic_era.h"
 #include "ui/classic/era_numbers.h"
 #include "ui/classic/look.h"
+#include "ui/classic/menus.h"
 #include "ui/gfx/text_elider.h"
 #include "ui/gfx/text_utils.h"
 #include "ui/menus/simple_menu_model.h"
@@ -423,7 +425,7 @@ void OmniboxContextMenuMixinBase::AddTextfieldItems(
 
 void OmniboxContextMenuMixinBase::AddOmniboxSpecificItems(
     ui::SimpleMenuModel* menu_contents) {
-  if (classic::HasOldMenuItems()) {
+  if (classic::GetMenu(classic::kAddressBarMenu)) {
     AddOldItems(menu_contents);
     return;
   }
@@ -492,19 +494,17 @@ void OmniboxContextMenuMixinBase::AddOmniboxSpecificItems(
 
 void OmniboxContextMenuMixinBase::AddOldItems(
     ui::SimpleMenuModel* menu_contents) {
-  const std::optional<size_t> paste = menu_contents->GetIndexOfCommandId(
-      std::to_underlying(ui::TouchEditable::MenuCommands::kPaste));
-  CHECK(paste.has_value());
-  menu_contents->InsertItemWithStringIdAt(*paste + 1, IDC_PASTE_AND_GO,
-                                          IDS_PASTE_AND_GO);
-  const std::optional<size_t> remove =
-      menu_contents->GetIndexOfCommandId(views::Textfield::kDelete);
-  if (remove && !classic::Numbers().address_menu_has_delete) {
-    menu_contents->RemoveItemAt(*remove);
-  }
-  menu_contents->AddSeparator(ui::NORMAL_SEPARATOR);
+  // Everything that menus.json can have.
+  menu_contents->AddItemWithStringId(IDC_PASTE_AND_GO, IDS_PASTE_AND_GO);
   menu_contents->AddItemWithStringId(
       IDC_EDIT_SEARCH_ENGINES, IDS_MANAGE_SEARCH_ENGINES_AND_SITE_SEARCH);
+  menu_contents->AddCheckItemWithStringId(IDC_SHOW_FULL_URLS,
+                                          IDS_CONTEXT_MENU_SHOW_FULL_URLS);
+
+  classic::ArrangeMenu(
+      classic::kAddressBarMenu, *menu_contents,
+      classic::OpenPageIn(location_bar_ ? location_bar_->GetBrowser()
+                                        : nullptr));
 }
 
 bool OmniboxContextMenuMixinBase::HandleIsCommandIdChecked(int id) const {
