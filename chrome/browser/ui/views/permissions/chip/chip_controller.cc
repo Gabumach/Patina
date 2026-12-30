@@ -116,7 +116,11 @@ void ChipController::OnPromptRemoved() {
 void ChipController::OnRequestDecided(
     permissions::PermissionAction permission_action) {
   RemoveBubbleObserverAndResetTimersAndChipCallbacks();
-  if (!GetLocationBar()->IsDrawn() || GetLocationBar()->IsFullscreen() ||
+  // Without 156's chips there's no "Microphone allowed" in front of the address
+  // either. Old versions showed the answer at the end of the address bar.
+  if (!base::FeatureList::IsEnabled(
+          content_settings::features::kLeftHandSideActivityIndicators) ||
+      !GetLocationBar()->IsDrawn() || GetLocationBar()->IsFullscreen() ||
       permission_action == permissions::PermissionAction::IGNORED ||
       permission_action == permissions::PermissionAction::DISMISSED ||
       permission_action == permissions::PermissionAction::REVOKED ||
