@@ -8,18 +8,22 @@
   python classic/update.py deps                 puts our changes to Skia, V8 and other
                                                 repositories back, for when gclient
                                                 sync removed them
+  python classic/update.py menus                writes MENUS.md again, after a change in
+                                                menu_commands.cc
 
 Only committed work counts.
 """
 
 import argparse
 import collections
+import html
 import json
 import os
 import re
 import shutil
 import subprocess
 import sys
+import textwrap
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.dirname(HERE)
@@ -191,10 +195,64 @@ def deps():
                   'author, see classic/origins.json.' % (folder, name))
 
 
+def menus():
+    """classic/MENUS.md: classic/menus_start.md and the names from the code."""
+    folder = os.path.join(SRC, 'chrome', 'browser', 'ui', 'classic_era')
+    texts = {}
+    for name in ('chrome/app/generated_resources.grd', 'chrome/app/chromium_strings.grd',
+                 'chrome/app/bookmarks_strings.grdp',
+                 'chrome/app/media_router_strings.grdp',
+                 'components/components_strings.grd'):
+        path = os.path.join(SRC, *name.split('/'))
+        if os.path.exists(path):
+            with open(path, encoding='utf-8') as f:
+                for m in re.finditer(r'<message name="(\w+)"[^>]*>(.*?)</message>',
+                                     f.read(), re.S):
+                    text = re.sub(r'<ex>.*?</ex>|<[^>]*>', '', m[2]).strip()
+                    texts.setdefault(m[1], html.unescape(text).replace('&', '')
+                                     .replace('Google Chrome for Testing', 'Chromium'))
+    with open(os.path.join(folder, 'menu_commands.cc'), encoding='utf-8') as f:
+        code = f.read()
+    with open(os.path.join(HERE, 'menus_start.md'), encoding='utf-8') as f:
+        out = [f.read().rstrip()]
+    titles = {
+        'Main': '`main` and `page_button`',
+        'Tab': '`tab`: right-click a tab',
+        'Page': '`page` and `text_field`: right-click a page',
+        'AddressBar': '`address_bar`: right-click the address bar',
+        'Bookmark': '`bookmark`: right-click a bookmark or the bookmarks bar',
+    }
+    for table, title in titles.items():
+        body = re.search(r'constexpr MenuCommand k%sCommands\[\] = \{\n(.*?)\n\};'
+                         % table, code, re.S)[1]
+        rows = []
+        for m in re.finditer(r'\{"(\w+)",(.*?)\},((?:\s*//[^\n]*)*)', body, re.S):
+            words = ' '.join(l.strip().lstrip('/').strip()
+                             for l in m[3].strip().split('\n')).strip()
+            names = re.findall(r'IDS_\w+', m[2])
+            says = texts.get(names[0], '') if names else ''
+            rows.append((m[1], says, words))
+        if table == 'Main':
+            out += ['', '## ' + title, '', '| Name | Text | |', '|---|---|---|']
+            out += ['| `%s` | %s | %s |' % row for row in rows]
+        else:
+            out += ['', '## ' + title, '']
+            names = ', '.join('`%s`' % row[0] for row in rows)
+            out += textwrap.wrap(names, 88, break_long_words=False)
+            if any(row[2] for row in rows):
+                out += ['']
+                out += ['- `%s`: %s' % (row[0], row[2]) for row in rows if row[2]]
+    path = os.path.join(HERE, 'MENUS.md')
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
+        f.write('\n'.join(out) + '\n')
+    print('Written: ' + path)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('what', choices=('check', 'export', 'apply', 'deps'))
+    p.add_argument('what', choices=('check', 'export', 'apply', 'deps',
+                                     'menus'))
     p.add_argument('version', nargs='?')
     p.add_argument('--out', default=HERE if os.path.exists(
         os.path.join(HERE, 'manifest.json')) else PATCHES)
@@ -205,6 +263,8 @@ def main():
         check(a.version)
     elif a.what == 'export':
         export(os.path.abspath(a.out))
+    elif a.what == 'menus':
+        menus()
     elif a.what == 'deps':
         deps()
     else:

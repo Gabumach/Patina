@@ -7,6 +7,8 @@
                                                 also: malware, net-error, player
                                                 (for sound and video in pages) and
                                                 controls (buttons, text fields...)
+  python classic/new.py menus --era 47          a copy of its menus.json: what's in the
+                                                menus. See MENUS.md
 
 Neither needs a build. An era: start chrome.exe with --classic-era=47. After that, save
 a file and Chrome shows the change right away, for pages too.
@@ -163,6 +165,24 @@ def new_page(name, era):
           % ('' if era == '5' else ' with --classic-era=' + era, name))
 
 
+def new_menus(era):
+    path = os.path.join(ERAS, era, 'menus.json')
+    if not os.path.exists(os.path.join(ERAS, era, 'era.json')):
+        sys.exit('There is no era %s. Make it first: python classic/new.py era %s' % (era, era))
+    if os.path.exists(path):
+        sys.exit('It already exists: ' + path)
+    # The nearest one that it's based on.
+    start = era
+    while not os.path.exists(os.path.join(ERAS, start, 'menus.json')):
+        based_on = re.search(r'^\s*"based_on":\s*"?([\w-]+)',
+                             read(os.path.join(ERAS, start, 'era.json')), re.M)
+        start = based_on[1] if based_on else '5'
+    shutil.copyfile(os.path.join(ERAS, start, 'menus.json'), path)
+    print('Made %s, a copy of the one of %s' % (path, start))
+    print('All names are in classic/MENUS.md. Take out the menus you want to keep as '
+          'they are.')
+
+
 def main():
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -173,9 +193,13 @@ def main():
     page = what.add_parser('page')
     page.add_argument('name', help='history for chrome://history')
     page.add_argument('--era', default='5', help='5 means every era without its own')
+    menus = what.add_parser('menus')
+    menus.add_argument('--era', required=True)
     args = parser.parse_args()
     if args.what == 'era':
         new_era(args.name, args.start)
+    elif args.what == 'menus':
+        new_menus(args.era)
     else:
         new_page(args.name, args.era)
 

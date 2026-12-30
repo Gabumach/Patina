@@ -23,6 +23,7 @@ Makes Chromium look like an old Chrome, and moves that look to newer Chromiums.
     classic/eras/39/era.json          numbers, yes/no choices, colors
     classic/eras/39/pictures/*.png    tab_close.png replaces IDR_TAB_CLOSE
     classic/eras/39/pages/history/    index.html and whatever it uses
+    classic/eras/39/menus.json        what's in the menus, see MENUS.md
 
 - **Just save the file.** Chrome sees changes in `classic/eras` by itself and shows
   them in all windows: numbers, colors, pictures, new and deleted files, even another
@@ -354,12 +355,17 @@ Old menus are square and grey, drawn by Windows, and only have the old items.
 `#classic-menus` in chrome://flags can change that to today's items with the old look
 (`native`; flat in Chrome 47 and 66), or to 156's own menus (`modern`, also `"has_old_menus": false` in `era.json`).
 The wrench then opens 156's menu too. In the code: `HasOldMenus()` is the look,
-`HasOldMenuItems()` what's in them.
+`GetMenu()` what's in them, null for 156's own.
 
-- Right-click menu of a page: 156 makes its own, and `MakeClassicContextMenu()`
-  (`chrome/browser/renderer_context_menu/classic_context_menu.cc`) turns it into the old
-  one. It has a list of the old items; whatever isn't on it is dropped, so new items of a
-  newer Chromium don't show up by themselves.
+- **What's in them** is a file of the era, `menus.json`: order, names, lines, submenus and
+  pages of your own. `python classic/new.py menus --era 39` starts one. Everything it can
+  do and all names are in [MENUS.md](MENUS.md).
+- In the code: `ui/classic/menus.h` reads the file, and `menu_commands.cc`
+  (`chrome/browser/ui/classic_era`) has the names. A new one is one line there, then
+  `python classic/update.py menus`. Right-click menus are made by 156 and then arranged
+  (`ArrangeMenu()`), so new items of a newer Chromium don't show up by themselves. The
+  main menu is made from the list (`MenuBuilder`): `classic_app_menu.cc`, and
+  `classic_toolbar_menus.cc` if Windows draws it.
 - Spaces and the color of shortcuts are the `menu_...` numbers of the era. Drawing:
   `ui/views/controls/menu/`, wherever it asks `HasOldMenus()`.
 
