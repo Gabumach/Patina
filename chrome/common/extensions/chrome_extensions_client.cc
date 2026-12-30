@@ -155,7 +155,10 @@ bool ChromeExtensionsClient::IsScriptableURL(const GURL& url,
   // The gallery is special-cased as a restricted URL for scripting to prevent
   // access to special JS bindings we expose to the gallery (and avoid things
   // like extensions removing the "report abuse" link).
-  if (extension_urls::IsWebstoreDomain(url)) {
+  // Except with the flag "Extensions on chrome:// URLs", so that the store can
+  // have a style of its own.
+  if (extension_urls::IsWebstoreDomain(url) &&
+      !switches::AreExtensionsOnChromeURLsAllowed()) {
     if (error) {
       *error = manifest_errors::kCannotScriptGallery;
     }

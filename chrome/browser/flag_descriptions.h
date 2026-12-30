@@ -2624,7 +2624,9 @@ inline constexpr char kExtensionsOnChromeUrlsName[] =
     "Extensions on chrome:// URLs";
 inline constexpr char kExtensionsOnChromeUrlsDescription[] =
     "Enables running extensions on chrome:// URLs, where extensions explicitly "
-    "request this permission.";
+    "request this permission, and on the Chrome Web Store, for example to give "
+    "it another style. An extension there could also install others, so only "
+    "use it with extensions you trust.";
 
 inline constexpr char kExtensionsOnExtensionUrlsName[] =
     "Extensions on chrome-extension:// URLs";
