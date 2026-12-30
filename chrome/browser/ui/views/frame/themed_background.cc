@@ -12,6 +12,8 @@
 #include "chrome/browser/themes/theme_properties.h"
 #include "chrome/browser/ui/color/chrome_color_id.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
+#include "chrome/browser/ui/views/frame/browser_widget.h"
+#include "chrome/browser/ui/views/frame/opaque_browser_frame_view.h"
 #include "chrome/browser/ui/views/frame/tab_strip_region_view.h"
 #include "chrome/browser/ui/views/frame/top_container_view.h"
 #include "chrome/browser/ui/views/tabs/tab_strip.h"
@@ -25,6 +27,7 @@
 #include "ui/gfx/canvas.h"
 #include "ui/gfx/color_utils.h"
 #include "ui/gfx/scoped_canvas.h"
+#include "ui/views/view_utils.h"
 #include "ui/views/widget/widget.h"
 
 #if BUILDFLAG(IS_WIN)
@@ -102,7 +105,7 @@ bool ThemedBackground::PaintThemeCustomImage(gfx::Canvas* canvas,
                          origin.x(), origin.y(), 0, 0, view->width(),
                          view->height());
     if (browser_view && view == browser_view->toolbar()) {
-      PaintClassicToolbarShine(canvas, view);
+      PaintClassicToolbarShine(canvas, view, browser_view);
     }
     return true;
   }
@@ -265,8 +268,10 @@ void ThemedBackground::PaintClassicIncognitoAvatar(
 }
 
 // static
-void ThemedBackground::PaintClassicToolbarShine(gfx::Canvas* canvas,
-                                                const views::View* toolbar) {
+void ThemedBackground::PaintClassicToolbarShine(
+    gfx::Canvas* canvas,
+    const views::View* toolbar,
+    const BrowserView* browser_view) {
   if (!classic::Numbers().has_toolbar_shine) {
     return;
   }
@@ -284,8 +289,13 @@ void ThemedBackground::PaintClassicToolbarShine(gfx::Canvas* canvas,
   const int rows = std::min(toolbar->height(), left->height() - kShadowRows);
   canvas->DrawImageInt(*left, kCornerOutside, kShadowRows, corner_inside, rows,
                        0, 0, corner_inside, rows, false);
-  canvas->TileImageInt(*center, 0, kShadowRows, corner_inside, 0,
-                       width - 2 * corner_inside, rows);
+  // Only GlassBrowserFrameView drew the line between the corners. The drawn
+  // frame, the one with a theme, stopped at its `split_point`.
+  if (!views::IsViewClass<OpaqueBrowserFrameView>(
+          browser_view->browser_widget()->GetFrameView())) {
+    canvas->TileImageInt(*center, 0, kShadowRows, corner_inside, 0,
+                         width - 2 * corner_inside, rows);
+  }
   canvas->DrawImageInt(*right, 0, kShadowRows, corner_inside, rows,
                        width - corner_inside, 0, corner_inside, rows, false);
 }

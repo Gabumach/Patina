@@ -98,9 +98,11 @@ class ThemedBackground : public views::Background {
                                           const views::View* frame,
                                           const BrowserView* browser_view);
 
-  // Chrome 25: the light line under that shadow, and the round corners.
+  // Chrome 25: the light line under that shadow (not on the drawn frame), and
+  // the round corners.
   static void PaintClassicToolbarShine(gfx::Canvas* canvas,
-                                       const views::View* toolbar);
+                                       const views::View* toolbar,
+                                       const BrowserView* browser_view);
 
   // The line over the toolbar and around tabs, for eras with `has_drawn_tabs`.
   static SkColor GetClassicTabLineColor(const views::View* view);
