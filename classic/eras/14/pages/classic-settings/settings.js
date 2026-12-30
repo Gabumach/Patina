@@ -880,6 +880,10 @@ function openBoxFromAddress() {
     showClearData();
   else if (location.hash == '#manageProfile')
     showManageUser();
+  else if (/^#(browser|advanced)$/.test(location.hash))
+    openPage(location.hash.slice(1) + 'Page');
+  else if (location.hash == '#personal')
+    openPage('personal-page');
 }
 
 function init() {

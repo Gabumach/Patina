@@ -21,7 +21,7 @@ list > * {
   -webkit-padding-end: 20px;
   -webkit-padding-start: 3px;
   color: hsl(0, 0%, 70%);
-  display: -webkit-box;
+  display: flex;
   line-height: 20px;
   margin: 0;
   padding-bottom: 0;
@@ -46,9 +46,9 @@ list > * > .label {
 }
 
 list > * > .url {
-  -webkit-box-flex: 1;
   direction: ltr; /* URLs always read LTR */
   display: none;
+  flex: 1;
 }
 
 list > :hover > .url,

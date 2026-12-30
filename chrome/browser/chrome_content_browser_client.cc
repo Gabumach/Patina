@@ -7596,7 +7596,10 @@ bool ChromeContentBrowserClient::HandleWebUI(
   if (url->SchemeIs(content::kChromeUIScheme) &&
       url->host() == chrome::kChromeUISettingsHost &&
       (url->path() == base::StrCat({"/", chrome::kClearBrowserDataSubPage}) ||
-       url->path() == base::StrCat({"/", chrome::kManageProfileSubPage})) &&
+       url->path() == base::StrCat({"/", chrome::kManageProfileSubPage}) ||
+       // The three parts of Chrome 14's page.
+       url->path() == "/browser" || url->path() == "/personal" ||
+       url->path() == "/advanced") &&
       classic::CurrentEra().pages.contains(classic::kClassicSettingsHost)) {
     *url = GURL(base::StrCat({"chrome://", classic::kClassicSettingsHost, "/#",
                               url->path().substr(1)}));

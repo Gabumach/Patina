@@ -4870,8 +4870,8 @@ inline constexpr char kForceGdiDescription[] =
 
 inline constexpr char kClassicEraName[] = "Look";
 inline constexpr char kClassicEraDescription[] =
-    "Which Chrome this browser looks like: 5, 25, 47, 66, or the name of a "
-    "folder in classic/eras. Default is Chrome 47. chrome://eras shows "
+    "Which Chrome this browser looks like: 5, 14, 25, 47, 66, or the name "
+    "of a folder in classic/eras. Default is Chrome 47. chrome://eras shows "
     "pictures of "
     "them.";
 
