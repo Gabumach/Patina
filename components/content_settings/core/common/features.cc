@@ -47,7 +47,9 @@ BASE_FEATURE(kApproximateGeolocationPermission,
 #endif
 );
 
-BASE_FEATURE(kLeftHandSideActivityIndicators, base::FEATURE_ENABLED_BY_DEFAULT);
+// 156 originally: enabled. Old versions had nothing in front of the address.
+BASE_FEATURE(kLeftHandSideActivityIndicators,
+             base::FEATURE_DISABLED_BY_DEFAULT);
 
 BASE_FEATURE(kLeftHandSideSensorActivityIndicators,
              base::FEATURE_DISABLED_BY_DEFAULT);

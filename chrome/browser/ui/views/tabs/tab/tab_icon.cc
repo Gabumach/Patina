@@ -23,6 +23,7 @@
 #include "chrome/browser/ui/user_education/browser_user_education_interface.h"
 #include "chrome/browser/ui/views/dotted_icon.h"
 #include "chrome/browser/ui/views/tabs/tab/classic_audio_bars.h"
+#include "chrome/browser/ui/views/tabs/tab/classic_recording_sign.h"
 #include "chrome/grit/theme_resources.h"
 #include "components/feature_engagement/public/feature_constants.h"
 #include "components/performance_manager/public/user_tuning/prefs.h"
@@ -99,6 +100,9 @@ TabIcon::TabIcon()
 
   audio_bars_ = std::make_unique<ClassicAudioBars>(
       base::BindRepeating(&TabIcon::RepaintAudioBars, base::Unretained(this)));
+  recording_sign_ =
+      std::make_unique<ClassicRecordingSign>(base::BindRepeating(
+          &TabIcon::RepaintRecordingSign, base::Unretained(this)));
 
   // Add padding to avoid clipping the attention indicator and the increased
   // discard ring radius. Padding must be symmetric on each side so that
@@ -153,6 +157,22 @@ void TabIcon::SetData(const tabs::TabData& data) {
 
 void TabIcon::RepaintAudioBars() {
   if (ClassicAudioBars::IsUsed()) {
+    SchedulePaint();
+  }
+}
+
+void TabIcon::SetRecordingAlert(std::optional<tabs::TabAlert> alert) {
+  if (alert == recording_alert_) {
+    return;
+  }
+  recording_alert_ = alert;
+  recording_sign_->SetAlert(alert);
+  // Also when there's no sign anymore, which RepaintRecordingSign() leaves out.
+  SchedulePaint();
+}
+
+void TabIcon::RepaintRecordingSign() {
+  if (ClassicRecordingSign::IsUsedFor(recording_alert_)) {
     SchedulePaint();
   }
 }
@@ -264,7 +284,10 @@ void TabIcon::OnPaint(gfx::Canvas* canvas) {
     if (can_have_bars) {
       audio_bars_->PaintBeforeIcon(canvas, icon_bounds);
     }
-    MaybePaintFavicon(canvas, GetIconToPaint(), icon_bounds);
+    if (!can_have_bars ||
+        !recording_sign_->Paint(canvas, GetIconToPaint(), icon_bounds)) {
+      MaybePaintFavicon(canvas, GetIconToPaint(), icon_bounds);
+    }
     if (can_have_bars) {
       audio_bars_->PaintAfterIcon(canvas, icon_bounds);
     }

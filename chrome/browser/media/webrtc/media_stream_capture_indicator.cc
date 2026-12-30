@@ -34,6 +34,7 @@
 #include "extensions/buildflags/buildflags.h"
 #include "third_party/blink/public/mojom/mediastream/media_stream.mojom.h"
 #include "ui/base/ui_base_features.h"
+#include "ui/classic/classic_era.h"
 #include "ui/gfx/image/image_skia.h"
 
 #if !BUILDFLAG(IS_ANDROID)
@@ -875,8 +876,10 @@ void MediaStreamCaptureIndicator::UpdateNotificationUserInterface() {
     // regular tabs on desktop, we show an indicator in the tab icon.
 #if BUILDFLAG(ENABLE_EXTENSIONS)
     const extensions::Extension* extension = GetExtension(web_contents);
-    if (!extension)
+    // Chrome 25 showed it for tabs, too.
+    if (!extension && classic::Numbers().tab_recording_sign >= 32) {
       continue;
+    }
 #endif
 
     audio = audio || usage.IsCapturingAudio();

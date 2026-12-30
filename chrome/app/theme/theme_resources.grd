@@ -280,6 +280,11 @@
       <structure type="chrome_scaled_image" name="IDR_TAB_AUDIO_MUTING_AFFORDANCE" file="classic/5/tab_audio_muting_affordance.png" />
       <structure type="chrome_scaled_image" name="IDR_TAB_RECORDING_INDICATOR" file="classic/5/tab_recording_indicator.png" />
       <structure type="chrome_scaled_image" name="IDR_TAB_CAPTURE_INDICATOR" file="classic/5/tab_capture_indicator.png" />
+      <!-- Chrome 25: on the icon of a tab that uses the microphone or the
+           camera, and of one that is being captured. -->
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_TAB_RECORDING" file="classic/25/tab_recording.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_TAB_CAPTURE" file="classic/25/tab_capture.png" />
+      <structure type="chrome_scaled_image" name="IDR_CLASSIC_TAB_CAPTURE_GLOW" file="classic/25/tab_capture_glow.png" />
       <!-- One of the three bars on the icon of a tab that plays sound: Chrome
            27's, and the small one from Chrome 30. -->
       <structure type="chrome_scaled_image" name="IDR_AUDIO_EQUALIZER_COLUMN_TALL" file="classic/5/audio_equalizer_column_tall.png" />

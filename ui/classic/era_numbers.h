@@ -195,6 +195,12 @@ struct EraNumbers {
   // 32: a speaker at the tab's end.
   // A click on the bars or the speaker mutes.
   int tab_audio_sign;
+  // How the browser shows that a page uses the microphone or the camera, by the
+  // Chrome version that did it so:
+  // 25: a red dot comes and goes on the tab's icon, and there's a sign next to
+  //     Windows' clock. A tab that is being captured has a projector screen.
+  // 32: a sign at the tab's end, and a camera at the end of the address bar.
+  int tab_recording_sign;
   // What turns while a page loads:
   // 5: pictures, IDR_CLASSIC_THROBBER and IDR_CLASSIC_THROBBER_WAITING. Square
   //    ones next to each other, 30 milliseconds each, as many as you like.

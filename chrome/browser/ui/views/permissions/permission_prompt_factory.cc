@@ -8,6 +8,7 @@
 #include <memory>
 
 #include "base/command_line.h"
+#include "base/feature_list.h"
 #include "base/memory/raw_ptr.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
@@ -28,6 +29,7 @@
 #include "chrome/browser/ui/views/permissions/permission_prompt_quiet_icon.h"
 #include "chrome/browser/ui/web_applications/app_browser_controller.h"
 #include "chrome/browser/ui/webui/webui_embedding_context.h"
+#include "components/content_settings/core/common/features.h"
 #include "chrome/common/webui_url_constants.h"
 #include "components/permissions/permission_request.h"
 #include "components/permissions/permission_uma_util.h"
@@ -124,7 +126,18 @@ bool ShouldIgnorePermissionRequest(
   return !can_display_prompt;
 }
 
+// 156's questions and answers in front of the address, with
+// chrome://flags/#left-hand-side-activity-indicators.
+bool HasChips() {
+  return base::FeatureList::IsEnabled(
+      content_settings::features::kLeftHandSideActivityIndicators);
+}
+
 bool ShouldUseChip(permissions::PermissionPrompt::Delegate* delegate) {
+  if (!HasChips()) {
+    return false;
+  }
+
   // Permission request chip should not be shown if `delegate->Requests()` were
   // requested without a user gesture.
   if (!permissions::PermissionUtil::HasUserGesture(delegate)) {
@@ -148,6 +161,10 @@ bool IsLocationBarDisplayed(content::WebContents* web_contents) {
 
 bool ShouldCurrentRequestUseQuietChip(
     permissions::PermissionPrompt::Delegate* delegate) {
+  if (!HasChips()) {
+    return false;
+  }
+
   const auto& requests = delegate->Requests();
   return std::ranges::all_of(
       requests, [](const auto& request) {

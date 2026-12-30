@@ -197,6 +197,7 @@ source_set("webrtc") {
     "//ui/display",
     "//ui/gfx:color_utils",
     "//ui/snapshot",
+    "//ui/classic",
   ]
 
   if (enterprise_screenshot_protection) {

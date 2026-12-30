@@ -110,6 +110,7 @@ const EraNumbers kChrome5Numbers = {
     // Find bar
     // Chrome 5 and 25 had none. 27 was the first.
     .tab_audio_sign = 27,
+    .tab_recording_sign = 25,
     .tab_loading_icon = 5,
     .find_bar_right_space = 3,
     .find_bar_toolbar_overlap = 0,

@@ -108,6 +108,7 @@ const EraNumbers kChrome66Numbers = {
 
     // Find bar
     .tab_audio_sign = 32,
+    .tab_recording_sign = 32,
     .tab_loading_icon = 66,
     .find_bar_right_space = 8,
     .find_bar_toolbar_overlap = 1,

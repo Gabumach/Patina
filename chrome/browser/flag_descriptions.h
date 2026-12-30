@@ -4136,7 +4136,8 @@ inline constexpr char kForcedColorsDescription[] =
 inline constexpr char kLeftHandSideActivityIndicatorsName[] =
     "Left-hand side activity indicators";
 inline constexpr char kLeftHandSideActivityIndicatorsDescription[] =
-    "Moves activity indicators to the left-hand side of location bar.";
+    "What new Chromiums do: a page's questions and the signs for microphone and "
+    "camera are in front of the address.";
 
 inline constexpr char kPermissionsAIv4Name[] = "PermissionsAIv4";
 inline constexpr char kPermissionsAIv4Description[] =

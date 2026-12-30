@@ -56,6 +56,7 @@
 #include "ui/base/pointer/touch_ui_controller.h"
 #include "ui/base/resource/resource_bundle.h"
 #include "ui/base/ui_base_features.h"
+#include "ui/classic/classic_era.h"
 #include "ui/gfx/color_palette.h"
 #include "ui/gfx/color_utils.h"
 #include "ui/gfx/favicon_size.h"
@@ -1110,6 +1111,14 @@ bool ContentSettingMediaImageModel::UpdateAndGetVisibility(
     return false;
   }
 
+  // Chrome 25: only the tab shows it. What's blocked is here in every era,
+  // since the tab can't show that.
+  if (classic::Numbers().tab_recording_sign < 32 &&
+      !IsLeftHandSideIndicatorEnabled(ImageType::kMediaStream) &&
+      !IsMicBlockedOnSiteLevel() && !IsCameraBlockedOnSiteLevel()) {
+    return false;
+  }
+
 #if BUILDFLAG(IS_MAC)
   // Don't show an icon when the user has not made a decision yet for
   // the site level media permissions.
@@ -1563,6 +1572,11 @@ bool ContentSettingProtectedMediaIdentifierImageModel::UpdateAndGetVisibility(
 // Base class ------------------------------------------------------------------
 
 gfx::Image ContentSettingImageModel::GetIcon(SkColor icon_color) const {
+  // Chrome 47 and 66: a camera for the microphone, too.
+  if (!is_blocked_ && image_type_ == ImageType::kMediaStream) {
+    return ui::ResourceBundle::GetSharedInstance().GetNativeImageNamed(
+        IDR_CLASSIC_ASK_MEDIA);
+  }
   // Chrome 5 and 25: pictures. What they didn't block keeps 156's icon.
   if (is_blocked_) {
     if (const int id = GetClassicBlockedIcon(image_type_)) {

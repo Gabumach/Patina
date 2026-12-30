@@ -373,6 +373,11 @@ The wrench then opens 156's menu too. In the code: `HasOldMenus()` is the look,
   fill it. `"asks_in_info_bars": false` gives 156's bubbles back. Clicks in the first half
   second don't count, so that a page can't trick you into "Allow". Questions about two
   sites at once, and the key icon in the address bar, still open 156's bubble.
+- Nothing appears in front of the address, neither questions nor signs for microphone and
+  camera. `"tab_recording_sign"` says where the signs are: 25 is a red dot that comes and
+  goes on the tab's icon (`ClassicRecordingSign` in `ui/views/tabs/tab/`) and a sign next to
+  Windows' clock, 32 is a dot at the tab's end and a camera at the end of the address bar.
+  `#left-hand-side-activity-indicators` brings 156's way back.
 - `#classic-zoom`: icon and bubble, only the bubble (Chrome 5) or nothing.
 - Bubbles point at their icon in the address bar, or at its right end if there is none:
   `PointAtIcon()` in `bubble_dialog_delegate_view.cc`.

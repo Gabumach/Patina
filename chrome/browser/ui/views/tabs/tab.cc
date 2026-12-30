@@ -48,6 +48,7 @@
 #include "chrome/browser/ui/views/tabs/shared/tab_strip_types.h"
 #include "chrome/browser/ui/views/tabs/tab/alert_indicator_button.h"
 #include "chrome/browser/ui/views/tabs/tab/classic_audio_bars.h"
+#include "chrome/browser/ui/views/tabs/tab/classic_recording_sign.h"
 #include "chrome/browser/ui/views/tabs/tab/glow_hover_controller.h"
 #include "chrome/browser/ui/views/tabs/tab/tab_accessibility.h"
 #include "chrome/browser/ui/views/tabs/tab/tab_close_button.h"
@@ -1147,6 +1148,7 @@ void Tab::AlertStateChanged() {
     controller_->UpdateHoverCard(
         this, TabSlotController::HoverCardUpdateType::kTabDataChanged);
   }
+  icon_->SetRecordingAlert(alert_indicator_button_->showing_alert_state());
   DeprecatedLayoutImmediately();
 }
 
@@ -1394,6 +1396,11 @@ void Tab::UpdateIconVisibility() {
   if (ClassicAudioBars::IsUsed() && has_favicon &&
       (current_alert_state == tabs::TabAlert::kAudioPlaying ||
        current_alert_state == tabs::TabAlert::kAudioMuting)) {
+    has_alert_icon = false;
+  }
+
+  // Chrome 25: a red dot on the icon, or the icon on a projector screen.
+  if (has_favicon && ClassicRecordingSign::IsUsedFor(current_alert_state)) {
     has_alert_icon = false;
   }
 

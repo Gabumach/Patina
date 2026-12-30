@@ -5,12 +5,16 @@
 #ifndef CHROME_BROWSER_UI_VIEWS_TABS_TAB_TAB_ICON_H_
 #define CHROME_BROWSER_UI_VIEWS_TABS_TAB_TAB_ICON_H_
 
+#include <memory>
+#include <optional>
+
 #include "base/gtest_prod_util.h"
 #include "base/memory/raw_ptr.h"
 #include "base/time/time.h"
 #include "chrome/browser/ui/views/tabs/tab/classic_loading_icon.h"
 #include "components/performance_manager/public/features.h"
 #include "components/prefs/pref_change_registrar.h"
+#include "components/tabs/public/tab_alert.h"
 #include "components/tabs/public/tab_network_state.h"
 #include "ui/base/interaction/element_tracker.h"
 #include "ui/base/metadata/metadata_header_macros.h"
@@ -23,6 +27,7 @@
 #include "ui/views/view.h"
 
 class ClassicAudioBars;
+class ClassicRecordingSign;
 
 namespace base {
 class TickClock;
@@ -66,6 +71,11 @@ class TabIcon : public views::View, public views::AnimationDelegateViews {
   // Sets whether this tab is currently active.
   void SetActiveState(bool is_active);
 
+  // Chrome 25: the red dot. Not a part of SetData(), because it stays for a few
+  // seconds, also when a page used the camera only for a moment. Side tabs
+  // don't call it, they have the sign at their end in every era.
+  void SetRecordingAlert(std::optional<tabs::TabAlert> alert);
+
   // Enables or disables the given attention type. The attention indicator
   // will be shown as long as any of the types are enabled.
   void SetAttention(AttentionType type, bool enabled);
@@ -100,6 +110,8 @@ class TabIcon : public views::View, public views::AnimationDelegateViews {
 
   // Chrome 27: the bars moved. Only called with an era that has them.
   void RepaintAudioBars();
+  // The same for Chrome 25's red dot.
+  void RepaintRecordingSign();
 
   friend CrashAnimation;
   friend class TabTest;
@@ -217,6 +229,9 @@ class TabIcon : public views::View, public views::AnimationDelegateViews {
 
   // Chrome 27: moving bars on the icon while the tab plays sound.
   std::unique_ptr<ClassicAudioBars> audio_bars_;
+  // Chrome 25: a red dot on the icon while the tab uses the microphone.
+  std::unique_ptr<ClassicRecordingSign> recording_sign_;
+  std::optional<tabs::TabAlert> recording_alert_;
 
   bool can_paint_to_layer_ = false;
 

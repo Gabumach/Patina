@@ -109,6 +109,7 @@ const EraNumbers kChrome47Numbers = {
 
     // Find bar
     .tab_audio_sign = 32,  // (27)
+    .tab_recording_sign = 32,  // (25)
     .tab_loading_icon = 47,
     .find_bar_right_space = 0,
     .find_bar_toolbar_overlap = 1,

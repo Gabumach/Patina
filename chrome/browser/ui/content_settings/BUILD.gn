@@ -80,6 +80,7 @@ source_set("impl") {
     "//components/subresource_filter/content/browser",
     "//components/subresource_filter/core/browser",
     "//services/device/public/cpp:device_features",
+    "//ui/classic",
   ]
 }
 
