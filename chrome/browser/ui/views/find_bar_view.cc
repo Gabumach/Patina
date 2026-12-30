@@ -123,10 +123,11 @@ class FindBarMatchCountLabel : public views::Label {
     last_result_ = result;
     // TODO(crbug.com/40939931): Get NO_RESULTS to be announced under Orca and
     // ChromeVox.
-    // Chrome 5: "1 of 5". (156 originally: IDS_FIND_IN_PAGE_COUNT, "1/5")
-    SetText(base::StrCat(
-        {base::FormatNumber(last_result_->active_match_ordinal()), u" of ",
-         base::FormatNumber(last_result_->number_of_matches())}));
+    // The old looks have their own text for it: "1 of 5".
+    SetText(l10n_util::GetStringFUTF16(
+        IDS_FIND_IN_PAGE_COUNT,
+        base::FormatNumber(last_result_->active_match_ordinal()),
+        base::FormatNumber(last_result_->number_of_matches())));
     UpdateAccessibleName();
 
     if (last_result_->final_update()) {
@@ -642,6 +643,10 @@ void FindBarView::UpdateMatchCountAppearance(bool no_match) {
   // Chrome 5: the number turns red, and the buttons always look the same.
   // (156 originally: with nothing to find the buttons were gray.)
   classic_no_match_ = no_match;
+  const bool can_search = classic::Numbers().bubble_style < 47 ||
+                          (!no_match && !find_text_->GetText().empty());
+  find_previous_button_->SetEnabled(can_search);
+  find_next_button_->SetEnabled(can_search);
   match_count_text_->SetEnabledColor(
       no_match ? SK_ColorBLACK
       : GetColorProvider() &&

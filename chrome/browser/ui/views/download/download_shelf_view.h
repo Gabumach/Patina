@@ -28,6 +28,7 @@ namespace views {
 class ImageButton;
 class ImageView;
 class Link;
+class MdTextButton;
 }  // namespace views
 
 // DownloadShelfView is a view that contains individual views for each download,
@@ -89,6 +90,9 @@ class DownloadShelfView : public DownloadShelf,
   views::View* GetDefaultFocusableChild() override;
 
  private:
+  // The one of the two that is there in this look.
+  views::View* GetShowAllView() const;
+
   FRIEND_TEST_ALL_PREFIXES(DownloadShelfViewTest, ShowAllViewColors);
 
   // The animation for adding new items to the shelf.
@@ -107,6 +111,8 @@ class DownloadShelfView : public DownloadShelf,
   // Chrome 5: a link, with an arrow in front of it.
   raw_ptr<views::ImageView> arrow_image_;
   raw_ptr<views::Link> show_all_view_;
+  // Chrome 66: this button instead of the two.
+  raw_ptr<views::MdTextButton> show_all_button_;
 
   // Button for closing the downloads. This is contained as a child, and
   // deleted by View.

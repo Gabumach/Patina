@@ -1242,7 +1242,9 @@ gfx::Rect BrowserView::GetFindBarBoundingBox() const {
   // Chrome 5 (BrowserViewLayout::GetFindBarBoundingBox()): the find bar hangs
   // from the toolbar, or from the bookmark bar if that's pinned under it, and
   // covers its last line. It stays left of the page's scroll bar.
-  if (GetIsNormalType() && IsToolbarVisible() &&
+  // Chrome 66: from the address bar, where 156 has it too.
+  const bool is_box = classic::Numbers().find_bar_is_box;
+  if (!is_box && GetIsNormalType() && IsToolbarVisible() &&
       !ImmersiveModeController::From(browser())->IsEnabled()) {
     const views::View* above = toolbar_;
     if (bookmark_bar_view_ && IsBookmarkBarVisible() &&
@@ -1267,10 +1269,14 @@ gfx::Rect BrowserView::GetFindBarBoundingBox() const {
       ImmersiveModeController::From(browser());
   if (!immersive_mode_controller->IsEnabled() ||
       immersive_mode_controller->IsRevealed()) {
-    const gfx::Rect bounding_box =
+    gfx::Rect bounding_box =
         ToolbarButtonProvider::From(browser_)->GetFindBarBoundingBox(
             contents_bounds.bottom());
     if (!bounding_box.IsEmpty()) {
+      if (is_box) {
+        // The lines around the two are at the same place.
+        bounding_box.Inset(gfx::Insets::VH(0, 1));
+      }
       return bounding_box;
     }
   }

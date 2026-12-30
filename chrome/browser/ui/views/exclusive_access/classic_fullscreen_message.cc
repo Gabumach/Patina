@@ -40,6 +40,17 @@ constexpr int kWhiteDistanceFromTop = 15;
 constexpr int kWhiteCorner = 4;
 constexpr int kWhiteFontDelta = 3;  // ResourceBundle::MediumFont.
 
+// Chrome 47: the same, larger and lower.
+constexpr int kLaterPadding = 15;
+constexpr int kLaterDistanceFromTop = 25;
+constexpr int kLaterCorner = 2;
+constexpr SkColor kLaterTextColor = SkColorSetRGB(0x33, 0x33, 0x33);
+constexpr SkColor kLaterBackColor = SkColorSetRGB(0xFB, 0xFB, 0xFB);
+
+bool IsLater() {
+  return classic::Numbers().full_screen_message_style == 47;
+}
+
 // Chrome 66, the dark one.
 constexpr int kNewerDistanceFromTop = 45;
 
@@ -56,11 +67,17 @@ ClassicFullscreenMessage::ClassicFullscreenMessage(base::RepeatingClosure exit)
       views::CreateEmptyBorder(gfx::Insets(is_black_ ? 0 : kWhiteShadow)));
   SetLayoutManager(std::make_unique<views::BoxLayout>(
       views::BoxLayout::Orientation::kHorizontal,
-      gfx::Insets(is_black_ ? kBlackPadding : kWhitePadding),
+      gfx::Insets(is_black_   ? kBlackPadding
+                  : IsLater() ? kLaterPadding
+                              : kWhitePadding),
       kSpaceBetweenTexts));
 
-  const SkColor text_color = is_black_ ? SK_ColorWHITE : SK_ColorBLACK;
-  const SkColor back_color = is_black_ ? SK_ColorBLACK : SK_ColorWHITE;
+  const SkColor text_color = is_black_   ? SK_ColorWHITE
+                             : IsLater() ? kLaterTextColor
+                                         : SK_ColorBLACK;
+  const SkColor back_color = is_black_   ? SK_ColorBLACK
+                             : IsLater() ? kLaterBackColor
+                                         : SK_ColorWHITE;
   const int font_delta = is_black_ ? kBlackFontDelta : kWhiteFontDelta;
   message_ = AddChildView(std::make_unique<views::Label>());
   link_ = AddChildView(std::make_unique<views::Link>());
@@ -100,6 +117,9 @@ int ClassicFullscreenMessage::GetDistanceFromTop() {
   if (Fades()) {
     return kNewerDistanceFromTop;
   }
+  if (IsLater()) {
+    return kLaterDistanceFromTop;
+  }
   return classic::Numbers().full_screen_message_style == 5
              ? 0
              : kWhiteDistanceFromTop;
@@ -135,11 +155,11 @@ void ClassicFullscreenMessage::OnPaint(gfx::Canvas* canvas) {
 
   box.Inset(kWhiteShadow);
   cc::PaintFlags shadow = flags;
-  shadow.setColor(SK_ColorWHITE);
+  shadow.setColor(IsLater() ? kLaterBackColor : SK_ColorWHITE);
   shadow.setLooper(gfx::CreateShadowDrawLooper(
       {gfx::ShadowValue(gfx::Vector2d(0, 2), 12, SkColorSetARGB(90, 0, 0, 0)),
        gfx::ShadowValue(gfx::Vector2d(0, 0), 2, SkColorSetARGB(90, 0, 0, 0))}));
-  canvas->DrawRoundRect(box, kWhiteCorner, shadow);
+  canvas->DrawRoundRect(box, IsLater() ? kLaterCorner : kWhiteCorner, shadow);
 }
 
 BEGIN_METADATA(ClassicFullscreenMessage)

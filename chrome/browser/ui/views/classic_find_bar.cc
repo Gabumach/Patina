@@ -24,6 +24,7 @@
 #include "ui/base/resource/resource_bundle.h"
 #include "ui/base/theme_provider.h"
 #include "ui/classic/classic_era.h"
+#include "ui/color/color_id.h"
 #include "ui/color/color_provider.h"
 #include "ui/gfx/canvas.h"
 #include "ui/gfx/geometry/insets.h"
@@ -33,6 +34,8 @@
 #include "ui/views/animation/ink_drop.h"
 #include "ui/views/animation/ink_drop_host.h"
 #include "ui/views/border.h"
+#include "ui/views/bubble/bubble_border.h"
+#include "ui/views/bubble/classic_bubble_border.h"
 #include "ui/views/controls/button/image_button.h"
 #include "ui/views/controls/focus_ring.h"
 #include "ui/views/controls/label.h"
@@ -40,6 +43,7 @@
 #include "ui/views/controls/textfield/textfield.h"
 #include "ui/views/layout/box_layout.h"
 #include "ui/views/layout/box_layout_view.h"
+#include "ui/views/vector_icons.h"
 #include "ui/views/view_class_properties.h"
 #include "ui/views/view_utils.h"
 #include "ui/views/widget/widget.h"
@@ -60,6 +64,12 @@ constexpr int kTextMargin = 3;
 // While the bar slides out, its top rows are drawn at the toolbar's edge.
 constexpr int kAnimatingEdgeHeight = 5;
 
+// Chrome 66's box, without the shadow and the line around it.
+constexpr gfx::Size kBoxSize(340, 44);
+constexpr int kBoxLineHeight = 28;
+constexpr int kBoxMargin = 15;
+constexpr int kBoxGap = 8;
+
 const gfx::ImageSkia& Picture(int id) {
   return *ui::ResourceBundle::GetSharedInstance().GetImageSkiaNamed(id);
 }
@@ -76,6 +86,11 @@ void SetPictures(views::ImageButton* button,
   button->SetImageModel(
       views::Button::STATE_PRESSED,
       ui::ImageModel::FromImageSkia(classic::GetWindowIcon(*button, pressed)));
+  // Chrome 47 and newer: gray while there's nothing to find.
+  button->SetImageModel(
+      views::Button::STATE_DISABLED,
+      ui::ImageModel::FromImageSkia(
+          gfx::ImageSkiaOperations::CreateTransparentImage(normal, 0.5f)));
   button->SetBorder(nullptr);
   // No round shadow under the mouse.
   views::InkDrop::Get(button)->SetMode(views::InkDropHost::InkDropMode::OFF);
@@ -86,10 +101,21 @@ void SetPictures(views::ImageButton* button,
 void FindBarView::ApplyClassicStyle() {
   SetBorder(nullptr);
   SetBackground(nullptr);
-  separator_->SetVisible(false);
 
   auto* const row = views::AsViewClass<views::BoxLayoutView>(find_text_->parent());
   row->SetInsideBorderInsets(gfx::Insets());
+  const bool is_box = classic::Numbers().find_bar_is_box;
+  if (is_box) {
+    auto border = std::make_unique<views::ClassicBubbleBorder>(
+        views::BubbleBorder::NONE);
+    border->set_background_color(ui::kColorTextfieldBackground);
+    SetBackground(std::make_unique<views::BubbleBackground>(border.get()));
+    SetBorder(std::move(border));
+    separator_->SetPreferredLength(kBoxLineHeight);
+  }
+  separator_->SetVisible(is_box);
+  SetMainAxisAlignment(is_box ? views::BoxLayout::MainAxisAlignment::kCenter
+                              : views::BoxLayout::MainAxisAlignment::kStart);
   row->SetCrossAxisAlignment(views::BoxLayout::CrossAxisAlignment::kCenter);
 
   // From left to right.
@@ -97,12 +123,22 @@ void FindBarView::ApplyClassicStyle() {
     view->SetProperty(views::kMarginsKey,
                       gfx::Insets::TLBR(0, left, 0, right));
   };
-  set_margins(find_text_, kMarginLeftOfFindTextfield, 0);
-  set_margins(match_count_label(), 0, kWhiteSpaceAfterMatchCountLabel);
-  set_margins(find_previous_button_, 0, 0);
-  set_margins(find_next_button_, 0, 0);
-  set_margins(close_button_, kMarginLeftOfCloseButton,
-              kMarginRightOfCloseButton);
+  if (is_box) {
+    set_margins(find_text_, kBoxMargin - kTextMargin, kBoxGap - kTextMargin);
+    set_margins(match_count_label(), kBoxGap, kBoxGap);
+    set_margins(separator_, kBoxGap, kBoxGap);
+    // The pictures of the arrows have more space around them.
+    set_margins(find_previous_button_, 2, 2);
+    set_margins(find_next_button_, 2, 2);
+    set_margins(close_button_, kBoxGap, kBoxMargin + 1);
+  } else {
+    set_margins(find_text_, kMarginLeftOfFindTextfield, 0);
+    set_margins(match_count_label(), 0, kWhiteSpaceAfterMatchCountLabel);
+    set_margins(find_previous_button_, 0, 0);
+    set_margins(find_next_button_, 0, 0);
+    set_margins(close_button_, kMarginLeftOfCloseButton,
+                kMarginRightOfCloseButton);
+  }
 
   // The text box is a picture behind the text, see OnPaint().
   // Everything is in the middle, so 2 px at the top move the text 1 px down.
@@ -140,16 +176,32 @@ void FindBarView::UpdateClassicPictures() {
                       Picture(IDR_FINDINPAGE_CLOSE_MASK)),
                   Picture(IDR_FINDINPAGE_CLOSE)),
               IDR_FINDINPAGE_CLOSE_H, IDR_FINDINPAGE_CLOSE_P);
+  if (classic::Numbers().find_bar_is_box) {
+    // Chrome 66: larger than the tabs' x.
+    constexpr int kCloseSize = 16;
+    const ui::ImageModel close = ui::ImageModel::FromVectorIcon(
+        views::kIcCloseOldIcon, SkColorSetRGB(0x5A, 0x5A, 0x5A), kCloseSize);
+    for (auto state : {views::Button::STATE_NORMAL, views::Button::STATE_HOVERED,
+                       views::Button::STATE_PRESSED}) {
+      close_button_->SetImageModel(state, close);
+    }
+  }
 }
 
 void FindBarView::OnThemeChanged() {
   views::BoxLayoutView::OnThemeChanged();
+  // Here because the look can change while the browser runs.
+  ApplyClassicStyle();
   // The text box has just set its text to 156's color.
   find_text_->SetColor(GetColorProvider()->GetColor(kColorOmniboxText));
-  UpdateClassicPictures();
 }
 
 gfx::Size FindBarView::GetClassicPreferredSize() const {
+  if (classic::Numbers().find_bar_is_box) {
+    gfx::Size size = kBoxSize;
+    size.Enlarge(GetInsets().width(), GetInsets().height());
+    return size;
+  }
   return gfx::Size(
       kMarginLeftOfFindTextfield + kTextBoxWidth +
           Picture(IDR_FINDINPAGE_PREV).width() +
@@ -169,6 +221,10 @@ gfx::Rect FindBarView::GetClassicMatchCountBounds() const {
 }
 
 void FindBarView::OnPaint(gfx::Canvas* canvas) {
+  if (classic::Numbers().find_bar_is_box) {
+    views::View::OnPaint(canvas);
+    return;
+  }
   const gfx::ImageSkia& left = Picture(IDR_FIND_DIALOG_LEFT);
   const gfx::ImageSkia& middle = Picture(IDR_FIND_DIALOG_MIDDLE);
   const gfx::ImageSkia& right = Picture(IDR_FIND_DIALOG_RIGHT);
