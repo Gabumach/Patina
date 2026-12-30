@@ -113,6 +113,7 @@
   "IDS_HISTORY_NO_SEARCH_RESULTS": "ምንም የፍለጋ ውጤቶች አልተገኙም።",
   "IDS_HISTORY_OPEN_CLEAR_BROWSING_DATA_DIALOG": "የአሰሳ ውሂብ አጽዳ…",
   "IDS_HISTORY_REMOVE_BOOKMARK": "ዕልባት አስወግድ",
+  "IDS_HISTORY_SHOW_HISTORY": "&ታሪክ",
   "IDS_JAVASCRIPT_MESSAGEBOX_TITLE_NONSTANDARD_URL": "ጃቫስክሪፕት",
   "IDS_LEARN_MORE": "ተጨማሪ ለመረዳት",
   "IDS_LOAD_STATE_CONNECTING": "በመገናኘት ላይ...",

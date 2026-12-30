@@ -109,6 +109,7 @@
   "IDS_HISTORY_FOUND_SEARCH_RESULTS": "Se han encontrado $1 $2 para \"$3\".",
   "IDS_HISTORY_NO_SEARCH_RESULTS": "No se han encontrado resultados de búsqueda.",
   "IDS_HISTORY_OPEN_CLEAR_BROWSING_DATA_DIALOG": "Borrar datos de navegación...",
+  "IDS_HISTORY_SHOW_HISTORY": "&Historial",
   "IDS_LOAD_STATE_WAITING_FOR_RESPONSE": "Esperando a $1...",
   "IDS_MEDIA_ROUTER_MENU_ITEM_TITLE": "Enviar...",
   "IDS_MORE_OPTIONS_LABEL": "Más opciones",

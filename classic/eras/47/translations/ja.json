@@ -90,6 +90,7 @@
   "IDS_HISTORY_FOUND_SEARCH_RESULTS": "「$3」に対し $1 件の$2が見つかりました。",
   "IDS_HISTORY_NO_SEARCH_RESULTS": "一致する情報はありません。",
   "IDS_HISTORY_OPEN_CLEAR_BROWSING_DATA_DIALOG": "閲覧履歴データの消去...",
+  "IDS_HISTORY_SHOW_HISTORY": "履歴(&H)",
   "IDS_LEARN_MORE": "詳しく見る",
   "IDS_LOAD_STATE_CONNECTING": "接続中...",
   "IDS_MEDIA_ROUTER_MENU_ITEM_TITLE": "キャスト...",

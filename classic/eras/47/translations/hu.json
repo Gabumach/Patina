@@ -90,6 +90,7 @@
   "IDS_HISTORY_ENTRY_BOOKMARKED": "Könyvjelzőzött",
   "IDS_HISTORY_FOUND_SEARCH_RESULTS": "$1 $2 található a(z) „$3” kifejezésre.",
   "IDS_HISTORY_OPEN_CLEAR_BROWSING_DATA_DIALOG": "Böngészési adatok törlése...",
+  "IDS_HISTORY_SHOW_HISTORY": "&Előzmények",
   "IDS_LINK_FROM_CLIPBOARD": "Átmásolt link",
   "IDS_LOAD_STATE_CONNECTING": "Kapcsolódás folyamatban…",
   "IDS_MEDIA_ROUTER_MENU_ITEM_TITLE": "Átküldés...",

@@ -116,6 +116,7 @@
   "IDS_HISTORY_OPEN_CLEAR_BROWSING_DATA_DIALOG": "Limpar dados de navegação...",
   "IDS_HISTORY_REMOVE_BOOKMARK": "Remover marcador",
   "IDS_HISTORY_SEARCH_BUTTON": "Pesquisar histórico",
+  "IDS_HISTORY_SHOW_HISTORY": "&Histórico",
   "IDS_MEDIA_ROUTER_MENU_ITEM_TITLE": "Transmitir...",
   "IDS_MEDIA_SCREEN_AND_AUDIO_CAPTURE_CONFIRMATION_TEXT": "Pretende que a aplicação $1 partilhe o seu ecrã e saída de áudio?",
   "IDS_MEDIA_SCREEN_CAPTURE_NOTIFICATION_STOP": "Parar a partilha",

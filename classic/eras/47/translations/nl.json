@@ -151,6 +151,7 @@
   "IDS_HISTORY_NO_SEARCH_RESULTS": "Geen zoekresultaten gevonden.",
   "IDS_HISTORY_OPEN_CLEAR_BROWSING_DATA_DIALOG": "Browsegegevens wissen...",
   "IDS_HISTORY_REMOVE_BOOKMARK": "Bladwijzer verwijderen",
+  "IDS_HISTORY_SHOW_HISTORY": "Gesc&hiedenis",
   "IDS_HTTP_POST_WARNING": "De pagina die je zoekt, heeft informatie gebruikt die je hebt opgegeven Als je terugkeert naar deze pagina, worden acties die je hebt uitgevoerd, mogelijk herhaald. Wil je doorgaan?",
   "IDS_IMPORTER_LOCK_TEXT": "Je instellingen voor Mozilla Firefox zijn niet beschikbaar terwijl de browser actief is. Als je deze instellingen wilt importeren naar Google Chromium, slaat je je werk op en sluit je alle Firefox-vensters. Klik vervolgens op 'Doorgaan'.",
   "IDS_IMPORTER_LOCK_TITLE": "Sluit Firefox voordat je gaat importeren",

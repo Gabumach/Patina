@@ -101,6 +101,7 @@
   "IDS_HISTORY_FOUND_SEARCH_RESULTS": "'$3'에 대해 $1개의 $2을(를) 찾았습니다.",
   "IDS_HISTORY_NO_SEARCH_RESULTS": "검색결과를 찾지 못했습니다.",
   "IDS_HISTORY_OPEN_CLEAR_BROWSING_DATA_DIALOG": "인터넷 사용정보 삭제...",
+  "IDS_HISTORY_SHOW_HISTORY": "방문 기록(&H)",
   "IDS_MEDIA_ROUTER_MENU_ITEM_TITLE": "전송...",
   "IDS_MEDIA_ROUTER_TAB_MIRROR_CAST_MODE": "전송 탭",
   "IDS_NO_THANKS": "아니요, 괜찮습니다.",

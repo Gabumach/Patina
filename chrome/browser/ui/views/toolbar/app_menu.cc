@@ -1937,6 +1937,13 @@ MenuItemView* AppMenu::AddMenuItem(MenuItemView* parent,
     if (menu_type == MenuModel::TYPE_COMMAND) {
       menu_item->SetIcon(model->GetIconAt(model_index));
     }
+
+    // Commands had no icons in the submenus either, only recently closed tabs,
+    // websites and devices did. Those have the numbers from here on.
+    if (HasWordsInRows() && command_id < IDC_FIRST_UNBOUNDED_MENU &&
+        model->GetIconAt(model_index).IsVectorIcon()) {
+      menu_item->SetIcon(ui::ImageModel());
+    }
   }
 
   return menu_item;

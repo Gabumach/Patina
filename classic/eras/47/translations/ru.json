@@ -115,6 +115,7 @@
   "IDS_HISTORY_ENTRY_BOOKMARKED": "Добавлено в закладки",
   "IDS_HISTORY_FOUND_SEARCH_RESULTS": "$2 по запросу \"$3\" ($1).",
   "IDS_HISTORY_NO_SEARCH_RESULTS": "Ничего не найдено.",
+  "IDS_HISTORY_SHOW_HISTORY": "&История",
   "IDS_LEARN_MORE": "Подробнее...",
   "IDS_LOAD_STATE_CONNECTING": "Подключение…",
   "IDS_LOAD_STATE_WAITING_FOR_CACHE": "Ожидание кеша…",

@@ -210,6 +210,7 @@
   "IDS_HISTORY_OPEN_CLEAR_BROWSING_DATA_DIALOG": "پاک کردن داده‌های مرور...",
   "IDS_HISTORY_OTHER_SESSIONS_COLLAPSE_SESSION": "کوچک کردن لیست",
   "IDS_HISTORY_OTHER_SESSIONS_EXPAND_SESSION": "بزرگ کردن لیست",
+  "IDS_HISTORY_SHOW_HISTORY": "&سابقه",
   "IDS_IMPORTER_LOCK_TEXT": "‏متأسفانه تنظیمات Google Chromium شما هنگام باز بودن مرورگر در دسترس نیست. برای وارد کردن این تنظیمات در Google Chromium، کارهای خود را ذخیره کنید و همه پنجره‌های Firefox را ببندید. سپس \"ادامه\" را کلیک کنید.",
   "IDS_IMPORTER_LOCK_TITLE": "‏بستن Firefox قبل از وارد کردن",
   "IDS_LOGIN_DIALOG_PASSWORD_FIELD": "گذرواژه:",

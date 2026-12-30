@@ -105,6 +105,7 @@
   "IDS_HISTORY_OPEN_CLEAR_BROWSING_DATA_DIALOG": "ล้างข้อมูลการท่องเว็บ...",
   "IDS_HISTORY_REMOVE_BOOKMARK": "นำบุ๊กมาร์กออก",
   "IDS_HISTORY_REMOVE_PAGE": "ลบจากประวัติการเข้าชม",
+  "IDS_HISTORY_SHOW_HISTORY": "&ประวัติการเข้าชม",
   "IDS_LEARN_MORE": "เรียนรู้เพิ่มเติม",
   "IDS_LINK_FROM_CLIPBOARD": "ลิงก์ที่คุณคัดลอกมา",
   "IDS_MEDIA_ROUTER_HELP": "ช่วยเหลือ",

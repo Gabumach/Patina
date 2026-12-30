@@ -109,6 +109,7 @@
   "IDS_HISTORY_FOUND_SEARCH_RESULTS": "Hittade $1 $2 för $3.",
   "IDS_HISTORY_NO_SEARCH_RESULTS": "Inga sökresultat hittades.",
   "IDS_HISTORY_OPEN_CLEAR_BROWSING_DATA_DIALOG": "Ta bort webbinformation...",
+  "IDS_HISTORY_SHOW_HISTORY": "&Historik",
   "IDS_IMPORT_SETTINGS_MENU_LABEL": "Importera bokmärken och inställningar...",
   "IDS_LOAD_STATE_CONNECTING": "Ansluter ...",
   "IDS_MEDIA_ROUTER_MENU_ITEM_TITLE": "Casta …",

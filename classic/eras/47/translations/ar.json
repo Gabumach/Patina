@@ -187,6 +187,7 @@
   "IDS_HISTORY_OPEN_CLEAR_BROWSING_DATA_DIALOG": "محو بيانات التصفح...",
   "IDS_HISTORY_REMOVE_BOOKMARK": "إزالة إشارة مرجعية",
   "IDS_HISTORY_SEARCH_BUTTON": "سجلّ البحث",
+  "IDS_HISTORY_SHOW_HISTORY": "ال&سجل",
   "IDS_IMPORTER_LOCK_TEXT": "‏عذرًا، فإن إعدادات موزيلا فَيَرفُكس غير متاحة أثناء تشغيل هذا المتصفح. لاستيراد هذه الإعدادات إلى Google Chromium، قم بحفظ عملك وإغلاق جميع نوافذ فَيَرفُكس. بعد ذلك انقر على \"استمرار\".",
   "IDS_LEGACY_DEFAULT_PROFILE_NAME": "الملف الشخصي الافتراضي",
   "IDS_LOAD_STATE_CONNECTING": "جارٍ الاتصال...",

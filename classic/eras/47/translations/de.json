@@ -161,6 +161,7 @@
   "IDS_HISTORY_DELETE_PRIOR_VISITS_CONFIRM_BUTTON": "Entfernen",
   "IDS_HISTORY_NO_SEARCH_RESULTS": "Keine Suchergebnisse gefunden.",
   "IDS_HISTORY_OPEN_CLEAR_BROWSING_DATA_DIALOG": "Browserdaten löschen...",
+  "IDS_HISTORY_SHOW_HISTORY": "&Verlauf",
   "IDS_JAVASCRIPT_MESSAGEBOX_SUPPRESS_OPTION": "Diese Seite am Erstellen zusätzlicher Dialoge hindern",
   "IDS_LINK_FROM_CLIPBOARD": "Von Ihnen kopierter Link",
   "IDS_LOAD_STATE_CONNECTING": "Verbindung wird hergestellt...",

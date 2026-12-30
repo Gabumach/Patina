@@ -145,6 +145,7 @@
   "IDS_HISTORY_NO_SEARCH_RESULTS": "No s'han trobat resultats de cerca.",
   "IDS_HISTORY_OPEN_CLEAR_BROWSING_DATA_DIALOG": "Esborra les dades de navegació...",
   "IDS_HISTORY_REMOVE_SELECTED_ITEMS": "Suprimeix els elements seleccionats",
+  "IDS_HISTORY_SHOW_HISTORY": "&Historial",
   "IDS_IMPORT_SETTINGS_MENU_LABEL": "Importa les adreces d'interès i la configuració...",
   "IDS_LINK_FROM_CLIPBOARD": "Enllaç que heu copiat",
   "IDS_LOAD_STATE_CONNECTING": "S'està connectant...",

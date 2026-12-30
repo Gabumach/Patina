@@ -117,6 +117,7 @@
   "IDS_HISTORY_NO_SEARCH_RESULTS": "Ingen søgeresultater fundet.",
   "IDS_HISTORY_OPEN_CLEAR_BROWSING_DATA_DIALOG": "Ryd browserdata...",
   "IDS_HISTORY_REMOVE_BOOKMARK": "Fjern bogmærke",
+  "IDS_HISTORY_SHOW_HISTORY": "&Historik",
   "IDS_LOAD_STATE_RESOLVING_HOST": "Identificerer vært...",
   "IDS_LOAD_STATE_RESOLVING_PROXY_FOR_URL": "Identificerer proxy...",
   "IDS_LOAD_STATE_SENDING_REQUEST": "Sender anmodning...",

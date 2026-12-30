@@ -91,6 +91,7 @@
   "IDS_HISTORY_FOUND_SEARCH_RESULTS": "$1 $2 ont été trouvés pour \"$3\".",
   "IDS_HISTORY_MORE_FROM_SITE": "Plus de résultats pour ce site",
   "IDS_HISTORY_NO_SEARCH_RESULTS": "Aucun résultat de recherche trouvé",
+  "IDS_HISTORY_SHOW_HISTORY": "&Historique",
   "IDS_LOAD_STATE_CONNECTING": "Connexion",
   "IDS_MEDIA_ROUTER_MENU_ITEM_TITLE": "Caster…",
   "IDS_MISSING_GOOGLE_API_KEYS": "Les clés d'API Google sont manquantes. Certaines fonctionnalités de Chromium vont être désactivées.",

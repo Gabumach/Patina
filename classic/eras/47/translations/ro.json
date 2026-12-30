@@ -330,6 +330,7 @@
   "IDS_HISTORY_REMOVE_PAGE": "Eliminați din istoric",
   "IDS_HISTORY_REMOVE_SELECTED_ITEMS": "Elimină elementele selectate",
   "IDS_HISTORY_SEARCH_BUTTON": "Caută în istoric",
+  "IDS_HISTORY_SHOW_HISTORY": "&Istoric",
   "IDS_HTTP_POST_WARNING": "Pagina pe care o cauți a utilizat informațiile pe care le-ai introdus. Întoarcerea la acea pagină ar putea face ca orice acțiune să fie repetată. Vrei să continui?",
   "IDS_HTTP_POST_WARNING_RESEND": "Continuă",
   "IDS_HTTP_POST_WARNING_TITLE": "Confirmă retrimiterea formularului",
