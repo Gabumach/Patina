@@ -10,6 +10,7 @@
 #include <optional>
 
 #include "base/callback_list.h"
+#include "base/command_line.h"
 #include "base/feature_list.h"
 #include "base/features.h"
 #include "base/files/file_path.h"
@@ -22,6 +23,7 @@
 #include "ui/base/ui_base_features.h"
 #include "ui/gfx/animation/animation.h"
 #include "ui/gfx/font_util_win.h"
+#include "ui/gfx/switches.h"
 #include "ui/gfx/win/singleton_hwnd.h"
 
 namespace gfx {
@@ -94,8 +96,20 @@ class CachedFontRenderParams {
       }
     }
 
-    if (base::FeatureList::IsEnabled(
-            features::kUseGammaContrastRegistrySettings)) {
+    UINT gdi_contrast = 0;
+    if (base::CommandLine::InitializedForCurrentProcess() &&
+        base::CommandLine::ForCurrentProcess()->HasSwitch(
+            switches::kDisableDirectWrite) &&
+        SystemParametersInfo(SPI_GETFONTSMOOTHINGCONTRAST, 0, &gdi_contrast,
+                             0) &&
+        gdi_contrast) {
+      // GDI text: SkFontHost_win.cpp takes Windows' ClearType contrast out of
+      // what GDI has drawn. The same number puts it back, so text looks like in
+      // other GDI programs.
+      params_->text_contrast = 0;
+      params_->text_gamma = FontUtilWin::ClampGamma(gdi_contrast / 1000.0f);
+    } else if (base::FeatureList::IsEnabled(
+                   features::kUseGammaContrastRegistrySettings)) {
       params_->text_contrast = FontUtilWin::GetContrastFromRegistry();
       params_->text_gamma = FontUtilWin::GetGammaFromRegistry();
     } else {
