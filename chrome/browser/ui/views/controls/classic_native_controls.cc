@@ -16,6 +16,7 @@
 #include "third_party/skia/include/core/SkColor.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/classic/classic_era.h"
+#include "ui/color/color_id.h"
 #include "ui/gfx/canvas.h"
 #include "ui/gfx/geometry/insets.h"
 #include "ui/gfx/geometry/rect.h"
@@ -24,6 +25,7 @@
 #include "ui/views/animation/ink_drop.h"
 #include "ui/views/background.h"
 #include "ui/views/border.h"
+#include "ui/views/controls/classic_ripple.h"
 #include "ui/views/controls/focus_ring.h"
 #include "ui/views/controls/textfield/textfield.h"
 #include "ui/views/win/classic_theme_part.h"
@@ -90,7 +92,8 @@ ClassicNativeButton::ClassicNativeButton(PressedCallback callback,
                                          const std::u16string& text,
                                          bool is_default)
     : LabelButton(std::move(callback), text), is_default_button_(is_default) {
-  views::InkDrop::Get(this)->SetMode(views::InkDropHost::InkDropMode::OFF);
+  views::InstallClassicRipple(this, views::ClassicRippleKind::kTextButton,
+                              ui::kColorDialogBackground);
   views::FocusRing::Remove(this);
   SetFocusBehavior(FocusBehavior::ALWAYS);
   SetHorizontalAlignment(gfx::ALIGN_CENTER);

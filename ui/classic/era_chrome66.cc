@@ -123,7 +123,6 @@ const EraNumbers kChrome66Numbers = {
     .download_bar_gap = 0,
     .download_bar_right_space = 6,
 
-
     // Dialogs
     .dialog_button_side_margin = 16,
     .dialog_button_bottom_margin = 16,
@@ -146,6 +145,7 @@ const EraNumbers kChrome66Numbers = {
     .download_shelf_has_button = true,
     .page_info_is_window = false,
     .page_info_is_list = false,
+    .has_ripples = true,
     .bubble_style = 66,
     .page_info_width = 320,
     .task_manager_is_a_list = true,

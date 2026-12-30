@@ -29,6 +29,7 @@
 #include "ui/views/accessibility/view_accessibility.h"
 #include "ui/views/background.h"
 #include "ui/views/border.h"
+#include "ui/views/controls/classic_ripple.h"
 #include "ui/views/controls/label.h"
 #include "ui/views/painter.h"
 
@@ -133,6 +134,8 @@ ClassicSecurityImageView::ClassicSecurityImageView(
   SetTooltipText(text);
   GetViewAccessibility().SetName(text);
   SetVisible(false);
+  views::InstallClassicRipple(this, views::ClassicRippleKind::kPageIcon,
+                              kColorLocationBarBackground);
 }
 
 ClassicSecurityImageView::~ClassicSecurityImageView() = default;

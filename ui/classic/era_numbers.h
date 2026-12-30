@@ -286,6 +286,8 @@ struct EraNumbers {
   bool page_info_is_window;
   // Page info: no tabs, only who it is, the connection and the visits.
   bool page_info_is_list;
+  // A ripple when a button is clicked, see ui/views/controls/classic_ripple.h.
+  bool has_ripples;
   // Whose bubbles about a page they are: 25, 47 or 66. Page info, blocked
   // pop-ups and saving a password. (5: like 25.)
   int bubble_style;

@@ -31,6 +31,7 @@
 #include "ui/gfx/color_utils.h"
 #include "ui/views/accessibility/view_accessibility.h"
 #include "ui/views/animation/ink_drop.h"
+#include "ui/views/controls/classic_ripple.h"
 #include "ui/views/controls/label.h"
 #include "ui/views/interaction/element_tracker_views.h"
 #include "ui/views/property_effects.h"
@@ -92,7 +93,7 @@ ContentSettingImageView::ContentSettingImageView(
   SetUpForInOutAnimation();
   image_container_view()->SetFlipCanvasOnPaintForRTLUI(true);
   // 156 originally: a gray circle behind it when its bubble is open.
-  views::InkDrop::Get(this)->SetMode(views::InkDropHost::InkDropMode::OFF);
+  views::UpdateClassicRipple(this);
 
   UpdateElementIdentifier();
 

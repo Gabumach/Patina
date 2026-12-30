@@ -43,6 +43,7 @@
 #include "ui/views/animation/ink_drop_host.h"
 #include "ui/views/animation/ink_drop_impl.h"
 #include "ui/views/animation/ink_drop_ripple.h"
+#include "ui/views/controls/classic_ripple.h"
 #include "ui/views/controls/label.h"
 #include "ui/views/style/platform_style.h"
 #include "ui/views/view_class_properties.h"
@@ -76,8 +77,8 @@ LocationIconView::LocationIconView(
 
   SetAccessibleProperties();
 
-  ConfigureInkDropForRefresh2023(this, kColorOmniboxIconHover,
-                                 kColorOmniboxIconPressed);
+  // 156 originally: ConfigureInkDropForRefresh2023() here and in
+  // UpdateBackground(). Now it's in IconLabelBubbleView.
 
   UpdateBorder();
 }
@@ -345,14 +346,6 @@ void LocationIconView::UpdateBackground() {
                             : kColorOmniboxIconBackground);
 
   SetBackgroundColor(GetColorProvider()->GetColor(id));
-
-  if (is_text_dangerous) {
-    ConfigureInkDropForRefresh2023(this, kColorOmniboxSecurityChipInkDropHover,
-                                   kColorOmniboxSecurityChipInkDropRipple);
-  } else {
-    ConfigureInkDropForRefresh2023(this, kColorOmniboxIconHover,
-                                   kColorOmniboxIconPressed);
-  }
 }
 
 void LocationIconView::OnIconFetched(const gfx::Image& image) {
@@ -395,10 +388,10 @@ void LocationIconView::Update(bool suppress_animations,
     // focusable. Note: using the middle mouse to copy-and-paste should still
     // work on the icon.
     if (is_editing_or_empty) {
-      views::InkDrop::Get(this)->SetMode(views::InkDropHost::InkDropMode::OFF);
+      views::SetClassicRippleAllowed(this, false);
       SetFocusBehavior(FocusBehavior::NEVER);
     } else {
-      views::InkDrop::Get(this)->SetMode(views::InkDropHost::InkDropMode::ON);
+      views::SetClassicRippleAllowed(this, true);
       SetFocusBehavior(views::PlatformStyle::kDefaultFocusBehavior);
     }
   }

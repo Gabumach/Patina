@@ -40,6 +40,7 @@
 #include "ui/views/animation/ink_drop.h"
 #include "ui/views/background.h"
 #include "ui/views/controls/button/single_animated_image_container.h"
+#include "ui/views/controls/classic_ripple.h"
 #include "ui/views/view_class_properties.h"
 #include "ui/views/widget/widget_delegate.h"
 
@@ -79,7 +80,7 @@ PageActionView::PageActionView(actions::ActionItem* action_item,
 
   image_container_view()->SetFlipCanvasOnPaintForRTLUI(true);
   // 156 originally: ON, a gray circle behind an icon with an open bubble.
-  views::InkDrop::Get(this)->SetMode(views::InkDropHost::InkDropMode::OFF);
+  views::UpdateClassicRipple(this);
 
   SetVisible(false);
   label()->SetVisible(false);
@@ -753,13 +754,7 @@ void PageActionView::UpdateBackground() {
     SetBackground(painted_on_solid_background
                       ? views::CreatePillBackground(GetBackgroundColor())
                       : nullptr);
-    ConfigureInkDropForRefresh2023(this,
-                                   painted_on_solid_background
-                                       ? kColorOmniboxIconHover
-                                       : kColorOmniboxActionIconHover,
-                                   kColorOmniboxIconPressed);
-    // That turned it on.
-    views::InkDrop::Get(this)->SetMode(views::InkDropHost::InkDropMode::OFF);
+    // 156 originally: ConfigureInkDropForRefresh2023() here.
     UpdateLabelColors();
     return;
   }

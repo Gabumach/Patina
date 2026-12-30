@@ -161,6 +161,11 @@ void InkDropHost::SetCreateMaskCallback(
   create_ink_drop_mask_callback_ = std::move(callback);
 }
 
+void InkDropHost::SetClipCallback(
+    base::RepeatingCallback<gfx::RRectF()> callback) {
+  clip_callback_ = std::move(callback);
+}
+
 void InkDropHost::ToggleAttentionState(bool attention_on) {
   in_attention_state_ = attention_on;
 
@@ -351,7 +356,8 @@ InkDropEventHandler* InkDropHost::GetEventHandler() {
 
 bool InkDropHost::AddInkDropClip(ui::Layer* ink_drop_layer) {
   std::optional<gfx::RRectF> clipping_data =
-      HighlightPathGenerator::GetRoundRectForView(host_view_);
+      clip_callback_ ? clip_callback_.Run()
+                     : HighlightPathGenerator::GetRoundRectForView(host_view_);
   if (!clipping_data) {
     return false;
   }

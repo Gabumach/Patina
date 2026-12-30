@@ -56,6 +56,7 @@
 #include "ui/views/border.h"
 #include "ui/views/controls/button/label_button.h"
 #include "ui/views/controls/button/label_button_border.h"
+#include "ui/views/controls/classic_ripple.h"
 #include "ui/views/controls/menu/menu_item_view.h"
 #include "ui/views/controls/menu/menu_model_adapter.h"
 #include "ui/views/controls/menu/menu_runner.h"
@@ -437,7 +438,9 @@ void ToolbarButton::StateChanged(ButtonState old_state) {
 
   if (GetState() == STATE_DISABLED) {
     ink_drop->SetMode(views::InkDropHost::InkDropMode::OFF);
-  } else if (old_state == STATE_DISABLED && !classic_image_ids_) {
+  } else if (old_state == STATE_DISABLED && classic_image_ids_) {
+    views::UpdateClassicRipple(this);
+  } else if (old_state == STATE_DISABLED) {
     ink_drop->SetMode(views::InkDropHost::InkDropMode::ON);
     if (auto* impl = ink_drop->GetInkDrop()) {
       impl->SetHovered(IsMouseHovered());
@@ -453,7 +456,8 @@ void ToolbarButton::SetClassicImages(int normal_id,
   classic_image_ids_ =
       ClassicImageIds{normal_id, hovered_id, pressed_id,
                       disabled_id ? disabled_id : normal_id, mask_id};
-  views::InkDrop::Get(this)->SetMode(views::InkDropHost::InkDropMode::OFF);
+  views::InstallClassicRipple(this, views::ClassicRippleKind::kAroundIcon,
+                              kColorToolbar);
   ApplyClassicImages();
   UpdateColorsAndInsets();
 }

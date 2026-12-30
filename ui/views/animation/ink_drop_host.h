@@ -15,6 +15,7 @@
 #include "ui/color/color_variant.h"
 #include "ui/gfx/color_palette.h"
 #include "ui/gfx/geometry/point.h"
+#include "ui/gfx/geometry/rrect_f.h"
 #include "ui/gfx/geometry/size.h"
 #include "ui/views/animation/ink_drop_event_handler.h"
 #include "ui/views/metadata/view_factory.h"
@@ -103,6 +104,10 @@ class VIEWS_EXPORT InkDropHost {
   // PieMenuView.
   void SetCreateMaskCallback(
       base::RepeatingCallback<std::unique_ptr<InkDropMask>()> callback);
+
+  // Where the ink drop is cut off, instead of at the highlight path of the
+  // view. For classic_ripple.cc.
+  void SetClipCallback(base::RepeatingCallback<gfx::RRectF()> callback);
 
   // Toggles ink drop attention state on/off. If set on, a pulsing highlight
   // is shown, prompting users to interact with `host_view_`.
@@ -284,6 +289,8 @@ class VIEWS_EXPORT InkDropHost {
 
   base::RepeatingCallback<std::unique_ptr<InkDropMask>()>
       create_ink_drop_mask_callback_;
+
+  base::RepeatingCallback<gfx::RRectF()> clip_callback_;
 
   base::RepeatingClosureList highlighted_changed_callbacks_;
 

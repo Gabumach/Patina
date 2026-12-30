@@ -48,6 +48,7 @@
 #include "ui/views/animation/ink_drop_highlight.h"
 #include "ui/views/animation/ink_drop_state.h"
 #include "ui/views/controls/button/label_button_border.h"
+#include "ui/views/controls/classic_ripple.h"
 #include "ui/views/metrics.h"
 #include "ui/views/view.h"
 #include "ui/views/view_class_properties.h"
@@ -212,13 +213,8 @@ void BrowserAppMenuButton::OnBoundsChanged(const gfx::Rect& previous_bounds) {
 }
 
 void BrowserAppMenuButton::UpdateInkdrop() {
-  if (IsLabelPresentAndVisible()) {
-    ConfigureToolbarInkdropForRefresh2023(this, kColorAppMenuChipInkDropHover,
-                                          kColorAppMenuChipInkDropRipple);
-  } else {
-    ConfigureToolbarInkdropForRefresh2023(this, kColorToolbarInkDropHover,
-                                          kColorToolbarInkDropRipple);
-  }
+  // 156 originally: its own colors, with ConfigureToolbarInkdropForRefresh2023.
+  views::UpdateClassicRipple(this);
 }
 
 bool BrowserAppMenuButton::IsLabelPresentAndVisible() const {

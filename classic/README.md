@@ -219,6 +219,53 @@ about a page, 25, 47 or 66. `"find_bar_is_box": true`: the find bar of 66.
 `"hung_window_has_picture": true`: the frozen tab. `"cookie_window_style"`: 25 or 47, or 0 for
 156's own (`site_data/classic_cookie_window.cc`).
 
+`"has_ripples": true`: the ripple of 66 when a button is clicked. Such an era has no gray in its
+pictures for pressed buttons, the ripple does that.
+
+## "Google" in the title bar
+
+Chrome 1 to 4 had it next to the window's buttons. An era gets it with two pictures in its
+`pictures` folder: `classic_titlebar_logo.png` and `classic_titlebar_logo_light.png`
+(for dark frames). Only with the brand "Google Chrome", and not in maximized windows.
+
+## Browser themes
+
+Themes from the Chrome Web Store look like they did in Chrome 5 and 25, incognito windows
+included.
+
+- **Icons** of the toolbar get the theme's tint (`"buttons"`), and in Chrome 5 the theme's
+  picture behind them: `chrome/browser/ui/classic_era/theme_pictures.cc`,
+  `"theme_paints_behind_buttons"` in `era.json`. With some themes that hides
+  the icons, as it did in Chrome 5. Set it to `false` in your era if you don't want that.
+- **New tab pages** get the theme as CSS variables. Load the file and give every value a
+  default for when there's no theme:
+
+      <link id="themevars" rel="stylesheet" href="chrome://theme/css/classic_theme.css">
+      color: var(--theme-ntp-text, black);
+
+  The names are in `chrome/browser/ui/webui/classic_theme/classic_theme_css.h`. If the page
+  has a function `themeChanged()`, it's called when the theme changes, see `new_tab.js` in
+  `eras/25`.
+- **Themes without a frame picture** get Windows' frame if that's chosen for the window, so
+  Aero Glass works with them: `chrome/browser/win/titlebar_config.cc`.
+- **Default tints** are the old ones, in `GetTintInternal()` of `browser_theme_pack.cc`. If
+  you change how a theme's pictures are made there, raise `kThemePackVersion`: Chrome keeps
+  finished ones in the profile.
+
+**Old theme files (`.crx`) just install.** Drop one on a page or on the tabs, type its path
+in the address bar, or click it on the download shelf. Chrome shows `Installed theme "…"`
+with Undo and doesn't ask first, like it did then. Themes that a site serves as extensions
+install after the download. This is only for themes, they have no code:
+
+- `ThemeFileNavigationThrottle` (`chrome/browser/ui/extensions/`) catches the file.
+- `SandboxedUnpacker::ValidateSignature()` accepts the old file format (CRX2), themes that
+  the Web Store didn't sign, and themes that somebody packed again (those get an ID made from
+  the file). Extensions can't use these.
+
+**Extensions (`.crx`) from any site** install too, for example uBlock Origin from GitHub. The
+download shelf asks first, then the install window with the permissions. They have to be
+signed in the current format (CRX3), and be Manifest V2 or V3.
+
 **Extensions on the Web Store**, for example to give it an old style: turn on the flag
 "Extensions on chrome:// URLs" (`IsScriptableURL()` in `chrome_extensions_client.cc`). Without
 it they're blocked there, like in Chrome.

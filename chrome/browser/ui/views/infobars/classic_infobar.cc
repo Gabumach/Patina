@@ -20,6 +20,7 @@
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/base/resource/resource_bundle.h"
 #include "ui/classic/classic_era.h"
+#include "ui/color/color_id.h"
 #include "ui/color/color_provider.h"
 #include "ui/compositor/layer.h"
 #include "ui/gfx/animation/slide_animation.h"
@@ -29,6 +30,7 @@
 #include "ui/gfx/skia_paint_util.h"
 #include "ui/views/animation/ink_drop.h"
 #include "ui/views/background.h"
+#include "ui/views/controls/classic_ripple.h"
 #include "ui/views/controls/label.h"
 #include "ui/views/painter.h"
 #include "ui/views/style/typography_provider.h"
@@ -186,7 +188,8 @@ ClassicInfoBarButton::ClassicInfoBarButton(PressedCallback callback,
     // MdTextButton's own see-through layer: the text would lose its ClearType.
     DestroyLayer();
   }
-  views::InkDrop::Get(this)->SetMode(views::InkDropHost::InkDropMode::OFF);
+  views::InstallClassicRipple(this, views::ClassicRippleKind::kTextButton,
+                              ui::kColorDialogBackground);
   SetAnimateOnStateChange(false);
   SetEnabledTextColors(classic::Numbers().info_bar_windows_buttons
                            ? SK_ColorBLACK

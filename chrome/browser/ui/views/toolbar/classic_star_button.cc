@@ -8,6 +8,7 @@
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_element_identifiers.h"
+#include "chrome/browser/ui/color/chrome_color_id.h"
 #include "chrome/browser/ui/view_ids.h"
 #include "chrome/browser/ui/views/bookmarks/bookmark_bubble_view.h"
 #include "chrome/grit/generated_resources.h"
@@ -17,6 +18,7 @@
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/views/accessibility/view_accessibility.h"
+#include "ui/views/controls/classic_ripple.h"
 #include "ui/views/view_class_properties.h"
 
 ClassicStarButton::ClassicStarButton(BrowserWindowInterface* browser)
@@ -30,6 +32,11 @@ ClassicStarButton::ClassicStarButton(BrowserWindowInterface* browser)
   SetProperty(views::kElementIdentifierKey, kBookmarkStarViewElementId);
   bubble_subscription_ = AddAnchorCountChangedCallback(base::BindRepeating(
       &ClassicStarButton::OnBubbleCountChanged, base::Unretained(this)));
+
+  // It's in the address bar in the eras with a ripple. (Before the pictures,
+  // they would make it a ripple for the toolbar.)
+  views::InstallClassicRipple(this, views::ClassicRippleKind::kAddressBarIcon,
+                              kColorLocationBarBackground);
 
   SetStarred(false);
 }

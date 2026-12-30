@@ -37,6 +37,7 @@
 #include "ui/views/bubble/bubble_border.h"
 #include "ui/views/bubble/classic_bubble_border.h"
 #include "ui/views/controls/button/image_button.h"
+#include "ui/views/controls/classic_ripple.h"
 #include "ui/views/controls/focus_ring.h"
 #include "ui/views/controls/label.h"
 #include "ui/views/controls/separator.h"
@@ -87,8 +88,9 @@ void SetPictures(views::ImageButton* button,
       ui::ImageModel::FromImageSkia(
           gfx::ImageSkiaOperations::CreateTransparentImage(normal, 0.5f)));
   button->SetBorder(nullptr);
-  // No round shadow under the mouse.
-  views::InkDrop::Get(button)->SetMode(views::InkDropHost::InkDropMode::OFF);
+  // Not 156's round shadow under the mouse.
+  views::InstallClassicRipple(button, views::ClassicRippleKind::kAroundIcon,
+                              ui::kColorTextfieldBackground);
 }
 
 }  // namespace

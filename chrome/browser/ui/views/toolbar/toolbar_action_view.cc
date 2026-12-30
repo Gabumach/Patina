@@ -14,6 +14,7 @@
 #include "chrome/browser/extensions/extension_context_menu_model.h"
 #include "chrome/browser/themes/theme_properties.h"
 #include "chrome/browser/ui/browser_element_identifiers.h"
+#include "chrome/browser/ui/color/chrome_color_id.h"
 #include "chrome/browser/ui/layout_constants.h"
 #include "chrome/browser/ui/toolbar/toolbar_action_view_model.h"
 #include "chrome/browser/ui/view_ids.h"
@@ -46,6 +47,7 @@
 #include "ui/views/animation/ink_drop_impl.h"
 #include "ui/views/controls/button/button.h"
 #include "ui/views/controls/button/label_button_border.h"
+#include "ui/views/controls/classic_ripple.h"
 #include "ui/views/controls/menu/menu_controller.h"
 #include "ui/views/controls/menu/menu_model_adapter.h"
 #include "ui/views/controls/menu/menu_runner.h"
@@ -80,7 +82,9 @@ ToolbarActionView::ToolbarActionView(ToolbarActionViewModel* view_model,
       view_model_(view_model),
       delegate_(delegate) {
   ConfigureInkDrop(this);
-  MakeClassicTextButton(this);
+  views::InstallClassicRipple(this, views::ClassicRippleKind::kAroundIcon,
+                              kColorToolbar);
+  SetAnimateOnStateChange(true);
   SetHideInkDropWhenShowingContextMenu(false);
   SetShowInkDropWhenHotTracked(true);
   SetID(VIEW_ID_BROWSER_ACTION);

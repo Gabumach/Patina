@@ -24,6 +24,7 @@
 #include "ui/base/nine_image_painter_factory.h"
 #include "ui/base/theme_provider.h"
 #include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "ui/color/color_provider.h"
 #include "ui/gfx/canvas.h"
 #include "ui/gfx/color_utils.h"
@@ -39,6 +40,7 @@
 #include "ui/views/controls/button/button.h"
 #include "ui/views/controls/button/label_button.h"
 #include "ui/views/controls/button/label_button_border.h"
+#include "ui/views/controls/classic_ripple.h"
 #include "ui/views/controls/label.h"
 #include "ui/views/controls/link.h"
 #include "ui/views/layout/box_layout.h"
@@ -79,16 +81,25 @@ std::unique_ptr<views::LabelButtonBorder> CreateClassicTextButtonBorder() {
   // 156 still has the class that did this, down to the fade. Nothing in Chrome
   // uses it anymore, it only needs Chrome 5's pictures.
   auto border = std::make_unique<views::LabelButtonAssetBorder>();
-  border->SetPainter(/*focused=*/false, views::Button::STATE_HOVERED,
-                     views::Painter::CreateImageGridPainter(kHovered));
-  border->SetPainter(/*focused=*/false, views::Button::STATE_PRESSED,
-                     views::Painter::CreateImageGridPainter(kPressed));
+  // Chrome 66 has no frame there, only gray: classic_ripple.cc.
+  if (classic::Numbers().has_ripples) {
+    border->SetPainter(/*focused=*/false, views::Button::STATE_HOVERED,
+                       nullptr);
+    border->SetPainter(/*focused=*/false, views::Button::STATE_PRESSED,
+                       nullptr);
+  } else {
+    border->SetPainter(/*focused=*/false, views::Button::STATE_HOVERED,
+                       views::Painter::CreateImageGridPainter(kHovered));
+    border->SetPainter(/*focused=*/false, views::Button::STATE_PRESSED,
+                       views::Painter::CreateImageGridPainter(kPressed));
+  }
   border->set_insets(kTextButtonInsets);
   return border;
 }
 
 void MakeClassicTextButton(views::LabelButton* button) {
-  views::InkDrop::Get(button)->SetMode(views::InkDropHost::InkDropMode::OFF);
+  views::InstallClassicRipple(button, views::ClassicRippleKind::kBookmark,
+                              kColorToolbar);
   button->SetAnimateOnStateChange(true);
 }
 

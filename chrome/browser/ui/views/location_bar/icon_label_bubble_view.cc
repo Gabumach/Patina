@@ -21,6 +21,8 @@
 #include "third_party/skia/include/core/SkRRect.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "ui/compositor/layer.h"
 #include "ui/compositor/layer_animator.h"
 #include "ui/compositor/scoped_layer_animation_settings.h"
@@ -41,6 +43,7 @@
 #include "ui/views/animation/ink_drop_ripple.h"
 #include "ui/views/background.h"
 #include "ui/views/border.h"
+#include "ui/views/controls/classic_ripple.h"
 #include "ui/views/controls/focus_ring.h"
 #include "ui/views/controls/highlight_path_generator.h"
 #include "ui/views/controls/image_view.h"
@@ -190,6 +193,8 @@ IconLabelBubbleView::IconLabelBubbleView(const gfx::FontList& font_list,
 
   views::HighlightPathGenerator::Install(
       this, std::make_unique<HighlightPathGenerator>());
+  views::InstallClassicRipple(this, views::ClassicRippleKind::kAddressBarIcon,
+                              kColorLocationBarBackground);
   SetFocusBehavior(views::PlatformStyle::kDefaultFocusBehavior);
 
   UpdateBorder();
@@ -388,21 +393,15 @@ void IconLabelBubbleView::UpdateBackground() {
 
   // If the label is showing we must ensure the icon label is painted over a
   // solid background.
-  const bool painted_on_solid_background = PaintedOnSolidBackground();
+  // Not with a ripple, it would be hidden behind that.
+  const bool painted_on_solid_background =
+      PaintedOnSolidBackground() && !classic::Numbers().has_ripples;
   SetBackground(painted_on_solid_background
                     ? views::CreateRoundedRectBackground(GetBackgroundColor(),
                                                          GetCornerRadii())
                     : nullptr);
-  // TODO(pbos): Consider renaming kOmniboxIcon/kOmniboxActionIcon color IDs to
-  // share the same prefix. Here OmniboxIcon assumes to have a background and
-  // OmniboxActionIcon assumes to not have one.
-  ConfigureInkDropForRefresh2023(this,
-                                 painted_on_solid_background
-                                     ? kColorOmniboxIconHover
-                                     : kColorOmniboxActionIconHover,
-                                 kColorOmniboxIconPressed);
-  // That turned it on: 156's gray circle behind an icon.
-  views::InkDrop::Get(this)->SetMode(views::InkDropHost::InkDropMode::OFF);
+  // 156 originally: ConfigureInkDropForRefresh2023(), a gray circle behind an
+  // icon.
   UpdateLabelColors();
 }
 
@@ -672,7 +671,7 @@ int IconLabelBubbleView::GetEndPaddingWithSeparator() const {
 
 void IconLabelBubbleView::SetUpForAnimation(base::TimeDelta duration) {
   // 156 originally: ON, a gray circle behind an icon with an open bubble.
-  views::InkDrop::Get(this)->SetMode(views::InkDropHost::InkDropMode::OFF);
+  views::UpdateClassicRipple(this);
   SetFocusBehavior(views::PlatformStyle::kDefaultFocusBehavior);
   label()->SetElideBehavior(gfx::NO_ELIDE);
   label()->SetVisible(false);
