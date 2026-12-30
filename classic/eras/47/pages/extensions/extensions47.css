@@ -1,0 +1,19 @@
+/* Copyright (c) 2012 The Chromium Authors. All rights reserved.
+ * Use of this source code is governed by a BSD-style license that can be
+ * found in the LICENSE file. */
+
+/* What's different from Chrome 25. */
+
+#header-controls {
+  min-width: 130px;
+  right: 16px;
+}
+
+html[dir='rtl'] #header-controls {
+  left: 16px;
+  right: auto;
+}
+
+#page-header > h1::after {
+  -webkit-margin-end: 0;
+}

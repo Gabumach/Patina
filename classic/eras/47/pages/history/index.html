@@ -1,0 +1,82 @@
+<!DOCTYPE HTML>
+<html i18n-values="dir:textdirection;">
+<head>
+<meta charset="utf-8">
+<title i18n-content="title"></title>
+<link rel="stylesheet" href="shared/css/chrome_shared.css">
+<link rel="stylesheet" href="shared/css/menu.css">
+<link rel="stylesheet" href="shared/css/menu_button.css">
+<link rel="stylesheet" href="shared/css/spinner.css">
+
+<link rel="stylesheet" href="shared/css/uber_shared.css">
+<link rel="stylesheet" href="history.css">
+
+<link rel="stylesheet" href="shared/css/nav.css">
+<link rel="icon" href="icon.png">
+
+<script src="shared/translations.js"></script>
+<script src="shared/js/bridge.js"></script>
+<script src="bridge.js"></script>
+<script src="shared/js/event_tracker.js"></script>
+<script src="shared/js/cr.js"></script>
+<script src="shared/js/cr/ui.js"></script>
+<script src="shared/js/cr/ui/command.js"></script>
+<script src="shared/js/cr/ui/menu_item.js"></script>
+<script src="shared/js/cr/ui/menu.js"></script>
+<script src="shared/js/cr/ui/position_util.js"></script>
+<script src="shared/js/cr/ui/menu_button.js"></script>
+<script src="shared/js/load_time_data.js"></script>
+<script src="shared/js/util.js"></script>
+
+<script src="history.js"></script>
+
+</head>
+
+<body
+
+    class="uber-frame"
+    i18n-values=".style.fontFamily:fontfamily;.style.fontSize:fontsize">
+
+<div class="page">
+  <header>
+    <h1 i18n-content="history"></h1>
+    <form id="search-form" method="post" action=""
+        class="search-field-container">
+      <input type="search" id="search-field">
+      <input type="submit" id="search-button" i18n-values="value:searchbutton">
+    </form>
+  </header>
+
+  <div id="editing-controls">
+    <button id="clear-browsing-data" i18n-content="clearallhistory"></button>
+    <button id="remove-selected" disabled="disabled"
+        i18n-content="removeselected"></button>
+  </div>
+  <div id="results-display"></div>
+  <div id="loading-spinner" hidden>
+    <span id="loading">
+      <div id="spinner" class="inline-spinner"></div>
+      <span i18n-content="loading"></span>
+    </span>
+  </div>
+  <div id="results-pagination">
+    <button id="newest-button" class="link-button" i18n-content="newest"
+        hidden>
+    </button>
+    <button id="newer-button" class="link-button" i18n-content="newer" hidden>
+    </button>
+    <button id="older-button" class="link-button" i18n-content="older" hidden>
+    </button>
+  </div>
+</div>
+
+<menu id="action-menu">
+  <button id="more-from-site" i18n-content="moreFromSite"></button>
+  <button id="remove-visit" i18n-content="removeFromHistory"></button>
+</menu>
+
+<script src="strings.js"></script>
+<script src="shared/js/i18n_template2.js"></script>
+<script src="shared/js/nav.js"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+/* Copyright (c) 2012 The Chromium Authors. All rights reserved.
+ * Use of this source code is governed by a BSD-style license that can be
+ * found in the LICENSE file. */
+
+/* What's different from Chrome 25. */
+
+body {
+  margin: 10px 10px 0;
+}
+
+#header {
+  background: url(hazard.svg) left center / 48px no-repeat;
+  line-height: 48px;
+  min-height: 0;
+  padding: 0;
+  padding-inline-start: 55px;
+}
+
+html[dir=rtl] #header {
+  background-position: right center;
+}
+
+#header h1 {
+  background: none;
+  display: block;
+  padding: 0;
+}
+
+.section-header {
+  padding: 2px 5px 3px;
+}
+
+.section-header-title {
+  line-height: 200%;
+}
+
+.experiment-restart-button {
+  background: rgb(76, 142, 250);
+  border: 0;
+  border-radius: 2px;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 700;
+  margin-top: 10px;
+  padding: 10px 24px;
+  text-transform: uppercase;
+}
+
+body {
+  padding-bottom: 100px;
+}
+
+.needs-restart {
+  box-shadow: 0 -2px 2px #ddd;
+  box-sizing: border-box;
+  height: auto;
+  padding: 15px;
+}

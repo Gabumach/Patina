@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html i18n-values="dir:textdirection;" class="loading">
+<head>
+<title>Extensions</title>
+<meta charset="utf-8">
+
+<link rel="stylesheet" href="extension_commands_overlay.css">
+<link rel="stylesheet" href="extensions.css">
+<link rel="stylesheet" href="extensions47.css">
+<link rel="stylesheet" href="pack_extension_overlay.css">
+<link rel="stylesheet" href="shared/css/alert_overlay.css">
+<link rel="stylesheet" href="shared/css/chrome_shared.css">
+<link rel="stylesheet" href="shared/css/overlay.css">
+<link rel="stylesheet" href="shared/css/trash.css">
+<link rel="stylesheet" href="shared/css/uber_shared.css">
+
+<link rel="stylesheet" href="shared/css/nav.css">
+<link rel="icon" href="icon.png">
+
+<script src="shared/translations.js"></script>
+<script>document.title = T(document.title);</script>
+<script src="shared/js/bridge.js"></script>
+<script src="bridge.js"></script>
+<script src="shared/js/cr.js"></script>
+<script src="shared/js/load_time_data.js"></script>
+<script src="shared/js/util.js"></script>
+<script src="shared/js/cr/ui.js"></script>
+<script src="shared/js/cr/ui/alert_overlay.js"></script>
+<script src="shared/js/cr/ui/drag_wrapper.js"></script>
+<script src="shared/js/cr/ui/focus_manager.js"></script>
+<script src="shared/js/cr/ui/overlay.js"></script>
+
+<script src="extensions.js"></script>
+</head>
+
+<body class="uber-frame"
+    i18n-values=".style.fontFamily:fontfamily;.style.fontSize:fontsize">
+
+<div id="overlay" class="overlay" hidden>
+  <!--
+ * Copyright (c) 2012 The Chromium Authors. All rights reserved.
+ * Use of this source code is governed by a BSD-style license that can be found
+ * in the LICENSE file.
+-->
+<div id="extensionCommandsOverlay" class="page">
+  <div class="close-button"></div>
+  <h1 i18n-content="extensionCommandsOverlay"></h1>
+  <div class="content-area">
+    <div id="extension-command-list"
+         class="empty-extension-commands-list"></div>
+    <div id="no-commands" hidden>
+      <span id="no-extensions-commands-message"
+            i18n-content="extensionCommandsEmpty"></span>
+    </div>
+  </div>
+  <div class="action-area">
+    <div class="action-area-right">
+      <div class="button-strip">
+        <button id="extensionCommandsDismiss" i18n-content="ok"></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="template-collection-extension-commands" hidden>
+  <div class="extension-command-list-extension-item-wrapper">
+    <div class="extension-command-list-extension-item">
+      <div class="extension-command-extension-details">
+        <div>
+          <span class="extension-title command-title"></span>
+          <div class="command-details"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="extension-command-list-command-item-wrapper">
+    <div class="extension-command-list-command-item">
+      <div class="extension-command-details">
+        <div class="command-container">
+          <span class="command-description"></span>
+          <span class="command-shortcut-container"
+              ><span class="command-shortcut clearable"
+                  ><img class="command-clear"
+                        src="close.png"
+                  ><span class="command-shortcut-text" tabindex="0"
+              ></span></span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <div id="packExtensionOverlay" class="page">
+  <h1 i18n-content="packExtensionOverlay"></h1>
+  <div id="cbd-content-area" class="content-area">
+    <div class="pack-extension-heading" i18n-content="packExtensionHeading">
+    </div>
+    <div class="pack-extension-text-boxes">
+      <label i18n-content="packExtensionRootDir"></label>
+      <input class="pack-extension-text-area" id="extensionRootDir" type="text">
+      <button id="browseExtensionDir"
+              i18n-content="packExtensionBrowseButton"></button>
+    </div>
+    <div class="pack-extension-text-boxes">
+      <label i18n-content="packExtensionPrivateKey"></label>
+      <input class="pack-extension-text-area"
+             id="extensionPrivateKey" type="text">
+      <button id="browsePrivateKey"
+              i18n-content="packExtensionBrowseButton"></button>
+    </div>
+  </div>
+  <div class="action-area">
+    <div class="action-area-right">
+      <div class="button-strip">
+        <button id="packExtensionDismiss" i18n-content="cancel"></button>
+        <button id="packExtensionCommit"
+                i18n-content="packExtensionCommit"></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <div id="alertOverlay" class="page">
+  <h1 id="alertOverlayTitle"></h1>
+  <div class="content-area">
+    <div id="alertOverlayMessage"></div>
+  </div>
+  <div class="action-area">
+    <div class="button-strip">
+      <button id="alertOverlayCancel" type="reset"></button>
+      <button id="alertOverlayOk" type="submit"></button>
+    </div>
+  </div>
+</div>
+
+  <div id="dropTargetOverlay" class="page">
+    <div i18n-content="extensionSettingsInstallDropTarget"></div>
+  </div>
+</div>
+
+<div class="page" id="extension-settings">
+  <header id="page-header"><h1 i18n-content="extensionSettings"></h1>
+    <div id="dev-toggle" class="checkbox header-extras"><label>
+      <input id="toggle-dev-on" type="checkbox">
+      <span i18n-content="extensionSettingsDeveloperMode">
+    </label></div>
+    <div class="page-banner managed-mode-banner">
+      <div class="page-banner-gradient">
+        <span class="page-banner-text"
+            i18n-content="extensionSettingsManagedMode"></span>
+      </div>
+    </div>
+    <div id="sideload-wipeout-banner"
+        class="page-banner sideload-wipeout-banner">
+      <div class="page-banner-gradient">
+        <span id="sideload-wipeout-text" class="page-banner-text">
+          <span i18n-content="extensionSettingsSideloadWipeout"></span>
+          <a class="sideload-wipeout-learn-more"
+             i18n-values="href:sideloadWipeoutUrl"
+             i18n-content="sideloadWipoutLearnMore"
+             target="_blank"></a>
+         </span>
+      </div>
+    </div>
+  </header>
+  <div id="dev-controls" hidden>
+    <button id="load-unpacked"
+        i18n-content="extensionSettingsLoadUnpackedButton"></button>
+    <button id="pack-extension"
+        i18n-content="extensionSettingsPackButton"></button>
+    <div id="dev-controls-spacer"></div>
+    <button id="update-extensions-now"
+        i18n-content="extensionSettingsUpdateButton"></button>
+  </div>
+  <div id="extension-settings-list" class="empty-extension-list"></div>
+  <div id="no-extensions">
+    <span id="no-extensions-message"
+        i18n-content="extensionSettingsNoExtensions"></span>
+    <span id="suggest-gallery" class="more-extensions-link"
+        i18n-values=".innerHTML:extensionSettingsSuggestGallery">
+    </span>
+  </div>
+  <div id="footer-section">
+    <a target="blank_" class="more-extensions-link"
+        i18n-values="href:extensionSettingsGetMoreExtensionsUrl"
+        i18n-content="extensionSettingsGetMoreExtensions"></a>
+    <a target="blank_" hidden
+        class="extension-commands-config"
+        i18n-content="extensionSettingsCommandsLink"
+        href="#"></a>
+  </div>
+</div>
+
+<span id="font-measuring-div"></span>
+
+<div id="template-collection" hidden>
+
+  <div class="extension-list-item-wrapper">
+    <div class="extension-list-item">
+      <div class="extension-details">
+        <div>
+          <span class="extension-title"></span>
+          <span class="extension-version"></span>
+          <span class="extension-disable-reason"></span>
+        </div>
+        <p class="extension-description">
+          <span></span>
+          <a class="site-link" target="_parent" hidden></a>
+        </p>
+        <div class="developer-extras">
+          <div>
+            <span i18n-content="extensionSettingsExtensionId"></span>
+            <span class="extension-id"></span>
+          </div>
+          <div class="load-path" hidden>
+            <span i18n-content="extensionSettingsExtensionPath"></span>
+            <span></span>
+          </div>
+          <div class="managed-message"
+              i18n-content="extensionSettingsPolicyControlled" hidden>
+          </div>
+          <div class="active-views" hidden>
+            <span i18n-content="extensionSettingsInspectViews"></span>
+            <a href="#"></a>
+          </div>
+          <div class="extension-warnings" hidden>
+            <span i18n-content="extensionSettingsWarningsTitle"></span>
+            <ul></ul>
+          </div>
+          <div class="install-warnings" hidden>
+            <span i18n-content="extensionSettingsInstallWarnings"></span>
+            <ul></ul>
+          </div>
+        </div>
+        <div class="optional-controls">
+          <button class="show-button"
+              i18n-content="extensionSettingsShowButton" hidden></button>
+          <span class="optional-controls-disableable">
+          <div class="checkbox"><label class="incognito-control">
+            <input type="checkbox">
+            <span i18n-content="extensionSettingsEnableIncognito"></span>
+          </label></div>
+          <label class="file-access-control" hidden>
+            <input type="checkbox">
+            <span i18n-content="extensionSettingsAllowFileAccess"></span>
+          </label>
+          <a class="options-link" i18n-content="extensionSettingsOptions"
+              href="#" hidden></a>
+          <a class="activity-link" i18n-content="extensionSettingsActivity"
+              href="#" hidden></a>
+          <a class="reload-link" i18n-content="extensionSettingsReloadUnpacked"
+              href="#" hidden></a>
+          <a class="launch-link" i18n-content="extensionSettingsLaunch"
+              href="#" hidden></a>
+          <a class="restart-link" i18n-content="extensionSettingsRestart"
+              href="#" hidden></a>
+          </span>
+        </div>
+        <div class="butter-bar"
+            i18n-values=".innerHTML:extensionSettingsIncognitoWarning" hidden>
+        </div>
+      </div>
+      <div class="enable-controls">
+        <a class="terminated-reload-link" href="#"
+            i18n-content="extensionSettingsReloadTerminated" hidden></a>
+        <div class="checkbox enable-checkbox" hidden><label>
+          <input type="checkbox">
+          <span class="enable-checkbox-text">
+            <span class="enabled-text" i18n-content="extensionSettingsEnabled">
+            </span>
+            <span class="enable-text" i18n-content="extensionSettingsEnable">
+            </span>
+          </span>
+        </label>
+        <span class="location-text"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button class="trash custom-appearance">
+  <span class="lid"></span>
+  <span class="can"></span>
+</button>
+
+
+</div>
+
+<script src="strings.js"></script>
+<script src="shared/js/i18n_template2.js"></script>
+
+<script src="shared/js/nav.js"></script>
+</body>
+</html>

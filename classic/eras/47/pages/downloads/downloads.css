@@ -1,0 +1,217 @@
+/* Copyright (c) 2012 The Chromium Authors. All rights reserved.
+ * Use of this source code is governed by a BSD-style license that can be
+ * found in the LICENSE file. */
+
+body {
+  margin: 0;
+}
+
+a {
+  color: rgb(51, 103, 214);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+header,
+.summary {
+  min-width: 400px;
+}
+
+header {
+  align-items: center;
+  display: flex;
+  padding: 0 12px;
+}
+
+header h1 {
+  flex: 1;
+  /* TODO(dbeam): reconcile font/line-height/margin with chrome_shared.css */
+  font-size: 1.5em;
+  font-weight: normal;
+  line-height: 1;
+  margin: 15px 0;
+}
+
+header > :-webkit-any(form, input[type='search']) {
+  flex: none;
+}
+
+.summary {
+  background-color: rgb(235, 239, 249);
+  border-top: 1px solid rgb(156, 194, 239);
+  display: flex;
+  padding: 5px 10px;
+  white-space: nowrap;
+}
+
+.summary > * {
+  flex: none;
+}
+
+.summary > :first-child {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#downloads-summary-text {
+  font-weight: bold;
+}
+
+#download-actions {
+  -webkit-margin-start: 16px;
+}
+
+#downloads-actions > * ~ * {
+  -webkit-margin-start: 10px;
+}
+
+#downloads-display,
+#no-downloads-or-results {
+  max-width: 740px;
+  padding: 0 10px 34px;
+}
+
+.download {
+  -webkit-margin-start: 114px;
+  -webkit-padding-start: 52px;
+  margin-bottom: 15px;
+  position: relative;
+}
+
+.download,
+#no-downloads-or-results {
+  margin-top: 6px;
+}
+
+.date-container {
+  left: -110px;
+  position: absolute;
+  width: 110px;
+}
+
+html[dir=rtl] .date-container {
+  left: auto;
+  right: -110px;
+}
+
+.date-container .since {
+  color: black;
+}
+
+.date-container .date {
+  color: #666;
+}
+
+.download .icon {
+  height: 32px;
+  left: 9px;
+  position: absolute;
+  top: 2px;
+  width: 32px;
+}
+
+html[dir=rtl] .icon {
+  left: auto;
+  right: 9px;
+}
+
+.download.otr > :is(.safe, .dangerous) {
+  -webkit-transition: opacity 150ms;
+  background: url('shared/images/otr_icon_standalone.png')
+              no-repeat right bottom;
+  opacity: .66;
+}
+
+html[dir=rtl] .download.otr > :is(.safe, .dangerous) {
+  background-position: left bottom;
+}
+
+.download.otr > :is(.safe, .dangerous):hover {
+  opacity: 1;
+}
+
+.description.malware {
+  color: rgb(196, 42, 23);
+}
+
+.progress {
+  height: 48px;
+  left: 0;
+  position: absolute;
+  top: -6px;
+  width: 48px;
+}
+
+html[dir=rtl] .progress {
+  left: auto;
+  right: 0;
+}
+
+.progress.background {
+  background: url('progress_background.png');
+  background-size: 48px;
+}
+
+.title-area {
+  align-items: baseline;
+  display: flex;
+}
+
+.title-area > * {
+  flex-shrink: 0;
+}
+
+.name,
+.src-url,
+.controls a,
+.description {
+  -webkit-padding-end: 4px;
+  -webkit-padding-start: 4px;
+}
+
+.name {
+  -webkit-padding-end: 16px;
+  display: inline-block;
+  max-width: 450px;
+  word-break: break-all;
+}
+
+.interrupted {
+  color: red;
+}
+
+.download .status {
+  color: #999;
+  white-space: nowrap;
+}
+
+.download .src-url {
+  color: rgb(85, 102, 221);
+  display: inline-block;
+  max-width: 500px;
+  overflow: hidden;
+  padding-bottom: 1px;
+  padding-top: 4px;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.controls a {
+  -webkit-margin-end: 12px;
+  color: #777;
+}
+
+.safe .controls a {
+  display: inline;
+}
+
+#downloads-pagination {
+  -webkit-margin-start: 18px;
+  padding-top: 24px;
+}
