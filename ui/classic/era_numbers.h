@@ -288,6 +288,15 @@ struct EraNumbers {
   bool page_info_is_list;
   // A ripple when a button is clicked, see ui/views/controls/classic_ripple.h.
   bool has_ripples;
+  // Dots around the button or link that has the keyboard focus, not a blue
+  // ring.
+  bool focus_is_dotted;
+  // How far inside the edge they are, on buttons in the toolbar.
+  int toolbar_focus_inset;
+  int menu_button_focus_inset;
+  // Tab stops at the page icon (unless it's a new tab or you're typing) and at
+  // the other icons in the address bar.
+  bool tab_stops_at_address_icons;
   // Whose bubbles about a page they are: 25, 47 or 66. Page info, blocked
   // pop-ups and saving a password. (5: like 25.)
   int bubble_style;

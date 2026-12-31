@@ -219,6 +219,9 @@ about a page, 25, 47 or 66. `"find_bar_is_box": true`: the find bar of 66.
 `"hung_window_has_picture": true`: the frozen tab. `"cookie_window_style"`: 25 or 47, or 0 for
 156's own (`site_data/classic_cookie_window.cc`).
 
+`"focus_is_dotted": true`: dots around the button that has the keyboard focus, as before
+Material Design. `toolbar_focus_inset` and `menu_button_focus_inset` are how far inside.
+
 `"has_ripples": true`: the ripple of 66 when a button is clicked. Such an era has no gray in its
 pictures for pressed buttons, the ripple does that.
 

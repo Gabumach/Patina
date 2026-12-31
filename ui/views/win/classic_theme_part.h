@@ -60,7 +60,8 @@ VIEWS_EXPORT std::unique_ptr<Background> CreateClassicPushButtonBackground(
 
 // The dots around what has the focus.
 VIEWS_EXPORT void PaintClassicFocusRect(gfx::Canvas* canvas,
-                                        const gfx::Rect& rect);
+                                        const gfx::Rect& rect,
+                                        SkColor color = SK_ColorBLACK);
 
 // The box of a checkbox, or the circle of a radio button.
 VIEWS_EXPORT gfx::ImageSkia CreateClassicCheckImage(float scale,

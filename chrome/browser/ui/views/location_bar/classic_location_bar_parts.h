@@ -57,7 +57,8 @@ class ClassicSecurityImageView : public views::ImageButton {
   explicit ClassicSecurityImageView(base::RepeatingClosure show_page_info);
   ~ClassicSecurityImageView() override;
 
-  void SetImageShown(Image image);
+  // `can_have_focus`: it can be clicked, there's a page to tell about.
+  void SetImageShown(Image image, bool can_have_focus);
 
   // views::ImageButton:
   bool OnMousePressed(const ui::MouseEvent& event) override;

@@ -506,6 +506,16 @@ void IconLabelBubbleView::OnThemeChanged() {
 
   UpdateLabelColors();
   UpdateBackground();
+  UpdateClassicFocusBehavior();
+}
+
+void IconLabelBubbleView::UpdateClassicFocusBehavior() {
+  // 156 originally: always the default. (Not if a subclass said never.)
+  if (GetFocusBehavior() != FocusBehavior::NEVER) {
+    SetFocusBehavior(classic::Numbers().tab_stops_at_address_icons
+                         ? views::PlatformStyle::kDefaultFocusBehavior
+                         : FocusBehavior::ACCESSIBLE_ONLY);
+  }
 }
 
 bool IconLabelBubbleView::IsTriggerableEvent(const ui::Event& event) {
@@ -673,6 +683,7 @@ void IconLabelBubbleView::SetUpForAnimation(base::TimeDelta duration) {
   // 156 originally: ON, a gray circle behind an icon with an open bubble.
   views::UpdateClassicRipple(this);
   SetFocusBehavior(views::PlatformStyle::kDefaultFocusBehavior);
+  UpdateClassicFocusBehavior();
   label()->SetElideBehavior(gfx::NO_ELIDE);
   label()->SetVisible(false);
   slide_animation_.SetSlideDuration(duration);

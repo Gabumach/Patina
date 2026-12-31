@@ -41,6 +41,8 @@
 #include "ui/base/mojom/menu_source_type.mojom-forward.h"
 #include "ui/base/resource/resource_bundle.h"
 #include "ui/base/ui_base_features.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "ui/color/color_provider.h"
 #include "ui/compositor/paint_recorder.h"
 #include "ui/display/display.h"
@@ -138,6 +140,8 @@ ToolbarButton::ToolbarButton(PressedCallback callback,
 
   SetFocusBehavior(FocusBehavior::ACCESSIBLE_ONLY);
   views::FocusRing::Get(this)->SetOutsetFocusRingDisabled(true);
+  views::FocusRing::Get(this)->SetClassicInsetCallback(base::BindRepeating(
+      [] { return classic::Numbers().toolbar_focus_inset; }));
 }
 
 ToolbarButton::~ToolbarButton() = default;

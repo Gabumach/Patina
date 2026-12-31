@@ -22,6 +22,7 @@
 #include "ui/base/models/image_model.h"
 #include "ui/base/resource/resource_bundle.h"
 #include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "ui/gfx/canvas.h"
 #include "ui/gfx/geometry/insets_f.h"
 #include "ui/gfx/geometry/rect_f.h"
@@ -140,7 +141,12 @@ ClassicSecurityImageView::ClassicSecurityImageView(
 
 ClassicSecurityImageView::~ClassicSecurityImageView() = default;
 
-void ClassicSecurityImageView::SetImageShown(Image image) {
+void ClassicSecurityImageView::SetImageShown(Image image, bool can_have_focus) {
+  // Before Chrome 57 or so, only the mouse could use it.
+  SetFocusBehavior(can_have_focus &&
+                           classic::Numbers().tab_stops_at_address_icons
+                       ? FocusBehavior::ALWAYS
+                       : FocusBehavior::NEVER);
   SetVisible(image != Image::kNone);
   if (image == image_ || image == Image::kNone) {
     return;

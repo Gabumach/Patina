@@ -14,6 +14,7 @@
 #include "base/metrics/histogram_functions.h"
 #include "base/notreached.h"
 #include "base/trace_event/trace_event.h"
+#include "build/build_config.h"
 #include "third_party/skia/include/core/SkPath.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/base/theme_provider.h"
@@ -28,11 +29,19 @@
 #include "ui/gfx/geometry/skia_conversions.h"
 #include "ui/views/accessibility/view_accessibility.h"
 #include "ui/views/cascading_property.h"
+#include "ui/views/controls/button/label_button.h"
 #include "ui/views/controls/focusable_border.h"
 #include "ui/views/controls/highlight_path_generator.h"
+#include "ui/views/controls/link.h"
 #include "ui/views/property_effects.h"
 #include "ui/views/view_class_properties.h"
 #include "ui/views/view_utils.h"
+
+#if BUILDFLAG(IS_WIN)
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
+#include "ui/views/win/classic_theme_part.h"
+#endif
 
 DEFINE_UI_CLASS_PROPERTY_TYPE(views::FocusRing*)
 
@@ -256,7 +265,33 @@ void FocusRing::ViewHierarchyChanged(
   }
 }
 
+void FocusRing::SetClassicInsetCallback(base::RepeatingCallback<int()> inset) {
+  classic_inset_ = std::move(inset);
+}
+
+bool FocusRing::PaintClassicDots(gfx::Canvas* canvas) {
+#if BUILDFLAG(IS_WIN)
+  if (!classic::Numbers().focus_is_dotted ||
+      !(IsViewClass<Button>(parent()) || IsViewClass<Link>(parent()))) {
+    return false;
+  }
+  gfx::Rect dots = parent()->GetLocalBounds();
+  dots.Inset(classic_inset_                       ? classic_inset_.Run()
+             : IsViewClass<LabelButton>(parent()) ? 3
+                                                  : 0);
+  // The ring is larger than its host.
+  dots.Offset(-origin().OffsetFromOrigin());
+  PaintClassicFocusRect(canvas, dots, SK_ColorGRAY);
+  return true;
+#else
+  return false;
+#endif
+}
+
 void FocusRing::OnPaint(gfx::Canvas* canvas) {
+  if (PaintClassicDots(canvas)) {
+    return;
+  }
   SkRRect ring_rect = GetRingRoundRect();
   cc::PaintFlags paint;
   paint.setAntiAlias(true);

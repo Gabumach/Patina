@@ -102,6 +102,10 @@ class VIEWS_EXPORT FocusRing : public View, public ViewObserver {
 
   bool ShouldPaintForTesting();
 
+  // Old Chromes' dots instead of the ring, `inset` inside the host's edge. Not
+  // called: 3 on buttons with a text, else at the edge.
+  void SetClassicInsetCallback(base::RepeatingCallback<int()> inset);
+
   // View:
   void Layout(PassKey) override;
   void ViewHierarchyChanged(
@@ -128,6 +132,9 @@ class VIEWS_EXPORT FocusRing : public View, public ViewObserver {
 
   void RefreshLayer(bool should_paint);
 
+  // Returns false if this era or host has a ring.
+  bool PaintClassicDots(gfx::Canvas* canvas);
+
   // Returns whether we should outset by `kFocusRingOutset` dp before drawing
   // the focus ring.
   bool ShouldSetOutsetFocusRing() const;
@@ -146,6 +153,8 @@ class VIEWS_EXPORT FocusRing : public View, public ViewObserver {
   std::unique_ptr<HighlightPathGenerator> path_generator_;
 
   bool outset_focus_ring_disabled_ = false;
+
+  base::RepeatingCallback<int()> classic_inset_;
 
   // Whether the enclosed View is in an invalid state, which controls whether
   // the focus ring shows an invalid appearance (usually a different color).

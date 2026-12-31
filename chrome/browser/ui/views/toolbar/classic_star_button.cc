@@ -19,6 +19,7 @@
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/views/accessibility/view_accessibility.h"
 #include "ui/views/controls/classic_ripple.h"
+#include "ui/views/controls/focus_ring.h"
 #include "ui/views/view_class_properties.h"
 
 ClassicStarButton::ClassicStarButton(BrowserWindowInterface* browser)
@@ -37,6 +38,9 @@ ClassicStarButton::ClassicStarButton(BrowserWindowInterface* browser)
   // they would make it a ripple for the toolbar.)
   views::InstallClassicRipple(this, views::ClassicRippleKind::kAddressBarIcon,
                               kColorLocationBarBackground);
+  // The dots are at its edge in all eras.
+  views::FocusRing::Get(this)->SetClassicInsetCallback(
+      base::BindRepeating([] { return 0; }));
 
   SetStarred(false);
 }

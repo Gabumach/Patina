@@ -228,10 +228,12 @@ std::unique_ptr<Background> CreateClassicPushButtonBackground(bool is_default) {
   return std::make_unique<ClassicPushButtonBackground>(is_default);
 }
 
-void PaintClassicFocusRect(gfx::Canvas* canvas, const gfx::Rect& rect) {
+void PaintClassicFocusRect(gfx::Canvas* canvas,
+                           const gfx::Rect& rect,
+                           SkColor color) {
   const auto dot = [&](int x, int y) {
     if ((x + y) % 2) {
-      canvas->FillRect(gfx::Rect(x, y, 1, 1), SK_ColorBLACK);
+      canvas->FillRect(gfx::Rect(x, y, 1, 1), color);
     }
   };
   for (int x = rect.x(); x < rect.right(); ++x) {

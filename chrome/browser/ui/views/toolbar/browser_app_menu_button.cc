@@ -33,6 +33,7 @@
 #include "ui/base/resource/resource_bundle.h"
 #include "ui/base/ui_base_features.h"
 #include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "ui/classic/look.h"
 #include "ui/classic/menus.h"
 #include "ui/compositor/layer.h"
@@ -77,6 +78,8 @@ BrowserAppMenuButton::BrowserAppMenuButton(ToolbarView* toolbar_view)
   label()->SetSkipSubpixelRenderingOpacityCheck(true);
   label()->layer()->SetFillsBoundsOpaquely(false);
   label()->SetSubpixelRenderingEnabled(false);
+  views::FocusRing::Get(this)->SetClassicInsetCallback(base::BindRepeating(
+      [] { return classic::Numbers().menu_button_focus_inset; }));
 }
 
 BrowserAppMenuButton::~BrowserAppMenuButton() = default;

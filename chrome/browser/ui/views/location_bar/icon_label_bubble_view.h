@@ -283,6 +283,9 @@ class IconLabelBubbleView : public views::InkDropObserver,
   // Sets the border padding around this view.
   virtual void UpdateBorder();
 
+  // If Tab stops here, in this era.
+  void UpdateClassicFocusBehavior();
+
   // Set up for icons that animate their labels in. Animating out is initiated
   // manually.
   void SetUpForAnimation(base::TimeDelta duration = base::Milliseconds(150));

@@ -1518,7 +1518,8 @@ void LocationBarView::UpdateClassicParts() {
                   : ClassicSecurityImageView::Image::kPage;
     }
   }
-  security_image_view_->SetImageShown(image);
+  security_image_view_->SetImageShown(
+      image, /*can_have_focus=*/!editing && !omnibox_view_->GetText().empty());
 
   // The company name some certificates have. Chrome 5: GetInfoText()
   std::u16string company;
