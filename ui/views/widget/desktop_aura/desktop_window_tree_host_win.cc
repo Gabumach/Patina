@@ -73,6 +73,7 @@
 #include "ui/views/win/fullscreen_handler.h"
 #include "ui/views/win/hwnd_message_handler.h"
 #include "ui/views/win/hwnd_util.h"
+#include "ui/views/window/dialog_delegate.h"
 #include "ui/views/window/native_frame_view.h"
 #include "ui/wm/core/compound_event_filter.h"
 #include "ui/wm/core/window_animations.h"
@@ -689,7 +690,18 @@ std::unique_ptr<FrameView> DesktopWindowTreeHostWin::CreateFrameView() {
 }
 
 bool DesktopWindowTreeHostWin::ShouldUseNativeFrame() const {
-  return ui::win::IsAeroGlassEnabled();
+  if (ui::win::IsAeroGlassEnabled()) {
+    return true;
+  }
+  // Without Aero (Windows 7 Basic and Classic) the browser window draws its own
+  // title bar. Dialogs with Windows' frame don't: Windows must still draw it.
+  const Widget* const widget = GetWidget();
+  const DialogDelegate* const dialog =
+      widget && widget->widget_delegate()
+          ? widget->widget_delegate()->AsDialogDelegate()
+          : nullptr;
+  return dialog &&
+         (dialog->has_windows_frame() || !dialog->use_custom_frame());
 }
 
 bool DesktopWindowTreeHostWin::ShouldWindowContentsBeTransparent() const {
@@ -699,7 +711,9 @@ bool DesktopWindowTreeHostWin::ShouldWindowContentsBeTransparent() const {
   // but merely of the content Chrome draws, so even when the system titlebars
   // appear opaque (Win 8+), the content above them needs to be transparent, or
   // they'll be covered by a black (undrawn) region.
-  return ShouldUseNativeFrame() && !IsFullscreen();
+  // Without Aero nothing is below the contents.
+  return ui::win::IsAeroGlassEnabled() && ShouldUseNativeFrame() &&
+         !IsFullscreen();
 }
 
 void DesktopWindowTreeHostWin::FrameTypeChanged() {
