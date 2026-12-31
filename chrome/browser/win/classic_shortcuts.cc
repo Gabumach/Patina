@@ -153,6 +153,20 @@ void UpdateFolder(int folder,
 }
 
 void UpdateNow(const base::FilePath& exe, const base::FilePath& user_data_dir) {
+  const base::FilePath icon = GetClassicIconFile(user_data_dir);
+  if (icon.empty()) {
+    return;
+  }
+  const std::wstring_view name = GetName();
+  UpdateFolder(base::DIR_USER_DESKTOP, /*with_names=*/true, name, exe, icon);
+  UpdateFolder(base::DIR_START_MENU, /*with_names=*/true, name, exe, icon);
+  // Windows wouldn't find a pinned one with another name.
+  UpdateFolder(base::DIR_TASKBAR_PINS, /*with_names=*/false, name, exe, icon);
+}
+
+}  // namespace
+
+base::FilePath GetClassicIconFile(const base::FilePath& user_data_dir) {
   // One file for each logo, because Windows remembers what's in it. They stay:
   // somebody may have put a shortcut somewhere else.
   const base::FilePath icon =
@@ -164,17 +178,11 @@ void UpdateNow(const base::FilePath& exe, const base::FilePath& user_data_dir) {
     if (!family || !base::CreateDirectory(icon.DirName()) ||
         !IconUtil::CreateIconFileFromImageFamily(*family, icon)) {
       LOG(ERROR) << "Can't write " << icon;
-      return;
+      return base::FilePath();
     }
   }
-  const std::wstring_view name = GetName();
-  UpdateFolder(base::DIR_USER_DESKTOP, /*with_names=*/true, name, exe, icon);
-  UpdateFolder(base::DIR_START_MENU, /*with_names=*/true, name, exe, icon);
-  // Windows wouldn't find a pinned one with another name.
-  UpdateFolder(base::DIR_TASKBAR_PINS, /*with_names=*/false, name, exe, icon);
+  return icon;
 }
-
-}  // namespace
 
 void UpdateClassicShortcuts() {
   base::FilePath exe;

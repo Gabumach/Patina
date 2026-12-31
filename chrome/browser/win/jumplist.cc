@@ -34,11 +34,13 @@
 #include "chrome/browser/profiles/profile_manager.h"
 #include "chrome/browser/sessions/tab_restore_service_factory.h"
 #include "chrome/browser/shell_integration_win.h"
+#include "chrome/browser/win/classic_shortcuts.h"
 #include "chrome/browser/win/jumplist_file_util.h"
 #include "chrome/browser/win/jumplist_update_util.h"
 #include "chrome/common/channel_info.h"
 #include "chrome/common/chrome_constants.h"
 #include "chrome/common/chrome_icon_resources_win.h"
+#include "chrome/common/chrome_paths.h"
 #include "chrome/common/chrome_switches.h"
 #include "chrome/grit/generated_resources.h"
 #include "chrome/install_static/install_util.h"
@@ -52,6 +54,8 @@
 #include "components/strings/grit/components_strings.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/resource/resource_scale_factor.h"
+#include "ui/classic/classic_era.h"
+#include "ui/classic/era_numbers.h"
 #include "ui/gfx/codec/png_codec.h"
 #include "ui/gfx/favicon_size.h"
 #include "ui/gfx/image/image.h"
@@ -175,6 +179,24 @@ bool UpdateTaskCategory(
 
   int icon_index = install_static::GetAppIconResourceIndex();
 
+  // The logo of the look in use. 156 originally: the icons in chrome.exe.
+  base::FilePath icon_path = chrome_path;
+  base::FilePath incognito_icon_path = chrome_path;
+  int incognito_icon_index = icon_resources::kIncognitoIndex;
+  base::FilePath user_data_dir;
+  if (base::PathService::Get(chrome::DIR_USER_DATA, &user_data_dir)) {
+    const base::FilePath logo = GetClassicIconFile(user_data_dir);
+    if (!logo.empty()) {
+      icon_path = logo;
+      icon_index = 0;
+      // Before Material Design, incognito had no icon of its own here.
+      if (classic::Numbers().bubble_style < 66) {
+        incognito_icon_path = logo;
+        incognito_icon_index = 0;
+      }
+    }
+  }
+
   ShellLinkItemList items;
 
   // Create an IShellLink object which launches Chrome, and add it to the
@@ -187,7 +209,7 @@ bool UpdateTaskCategory(
     base::ReplaceSubstringsAfterOffset(&chrome_title, 0, u"&",
                                        std::u16string_view());
     chrome->set_title(chrome_title);
-    chrome->set_icon(chrome_path, icon_index);
+    chrome->set_icon(icon_path, icon_index);
     items.push_back(chrome);
   }
 
@@ -214,7 +236,7 @@ bool UpdateTaskCategory(
     base::ReplaceSubstringsAfterOffset(&incognito_title, 0, u"&",
                                        std::u16string_view());
     incognito->set_title(incognito_title);
-    incognito->set_icon(chrome_path, icon_resources::kIncognitoIndex);
+    incognito->set_icon(incognito_icon_path, incognito_icon_index);
     items.push_back(incognito);
   }
 
