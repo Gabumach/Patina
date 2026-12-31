@@ -210,12 +210,15 @@ gfx::Size FindBarView::GetClassicPreferredSize() const {
 }
 
 gfx::Rect FindBarView::GetClassicMatchCountBounds() const {
-  // Inside the text box's border, at the same height as the buttons.
+  // Inside the text box's border. The text box is as high as the buttons, but
+  // it isn't in the middle of the find bar.
+  constexpr int kSpace = 3;
   gfx::Rect bounds = ConvertRectToTarget(match_count_label()->parent(), this,
                                          match_count_label()->bounds());
-  const int box_height = find_previous_button_->height() - 6;
-  bounds.set_y((height() - box_height) / 2);
-  bounds.set_height(box_height);
+  const gfx::Rect button = ConvertRectToTarget(
+      find_previous_button_->parent(), this, find_previous_button_->bounds());
+  bounds.set_y(button.y() + kSpace);
+  bounds.set_height(button.height() - 2 * kSpace);
   return bounds;
 }
 
