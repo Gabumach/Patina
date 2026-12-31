@@ -7,6 +7,7 @@
 #include <set>
 #include <string>
 
+#include "chrome/browser/win/classic_shortcuts.h"
 #include "components/webui/flags/flags_storage.h"
 #include "content/public/browser/plugin_service.h"
 #include "ui/classic/look.h"
@@ -106,6 +107,7 @@ void ShowLookFlags(const flags_ui::FlagsStorage& storage) {
 
   const FlashChoice old_flash = GetFlashChoice();
   SetLookFlags(look);
+  UpdateClassicShortcuts();
   if (GetFlashChoice() != old_flash) {
     // What pages see in navigator.plugins, and new puzzle pieces.
     content::PluginService::GetInstance()->PurgePluginListCache(nullptr);

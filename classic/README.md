@@ -532,6 +532,9 @@ Only needed if it should work without the `classic` folder.
   leaves Windows' entries for `chrome.exe` and `.crx` alone; they're a normal Chrome's.
 - This folder goes to `%LOCALAPPDATA%\Patina\classic` (`classic_files.cc`). An
   update replaces our looks and keeps all others. Only files that git knows get in.
+- It asks for the look, for the name and logo, and where to put shortcuts. `classic_shortcuts.cc` in the browser gives
+  our shortcuts that name and the look's logo, also when it's changed later. Names and icons
+  that somebody chose themselves stay.
 - `--do-not-launch-chrome` installs without windows. `setup.exe --uninstall
   --force-uninstall` removes it without asking; `--delete-profile` deletes the data too.
 

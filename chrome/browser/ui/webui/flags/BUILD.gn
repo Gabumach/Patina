@@ -38,6 +38,9 @@ source_set("flags") {
     "//ui/webui/resources",
   ]
   deps += [ "//chrome/browser/infobars" ]
+  if (is_win) {
+    deps += [ "//chrome/browser/win" ]
+  }
   if (is_chromeos) {
     deps += [
       "//chrome/browser/ash/login/session",

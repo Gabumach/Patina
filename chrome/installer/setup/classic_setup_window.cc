@@ -49,6 +49,17 @@ constexpr auto kEras = std::to_array<EraChoice>({
     {"66", IDC_ERA_66, IDR_ERA_66},
 });
 
+struct BrandChoice {
+  std::string_view name;
+  int button;
+};
+
+constexpr auto kBrands = std::to_array<BrandChoice>({
+    {"", IDC_BRAND_PATINA},
+    {"chromium", IDC_BRAND_CHROMIUM},
+    {"chrome", IDC_BRAND_CHROME},
+});
+
 std::wstring Title() {
   return base::StrCat({InstallUtil::GetDisplayName(), L" Installer"});
 }
@@ -93,9 +104,9 @@ base::win::ScopedGDIObject<HBITMAP> LoadPicture(int id, SIZE size) {
     return bitmap;
   }
   ComPtr<IStream> stream;
-  stream.Attach(::SHCreateMemStream(
-      static_cast<const BYTE*>(::LockResource(data)),
-      ::SizeofResource(CURRENT_MODULE(), resource)));
+  stream.Attach(
+      ::SHCreateMemStream(static_cast<const BYTE*>(::LockResource(data)),
+                          ::SizeofResource(CURRENT_MODULE(), resource)));
   // The first version of the factory: Windows 7 has no newer one.
   ComPtr<IWICImagingFactory> factory;
   ComPtr<IWICBitmapDecoder> decoder;
@@ -106,9 +117,8 @@ base::win::ScopedGDIObject<HBITMAP> LoadPicture(int id, SIZE size) {
       FAILED(::CoCreateInstance(CLSID_WICImagingFactory1, nullptr,
                                 CLSCTX_INPROC_SERVER,
                                 IID_PPV_ARGS(&factory))) ||
-      FAILED(factory->CreateDecoderFromStream(stream.Get(), nullptr,
-                                              WICDecodeMetadataCacheOnDemand,
-                                              &decoder)) ||
+      FAILED(factory->CreateDecoderFromStream(
+          stream.Get(), nullptr, WICDecodeMetadataCacheOnDemand, &decoder)) ||
       FAILED(decoder->GetFrame(0, &frame)) ||
       FAILED(factory->CreateFormatConverter(&pixels)) ||
       FAILED(pixels->Initialize(frame.Get(), GUID_WICPixelFormat32bppBGR,
@@ -137,15 +147,15 @@ base::win::ScopedGDIObject<HBITMAP> LoadPicture(int id, SIZE size) {
   return bitmap;
 }
 
-// The question's state, on the stack of AskForClassicEra().
+// The question's state, on the stack of AskForClassicLook().
 struct EraQuestion {
-  std::string era;
+  ClassicChoice choice;
   base::win::ScopedGDIObject<HBITMAP> picture;
 };
 
 void ShowPicture(HWND window, EraQuestion& question) {
   for (const EraChoice& choice : kEras) {
-    if (choice.name != question.era) {
+    if (choice.name != question.choice.era) {
       continue;
     }
     HWND control = ::GetDlgItem(window, IDC_ERA_PICTURE);
@@ -175,9 +185,20 @@ INT_PTR CALLBACK EraDialogProc(HWND window,
   switch (message) {
     case WM_INITDIALOG: {
       SetUpWindow(window);
+      for (const BrandChoice& choice : kBrands) {
+        ::CheckDlgButton(window, choice.button,
+                         choice.name == question->choice.brand ? BST_CHECKED
+                                                               : BST_UNCHECKED);
+      }
+      ::CheckDlgButton(
+          window, IDC_SHORTCUT_DESKTOP,
+          question->choice.shortcut_on_desktop ? BST_CHECKED : BST_UNCHECKED);
+      ::CheckDlgButton(window, IDC_SHORTCUT_START_MENU,
+                       question->choice.shortcut_in_start_menu ? BST_CHECKED
+                                                               : BST_UNCHECKED);
       const EraChoice* checked = nullptr;
       for (const EraChoice& choice : kEras) {
-        if (choice.name == question->era) {
+        if (choice.name == question->choice.era) {
           checked = &choice;
         }
       }
@@ -194,13 +215,24 @@ INT_PTR CALLBACK EraDialogProc(HWND window,
     case WM_COMMAND: {
       const int id = LOWORD(w_param);
       if (id == IDOK || id == IDCANCEL) {
+        question->choice.shortcut_on_desktop =
+            ::IsDlgButtonChecked(window, IDC_SHORTCUT_DESKTOP) == BST_CHECKED;
+        question->choice.shortcut_in_start_menu =
+            ::IsDlgButtonChecked(window, IDC_SHORTCUT_START_MENU) ==
+            BST_CHECKED;
         ::EndDialog(window, id);
         return TRUE;
       }
       for (const EraChoice& choice : kEras) {
         if (choice.button == id && HIWORD(w_param) == BN_CLICKED) {
-          question->era = choice.name;
+          question->choice.era = choice.name;
           ShowPicture(window, *question);
+          return TRUE;
+        }
+      }
+      for (const BrandChoice& choice : kBrands) {
+        if (choice.button == id && HIWORD(w_param) == BN_CLICKED) {
+          question->choice.brand = choice.name;
           return TRUE;
         }
       }
@@ -212,17 +244,17 @@ INT_PTR CALLBACK EraDialogProc(HWND window,
 
 }  // namespace
 
-std::optional<std::string> AskForClassicEra(const std::string& current) {
-  EraQuestion question = {.era = current};
-  const INT_PTR result = ::DialogBoxParam(
-      CURRENT_MODULE(), MAKEINTRESOURCE(IDD_ERA), nullptr, &EraDialogProc,
-      reinterpret_cast<LPARAM>(&question));
+std::optional<ClassicChoice> AskForClassicLook(const ClassicChoice& current) {
+  EraQuestion question = {.choice = current};
+  const INT_PTR result =
+      ::DialogBoxParam(CURRENT_MODULE(), MAKEINTRESOURCE(IDD_ERA), nullptr,
+                       &EraDialogProc, reinterpret_cast<LPARAM>(&question));
   if (result == IDCANCEL) {
     return std::nullopt;
   }
   // If the window can't be shown, it installs with the usual look.
   PLOG_IF(ERROR, result != IDOK) << "Can't ask for the look";
-  return question.era;
+  return question.choice;
 }
 
 ClassicSetupWindow::ClassicSetupWindow() : thread_(this, "SetupWindow") {
@@ -260,9 +292,9 @@ void ClassicSetupWindow::ShowResult(InstallStatus status) {
     default:
       break;
   }
-  error_ = base::StrCat({GetLocalizedString(text), L" Error code = ",
-                         base::NumberToWString(static_cast<int>(status)),
-                         L"."});
+  error_ =
+      base::StrCat({GetLocalizedString(text), L" Error code = ",
+                    base::NumberToWString(static_cast<int>(status)), L"."});
   if (!window_) {
     ShowMessage(error_, MB_ICONERROR);
     return;
@@ -359,8 +391,9 @@ bool WaitUntilBrowserIsClosed(const base::FilePath& target_path) {
   ConditionFileInUse is_open(target_path.Append(kChromeExe));
   while (is_open.ShouldRun()) {
     const std::wstring name = InstallUtil::GetDisplayName();
-    if (ShowMessage(base::StrCat({name, L" is open. Close all its windows, then "
-                                        L"choose Retry."}),
+    if (ShowMessage(base::StrCat({name,
+                                  L" is open. Close all its windows, then "
+                                  L"choose Retry."}),
                     MB_RETRYCANCEL | MB_ICONINFORMATION) != IDRETRY) {
       return false;
     }

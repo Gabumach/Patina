@@ -24,12 +24,19 @@ class FilePath;
 
 namespace installer {
 
-// "What era do you want to use?" Returns "25", or nothing if it was cancelled.
-// COM has to be initialized, for the pictures.
-std::optional<std::string> AskForClassicEra(const std::string& current);
+struct ClassicChoice {
+  std::string era;    // "25"
+  std::string brand;  // "", "chromium" or "chrome"
+  bool shortcut_on_desktop = true;
+  bool shortcut_in_start_menu = true;
+};
 
-// "Installing Patina..." Shown as long as it exists. Has its own thread, because
-// installing keeps the main one busy.
+// "What era do you want to use?", and which name and logo. Returns nothing if
+// it was cancelled. COM has to be initialized, for the pictures.
+std::optional<ClassicChoice> AskForClassicLook(const ClassicChoice& current);
+
+// "Installing Patina..." Shown as long as it exists. Has its own thread,
+// because installing keeps the main one busy.
 class ClassicSetupWindow : public base::DelegateSimpleThread::Delegate {
  public:
   ClassicSetupWindow();

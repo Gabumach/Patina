@@ -25,11 +25,16 @@
 #define IDC_ERA_25 214
 #define IDC_ERA_47 215
 #define IDC_ERA_66 216
+#define IDC_BRAND_PATINA 217
+#define IDC_BRAND_CHROMIUM 218
+#define IDC_BRAND_CHROME 219
 #define IDR_ERA_5 220
 #define IDR_ERA_14 221
 #define IDR_ERA_25 222
 #define IDR_ERA_47 223
 #define IDR_ERA_66 224
+#define IDC_SHORTCUT_DESKTOP 225
+#define IDC_SHORTCUT_START_MENU 226
 
 // Next default values for new objects
 //

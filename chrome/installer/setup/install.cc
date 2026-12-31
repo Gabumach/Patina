@@ -27,6 +27,7 @@
 #include "chrome/common/chrome_switches.h"
 #include "base/win/windows_version.h"
 #include "chrome/install_static/install_util.h"
+#include "chrome/installer/setup/classic_era_choice.h"
 #include "chrome/installer/setup/install_params.h"
 #include "chrome/installer/setup/install_worker.h"
 #include "chrome/installer/setup/installer_crash_reporting.h"
@@ -301,6 +302,11 @@ void CreateOrUpdateShortcuts(const base::FilePath& target,
   prefs.GetBool(initial_preferences::kDoNotCreateTaskbarShortcut,
                 &do_not_create_taskbar_shortcut);
 
+  const ClassicShortcuts& choice = GetClassicShortcuts();
+  if (!choice.on_desktop) {
+    do_not_create_desktop_shortcut = true;
+  }
+
   // Pinning to taskbar only makes sense for per-user shortcuts.
   if (install_level != CURRENT_USER) {
     do_not_create_taskbar_shortcut = true;
@@ -332,6 +338,9 @@ void CreateOrUpdateShortcuts(const base::FilePath& target,
   // (to be refined on a per-shortcut basis).
   ShellUtil::ShortcutProperties base_properties(shortcut_level);
   ShellUtil::AddDefaultShortcutProperties(target, &base_properties);
+  if (!choice.name.empty()) {
+    base_properties.set_shortcut_name(choice.name);
+  }
 
   if (!do_not_create_desktop_shortcut ||
       shortcut_operation == ShellUtil::SHELL_SHORTCUT_REPLACE_EXISTING) {
@@ -352,6 +361,10 @@ void CreateOrUpdateShortcuts(const base::FilePath& target,
                                    quick_launch_properties, shortcut_operation);
   }
 
+  if (!choice.in_start_menu &&
+      shortcut_operation != ShellUtil::SHELL_SHORTCUT_REPLACE_EXISTING) {
+    return;
+  }
   ShellUtil::ShortcutProperties start_menu_properties(base_properties);
   start_menu_properties.set_arguments_to_merge(GetSourceShortcutLocationArg(
       ::switches::kSourceShortcutLocationStartMenu));
@@ -426,6 +439,7 @@ void RunShortcutCreationInChildProc(
                                  base::NumberToString(install_operation));
   command_line.AppendSwitchASCII(switches::kInstallLevel,
                                  base::NumberToString(install_level));
+  AppendClassicShortcutSwitches(command_line);
   base::LaunchOptions launch_options;
   launch_options.feedback_cursor_off = true;
 
@@ -486,12 +500,9 @@ InstallStatus InstallOrUpdateProduct(const InstallParams& install_params,
       // Always create the shortcuts on a new install and when the Chrome
       // product is being added to the current install.
       install_operation = INSTALL_SHORTCUT_CREATE_ALL;
-    } else if (result == INSTALL_REPAIRED &&
-               InstallUtil::IsRunningAsInteractiveUser()) {
-      // If the install was a user initiated repair, create the shortcuts.
-      VLOG(1) << "User initiated repair, will create shortcuts.";
-      install_operation = INSTALL_SHORTCUT_CREATE_ALL;
     }
+    // 156 originally: also when the same version is installed again. The
+    // shortcuts that aren't there weren't wanted, see AskForClassicLook().
     InstallShortcutLevel install_level =
         installer_state.system_install() ? ALL_USERS : CURRENT_USER;
     RunShortcutCreationInChildProc(

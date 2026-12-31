@@ -7,9 +7,9 @@
 
 // windows.h must be included before shellapi.h
 #include <windows.h>
-#include <psapi.h>
 
 #include <delayimp.h>
+#include <psapi.h>
 #include <shellapi.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -79,6 +79,7 @@
 #include "chrome/browser/win/browser_util.h"
 #include "chrome/browser/win/chrome_elf_init.h"
 #include "chrome/browser/win/classic_install_name.h"
+#include "chrome/browser/win/classic_shortcuts.h"
 #include "chrome/browser/win/conflicts/enumerate_input_method_editors.h"
 #include "chrome/browser/win/conflicts/enumerate_shell_extensions.h"
 #include "chrome/browser/win/conflicts/module_database.h"
@@ -752,6 +753,7 @@ void ChromeBrowserMainPartsWin::PostBrowserStart() {
   content::GetUIThreadTaskRunner({base::TaskPriority::BEST_EFFORT})
       ->PostTask(FROM_HERE,
                  base::BindOnce(&MigratePinnedTaskBarShortcutsIfNeeded));
+  UpdateClassicShortcuts();
 
   // Send an accessibility announcement if this launch originated from the
   // installer.

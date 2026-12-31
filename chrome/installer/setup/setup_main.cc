@@ -1746,12 +1746,18 @@ int SetupMain() {
     base::FilePath user_data_dir;
     if (!is_quiet && !original_state.GetProductState(system_install) &&
         base::PathService::Get(chrome::DIR_USER_DATA, &user_data_dir)) {
-      const std::optional<std::string> era = installer::AskForClassicEra(
-          installer::ReadClassicEra(user_data_dir));
-      if (!era) {
+      const std::optional<installer::ClassicChoice> choice =
+          installer::AskForClassicLook(
+              {.era = installer::ReadClassicEra(user_data_dir),
+               .brand = installer::ReadClassicBrand(user_data_dir)});
+      if (!choice) {
         return installer::INSTALL_FAILED;
       }
-      installer::SaveClassicEra(user_data_dir, *era);
+      installer::SaveClassicLook(user_data_dir, choice->era, choice->brand);
+      installer::GetClassicShortcuts() = {
+          .on_desktop = choice->shortcut_on_desktop,
+          .in_start_menu = choice->shortcut_in_start_menu,
+          .name = installer::GetShortcutName(choice->brand)};
     }
     std::optional<installer::ClassicSetupWindow> window;
     if (!is_quiet) {
