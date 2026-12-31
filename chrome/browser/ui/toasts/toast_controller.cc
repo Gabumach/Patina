@@ -56,6 +56,30 @@
 
 DEFINE_USER_DATA(ToastController);
 
+namespace {
+
+// Messages that only say that something was done. Chrome 66 had no such
+// messages at all. Those with an error, a question or "Undo" stay, and what
+// somebody else did. The ones for copying are off in toast_features.cc.
+bool IsOnlyConfirmation(ToastId id) {
+  switch (id) {
+    case ToastId::kNonMilestoneUpdate:
+    case ToastId::kSyncEsbOn:
+    case ToastId::kSyncEsbOnWithoutActionButton:
+    case ToastId::kDiceUserMigrated:
+    case ToastId::kCopiedToClipboard:
+    case ToastId::kEnhancedBundledSecuritySettings:
+    case ToastId::kDefaultBrowserUpdateSuccess:
+    case ToastId::kTabStripSwitchDelayedHorizontal:
+    case ToastId::kTabStripSwitchDelayedVertical:
+      return true;
+    default:
+      return false;
+  }
+}
+
+}  // namespace
+
 ToastParams::ToastParams(ToastId id) : toast_id(id) {}
 ToastParams::ToastParams(ToastParams&& other) noexcept = default;
 ToastParams& ToastParams::operator=(ToastParams&& other) noexcept = default;
@@ -122,6 +146,9 @@ bool ToastController::IsShowingToast() const {
 }
 
 bool ToastController::CanShowToast(ToastId toast_id) const {
+  if (IsOnlyConfirmation(toast_id)) {
+    return false;
+  }
   if (static_cast<toasts::ToastAlertLevel>(
           g_browser_process->local_state()->GetInteger(
               prefs::kToastAlertLevel)) ==

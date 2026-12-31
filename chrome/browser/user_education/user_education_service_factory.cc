@@ -156,7 +156,9 @@ bool UserEducationServiceFactory::ProfileAllowsUserEducation(Profile* profile) {
     return false;
   }
 
-  return true;
+  // 156 originally: true. It's for the blue bubbles with tips about new things,
+  // and for "New" in menus. Old Chromes didn't have them.
+  return in_feature_test_mode;
 }
 
 std::unique_ptr<KeyedService>

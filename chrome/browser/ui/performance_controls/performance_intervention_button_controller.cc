@@ -282,6 +282,13 @@ void PerformanceInterventionButtonController::HideToolbarButton(
 void PerformanceInterventionButtonController::MaybeShowUi(
     PerformanceDetectionManager::ResourceType type,
     const PerformanceDetectionManager::ActionableTabsResult& result) {
+  // The button for tabs that need much memory, and its bubble. Chrome 66 didn't
+  // have them.
+  if (!base::FeatureList::IsEnabled(
+          performance_manager::features::kPerformanceInterventionDemoMode)) {
+    return;
+  }
+
   PrefService* const pref_service = g_browser_process->local_state();
   CHECK(pref_service);
   // Only trigger performance detection UI for the active window and if we are
