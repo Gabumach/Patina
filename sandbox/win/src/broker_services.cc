@@ -355,6 +355,12 @@ ResultCode CreateSandboxProcess(
   if (startup_info->has_extended_startup_info()) {
     flags |= EXTENDED_STARTUPINFO_PRESENT;
   }
+  const HANDLE job = startup_info_helper->job_to_assign();
+  if (job && base::win::GetVersion() < base::win::Version::WIN8) {
+    // Windows 8 implements nested jobs, but for older systems we need to
+    // break out of any job we're in to enforce our restrictions.
+    flags |= CREATE_BREAKAWAY_FROM_JOB;
+  }
   bool inherit_handles = startup_info_helper->ShouldInheritHandles();
   PROCESS_INFORMATION temp_process_info = {};
   std::wstring args = command_line.GetCommandLineString();
@@ -371,6 +377,13 @@ ResultCode CreateSandboxProcess(
   }
 
   process_info.Set(temp_process_info);
+
+  if (job && !::AssignProcessToJobObject(job, process_info.process_handle())) {
+    win_error = ::GetLastError();
+    ::TerminateProcess(process_info.process_handle(), 0);
+    return SBOX_ERROR_ASSIGN_PROCESS_TO_JOB_OBJECT;
+  }
+
   // Change the token of the main thread of the new process for the
   // impersonation token with more rights. This allows the target to start;
   // otherwise it will crash too early for us to help.
@@ -632,9 +645,12 @@ BrokerServicesBase::PreSpawnTarget(PolicyBase* policy_base) {
   }
 
   // On Win10, jobs are associated via startup_info.
-  if (base::win::GetVersion() >= base::win::Version::WIN10 &&
-      policy_base->HasJob()) {
-    startup_info->AddJobToAssociate(policy_base->GetJobHandle());
+  if (policy_base->HasJob()) {
+    if (base::win::GetVersion() >= base::win::Version::WIN10) {
+      startup_info->AddJobToAssociate(policy_base->GetJobHandle());
+    } else {
+      startup_info->SetJobToAssign(policy_base->GetJobHandle());
+    }
   }
 
   if (!startup_info->BuildStartupInformation()) {

@@ -50,6 +50,11 @@ class StartupInformationHelper {
 
   // Will one or more jobs be associated via the wrapped StartupInformation.
   bool HasJobsToAssociate() { return !job_handle_list_.empty(); }
+
+  // Before Windows 10 a process can't be created in a job. It's put into this
+  // one right after its creation, while it's still suspended.
+  void SetJobToAssign(HANDLE job_handle) { job_to_assign_ = job_handle; }
+  HANDLE job_to_assign() const { return job_to_assign_; }
   // Have handles been provided for secure inheritance?
   bool ShouldInheritHandles() { return inherit_handles_; }
 
@@ -100,6 +105,7 @@ class StartupInformationHelper {
   DWORD all_applications_package_policy_ = 0;
   std::vector<HANDLE> inherited_handle_list_;
   std::vector<HANDLE> job_handle_list_;
+  HANDLE job_to_assign_ = nullptr;
   std::unique_ptr<SecurityCapabilities> security_capabilities_;
 };
 }  // namespace sandbox
