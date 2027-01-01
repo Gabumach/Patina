@@ -23,7 +23,8 @@ base::win::Version GetRealOSVersion() {
 }
 
 bool IsObsoleteOsVersion() {
-  return GetRealOSVersion() < base::win::Version::WIN10;
+  // Patina supports Windows 7 and later.
+  return GetRealOSVersion() < base::win::Version::WIN7;
 }
 
 }  // namespace
