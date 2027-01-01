@@ -281,6 +281,19 @@ function Download(download) {
       localStrings.getString('danger_discard'));
   this.danger_.appendChild(this.dangerDiscard_);
 
+  this.dangerCopy_ = createLink(this.copyUrl_.bind(this),
+      localStrings.getString('danger_copy_link'));
+  this.dangerCopy_.style.marginLeft = '8px';
+  this.danger_.appendChild(this.dangerCopy_);
+
+  this.dangerLearnMore_ = document.createElement('a');
+  this.dangerLearnMore_.href =
+      'https://support.google.com/chrome?p=ib_download_blocked';
+  this.dangerLearnMore_.target = '_blank';
+  this.dangerLearnMore_.textContent = localStrings.getString('danger_learn_more');
+  this.dangerLearnMore_.style.marginLeft = '8px';
+  this.danger_.appendChild(this.dangerLearnMore_);
+
   // Update member vars.
   this.update(download);
 }
@@ -320,6 +333,25 @@ Download.Progress = {
   dir : false,
 }
 
+Download.DangerTextKey = {
+  DANGEROUS_FILE: 'danger_file_desc',
+  DANGEROUS_URL: 'danger_url_desc',
+  DANGEROUS_CONTENT: 'danger_content_desc',
+  UNCOMMON_CONTENT: 'danger_uncommon_desc',
+  POTENTIALLY_UNWANTED: 'danger_unwanted_desc',
+  PASSWORD_PROTECTED: 'danger_password_desc',
+  BLOCKED_TOO_LARGE: 'danger_too_large_desc',
+  SENSITIVE_CONTENT_WARNING: 'danger_sensitive_warning_desc',
+  SENSITIVE_CONTENT_BLOCK: 'danger_sensitive_block_desc',
+  DEEP_SCANNED_FAILED: 'danger_scan_failed_desc',
+  DEEP_SCANNED_OPENED_DANGEROUS: 'danger_scan_opened_desc',
+  PROMPT_FOR_SCANNING: 'danger_prompt_scan_desc',
+  PROMPT_FOR_LOCAL_PASSWORD_SCANNING: 'danger_prompt_password_desc',
+  ACCOUNT_COMPROMISE: 'danger_account_compromise_desc',
+  ASYNC_SCANNING: 'danger_async_scan_desc',
+  ASYNC_LOCAL_PASSWORD_SCANNING: 'danger_async_password_desc',
+};
+
 /**
  * Updates the download to reflect new data.
  * @param {Object} download A backend download object (see downloads_ui.cc)
@@ -343,11 +375,12 @@ Download.prototype.update = function(download) {
   this.received_ = download.received;
 
   if (this.state_ == Download.States.DANGEROUS) {
-    if (this.dangerType_ == Download.DangerType.DANGEROUS_FILE) {
-      this.dangerDesc_.textContent = localStrings.getStringF('danger_file_desc',
-                                                             this.fileName_);
-    } else {
-      this.dangerDesc_.textContent = localStrings.getString('danger_url_desc');
+    var key = Download.DangerTextKey[this.dangerType_] || 'danger_url_desc';
+    this.dangerDesc_.textContent = localStrings.getStringF(key, this.fileName_);
+    this.dangerSave_.style.display = download.can_keep === false ? 'none' : '';
+    this.dangerCopy_.style.display = this.url_ ? '' : 'none';
+    if (!this.copiedUntil_ || Date.now() >= this.copiedUntil_) {
+      this.dangerCopy_.textContent = localStrings.getString('danger_copy_link');
     }
     this.danger_.style.display = 'block';
     this.safe_.style.display = 'none';
@@ -450,6 +483,9 @@ Download.prototype.clear = function() {
   this.controlPause_.onclick = null;
   this.controlResume_.onclick = null;
   this.dangerDiscard_.onclick = null;
+  if (this.dangerCopy_) {
+    this.dangerCopy_.onclick = null;
+  }
 
   this.node.innerHTML = '';
 }
@@ -466,8 +502,7 @@ Download.prototype.getStatusText_ = function() {
     case Download.States.PAUSED:
       return localStrings.getString('status_paused');
     case Download.States.DANGEROUS:
-      var desc = this.dangerType_ == Download.DangerType.DANGEROUS_FILE ?
-          'danger_file_desc' : 'danger_url_desc';
+      var desc = Download.DangerTextKey[this.dangerType_] || 'danger_url_desc';
       return localStrings.getString(desc);
     case Download.States.INTERRUPTED:
       return localStrings.getString('status_interrupted');
@@ -509,6 +544,21 @@ Download.prototype.saveDangerous_ = function() {
 Download.prototype.discardDangerous_ = function() {
   chrome.send('discardDangerous', [this.id_.toString()]);
   downloads.remove(this.id_);
+  return false;
+}
+
+Download.prototype.copyUrl_ = function() {
+  if (this.url_ && navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(this.url_).catch(function() {});
+  }
+  var self = this;
+  this.copiedUntil_ = Date.now() + 1500;
+  this.dangerCopy_.textContent = localStrings.getString('danger_copied');
+  setTimeout(function() {
+    if (self.dangerCopy_ && Date.now() >= self.copiedUntil_) {
+      self.dangerCopy_.textContent = localStrings.getString('danger_copy_link');
+    }
+  }, 1500);
   return false;
 }
 

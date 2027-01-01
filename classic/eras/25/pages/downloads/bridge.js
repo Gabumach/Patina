@@ -63,7 +63,7 @@ function status(item) {
 
 function state(item) {
   if (item.state == 'in_progress') {
-    if (item.danger != 'safe' && item.danger != 'accepted')
+    if (!SAFE_DANGER[item.danger])
       return 'DANGEROUS';
     return item.paused ? 'PAUSED' : 'IN_PROGRESS';
   }
@@ -103,17 +103,43 @@ function oldItem(item) {
     file_externally_removed: item.state == 'complete' && !item.exists,
     state: state(item),
     danger_type: DANGER[item.danger] || 'DANGEROUS_CONTENT',
+    can_keep: !BLOCKED_DANGER[item.danger],
     progress_status_text: item.state == 'in_progress' ? status(item) : '',
     last_reason_text: templateText('error_' + item.error) ||
         templateText('error_OTHER'),
   };
 }
 
+var SAFE_DANGER = {
+  safe: true,
+  accepted: true,
+  allowlistedByPolicy: true,
+  deepScannedSafe: true,
+};
+
+var BLOCKED_DANGER = {
+  blockedTooLarge: true,
+  sensitiveContentBlock: true,
+};
+
 var DANGER = {
   file: 'DANGEROUS_FILE',
   url: 'DANGEROUS_URL',
   host: 'DANGEROUS_URL',
+  content: 'DANGEROUS_CONTENT',
   uncommon: 'UNCOMMON_CONTENT',
+  unwanted: 'POTENTIALLY_UNWANTED',
+  passwordProtected: 'PASSWORD_PROTECTED',
+  blockedTooLarge: 'BLOCKED_TOO_LARGE',
+  sensitiveContentWarning: 'SENSITIVE_CONTENT_WARNING',
+  sensitiveContentBlock: 'SENSITIVE_CONTENT_BLOCK',
+  deepScannedFailed: 'DEEP_SCANNED_FAILED',
+  deepScannedOpenedDangerous: 'DEEP_SCANNED_OPENED_DANGEROUS',
+  promptForScanning: 'PROMPT_FOR_SCANNING',
+  promptForLocalPasswordScanning: 'PROMPT_FOR_LOCAL_PASSWORD_SCANNING',
+  accountCompromise: 'ACCOUNT_COMPROMISE',
+  asyncScanning: 'ASYNC_SCANNING',
+  asyncLocalPasswordScanning: 'ASYNC_LOCAL_PASSWORD_SCANNING',
 };
 
 function ask(answer) {

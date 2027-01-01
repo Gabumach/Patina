@@ -2,12 +2,37 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+var SAFE_DANGER = {
+  safe: true,
+  accepted: true,
+  allowlistedByPolicy: true,
+  deepScannedSafe: true,
+};
+var BLOCKED_DANGER = {
+  blockedTooLarge: true,
+  sensitiveContentBlock: true,
+};
 var DANGER = {
   file: T('This type of file can harm your computer.'),
   url: T('This file is dangerous, so $brand{short} has blocked it.'),
   host: T('This file is dangerous, so $brand{short} has blocked it.'),
+  content: T('This file appears malicious.'),
   uncommon: T('This file is not commonly downloaded and may be dangerous.'),
+  unwanted: T('This file may be unwanted or unsafe.'),
+  passwordProtected: T('This file is password protected and could not be scanned.'),
+  blockedTooLarge: T('This file is too large to be scanned.'),
+  sensitiveContentWarning: T('This file may contain sensitive content.'),
+  sensitiveContentBlock: T('This file is blocked because it contains sensitive content.'),
+  deepScannedFailed: T('Security scan failed for this file.'),
+  deepScannedOpenedDangerous: T('This file was opened before scanning finished and may be dangerous.'),
+  promptForScanning: T('This file may be dangerous. You can scan it in modern Downloads or keep it anyway.'),
+  promptForLocalPasswordScanning: T('This file is password protected. Open modern Downloads to scan it or keep it anyway.'),
+  accountCompromise: T('This file may pose a risk to your account.'),
+  asyncScanning: T('Scanning this file for safety...'),
+  asyncLocalPasswordScanning: T('Scanning password-protected file...'),
 };
+var copiedId = -1;
+var copiedUntil = 0;
 var term = '';
 var lastSeen = {};  // {id: {time, bytes, speed}}
 var timer = 0;
@@ -88,7 +113,7 @@ function status(item) {
 
 function row(item) {
   var going = item.state == 'in_progress';
-  var dangerous = going && item.danger != 'safe' && item.danger != 'accepted';
+  var dangerous = going && !SAFE_DANGER[item.danger];
   var gone = item.state == 'interrupted' ||
       item.state == 'complete' && !item.exists;
   var url = item.finalUrl || item.url;
@@ -146,9 +171,26 @@ function row(item) {
         chrome.downloads.erase({id: item.id}, md.quiet);
       });
     });
-    // Today's Chrome asks once more.
-    control(T('Keep'), function() {
-      chrome.downloads.acceptDanger(item.id, md.quiet);
+    if (!BLOCKED_DANGER[item.danger]) {
+      // Today's Chrome asks once more.
+      control(T('Keep'), function() {
+        chrome.downloads.acceptDanger(item.id, md.quiet);
+      });
+    }
+    if (url) {
+      var copied = copiedId == item.id && Date.now() < copiedUntil;
+      control(copied ? T('Link copied') : T('Copy download link'), function() {
+        if (navigator.clipboard && navigator.clipboard.writeText)
+          navigator.clipboard.writeText(url).catch(md.quiet);
+        copiedId = item.id;
+        copiedUntil = Date.now() + 1500;
+        refresh();
+        setTimeout(refresh, 1550);
+      });
+    }
+    control(T('Learn more'), function() {
+      window.open('https://support.google.com/chrome?p=ib_download_blocked',
+                  '_blank');
     });
   } else if (going) {
     details.appendChild(md.make('div', 'about', status(item)));
