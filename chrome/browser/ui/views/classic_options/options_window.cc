@@ -39,8 +39,8 @@ namespace classic_options {
 namespace {
 
 // All measured in a picture of the real window.
-constexpr gfx::Size kContentsSize(588, 540);
-constexpr gfx::Rect kTabsBounds(7, 7, 574, 532);
+constexpr gfx::Size kContentsSize(588, 562);
+constexpr gfx::Rect kTabsBounds(7, 7, 574, 554);
 constexpr auto kButtonRowInsets = gfx::Insets::TLBR(0, 7, 6, 7);
 
 // Chrome 5 remembered it for good, we do until the browser closes.

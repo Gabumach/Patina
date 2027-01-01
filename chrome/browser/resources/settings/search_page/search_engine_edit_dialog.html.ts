@@ -46,6 +46,14 @@ export function getHtml(this: SettingsSearchEngineEditDialogElement) {
         @focus="${this.onQueryUrlFocus_}"
         @input="${this.onQueryUrlInput_}">
     </cr-input>
+    <cr-input id="suggestUrl"
+        label="$i18n{searchEnginesSuggestURL}"
+        ?readonly="${this.readonly_}"
+        error-message="$i18n{notValid}"
+        .value="${this.suggestUrl_}"
+        @value-changed="${this.onSuggestUrlValueChanged_}"
+        @input="${this.onSuggestUrlInput_}">
+    </cr-input>
   </div>
   <div slot="button-container">
     <cr-button class="cancel-button" @click="${this.onCancelClick_}"

@@ -4,6 +4,7 @@
 
 #include <memory>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -14,6 +15,7 @@
 #include "chrome/browser/prefs/session_startup_pref.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/search_engines/template_url_service_factory.h"
+#include "chrome/browser/search_engines/ui_thread_search_terms_data.h"
 #include "chrome/browser/shell_integration.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
@@ -25,8 +27,10 @@
 #include "chrome/grit/generated_resources.h"
 #include "components/constrained_window/constrained_window_views.h"
 #include "components/search_engines/template_url.h"
+#include "components/search_engines/template_url_data.h"
 #include "components/search_engines/template_url_service.h"
 #include "components/search_engines/template_url_service_observer.h"
+#include "components/search_engines/util.h"
 #include "components/url_formatter/url_fixer.h"
 #include "content/public/browser/web_contents.h"
 #include "ui/base/interaction/element_identifier.h"
@@ -122,7 +126,7 @@ class BasicsPage : public FixedPage,
     AddHomePage();
     AddLine(323);
     AddSearch();
-    AddLine(399);
+    AddLine(421);
     AddDefaultBrowser();
   }
   ~BasicsPage() override {
@@ -346,6 +350,10 @@ class BasicsPage : public FixedPage,
   // views::TextfieldController:
   void ContentsChanged(views::Textfield* sender,
                        const std::u16string& new_contents) override {
+    if (sender == suggest_field_) {
+      OnSuggestUrlChanged(new_contents);
+      return;
+    }
     const GURL url = ToUrl(new_contents);
     if (url.is_valid()) {
       settings_->Set(prefs::kHomePage, base::Value(url.spec()));
@@ -353,6 +361,59 @@ class BasicsPage : public FixedPage,
   }
 
   // ---- Default search
+
+  static std::string GetUserSuggestUrl(const TemplateURL& engine) {
+    const std::string& url = engine.suggestions_url();
+    if (!url.ends_with(kUserSuggestionsUrlMark)) {
+      return std::string();
+    }
+    TemplateURLData data;
+    data.SetURL(url.substr(
+        0, url.size() - std::string_view(kUserSuggestionsUrlMark).size()));
+    TemplateURL t_url(data);
+    return base::UTF16ToUTF8(
+        t_url.url_ref().DisplayURL(UIThreadSearchTermsData()));
+  }
+
+  void OnSuggestUrlChanged(const std::u16string& new_contents) {
+    if (!engines_) {
+      return;
+    }
+    const TemplateURL* const dse = engines_->GetDefaultSearchProvider();
+    TemplateURL* const engine =
+        dse ? engines_->GetTemplateURLForKeyword(dse->keyword()) : nullptr;
+    if (!engine || engine->type() != TemplateURL::NORMAL ||
+        engines_->is_default_search_managed()) {
+      return;
+    }
+    const std::string raw = base::UTF16ToUTF8(new_contents);
+    if (raw.empty()) {
+      suggest_field_->SetInvalid(false);
+      if (!GetUserSuggestUrl(*engine).empty()) {
+        engines_->SetUserSuggestionsUrl(engine, std::string());
+      }
+      return;
+    }
+    const SearchTermsData& terms = engines_->search_terms_data();
+    const std::string url = GetFixedUpSearchEngineUrl(raw, terms);
+    if (url.empty()) {
+      suggest_field_->SetInvalid(true);
+      return;
+    }
+    TemplateURLData data;
+    data.SetURL(url);
+    TemplateURL t_url(data);
+    const TemplateURLRef& ref = t_url.url_ref();
+    const bool valid =
+        ref.IsValid(terms) && ref.SupportsReplacement(terms) &&
+        GURL(ref.ReplaceSearchTerms(TemplateURLRef::SearchTermsArgs(u"foo"),
+                                    terms))
+            .is_valid();
+    suggest_field_->SetInvalid(!valid);
+    if (valid && raw != GetUserSuggestUrl(*engine)) {
+      engines_->SetUserSuggestionsUrl(engine, url);
+    }
+  }
 
   void AddSearch() {
     Add(CreateTitle(IDS_CLASSIC_OPTIONS_SEARCH), kTitleX, 349);
@@ -367,6 +428,12 @@ class BasicsPage : public FixedPage,
     Add(CreatePageButton(IDS_CLASSIC_OPTIONS_SEARCH_MANAGE, browser_,
                          chrome::kSearchEnginesSubPage),
         341, 341, 87, kButtonHeight);
+    Add(CreateText(u"Suggestions URL:"), kControlsX, 382);
+    auto suggest = std::make_unique<views::Textfield>();
+    suggest->GetViewAccessibility().SetName(u"Suggestions URL");
+    suggest->SetPlaceholderText(u"Optional (%s for query)");
+    suggest->set_controller(this);
+    suggest_field_ = Add(std::move(suggest), 299, 372, 258, 21);
     if (engines_) {
       engines_->AddObserver(this);
       engines_->Load();
@@ -399,6 +466,15 @@ class BasicsPage : public FixedPage,
       engine_box_->SetSelectedIndex(selected);
     }
     engine_box_->SetEnabled(!empty && !engines_->is_default_search_managed());
+    const bool can_edit_suggest =
+        now && now->type() == TemplateURL::NORMAL &&
+        !engines_->is_default_search_managed();
+    if (!suggest_field_->HasFocus()) {
+      suggest_field_->SetText(
+          now ? base::UTF8ToUTF16(GetUserSuggestUrl(*now)) : std::u16string());
+      suggest_field_->SetInvalid(false);
+    }
+    suggest_field_->SetEnabled(can_edit_suggest);
   }
   void OnTemplateURLServiceShuttingDown() override {
     engines_->RemoveObserver(this);
@@ -424,14 +500,14 @@ class BasicsPage : public FixedPage,
   // ---- Default browser
 
   void AddDefaultBrowser() {
-    Add(CreateTitle(IDS_CLASSIC_OPTIONS_DEFAULT), kTitleX, 425);
+    Add(CreateTitle(IDS_CLASSIC_OPTIONS_DEFAULT), kTitleX, 447);
     default_text_ =
-        Add(CreateText(std::u16string()), kControlsX, 417, kControlsWidth, 15);
+        Add(CreateText(std::u16string()), kControlsX, 439, kControlsWidth, 15);
     make_default_ =
         Add(CreateButton(IDS_CLASSIC_OPTIONS_DEFAULT_MAKE,
                          base::BindRepeating(&BasicsPage::MakeDefault,
                                              base::Unretained(this))),
-            kControlsX, 440, 0, kButtonHeight);
+            kControlsX, 462, 0, kButtonHeight);
     make_default_->SetEnabled(false);
     base::MakeRefCounted<shell_integration::DefaultBrowserWorker>()
         ->StartCheckIsDefault(base::BindOnce(&BasicsPage::ShowDefault,
@@ -469,6 +545,7 @@ class BasicsPage : public FixedPage,
   raw_ptr<views::MdTextButton> use_current_ = nullptr;
   raw_ptr<views::Textfield> home_field_ = nullptr;
   raw_ptr<views::Combobox> engine_box_ = nullptr;
+  raw_ptr<views::Textfield> suggest_field_ = nullptr;
   std::vector<TemplateURLID> engine_ids_;
   raw_ptr<views::Label> default_text_ = nullptr;
   raw_ptr<views::MdTextButton> make_default_ = nullptr;

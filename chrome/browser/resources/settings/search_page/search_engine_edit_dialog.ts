@@ -37,6 +37,7 @@ export interface SettingsSearchEngineEditDialogElement {
     dialog: CrDialogElement,
     keyword: CrInputElement,
     queryUrl: CrInputElement,
+    suggestUrl: CrInputElement,
     searchEngine: CrInputElement,
   };
 }
@@ -68,6 +69,7 @@ export class SettingsSearchEngineEditDialogElement extends
       searchEngine_: {type: String},
       keyword_: {type: String},
       queryUrl_: {type: String},
+      suggestUrl_: {type: String},
       dialogTitle_: {type: String},
       actionButtonText_: {type: String},
       showPolicySubtitle_: {type: Boolean},
@@ -80,6 +82,7 @@ export class SettingsSearchEngineEditDialogElement extends
   protected accessor searchEngine_: string = '';
   protected accessor keyword_: string = '';
   protected accessor queryUrl_: string = '';
+  protected accessor suggestUrl_: string = '';
   protected accessor dialogTitle_: string = '';
   protected accessor actionButtonText_: string = '';
   protected accessor showPolicySubtitle_: boolean = false;
@@ -126,6 +129,7 @@ export class SettingsSearchEngineEditDialogElement extends
         this.searchEngine_ = this.model.name;
         this.keyword_ = this.model.keyword;
         this.queryUrl_ = this.model.url;
+        this.suggestUrl_ = this.model.suggestUrl;
       } else {
         this.dialogTitle_ =
             loadTimeData.getString('searchEnginesAddSiteSearch');
@@ -135,6 +139,7 @@ export class SettingsSearchEngineEditDialogElement extends
         this.searchEngine_ = '';
         this.keyword_ = '';
         this.queryUrl_ = '';
+        this.suggestUrl_ = '';
       }
     }
 
@@ -190,6 +195,14 @@ export class SettingsSearchEngineEditDialogElement extends
     this.validate_(e);
   }
 
+  protected onSuggestUrlValueChanged_(e: CustomEvent<{value: string}>) {
+    this.suggestUrl_ = e.detail.value;
+  }
+
+  protected onSuggestUrlInput_(e: Event) {
+    this.validate_(e);
+  }
+
   protected onCancelClick_() {
     this.cancel_();
   }
@@ -242,7 +255,7 @@ export class SettingsSearchEngineEditDialogElement extends
 
   protected onActionButtonClick_() {
     this.browserProxy_.searchEngineEditCompleted(
-        this.searchEngine_, this.keyword_, this.queryUrl_);
+        this.searchEngine_, this.keyword_, this.queryUrl_, this.suggestUrl_);
     this.$.dialog.close();
   }
 
@@ -283,7 +296,8 @@ export class SettingsSearchEngineEditDialogElement extends
     ].every(function(inputElement) {
       return !inputElement.invalid && inputElement.value.length > 0;
     });
-    this.$.actionButton.disabled = !allValid;
+    // The address for suggestions can stay empty.
+    this.$.actionButton.disabled = !allValid || this.$.suggestUrl.invalid;
   }
 }
 

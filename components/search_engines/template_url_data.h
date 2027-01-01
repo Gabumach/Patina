@@ -21,6 +21,11 @@
 // The data for the TemplateURL.  Separating this into its own class allows most
 // users to do SSA-style usage of TemplateURL: construct a TemplateURLData with
 // whatever fields are desired, then create an immutable TemplateURL from it.
+// At the end of a suggestions_url that the user typed in the settings. It's a
+// URL fragment, which isn't sent to the server. Built-in search engines get
+// their other URLs back at each start, but not this one.
+inline constexpr char kUserSuggestionsUrlMark[] = "#user";
+
 struct TemplateURLData {
   enum class PolicyOrigin {
     kNoPolicy = 0,

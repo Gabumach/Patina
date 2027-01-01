@@ -356,6 +356,11 @@ class TemplateURLService final : public WebDataServiceConsumer,
                         const std::u16string& keyword,
                         const std::string& search_url);
 
+  // The user's own address for search suggestions, with {searchTerms} in it.
+  // Empty: a built-in search engine gets its own one back, others have none.
+  void SetUserSuggestionsUrl(TemplateURL* url,
+                             const std::string& suggestions_url);
+
   // Sets the `is_active` field of the specified TemplateURL to `kTrue` or
   // `kFalse`. Called when a user explicitly activates/deactivates the search
   // engine.

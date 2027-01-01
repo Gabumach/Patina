@@ -64,6 +64,7 @@ export class SettingsOmniboxExtensionEntryElement extends CrLitElement {
     keyword: '',
     name: '',
     shouldConfirmRemoval: false,
+    suggestUrl: '',
     url: '',
     urlLocked: false,
   };

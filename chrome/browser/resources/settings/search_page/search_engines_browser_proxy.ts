@@ -34,6 +34,7 @@ export interface SearchEngine {
   keyword: string;
   name: string;
   shouldConfirmRemoval: boolean;
+  suggestUrl: string;
   url: string;
   urlLocked: boolean;
 }
@@ -129,7 +130,8 @@ export interface SearchEnginesBrowserProxy {
   searchEngineEditCancelled(): void;
 
   searchEngineEditCompleted(
-      searchEngine: string, keyword: string, queryUrl: string): void;
+      searchEngine: string, keyword: string, queryUrl: string,
+      suggestUrl: string): void;
 
   getCategorizedTemplateUrls(): Promise<CategorizedTemplateUrls>;
 
@@ -177,11 +179,13 @@ export class SearchEnginesBrowserProxyImpl implements
   }
 
   searchEngineEditCompleted(
-      searchEngine: string, keyword: string, queryUrl: string) {
+      searchEngine: string, keyword: string, queryUrl: string,
+      suggestUrl: string) {
     chrome.send('searchEngineEditCompleted', [
       searchEngine,
       keyword,
       queryUrl,
+      suggestUrl,
     ]);
   }
 

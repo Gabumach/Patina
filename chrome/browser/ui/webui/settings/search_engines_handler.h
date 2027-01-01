@@ -6,6 +6,7 @@
 #define CHROME_BROWSER_UI_WEBUI_SETTINGS_SEARCH_ENGINES_HANDLER_H_
 
 #include <memory>
+#include <optional>
 #include <string>
 
 #include "base/memory/raw_ptr.h"
@@ -76,6 +77,10 @@ class SearchEnginesHandler : public SettingsPageUIHandler,
   // Sets the search engine at the given index to be default. Called from WebUI.
   void HandleSetDefaultSearchEngine(const base::ListValue& args);
 
+  // Sets the default search engine's user-chosen suggestions URL.
+  // Called from classic settings WebUI.
+  void HandleSetDefaultSearchSuggestionsUrl(const base::ListValue& args);
+
   // Activates or deactivates the search engine at the given index. Called from
   // WebUI.
   void HandleSetIsActiveSearchEngine(const base::ListValue& args);
@@ -89,8 +94,8 @@ class SearchEnginesHandler : public SettingsPageUIHandler,
   // to WebUI. Called from WebUI.
   void HandleValidateSearchEngineInput(const base::ListValue& args);
 
-  // Checks whether the given user input field (searchEngine, keyword, queryUrl)
-  // is populated with a valid value.
+  // Checks whether the given user input field (searchEngine, keyword, queryUrl,
+  // suggestUrl) is populated with a valid value.
   bool CheckFieldValidity(const std::string& field_name,
                           const std::string& field_value);
 
@@ -117,6 +122,7 @@ class SearchEnginesHandler : public SettingsPageUIHandler,
 
   KeywordEditorController list_controller_;
   std::unique_ptr<EditSearchEngineController> edit_controller_;
+  std::optional<std::string> suggest_url_;
   base::ScopedObservation<TemplateURLService, TemplateURLServiceObserver>
       scoped_url_service_observation_{this};
 

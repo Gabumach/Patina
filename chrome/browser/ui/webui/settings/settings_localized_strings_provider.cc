@@ -3383,6 +3383,9 @@ void AddSearchEnginesStrings(content::WebUIDataSource* html_source) {
                                   features::IsSettingsRefresh2026Enabled()
                                       ? IDS_SETTINGS_SEARCH_ENGINES_SEARCH_V2
                                       : IDS_SETTINGS_SEARCH_ENGINES_SEARCH);
+  html_source->AddString(
+      "searchEnginesSuggestURL",
+      "Suggestions URL with %s in place of query (optional)");
 }
 
 void AddSiteSettingsStrings(content::WebUIDataSource* html_source,

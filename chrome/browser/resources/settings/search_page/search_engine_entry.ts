@@ -77,6 +77,7 @@ export class SettingsSearchEngineEntryElement extends
     keyword: '',
     name: '',
     shouldConfirmRemoval: false,
+    suggestUrl: '',
     url: '',
     urlLocked: false,
   };

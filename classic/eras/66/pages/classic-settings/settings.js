@@ -316,14 +316,29 @@ function searchEngine() {
   var line = row(T('Search engine used in the address bar'));
   var select = line.appendChild(md.make('select', 'field'));
   select.setAttribute('aria-label', T('Search engine'));
+  var suggestLine = row(T('Suggestions URL'),
+                        T('Optional (%s for query)'));
+  var suggest = suggestLine.appendChild(md.make('input', 'field'));
+  suggest.type = 'text';
+  suggest.placeholder = 'Optional (%s for query)';
+  suggest.setAttribute('aria-label', T('Suggestions URL'));
+  suggest.style.width = '280px';
   function show(lists) {
     select.textContent = '';
+    var current = null;
     (lists.defaults || []).forEach(function(engine) {
       select.add(new Option(engine.displayName.replace(/ \(Default\)$/, ''),
                             engine.modelIndex, false, engine.default));
+      if (engine.default)
+        current = engine;
     });
-    select.disabled = !select.length ||
-        isLocked('default_search_provider_data.template_url_data');
+    var locked = isLocked('default_search_provider_data.template_url_data');
+    select.disabled = !select.length || locked;
+    if (document.activeElement !== suggest) {
+      suggest.value = current ? (current.suggestUrl || '') : '';
+      suggest.style.borderColor = '';
+    }
+    suggest.disabled = !current || !current.canBeEdited || locked;
   }
   listeners['search-engines-changed'] = show;
   ask('getSearchEnginesList').then(show);
@@ -331,7 +346,13 @@ function searchEngine() {
     // 0: changed in the settings.
     chrome.send('setDefaultSearchEngine', [Number(select.value), 0, false]);
   };
-  return line;
+  suggest.oninput = function() { suggest.style.borderColor = ''; };
+  suggest.onchange = function() {
+    ask('setDefaultSearchSuggestionsUrl', suggest.value).then(function(ok) {
+      suggest.style.borderColor = ok ? '' : '#d93025';
+    });
+  };
+  return [line, suggestLine];
 }
 
 function defaultBrowser() {
@@ -590,10 +611,9 @@ var SECTIONS = [
     link(T('Eras, name and logo'), 'chrome://flags/#classic-era',
          T('Now: $era{name}')),
   ]; }],
-  [T('Search engine'), function() { return [
-    searchEngine(),
+  [T('Search engine'), function() { return searchEngine().concat([
     link(T('Manage search engines'), 'searchEngines'),
-  ]; }],
+  ]); }],
   [T('Default browser'), function() { return [defaultBrowser()]; }],
   [T('On startup'), function() { return [
     radio(T('Open the New Tab page'), 'session.restore_on_startup', 5),

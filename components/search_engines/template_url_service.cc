@@ -1124,6 +1124,33 @@ void TemplateURLService::ResetTemplateURL(TemplateURL* url,
   }
 }
 
+void TemplateURLService::SetUserSuggestionsUrl(
+    TemplateURL* url,
+    const std::string& suggestions_url) {
+  DCHECK(!IsCreatedByExtension(*url));
+
+  TemplateURLData data(url->data());
+  data.suggestions_url.clear();
+  data.suggestions_url_post_params.clear();
+  if (!suggestions_url.empty()) {
+    data.suggestions_url = suggestions_url + kUserSuggestionsUrlMark;
+  } else if (data.prepopulate_id > 0) {
+    if (const std::unique_ptr<TemplateURLData> built_in =
+            prepopulate_data_resolver_->GetEngineFromFullList(
+                data.prepopulate_id)) {
+      data.suggestions_url = built_in->suggestions_url;
+      data.suggestions_url_post_params = built_in->suggestions_url_post_params;
+    }
+  }
+  data.safe_for_autoreplace = false;
+  data.last_modified = clock_->Now();
+
+  Update(url, base::FeatureList::IsEnabled(
+                  syncer::kSeparateLocalAndAccountSearchEngines)
+                  ? TemplateURL(data, data)
+                  : TemplateURL(data));
+}
+
 void TemplateURLService::SetIsActiveTemplateURL(TemplateURL* url,
                                                 bool is_active) {
   DCHECK(url);

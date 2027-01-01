@@ -254,22 +254,37 @@ function initHomePage() {
 
 function initSearch() {
   var box = $('default-search-engine');
+  var suggest = $('default-search-suggest-url');
   function showEngines(lists) {
     box.textContent = '';
+    var current = null;
     (lists.defaults || []).forEach(function(engine) {
       var option = new Option(
           engine.displayName.replace(/ \(Default\)$/, ''), engine.modelIndex);
       option.selected = engine.default;
+      if (engine.default)
+        current = engine;
       box.appendChild(option);
     });
-    box.disabled = !box.length ||
-        isLocked('default_search_provider_data.template_url_data');
+    var locked = isLocked('default_search_provider_data.template_url_data');
+    box.disabled = !box.length || locked;
+    if (document.activeElement !== suggest) {
+      suggest.value = current ? (current.suggestUrl || '') : '';
+      suggest.style.borderColor = '';
+    }
+    suggest.disabled = !current || !current.canBeEdited || locked;
   }
   listeners['search-engines-changed'] = showEngines;
   ask('getSearchEnginesList').then(showEngines);
   box.onchange = function() {
     // 0: changed in the settings.
     chrome.send('setDefaultSearchEngine', [Number(box.value), 0, false]);
+  };
+  suggest.oninput = function() { suggest.style.borderColor = ''; };
+  suggest.onchange = function() {
+    ask('setDefaultSearchSuggestionsUrl', suggest.value).then(function(ok) {
+      suggest.style.borderColor = ok ? '' : '#d93025';
+    });
   };
 }
 

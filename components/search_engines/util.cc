@@ -574,6 +574,10 @@ void MergeIntoEngineData(const TemplateURLData& original_turl,
       data_to_update.SetShortName(original_turl.short_name());
       data_to_update.SetKeyword(original_turl.keyword());
     }
+    if (original_turl.suggestions_url.ends_with(kUserSuggestionsUrlMark)) {
+      data_to_update.suggestions_url = original_turl.suggestions_url;
+      data_to_update.suggestions_url_post_params.clear();
+    }
 
     if (preserve_program_properties) {
       // TODO(crbug.com/480856411): Search url from Play API might contain

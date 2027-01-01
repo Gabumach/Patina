@@ -5,6 +5,7 @@
 #include "chrome/browser/ui/webui/settings/search_engines_handler.h"
 
 #include <string>
+#include <string_view>
 #include <utility>
 
 #include "base/check_deref.h"
@@ -42,17 +43,20 @@
 #include "components/search_engines/search_engine_settings_data_provider.h"
 #include "components/search_engines/search_engines_switches.h"
 #include "components/search_engines/template_url.h"
+#include "components/search_engines/template_url_data.h"
 #include "components/search_engines/template_url_id.h"
 #include "components/search_engines/template_url_service.h"
 #include "components/search_engines/template_url_service_observer.h"
 #include "components/search_engines/template_url_starter_pack_data.h"
 #include "components/search_engines/ui_utils.h"
+#include "components/search_engines/util.h"
 #include "content/public/browser/web_ui.h"
 #include "extensions/browser/extension_registry.h"
 #include "extensions/browser/extension_system.h"
 #include "extensions/browser/management_policy.h"
 #include "extensions/common/extension.h"
 #include "ui/base/l10n/l10n_util.h"
+#include "url/gurl.h"
 
 #if BUILDFLAG(FULL_SAFE_BROWSING)
 #include "chrome/browser/safe_browsing/extension_telemetry/search_hijacking_detector.h"
@@ -68,6 +72,41 @@ namespace {
 const char kSearchEngineField[] = "searchEngine";
 const char kKeywordField[] = "keyword";
 const char kQueryUrlField[] = "queryUrl";
+const char kSuggestUrlField[] = "suggestUrl";
+
+std::string GetUserSuggestUrl(const TemplateURL& template_url) {
+  const std::string& url = template_url.suggestions_url();
+  if (!url.ends_with(kUserSuggestionsUrlMark)) {
+    return std::string();
+  }
+  TemplateURLData data;
+  data.SetURL(
+      url.substr(0, url.size() - std::string_view(kUserSuggestionsUrlMark).size()));
+  TemplateURL t_url(data);
+  return base::UTF16ToUTF8(
+      t_url.url_ref().DisplayURL(UIThreadSearchTermsData()));
+}
+
+bool IsSuggestUrlValid(const std::string& url_input,
+                       const SearchTermsData& search_terms_data) {
+  if (url_input.empty()) {
+    return true;
+  }
+  const std::string url =
+      GetFixedUpSearchEngineUrl(url_input, search_terms_data);
+  if (url.empty()) {
+    return false;
+  }
+  TemplateURLData data;
+  data.SetURL(url);
+  TemplateURL t_url(data);
+  const TemplateURLRef& template_ref = t_url.url_ref();
+  return template_ref.IsValid(search_terms_data) &&
+         template_ref.SupportsReplacement(search_terms_data) &&
+         GURL(template_ref.ReplaceSearchTerms(
+                  TemplateURLRef::SearchTermsArgs(u"foo"), search_terms_data))
+             .is_valid();
+}
 
 void ProcessGuestDsePropagation(Profile& profile,
                                 bool save_guest_choice,
@@ -136,6 +175,11 @@ void SearchEnginesHandler::RegisterMessages() {
       "setDefaultSearchEngine",
       base::BindRepeating(&SearchEnginesHandler::HandleSetDefaultSearchEngine,
                           base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "setDefaultSearchSuggestionsUrl",
+      base::BindRepeating(
+          &SearchEnginesHandler::HandleSetDefaultSearchSuggestionsUrl,
+          base::Unretained(this)));
   web_ui()->RegisterMessageCallback(
       "setIsActiveSearchEngine",
       base::BindRepeating(&SearchEnginesHandler::HandleSetIsActiveSearchEngine,
@@ -326,6 +370,7 @@ base::DictValue SearchEnginesHandler::CreateDictionaryForEngine(
   Profile* profile = Profile::FromWebUI(web_ui());
   dict.Set("url",
            template_url->url_ref().DisplayURL(UIThreadSearchTermsData()));
+  dict.Set("suggestUrl", GetUserSuggestUrl(*template_url));
   dict.Set("urlLocked",
            ((template_url->prepopulate_id() > 0) ||
             (template_url->starter_pack_id() !=
@@ -490,6 +535,31 @@ void SearchEnginesHandler::HandleSetDefaultSearchEngine(
   }
 }
 
+void SearchEnginesHandler::HandleSetDefaultSearchSuggestionsUrl(
+    const base::ListValue& args) {
+  CHECK_EQ(2U, args.size());
+  AllowJavascript();
+  const base::Value& callback_id = args[0];
+  const std::string& raw = args[1].GetString();
+  TemplateURLService* const service = TemplateURLServiceFactory::GetForProfile(
+      Profile::FromWebUI(web_ui()));
+  const TemplateURL* const dse = list_controller_.GetDefaultSearchProvider();
+  TemplateURL* const engine =
+      dse ? list_controller_.GetTemplateURL(dse->id()) : nullptr;
+  if (!service || !engine || !list_controller_.CanEdit(engine) ||
+      !IsSuggestUrlValid(raw, service->search_terms_data())) {
+    ResolveJavascriptCallback(callback_id, base::Value(false));
+    return;
+  }
+  const std::string fixed =
+      raw.empty() ? std::string()
+                  : GetFixedUpSearchEngineUrl(raw, service->search_terms_data());
+  if (raw != GetUserSuggestUrl(*engine)) {
+    service->SetUserSuggestionsUrl(engine, fixed);
+  }
+  ResolveJavascriptCallback(callback_id, base::Value(true));
+}
+
 void SearchEnginesHandler::HandleGetSaveGuestChoice(
     const base::ListValue& args) {
   CHECK_EQ(1U, args.size());
@@ -540,6 +610,7 @@ void SearchEnginesHandler::HandleSearchEngineEditStarted(
 
   edit_controller_ = std::make_unique<EditSearchEngineController>(
       engine, this, Profile::FromWebUI(web_ui()));
+  suggest_url_.reset();
 }
 
 void SearchEnginesHandler::OnEditedKeyword(TemplateURL* template_url,
@@ -547,12 +618,24 @@ void SearchEnginesHandler::OnEditedKeyword(TemplateURL* template_url,
                                            const std::u16string& keyword,
                                            const std::string& fixed_up_url) {
   CHECK(!fixed_up_url.empty());
+  TemplateURLService* const service = TemplateURLServiceFactory::GetForProfile(
+      Profile::FromWebUI(web_ui()));
   if (template_url) {
     list_controller_.ModifyTemplateURL(template_url, title, keyword,
                                        fixed_up_url);
   } else {
     list_controller_.AddTemplateURL(title, keyword, fixed_up_url);
+    template_url = service->GetTemplateURLForKeyword(keyword);
   }
+
+  // The address for suggestions, if it's another one now.
+  if (suggest_url_ && template_url &&
+      *suggest_url_ != GetUserSuggestUrl(*template_url)) {
+    service->SetUserSuggestionsUrl(
+        template_url, GetFixedUpSearchEngineUrl(*suggest_url_,
+                                                service->search_terms_data()));
+  }
+  suggest_url_.reset();
 
   edit_controller_.reset();
 }
@@ -581,6 +664,11 @@ bool SearchEnginesHandler::CheckFieldValidity(const std::string& field_name,
     is_valid = edit_controller_->IsKeywordValid(base::UTF8ToUTF16(field_value));
   } else if (field_name.compare(kQueryUrlField) == 0) {
     is_valid = edit_controller_->IsURLValid(field_value);
+  } else if (field_name.compare(kSuggestUrlField) == 0) {
+    is_valid = IsSuggestUrlValid(
+        field_value, TemplateURLServiceFactory::GetForProfile(
+                         Profile::FromWebUI(web_ui()))
+                         ->search_terms_data());
   } else {
     NOTREACHED();
   }
@@ -595,6 +683,7 @@ void SearchEnginesHandler::HandleSearchEngineEditCancelled(
   }
   edit_controller_->CleanUpCancelledAdd();
   edit_controller_.reset();
+  suggest_url_.reset();
 }
 
 void SearchEnginesHandler::HandleSearchEngineEditCompleted(
@@ -603,7 +692,12 @@ void SearchEnginesHandler::HandleSearchEngineEditCompleted(
     return;
   }
 
-  CHECK_EQ(3U, args.size());
+  CHECK(args.size() == 3U || args.size() == 4U);
+  suggest_url_.reset();
+  if (args.size() == 4U &&
+      CheckFieldValidity(kSuggestUrlField, args[3].GetString())) {
+    suggest_url_ = args[3].GetString();
+  }
   const std::string& search_engine = args[0].GetString();
   const std::string& keyword = args[1].GetString();
   const std::string& query_url = args[2].GetString();
