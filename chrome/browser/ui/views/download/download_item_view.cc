@@ -69,6 +69,7 @@
 #include "ui/base/text/bytes_formatting.h"
 #include "ui/base/themed_vector_icon.h"
 #include "ui/base/ui_base_features.h"
+#include "ui/classic/classic_era.h"
 #include "ui/color/color_id.h"
 #include "ui/color/color_provider.h"
 #include "ui/compositor/layer.h"
@@ -1049,9 +1050,19 @@ ui::ImageModel DownloadItemView::GetIcon() const {
 
 gfx::RectF DownloadItemView::GetIconBounds() const {
   const gfx::Size size = GetIcon().Size();
-  const int icon_x = GetMirroredXWithWidthInView(
-      ClassicDownloadLook::kIconOffset, size.width());
-  const int icon_y = ClassicDownloadLook::kIconOffset;
+  int icon_x;
+  int icon_y;
+  // Chrome 25: a warning icon sits right after the box's left edge and in the
+  // middle. Chrome 5 drew its warning inside the progress ring's place.
+  // 156 originally: both at kIconOffset.
+  if (classic::GetEra() == classic::Era::kChrome5) {
+    icon_x = ClassicDownloadLook::kIconOffset;
+    icon_y = ClassicDownloadLook::kIconOffset;
+  } else {
+    icon_x = ClassicDownloadLook::GetLeftEdgeWidth();
+    icon_y = (height() - size.height()) / 2;
+  }
+  icon_x = GetMirroredXWithWidthInView(icon_x, size.width());
   return gfx::RectF(icon_x, icon_y, size.width(), size.height());
 }
 
