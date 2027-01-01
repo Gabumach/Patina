@@ -387,6 +387,8 @@
   "All time": "Одувек",
   "Allow": "Дозволи",
   "Allow access to file URLs": "Дозволи приступ URL адресама датотека",
+  "Allow User Scripts": "Дозволи корисничке скрипте",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "Додатак ће моћи да покреће кôд који Google није прегледао. То може да буде небезбедно и треба да омогућите ово само ако знате шта радите.",
   "Allow in incognito": "Омогући у режиму без архивирања",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "Дозволи превлачење и отпуштање у подељеном приказу на левој, десној или доњој ивици прозора",
   "Allow this extension to run in incognito": "Дозволи покретање овог додатка у режиму без архивирања",

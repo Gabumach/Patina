@@ -557,6 +557,13 @@ html[dir=rtl] .dialogRowLabel {
                   jsdisplay="enabled && wantsFileAccess"
                   jseval="this.checked = allowFileAccess">
                 <span i18n-content="allowFileAccess">ALLOW THIS EXTENSION ACCESS TO FILE URLS</span></label>
+                <label jsdisplay="enabled && wantsUserScripts">
+                <input
+                  class="user-scripts"
+                  type="checkbox"
+                  jsvalues=".extensionId:id"
+                  jseval="this.checked = allowUserScripts">
+                <span i18n-content="allowUserScripts">ALLOW USER SCRIPTS</span></label>
                 <span jsdisplay="!mayDisable">-</span>
                 <span jsdisplay="!mayDisable"
                   i18n-content="policyControlled">THIS EXTENSION CAN NOT BE DISABLED OR UNINSTALLED BY USER</span>

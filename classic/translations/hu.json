@@ -388,6 +388,8 @@
   "All time": "Mindenkori",
   "Allow": "Engedélyezés",
   "Allow access to file URLs": "Fájl URL-ekhez való hozzáférés engedélyezése",
+  "Allow User Scripts": "Felhasználói szkriptek engedélyezése",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "A bővítmény futtathat olyan kódot, amelyet a Google nem ellenőrzött. Ez nem biztonságos, ezért csak akkor engedélyezze, ha tudja, mit csinál.",
   "Allow in incognito": "Engedélyezés inkognitó módban",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "Osztott nézetes húzás engedélyezése az ablak bal, jobb vagy alsó szélére",
   "Allow this extension to run in incognito": "A bővítmény futtatásának engedélyezése inkognitómódban",

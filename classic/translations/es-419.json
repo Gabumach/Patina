@@ -385,6 +385,8 @@
   "All time": "Todos",
   "Allow": "Permitir",
   "Allow access to file URLs": "Permitir el acceso a las URL del archivo",
+  "Allow User Scripts": "Permitir secuencias de comandos del usuario",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "La extensión podrá ejecutar código que no haya sido revisado por Google. Es posible que no sea seguro y solo debes habilitar esta opción si sabes lo que estás haciendo.",
   "Allow in incognito": "Permitir modo incógnito",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "Permitir arrastrar y soltar la vista dividida en el borde izquierdo, derecho o inferior de la ventana",
   "Allow this extension to run in incognito": "Permitir que esta extensión se ejecute en modo incógnito",

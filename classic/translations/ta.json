@@ -385,6 +385,8 @@
   "All time": "இதுவரை அனைத்தும்",
   "Allow": "அனுமதி",
   "Allow access to file URLs": "கோப்பு URLகளுக்கு அணுகலை அனுமதி",
+  "Allow User Scripts": "பயனர் ஸ்கிரிப்ட்டுகளை அனுமதி",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "Google மதிப்பாய்வு செய்யாத குறியீட்டை இந்த நீட்டிப்பால் இயக்க முடியும். இது பாதுகாப்பற்றதாக இருக்கலாம். எனவே, இதுகுறித்து நன்றாகத் தெரிந்திருந்தால் மட்டுமே இதை இயக்கவும்.",
   "Allow in incognito": "மறைநிலையில் அனுமதி",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "இரட்டைக் காட்சி இழுத்து விடுவதைச் சாளரத்தின் இடது, வலது அல்லது கீழ் ஓரத்தில் அனுமதி",
   "Allow this extension to run in incognito": "இந்த நீட்டிப்பை மறைந்த நிலையில் இயக்கு",

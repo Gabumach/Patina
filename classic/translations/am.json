@@ -385,6 +385,8 @@
   "All time": "የምንጊዜም",
   "Allow": "ፍቀድ",
   "Allow access to file URLs": "ለፋይል ዩ አር ኤልዎች መዳረሻ ፍቀድ",
+  "Allow User Scripts": "የተጠቃሚ ስክሪፕቶችን ፍቀድ",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "ቅጥያው በGoogle ያልተገመገመ ኮድ ማሄድ ይችላል። አስተማማኝ ላይሆን ይችላል እና ይህን ማንቃት ያለብዎት ምን እያደረጉ እንደሆነ ካወቁ ብቻ ነው።",
   "Allow in incognito": "በማንነትን የማያሳውቅ ውስጥ ይፍቀዱ",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "በመስኮቱ ግራ፣ ቀኝ ወይም ታች ጠርዝ ላይ የተከፈለ ዕይታ ጎትትና አኑርን ይፍቀዱ",
   "Allow this extension to run in incognito": "ይህ ቅጥያ ማንነትን በማያሳውቅ እንዲሰራ ፍቀድ",

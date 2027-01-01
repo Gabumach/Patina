@@ -387,6 +387,8 @@
   "All time": "Από την αρχή",
   "Allow": "Επιτρέπεται",
   "Allow access to file URLs": "Να επιτρέπεται η πρόσβαση σε διευθύνσεις URL αρχείων",
+  "Allow User Scripts": "Να επιτρέπονται τα σενάρια χρήστη",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "Η επέκταση θα μπορεί να εκτελεί κώδικα που δεν έχει ελεγχθεί από την Google. Μπορεί να μην είναι ασφαλής και θα πρέπει να την ενεργοποιήσετε μόνο αν γνωρίζετε τι κάνετε.",
   "Allow in incognito": "Να επιτρέπονται ανώνυμες επεκτάσεις",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "Να επιτρέπεται η μεταφορά και απόθεση στην αριστερή, τη δεξιά ή την κάτω άκρη του παραθύρου σε προβολή διαχωρισμού οθόνης",
   "Allow this extension to run in incognito": "Να επιτρέπεται η ανώνυμη εκτέλεση αυτής της επέκτασης",

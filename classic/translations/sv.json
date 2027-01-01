@@ -387,6 +387,8 @@
   "All time": "Sedan start",
   "Allow": "Tillåt",
   "Allow access to file URLs": "Tillåt åtkomst till webbadresser i filen",
+  "Allow User Scripts": "Tillåt användarskript",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "Tillägget kan köra kod som inte har granskats av Google. Detta kan vara osäkert och du bör bara aktivera tillägget om du vet vad du gör.",
   "Allow in incognito": "Tillåt i inkognito",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "Tillåt dra och släpp i delad vy på vänster, höger eller nedre fönsterkant",
   "Allow this extension to run in incognito": "Tillåt att tillägget körs i inkognitoläge",

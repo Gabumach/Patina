@@ -389,6 +389,8 @@
   "All time": "Visas laikotarpis",
   "Allow": "Leisti",
   "Allow access to file URLs": "Leisti pasiekti failo URL",
+  "Allow User Scripts": "Leisti naudotojo scenarijus",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "Plėtinys galės vykdyti kodą, kurio „Google“ neperžiūrėjo. Tai gali būti nesaugu, todėl įgalinkite tik tada, jei žinote, ką darote.",
   "Allow in incognito": "Leisti „inkognito“ režimą",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "Leisti nuvilkti padalytą rodinį į kairįjį, dešinįjį arba apatinį lango kraštą",
   "Allow this extension to run in incognito": "Leisti šį plėtinį paleisti inkognito režimu",

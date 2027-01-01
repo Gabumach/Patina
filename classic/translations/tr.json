@@ -386,6 +386,8 @@
   "All time": "Tüm zamanlar",
   "Allow": "İzin ver",
   "Allow access to file URLs": "Dosya URL'lerine erişime izin ver",
+  "Allow User Scripts": "Kullanıcı komut dosyalarına izin ver",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "Uzantı, Google tarafından incelenmemiş kodları çalıştırabilecek. Bu işlem güvenli olmayabilir. Yalnızca sonuçlarını biliyorsanız bu seçeneği etkinleştirin.",
   "Allow in incognito": "Gizli modda izin ver",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "Pencerenin sol, sağ veya alt kenarına bölünmüş görünümü sürükleyip bırakmaya izin ver",
   "Allow this extension to run in incognito": "Bu uzantının gizli çalışmasına izin ver",

@@ -387,6 +387,8 @@
   "All time": "ตั้งแต่ต้น",
   "Allow": "อนุญาต",
   "Allow access to file URLs": "อนุญาตให้เข้าถึงไฟล์ URL",
+  "Allow User Scripts": "อนุญาตสคริปต์ของผู้ใช้",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "ส่วนขยายจะสามารถเรียกใช้โค้ดที่ Google ไม่ได้ตรวจสอบ การดำเนินการนี้อาจไม่ปลอดภัย และคุณควรเปิดใช้เฉพาะในกรณีที่คุณรู้ว่ากำลังทำอะไรอยู่",
   "Allow in incognito": "อนุญาตให้ใช้โหมดไม่ระบุตัวตน",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "อนุญาตให้ลากและวางในมุมมองแบบแยกที่ขอบด้านซ้าย ขวา หรือด้านล่างของหน้าต่าง",
   "Allow this extension to run in incognito": "ให้ส่วนขยายนี้ถูกเรียกใช้แบบไม่ระบุตัวตน",

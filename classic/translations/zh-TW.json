@@ -390,6 +390,8 @@
   "All time": "不限時間",
   "Allow": "允許",
   "Allow access to file URLs": "允許存取檔案網址",
+  "Allow User Scripts": "允許使用者指令碼",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "擴充功能將可執行 Google 尚未審查的程式碼。這可能不安全，除非有明確用途，否則請不要啟用這項設定。",
   "Allow in incognito": "允許在無痕模式中執行",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "允許將分割畫面拖放到視窗左側、右側或底部",
   "Allow this extension to run in incognito": "允許此擴充功能在無痕模式下執行",

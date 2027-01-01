@@ -383,6 +383,8 @@
   "All time": "Des de sempre",
   "Allow": "Permet",
   "Allow access to file URLs": "Permet l'accés als URL de fitxer",
+  "Allow User Scripts": "Permet els scripts d'usuari",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "L'extensió podrà executar codi que Google no hagi revisat. Potser no és segura. Activa-la només si saps el que fas.",
   "Allow in incognito": "Permet en mode d'incògnit",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "Permet arrossegar i deixar anar la vista dividida a la vora esquerra, dreta o inferior de la finestra",
   "Allow this extension to run in incognito": "Permet que aquesta extensió s'executi d'incògnit",

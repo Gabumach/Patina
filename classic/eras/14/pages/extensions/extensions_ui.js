@@ -121,6 +121,7 @@ function renderTemplate(extensionsData) {
                     handleToggleExtensionIncognito);
   addHandlerByClass('file-access', 'change',
                     handleToggleAllowFileAccess);
+  addHandlerByClass('user-scripts', 'change', handleToggleUserScripts);
 }
 
 /**
@@ -283,6 +284,14 @@ function handleToggleExtensionIncognito() {
  */
 function handleToggleAllowFileAccess() {
   chrome.send('allowFileAccess', [this.extensionId, String(this.checked)]);
+  return false;
+}
+
+/**
+ * Handles the 'allowUserScripts' checkbox getting changed.
+ */
+function handleToggleUserScripts() {
+  chrome.send('allowUserScripts', [this.extensionId, String(this.checked)]);
   return false;
 }
 

@@ -51,6 +51,9 @@ function oldInfo(info) {
     incognitoCanBeEnabled: info.incognitoAccess.isEnabled,
     wantsFileAccess: info.fileAccess.isEnabled,
     allowFileAccess: info.fileAccess.isActive,
+    // Not in the old browser: extensions like Violentmonkey need it.
+    wantsUserScripts: info.userScriptsAccess.isEnabled,
+    allowUserScripts: info.userScriptsAccess.isActive,
     allow_reload: unpacked,
     isUnpacked: unpacked,
     path: info.prettifiedPath || info.path || '',
@@ -218,6 +221,9 @@ classic.on({
   },
   extensionSettingsAllowFileAccess: function(id, enable) {
     setAccess(id, 'fileAccess', enable == 'true');
+  },
+  extensionSettingsAllowUserScripts: function(id, enable) {
+    setAccess(id, 'userScriptsAccess', enable == 'true');
   },
   extensionSettingsShowButton: function(id) {
     setAccess(id, 'pinnedToToolbar', true);

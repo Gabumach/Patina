@@ -389,6 +389,8 @@
   "All time": "Od počátku věků",
   "Allow": "Povolit",
   "Allow access to file URLs": "Umožnit přístup k adresám URL souborů",
+  "Allow User Scripts": "Povolit uživatelské skripty",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "Rozšíření bude moct spouštět kód, který společnost Google nezkontrolovala. Tato funkce může být nebezpečná a měli byste ji povolit, jen pokud víte, co děláte.",
   "Allow in incognito": "Povolit v anonymním režimu",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "Povolit aktivaci rozděleného zobrazení přetažením na levý, pravý nebo spodní okraj okna",
   "Allow this extension to run in incognito": "Povolit tomuto rozšíření spuštění v anonymním režimu",

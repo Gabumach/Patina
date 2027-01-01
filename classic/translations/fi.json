@@ -388,6 +388,8 @@
   "All time": "Kaikki",
   "Allow": "Salli",
   "Allow access to file URLs": "Salli tiedostojen URL-osoitteiden käyttö",
+  "Allow User Scripts": "Salli käyttäjäskriptit",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "Laajennus voi suorittaa koodia, jota Google ei ole tarkastanut. Se voi olla vaarallista. Ota tämä käyttöön vain, jos tiedät, mitä teet.",
   "Allow in incognito": "Salli incognito-tilassa",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "Salli jaetun näkymän vetäminen ja pudottaminen ikkunan vasempaan tai oikeaan reunaan tai alareunaan",
   "Allow this extension to run in incognito": "Anna tämän laajennuksen toimia incognito-tilassa",

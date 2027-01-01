@@ -364,6 +364,8 @@
   "All time": "Lahat ng oras",
   "Allow": "Payagan",
   "Allow access to file URLs": "Payagan ang access na mag-file ng mga URL",
+  "Allow User Scripts": "Payagan ang Mga Script ng User",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "Makakapagpatakbo ang extension ng code na hindi nasuri ng Google. Posibleng hindi ito ligtas at dapat mo lang itong i-enable kung alam mo kung ano ang ginagawa mo.",
   "Allow in incognito": "Payagan sa incognito",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "Payagan ang pag-drag at pag-drop sa kaliwa, kanan, o ibabang gilid ng window sa split view",
   "Allow this extension to run in incognito": "Payagan ang extension na ito na tumakbo sa incognito",

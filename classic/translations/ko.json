@@ -388,6 +388,8 @@
   "All time": "전체 기간",
   "Allow": "허용",
   "Allow access to file URLs": "파일 URL에 대한 액세스 허용",
+  "Allow User Scripts": "사용자 스크립트 허용",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "확장 프로그램이 Google의 검토를 거치지 않은 코드를 실행할 수 있습니다. 안전하지 않을 수 있으며, 어떤 기능인지 잘 아는 경우에만 사용 설정해야 합니다.",
   "Allow in incognito": "시크릿 모드에서 허용",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "창 왼쪽, 오른쪽 또는 하단 가장자리에서 분할 뷰 드래그 앤 드롭 허용",
   "Allow this extension to run in incognito": "이 확장 프로그램을 시크릿 모드로 실행하도록 허용",

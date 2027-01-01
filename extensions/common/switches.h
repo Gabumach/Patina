@@ -54,6 +54,10 @@ extern const char kEnableBLEAdvertising[];
 // Marks a renderer as extension process.
 extern const char kExtensionProcess[];
 
+// #classic-user-scripts: extensions that ask for user scripts have them, until
+// that's turned off on the extensions page.
+inline constexpr char kAllowUserScripts[] = "allow-user-scripts";
+
 // Enables extensions running scripts on chrome:// URLs.
 // Extensions still need to explicitly request access to chrome:// URLs in the
 // manifest.

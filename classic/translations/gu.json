@@ -386,6 +386,8 @@
   "All time": "હંમેશાં",
   "Allow": "પરવાનગી આપો",
   "Allow access to file URLs": "URL ફાઇલ કરવા ઍક્સેસની મંજૂરી આપો",
+  "Allow User Scripts": "વપરાશકર્તાની સ્ક્રિપ્ટને મંજૂરી આપો",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "એક્સ્ટેન્શન એ કોડ ચલાવી શકશે જેનો Google દ્વારા રિવ્યૂ કરવામાં આવ્યો નથી. તે કદાચ અસલામત હોઈ શકે છે અને જો તમે જાણતા હો કે તમે શું કરી રહ્યાં છો, તો જ તમારે આને ચાલુ કરવું જોઈએ.",
   "Allow in incognito": "છૂપા મોડમાં મંજૂરી આપો",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "વિન્ડોની ડાબી, જમણી કે નીચેની કિનારી પર વિભાજિત વ્યૂને ખેંચવાની અને છોડવાની મંજૂરી આપો",
   "Allow this extension to run in incognito": "આ એક્સટેંશનને છૂપામાં ચાલવા દો",

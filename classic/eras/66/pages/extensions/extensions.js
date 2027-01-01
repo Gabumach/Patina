@@ -347,6 +347,11 @@ function showOne(info) {
     access(T('Allow access to file URLs'), '', 'fileAccess',
         info.fileAccess.isActive);
   }
+  // Not in Chrome 66: extensions like Violentmonkey need it today.
+  if (info.userScriptsAccess.isEnabled) {
+    access(T('Allow User Scripts'), T('The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.'),
+        'userScriptsAccess', info.userScriptsAccess.isActive);
+  }
   row(T('Source'), info.location == 'UNPACKED' ?
       T('Unpacked extension') + '\n' + T('Loaded from:') + ' ' + info.prettifiedPath :
       info.locationText || (info.location == 'FROM_STORE' ?

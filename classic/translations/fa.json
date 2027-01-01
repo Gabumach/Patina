@@ -352,6 +352,8 @@
   "All time": "از ابتدا تا الآن",
   "Allow": "مجاز بودن",
   "Allow access to file URLs": "اجازهٔ دسترسی به URL های فایل",
+  "Allow User Scripts": "مجاز کردن دستورگان کاربر",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "‏این افزونه می‌تواند کدی را اجرا کند که توسط Google بررسی نشده است. این کار ممکن است ناامن باشد و فقط باید درصورتی این گزینه را فعال کنید که بدانید چه کاری انجام می‌دهید.",
   "Allow in incognito": "حالت ناشناس اجازه داده شود",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "اجازه دادن کشیدن و رها کردن در لبه سمت چپ، راست، یا پایین پنجره برای حالت «نمای دونیمه»",
   "Always show the bookmarks bar": "همیشه نوار نشانک‌ها نمایش داده شود",

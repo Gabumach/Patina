@@ -344,6 +344,8 @@
   "All time": "Sepanjang masa",
   "Allow": "Benarkan",
   "Allow access to file URLs": "Membenarkan akses ke URL fail",
+  "Allow User Scripts": "Benarkan Skrip Pengguna",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "Sambungan akan dapat menjalankan kod yang belum disemak oleh Google. Hal ini mungkin tidak selamat dan anda mestilah mendayakan sambungan ini jika anda tahu perkara yang anda sedang lakukan sahaja.",
   "Allow in incognito": "Benarkan dalam inkognito",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "Benarkan seret dan lepas paparan pisah pada sebelah kiri, kanan atau bawah tetingkap",
   "Always show the bookmarks bar": "Sentiasa paparkan bar penanda halaman",

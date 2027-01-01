@@ -17,6 +17,7 @@ var templateData = T.all({
   "disable": "Disable",
   "enable": "Enable",
   "enableIncognito": "Allow this extension to run in incognito",
+  "allowUserScripts": "Allow User Scripts",
   "reload": "Reload",
   "uninstall": "Uninstall",
   "options": "Options",

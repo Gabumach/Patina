@@ -386,6 +386,8 @@
   "All time": "Od początku",
   "Allow": "Zezwalaj",
   "Allow access to file URLs": "Zezwalaj na dostęp do adresów URL plików",
+  "Allow User Scripts": "Zezwalaj na skrypty użytkownika",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "Rozszerzenie będzie mogło uruchamiać kod, który nie został sprawdzony przez Google. Może to być niebezpieczne. Włącz tę opcję tylko wtedy, gdy wiesz, co robisz.",
   "Allow in incognito": "Zezwól w trybie incognito",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "Zezwalaj na przeciąganie i upuszczanie w widoku dzielonym przy lewej, prawej lub dolnej krawędzi okna",
   "Allow this extension to run in incognito": "Zezwalaj na uruchamianie tego rozszerzenia w trybie incognito",

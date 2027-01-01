@@ -389,6 +389,8 @@
   "All time": "جميع الأوقات",
   "Allow": "سماح",
   "Allow access to file URLs": "السماح بالدخول إلى عناوين URL للملفات",
+  "Allow User Scripts": "السماح بالنصوص البرمجية الخاصة بالمستخدم",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "‏ستتمكن الإضافة من تشغيل رمز برمجي لم يراجعه فريق Google. وقد يكون هذا الإجراء غير آمن، ويجب تفعيله فقط إذا كنت على دراية بما تفعله.",
   "Allow in incognito": "السماح بالتشغيل في وضع التصفح المتخفي",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "السماح بالسحب والإفلات في وضع \"تقسيم العرض\" على الحافة اليمنى أو اليسرى أو السفلية من النافذة",
   "Allow this extension to run in incognito": "السماح بتشغيل هذه الإضافة في وضع التصفح المتخفي",

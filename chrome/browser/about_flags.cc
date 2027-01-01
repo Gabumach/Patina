@@ -8635,6 +8635,9 @@ const FeatureEntry kFeatureEntries[] = {
      flag_descriptions::kClassicDrmDescription, kOsDesktop,
      SINGLE_VALUE_TYPE(classic::kDrmSwitch)},
 #endif  // BUILDFLAG(ENABLE_WIDEVINE_CDM_COMPONENT)
+    {"classic-user-scripts", flag_descriptions::kClassicUserScriptsName,
+     flag_descriptions::kClassicUserScriptsDescription, kOsDesktop,
+     SINGLE_VALUE_TYPE(extensions::switches::kAllowUserScripts)},
     {"360ee-optimizations", flag_descriptions::kSaveMemoryName,
      flag_descriptions::kSaveMemoryDescription, kOsDesktop,
      SINGLE_VALUE_TYPE(classic::kSaveMemorySwitch)},

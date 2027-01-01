@@ -12,7 +12,7 @@ var FIRST = ['classic-era', 'classic-pages', 'classic-brand', 'window-frame', 'c
              'classic-tab-preview', 'classic-notifications', 'classic-pdf', 'classic-zoom',
              'classic-devtools', 'classic-flash',
              'classic-controls',
-             'classic-drm', 'force-gdi', '360ee-optimizations'];
+             'classic-drm', 'classic-user-scripts', 'force-gdi', '360ee-optimizations'];
 
 var rows = {};  // By internal name: {element, data as text}.
 

@@ -387,6 +387,8 @@
   "All time": "全期間",
   "Allow": "許可",
   "Allow access to file URLs": "ファイルの URL へのアクセスを許可する",
+  "Allow User Scripts": "ユーザー スクリプトを許可する",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "Google による審査を受けていないコードを拡張機能で実行できるようになります。安全でない可能性があるため、意図的に行う場合にのみ有効にしてください。",
   "Allow in incognito": "シークレット モードでの実行を許可する",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "ウィンドウの左端、右端、下端で分割ビューのドラッグ＆ドロップを許可する",
   "Allow this extension to run in incognito": "この拡張機能にシークレット モードでの実行を許可する",

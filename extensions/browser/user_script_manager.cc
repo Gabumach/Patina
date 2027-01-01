@@ -4,6 +4,7 @@
 
 #include "extensions/browser/user_script_manager.h"
 
+#include "base/command_line.h"
 #include "base/feature_list.h"
 #include "base/one_shot_event.h"
 #include "content/public/browser/browser_context.h"
@@ -27,6 +28,7 @@
 #include "extensions/common/mojom/host_id.mojom.h"
 #include "extensions/common/mojom/run_location.mojom-shared.h"
 #include "extensions/common/permissions/permissions_data.h"
+#include "extensions/common/switches.h"
 #include "extensions/common/user_scripts_allowed_state.h"
 #include "extensions/common/utils/content_script_utils.h"
 
@@ -248,7 +250,10 @@ EmbedderUserScriptLoader* UserScriptManager::CreateEmbedderUserScriptLoader(
 
 bool UserScriptManager::IsUserScriptPrefEnabled(
     const ExtensionId& extension_id) const {
-  bool user_scripts_pref_allowed = false;
+  // What counts until the user chooses on the extensions page.
+  bool user_scripts_pref_allowed =
+      base::CommandLine::ForCurrentProcess()->HasSwitch(
+          switches::kAllowUserScripts);
   ExtensionPrefs::Get(browser_context_)
       ->ReadPrefAsBoolean(extension_id, kUserScriptsAllowedPref,
                           &user_scripts_pref_allowed);

@@ -387,6 +387,8 @@
   "All time": "ಎಲ್ಲ ಸಮಯ",
   "Allow": "ಅನುಮತಿಸು",
   "Allow access to file URLs": "URL ಗಳನ್ನು ಫೈಲ್‌ಗಳಿಗೆ ಪ್ರವೇಶಿಸಲು ಅನುಮತಿಸಿ",
+  "Allow User Scripts": "ಬಳಕೆದಾರರ ಸ್ಕ್ರಿಪ್ಟ್‌ಗಳನ್ನು ಅನುಮತಿಸಿ",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "Google ನಿಂದ ಪರಿಶೀಲಿಸದ ಕೋಡ್ ಅನ್ನು ರನ್ ಮಾಡಲು ಈ ಎಕ್ಸ್‌ಟೆನ್ಶನ್‌ಗೆ ಸಾಧ್ಯವಾಗುತ್ತದೆ. ಇದು ಸುರಕ್ಷಿತವಾಗಿಲ್ಲದಿರಬಹುದು ಮತ್ತು ನೀವು ಏನು ಮಾಡುತ್ತಿದ್ದೀರಿ ಎಂದು ನಿಮಗೆ ಖಚಿತವಾಗಿದ್ದರೆ ಮಾತ್ರ ಇದನ್ನು ಆನ್ ಮಾಡಬೇಕು.",
   "Allow in incognito": "ಅಜ್ಞಾತವಾಗಿ ಅನುಮತಿಸು",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "ವಿಂಡೋದ ಎಡ, ಬಲ ಅಥವಾ ಕೆಳಗಿನ ಅಂಚಿನಲ್ಲಿ ಸ್ಪ್ಲಿಟ್ ವ್ಯೂ ಡ್ರ್ಯಾಗ್ ಅಂಡ್ ಡ್ರಾಪ್ ಮಾಡಿ ಅನ್ನು ಅನುಮತಿಸಿ",
   "Allow this extension to run in incognito": "ಅಜ್ಞಾತದಲ್ಲಿ ಚಾಲನೆ ಆಗಲು ಈ ವಿಸ್ತರಣೆಗೆ ಅನುಮತಿಸಿ",

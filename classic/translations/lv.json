@@ -386,6 +386,8 @@
   "All time": "Visā periodā",
   "Allow": "Atļaut",
   "Allow access to file URLs": "Atļaut piekļuvi faila vietrāžiem URL",
+  "Allow User Scripts": "Atļaut lietotāja skriptus",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "Paplašinājums varēs izpildīt kodu, ko uzņēmums Google nav pārskatījis. Tas var nebūt droši, tādēļ ieteicams to iespējot tikai tad, ja esat patiešām pārliecināts.",
   "Allow in incognito": "Atļaut inkognito režīmā",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "Atļaut dalītā skata vilkšanu un nomešanu loga kreisajā, labajā vai apakšējā malā",
   "Allow this extension to run in incognito": "Ļaut šim paplašinājumam darboties inkognito",

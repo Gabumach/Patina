@@ -385,6 +385,8 @@
   "All time": "Dintotdeauna",
   "Allow": "Permiteţi",
   "Allow access to file URLs": "Permiteți accesul la adresele URL spre fișiere",
+  "Allow User Scripts": "Permite scripturile de utilizator",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "Extensia va putea rula cod care nu a fost examinat de Google. Este posibil ca acesta să nu fie sigur; activează opțiunea doar dacă știi ce faci.",
   "Allow in incognito": "Permiteți în modul incognito",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "Permite tragerea și plasarea în afișarea împărțită pe marginea din stânga, din dreapta sau de jos a ferestrei",
   "Allow this extension to run in incognito": "Permiteţi acestei extensii să ruleze în mod incognito",

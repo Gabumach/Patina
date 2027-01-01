@@ -389,6 +389,8 @@
   "All time": "Celé obdobie",
   "Allow": "Povoliť",
   "Allow access to file URLs": "Povoliť prístup k adresám URL súboru",
+  "Allow User Scripts": "Povoliť skripty používateľa",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "Rozšírenie bude môcť spúšťať kód, ktorý nebol skontrolovaný Googlom. Môže to byť nebezpečné a aktivovať túto možnosť by ste mali iba vtedy, keď viete, čo robíte.",
   "Allow in incognito": "Povoliť v režime inkognito",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "Povoliť presúvanie v rozdelenom zobrazení na ľavý, pravý alebo dolný okraj okna",
   "Allow this extension to run in incognito": "Povoliť spustenie tohto rozšírenia v režime inkognito",

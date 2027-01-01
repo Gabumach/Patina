@@ -389,6 +389,8 @@
   "All time": "מתחילת השימוש",
   "Allow": "אפשר",
   "Allow access to file URLs": "אפשר גישה לכתובות אתרים של קבצים",
+  "Allow User Scripts": "אישור לסקריפטים של משתמשים",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "‏התוסף יוכל להריץ קוד שלא נבדק על ידי Google. יכול להיות שזה לא בטוח. מומלץ להפעיל את האפשרות הזו רק אם ברור לך במה מדובר.",
   "Allow in incognito": "אפשר במצב גלישה פרטית",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "הפעלת האפשרות לפיצול התצוגה על ידי גרירה ושחרור של חלונות שמאלה, ימינה או למטה",
   "Allow this extension to run in incognito": "אפשר לתוסף זה לפעול בעילום שם",

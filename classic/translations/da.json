@@ -380,6 +380,8 @@
   "All time": "Al tid",
   "Allow": "Tillad",
   "Allow access to file URLs": "Tillad adgang til webadresser på filer",
+  "Allow User Scripts": "Tillad brugerscripts",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "Udvidelsen kan køre kode, der ikke er blevet gennemgået af Google. Det kan være usikkert, og du bør kun aktivere dette, hvis du er indforstået med konsekvenserne af det.",
   "Allow in incognito": "Tillad i inkognito",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "Tillad træk og slip i opdelt visning i venstre, højre eller nederste hjørne af vinduet",
   "Allow this extension to run in incognito": "Tillad, at denne udvidelse kører i inkognito",

@@ -387,6 +387,8 @@
   "All time": "Все время",
   "Allow": "Разрешить",
   "Allow access to file URLs": "Разрешить открывать файлы по ссылкам",
+  "Allow User Scripts": "Разрешить пользовательские скрипты",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "Расширение сможет запускать код, не проверенный Google. Это не всегда безопасно, поэтому включайте эту функцию, только если у вас есть нужные знания.",
   "Allow in incognito": "Разрешить использование в режиме инкогнито",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "Разрешить перетаскивание к левому, правому или нижнему краю окна при параллельном просмотре",
   "Allow this extension to run in incognito": "Разрешить этому расширению работать в анонимном режиме",

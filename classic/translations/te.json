@@ -385,6 +385,8 @@
   "All time": "మొత్తం సమయం",
   "Allow": "అనుమతించు",
   "Allow access to file URLs": "ఫైల్ URLలకు ప్రాప్తిని అనుమతించు",
+  "Allow User Scripts": "యూజర్ స్క్రిప్ట్‌లను అనుమతించండి",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "ఈ ఎక్స్‌టెన్షన్ Google రివ్యూ చేయని కోడ్‌ను కూడా రన్ చేయగలదు. ఇది సురక్షితం కాకపోవచ్చు, మీరు ఏమి చేస్తున్నారో మీకు తెలిస్తేనే దీన్ని ఎనేబుల్ చేయాలి.",
   "Allow in incognito": "అజ్ఞాతంగా ఉండడాన్ని అనుమతించు",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "విండో ఎడమ, కుడి, లేదా దిగువ అంచున స్ప్లిట్ వ్యూను లాగి, వదలడానికి అనుమతించండి",
   "Allow this extension to run in incognito": "అజ్ఞాతంగా అమలు చేయడానికి ఈ పొడిగింపులను అనుమతించు",

@@ -385,6 +385,8 @@
   "All time": "എല്ലാ സമയത്തും",
   "Allow": "അനുവദിക്കൂ",
   "Allow access to file URLs": "URL കള്‍‌ ഫയല്‍‌ ചെയ്യുന്നതിന് ആക്‍സസ്സ് അനുവദിക്കുക",
+  "Allow User Scripts": "ഉപയോക്തൃ സ്ക്രിപ്‌റ്റുകൾ അനുവദിക്കുക",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "Google അവലോകനം ചെയ്‌തിട്ടില്ലാത്ത കോഡ് റൺ ചെയ്യാൻ വിപുലീകരണത്തിന് കഴിയും. ഇത് സുരക്ഷിതമല്ലായിരിക്കാം, എന്താണ് ചെയ്യുന്നതെന്ന് നിങ്ങൾക്ക് കൃത്യമായി അറിയാമെങ്കിൽ മാത്രമേ ഇത് പ്രവർത്തനക്ഷമമാക്കാവൂ.",
   "Allow in incognito": "ആള്‍‌മാറാട്ടത്തില്‍‌ അനുവദിക്കുക",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "വിൻഡോയുടെ ഇടത്, വലത് അല്ലെങ്കിൽ താഴത്തെ അരികിൽ സ്പ്ലിറ്റ് വ്യൂ വലിച്ചിടൽ അനുവദിക്കുക",
   "Allow this extension to run in incognito": "ആള്‍‌മാറാട്ടത്തില്‍‌ പ്രവര്‍‌ത്തിക്കാന്‍‌ ഈ വിപുലീകരണത്തെ അനുവദിക്കുക‍‌",

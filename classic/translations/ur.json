@@ -187,6 +187,8 @@
   "All time": "ہر وقت",
   "Allow": "اجازت دیں",
   "Allow access to file URLs": "‏فائل URLs تک رسائی کی اجازت دیں",
+  "Allow User Scripts": "صارف اسکرپٹس کی اجازت دیں",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "‏یہ ایکسٹینشن ایسا کوڈ چلانے کے قابل ہو گی جسے Google نے جائزہ نہیں لیا ہے۔ یہ غیر محفوظ ہو سکتا ہے اور آپ کو اسے صرف اس صورت میں فعال کرنا چاہیے جب آپ کو معلوم ہو کہ آپ کیا کر رہے ہیں۔",
   "Allow in incognito": "پوشیدگی میں اجازت دیں",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "ونڈو کے بائیں، دائیں یا نیچے کے کنارے پر منقسم منظر کھینچ کر ڈالنے کی اجازت دیں",
   "Always use secure connections": "ہمیشہ محفوظ کنکشنز کا استعمال کریں",

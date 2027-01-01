@@ -386,6 +386,8 @@
   "All time": "শুরু থেকে",
   "Allow": "মঞ্জুরি দিন",
   "Allow access to file URLs": "ফাইল URLগুলিতে অ্যাক্সেস মঞ্জুর করুন",
+  "Allow User Scripts": "ব্যবহারকারীর স্ক্রিপ্ট রান করার অনুমতি দিন",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "এক্সটেনশন, এমন কোড রান করতে পারবে যা Google পর্যালোচনা করেনি। এটি নিরাপদ নাও হতে পারে এবং আপনি কী করছেন সেই বিষয়ে নিশ্চিত হলে তবেই চালু করা উচিত।",
   "Allow in incognito": "ছদ্মবেশে মঞ্জুর করুন",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "স্প্লিট ভিউতে উইন্ডোর বাঁদিকের, ডানদিকের বা নিচের কোণে টেনে এনে রাখার সুবিধা চালু করুন",
   "Allow this extension to run in incognito": "এই এক্সটেনশানটিকে ছদ্মবেশে চালানোর মঞ্জুরি দিন",

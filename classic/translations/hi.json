@@ -387,6 +387,8 @@
   "All time": "पूरा",
   "Allow": "अनुमति दें",
   "Allow access to file URLs": "फ़ाइल URL तक पहुंचने की अनुमति दें",
+  "Allow User Scripts": "यूज़र स्क्रिप्ट को चालू करें",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "इस एक्सटेंशन को चालू करने पर वह कोड चलाया जा सकेगा जिसकी समीक्षा Google ने नहीं की है. इसे चालू करना असुरक्षित हो सकता है. इसे तब ही चालू करें, जब आपको इसके बारे में पूरी जानकारी हो.",
   "Allow in incognito": "गुप्त विंडो में अनुमति दें",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "विंडो के बाएं, दाएं या निचले किनारे पर स्प्लिट व्यू को खींचने और छोड़ने की अनुमति दें",
   "Allow this extension to run in incognito": "इस एक्सटेंशन को इंकॉग्निटो में चलाने की अनुमति दें",

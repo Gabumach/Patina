@@ -385,6 +385,8 @@
   "All time": "Alle datoer",
   "Allow": "Tillat",
   "Allow access to file URLs": "Tillat tilgang til filnettadresser",
+  "Allow User Scripts": "Tillat brukerskript",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "Utvidelsen kan kjøre kode som ikke er gjennomgått av Google. Dette kan være usikkert, og du bør bare slå dette på hvis du vet hva du holder på med.",
   "Allow in incognito": "Tillat inkognitoer",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "Tillat dra-og-slipp for delt visning på venstre, høyre eller nedre kant av vinduet",
   "Allow this extension to run in incognito": "Gi utvidelsen tillatelse til å kjøre inkognito",

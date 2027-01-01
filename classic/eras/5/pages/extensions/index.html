@@ -562,6 +562,13 @@ function handleToggleExtensionIncognito(node, toggleCheckbox) {
 }
 
 /**
+ * Handles the 'allowUserScripts' checkbox getting changed.
+ */
+function handleToggleUserScripts(node) {
+  chrome.send('allowUserScripts', [node.extensionId, String(node.checked)]);
+}
+
+/**
  * Handles an 'uninstall' button getting clicked.
  */
 function handleUninstallExtension(node) {
@@ -868,6 +875,16 @@ document.addEventListener('DOMContentLoaded', requestExtensionsData);
                   onclick="handleToggleExtensionIncognito(this.previousSibling.previousSibling, true)"
                   i18n-content="enableIncognito">
                   ALLOW THIS EXTENSION TO RUN IN INCOGNITO</label>
+                <input type="checkbox"
+                  jsvalues=".extensionId:id"
+                  jsdisplay="enabled && wantsUserScripts"
+                  jseval="this.checked = allowUserScripts"
+                  onchange="handleToggleUserScripts(this)">
+                <label
+                  jsdisplay="enabled && wantsUserScripts"
+                  onclick="this.previousSibling.previousSibling.click()"
+                  i18n-content="allowUserScripts">
+                  ALLOW USER SCRIPTS</label>
               </span>
             </div>
           </td>

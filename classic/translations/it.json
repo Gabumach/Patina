@@ -382,6 +382,8 @@
   "All time": "Dall'inizio",
   "Allow": "Consenti",
   "Allow access to file URLs": "Consenti l'accesso agli URL dei file",
+  "Allow User Scripts": "Consenti script utente",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "L'estensione potrà eseguire codici che non sono stati esaminati da Google. L'opzione potrebbe non essere sicura e dovresti attivarla solo se non hai dubbi.",
   "Allow in incognito": "Consenti modalità in incognito",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "Consenti il trascinamento della visualizzazione divisa sul bordo sinistro, destro o inferiore della finestra",
   "Allow this extension to run in incognito": "Consenti a questa estensione di essere eseguita in incognito",

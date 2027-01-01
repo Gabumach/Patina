@@ -387,6 +387,8 @@
   "All time": "Od začetka",
   "Allow": "Dovoli",
   "Allow access to file URLs": "Dovoli dostop do URL-jev datoteke",
+  "Allow User Scripts": "Dovoli uporabniške skripte",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "Razširitev bo lahko izvajala kodo, ki je Google ni pregledal. Morda ni varna. Omogočite jo samo, če veste, kaj počnete.",
   "Allow in incognito": "Omogoči v načinu brez beleženja zgodovine",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "Dovoli vlečenje in spuščanje v razdeljenem pogledu na levem, desnem ali spodnjem robu okna",
   "Allow this extension to run in incognito": "Dovoli tej razširitvi, da se izvaja v načinu brez beleženja zgodovine",

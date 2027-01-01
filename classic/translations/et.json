@@ -387,6 +387,8 @@
   "All time": "Algusest",
   "Allow": "Luba",
   "Allow access to file URLs": "Luba juurdepääs failide URL-idele",
+  "Allow User Scripts": "Luba kasutajaskriptid",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "Rakendus saab käitada koodi, mida Google ei ole kontrollinud. See ei pruugi olla turvaline. Lubage see vaid juhul, kui teate, mida teete.",
   "Allow in incognito": "Luba inkognito-režiimis",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "Luba poolitatud vaate pukseerimine akna vasakusse, paremasse või alumisse serva",
   "Allow this extension to run in incognito": "Luba sellel laiendusel töötada inkognitorežiimis",

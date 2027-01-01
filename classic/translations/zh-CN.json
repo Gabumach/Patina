@@ -389,6 +389,8 @@
   "All time": "时间不限",
   "Allow": "允许",
   "Allow access to file URLs": "允许访问文件网址",
+  "Allow User Scripts": "允许运行用户脚本",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "此扩展程序将能够运行未经 Google 审核的代码。这可能不安全，仅在您清楚了解相关风险并确认操作安全的情况下，才应启用此功能。",
   "Allow in incognito": "在隐身模式下启用",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "允许在窗口左、右或下边缘触发拆分视图拖放操作",
   "Allow this extension to run in incognito": "运行此扩展程序在隐身模式下运行",

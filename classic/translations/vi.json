@@ -386,6 +386,8 @@
   "All time": "Từ trước đến nay",
   "Allow": "Cho phép",
   "Allow access to file URLs": "Cho phép truy cập vào các URL của tệp",
+  "Allow User Scripts": "Cho phép tập lệnh của người dùng",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "Tiện ích này sẽ có thể chạy mã chưa được Google xem xét. Tiện ích này có thể không an toàn và bạn chỉ nên bật nếu biết mình đang làm gì.",
   "Allow in incognito": "Cho phép ở chế độ ẩn danh",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "Cho phép kéo và thả để màn hình chia đôi ở cạnh trái, cạnh phải hoặc cạnh dưới của cửa sổ",
   "Allow this extension to run in incognito": "Cho phép tiện ích mở rộng này chạy ở chế độ ẩn danh",

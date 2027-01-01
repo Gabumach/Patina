@@ -378,6 +378,8 @@
   "All time": "Semua",
   "Allow": "Bolehkan",
   "Allow access to file URLs": "Izinkan akses ke URL file",
+  "Allow User Scripts": "Izinkan Skrip Pengguna",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "Ekstensi akan dapat menjalankan kode yang belum ditinjau oleh Google. Kode tersebut mungkin tidak aman, dan sebaiknya hanya aktifkan jika Anda mengetahui risikonya.",
   "Allow in incognito": "Izinkan dalam mode penyamaran",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "Izinkan tarik lalu lepas tampilan terpisah di tepi kiri, kanan, atau bawah jendela",
   "Allow this extension to run in incognito": "Bolehkan ekstensi ini berjalan dalam mode penyamaran",

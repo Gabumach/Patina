@@ -380,6 +380,8 @@
   "All time": "Depuis le début",
   "Allow": "Autoriser",
   "Allow access to file URLs": "Autoriser l'accès aux URL de fichier",
+  "Allow User Scripts": "Autoriser les scripts utilisateur",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "L'extension pourra exécuter du code qui n'a pas été examiné par Google. Cette option pouvant être dangereuse, ne l'activez que si vous êtes sûr de vous.",
   "Allow in incognito": "Autoriser en mode navigation privée",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "Autoriser le glisser-déposer en vue fractionnée sur le bord gauche, droit ou inférieur de la fenêtre",
   "Allow this extension to run in incognito": "Autoriser l'exécution de cette extension en mode de navigation privée",

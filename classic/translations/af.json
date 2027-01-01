@@ -185,6 +185,8 @@
   "All time": "Van die begin af",
   "Allow": "Laat toe",
   "Allow access to file URLs": "Laat toegang tot lêer-ULR'e toe",
+  "Allow User Scripts": "Laat gebruikerskripte toe",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "Die uitbreiding sal kode kan laat loop wat nie deur Google gekontroleer is nie. Dit kan onveilig wees en jy moet dit net aktiveer as jy weet wat jy doen.",
   "Allow in incognito": "Laat in Incognito toe",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "Laat sleep en los vir verdeelde aansig aan die linker-, regter- of onderrand van die venster toe",
   "Always use secure connections": "Gebruik altyd veilige verbindings",

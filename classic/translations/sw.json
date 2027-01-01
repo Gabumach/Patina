@@ -387,6 +387,8 @@
   "All time": "Wakati wote",
   "Allow": "Ruhusu",
   "Allow access to file URLs": "Ruhusu kufikia URL za faili",
+  "Allow User Scripts": "Ruhusu Hati za Mtumiaji",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "Kiendelezi kitaweza kutekeleza msimbo ambao haujakaguliwa na Google. Huenda si salama na unapaswa tu kuwasha kiendelezi hiki iwapo unafahamu unachofanya.",
   "Allow in incognito": "Ruhusu katika chini kwa chini",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "Ruhusu mipangilio ya kuburuta na kudondosha mwonekano wa kugawanya skrini katika ukingo wa kushoto, kulia au wa chini wa dirisha",
   "Allow this extension to run in incognito": "Ruhusu kiendelezi hiki kifanye kazi katika hali fiche",

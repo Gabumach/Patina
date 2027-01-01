@@ -20,6 +20,7 @@ var templateData = T.all({
   "enable": "Enable",
   "enableIncognito": "Allow in incognito",
   "allowFileAccess": "Allow access to file URLs",
+  "allowUserScripts": "Allow User Scripts",
   "reload": "Reload",
   "uninstall": "Uninstall",
   "options": "Options",

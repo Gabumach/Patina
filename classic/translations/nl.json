@@ -381,6 +381,8 @@
   "All time": "Alles",
   "Allow": "Toestaan",
   "Allow access to file URLs": "Toegang tot bestand-URL's toestaan",
+  "Allow User Scripts": "Gebruikersscripts toestaan",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "De extensie kan code uitvoeren die niet is beoordeeld door Google. Dit kan onveilig zijn en je moet dit alleen aanzetten als je weet wat je doet.",
   "Allow in incognito": "Toestaan in incognitomodus",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "Slepen en neerzetten voor gesplitste weergave toestaan aan de linker-, rechter- of onderrand van het venster",
   "Allow this extension to run in incognito": "Toestaan dat deze extensie in de incognitomodus wordt uitgevoerd",

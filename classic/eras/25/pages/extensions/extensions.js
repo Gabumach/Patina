@@ -705,6 +705,18 @@ cr.define('options', function() {
         fileAccess.hidden = false;
       }
 
+      // Not in Chrome 25: extensions like Violentmonkey need it today.
+      if (extension.wantsUserScripts) {
+        var userScripts = node.querySelector('.user-scripts-control');
+        var userScriptsBox = userScripts.querySelector('input');
+        userScriptsBox.checked = extension.allowUserScripts;
+        userScriptsBox.addEventListener('change', function(e) {
+          chrome.send('extensionSettingsAllowUserScripts',
+                      [extension.id, String(e.target.checked)]);
+        });
+        userScripts.hidden = false;
+      }
+
       // The 'Options' checkbox.
       if (extension.enabled && extension.optionsUrl) {
         var options = node.querySelector('.options-link');

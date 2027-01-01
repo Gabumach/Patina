@@ -389,6 +389,8 @@
   "All time": "За цялото време",
   "Allow": "Разрешаване",
   "Allow access to file URLs": "Да се разреши достъп до URL адресите на файловете",
+  "Allow User Scripts": "Разрешаване на потребителски скриптове",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "Разширението ще може да изпълнява код, който не е прегледан от Google. Това може да е опасно и трябва да активирате тази настройка само ако знаете какво правите.",
   "Allow in incognito": "Да се разреши в режим инкогнито",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "Разрешаване на хващане и преместване с мишката за разделен изглед в левия, десния или долния край на прозореца",
   "Allow this extension to run in incognito": "На това разширение да се разреши да работи в режим „инкогнито“",

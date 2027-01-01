@@ -4966,6 +4966,14 @@ inline constexpr char kClassicDrmDescription[] =
     "For films and music on sites like Netflix and Spotify. Downloads "
     "Widevine from Google, which is closed source. Default is off.";
 
+inline constexpr char kClassicUserScriptsName[] =
+    "Always allow user scripts";
+inline constexpr char kClassicUserScriptsDescription[] =
+    "Extensions like Violentmonkey and Tampermonkey work right after installing, "
+    "without \"Allow User Scripts\" on the extensions page. Counts for every "
+    "extension that asks for it, so only install ones you trust. Default is "
+    "off.";
+
 inline constexpr char kClassicFlashName[] = "Flash";
 inline constexpr char kClassicFlashDescription[] =
     "Plays Flash with the Flash Player for Chrome (PPAPI) that's installed in "

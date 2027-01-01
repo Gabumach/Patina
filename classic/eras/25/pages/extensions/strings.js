@@ -16,6 +16,7 @@ loadTimeData.data = T.all({
   "extensionSettingsRemove": "Remove",
   "extensionSettingsEnableIncognito": "Allow in incognito",
   "extensionSettingsAllowFileAccess": "Allow access to file URLs",
+  "extensionSettingsAllowUserScripts": "Allow User Scripts",
   "extensionSettingsIncognitoWarning": "<b>Warning:</b> $brand{long} cannot prevent extensions from recording your browsing history. To disable this extension in incognito mode, unselect this option.",
   "extensionSettingsReloadTerminated": "Reload",
   "extensionSettingsLaunch": "Launch",

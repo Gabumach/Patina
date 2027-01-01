@@ -374,6 +374,8 @@
   "All time": "Gesamte Zeit",
   "Allow": "Zulassen",
   "Allow access to file URLs": "Zugriff auf Datei-URLs erlauben",
+  "Allow User Scripts": "Nutzerscripts zulassen",
+  "The extension will be able to run code which has not been reviewed by Google. It may be unsafe and you should only enable this if you know what you are doing.": "Die Erweiterung kann Code ausführen, der nicht von Google überprüft wurde, und möglicherweise Sicherheitsprobleme enthält. Du solltest diese Option daher nur aktivieren, wenn du dir sicher bist, dass es unbedenklich ist.",
   "Allow in incognito": "Im Inkognito-Modus zulassen",
   "Allow split view drag-and-drop on left, right, or bottom edge of window": "Drag and Drop für geteilte Ansicht am linken, rechten oder unteren Fensterrand zulassen",
   "Allow this extension to run in incognito": "Ausführung dieser Erweiterung im Inkognito-Modus zulassen",

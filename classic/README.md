@@ -356,6 +356,7 @@ windows right away and stay after a restart. All other flags count from the next
 | `#classic-pdf` (PDF toolbar) | `--classic-pdf=modern` |
 | `#classic-flash` (Flash) | `--classic-flash=ask`, `always` or `off` |
 | `#classic-drm` (Widevine) | `--classic-drm` |
+| `#classic-user-scripts` (Always allow user scripts) | `--allow-user-scripts` |
 
 - The switches win from the flags, until you choose something else on the page.
 - What's chosen is in `ui/classic/look.h`. `look_flags.cc` (next to `flags_ui_handler.cc`)
