@@ -1,0 +1,503 @@
+// The numbers of this era. Change one and save: Chrome shows it right away.
+// Remove a line, and it comes from the era in "based_on".
+{
+  "based_on": "5",
+  // ---- Everything
+  // If Windows' dark mode and Chrome's own dark setting count. If not, the
+  // browser is always light and pages are told that light is wanted. Old
+  // Chromes had no dark pictures, see "Dark mode" in classic/README.md.
+  "dark_mode": false,
+
+  // ---- Tabs
+  // The part of a tab that sticks out above the toolbar.
+  "tab_height": 26,
+  // A tab with enough space, slanted sides included.
+  "tab_width": 210,
+  // Where the first tab starts. Negative is left of the toolbar.
+  "tab_strip_indent": 0,
+  // How far a tab reaches under the next one.
+  "tab_overlap": 16,
+  // From the edges of a tab to its icon and its close button.
+  "tab_top_padding": 6,
+  "tab_bottom_padding": 4,
+  "tab_left_padding": 16,
+  "tab_right_padding": 14,
+  // Between the icon and the title.
+  "tab_title_gap": 4,
+  // How much lower the title is than the middle of the tab.
+  "tab_title_y": 0,
+  // And the same for the icon.
+  "tab_icon_y": 0,
+  // The rows at the top of the tab pictures that are only shadow.
+  "tab_shadow_height": 2,
+  // Tabs and the line under them are drawn as shapes, sharp at any scale, like
+  // Chrome 53 to 68 did. If not, they're made of pictures.
+  "has_drawn_tabs": false,
+  "tab_close_button_size": 12,
+  // The new tab button, from the last tab's end and from the top of the tabs.
+  "new_tab_button_x": -5,
+  "new_tab_button_y": 5,
+  // The empty frame above the tabs, not counting Windows' own border.
+  "space_above_tabs": 11,
+  // How much of the tabs is above the screen in a maximized window: the rows
+  // that are only shadow, so that the tabs touch the edge.
+  "tabs_above_screen": 1,
+  // The mouse over a background tab: how much it looks like the selected one,
+  // in percent, and how long that takes in milliseconds.
+  "tab_hover_opacity": 33,
+  "tab_hover_duration": 90,
+  // The light under the mouse on that tab: how strong in the middle, in percent
+  // (0: none), and how far it reaches, in percent of the tab's width.
+  "tab_hover_light_opacity": 0,
+  "tab_hover_light_radius": 33,
+  // Also if a theme has a picture for background tabs.
+  "has_tab_hover_light_in_themes": false,
+  // The same for tabs chosen with Ctrl or Shift, without and with the mouse.
+  "chosen_tab_opacity": 45,
+  "chosen_tab_hover_opacity": 62,
+  // How solid background tabs and the new tab button are on glass, 0-255.
+  "glass_tab_opacity": 255,
+  // Background tabs have a picture of their own when the frame isn't glass but
+  // drawn by us. Or they always use the one for glass.
+  "has_tabs_for_drawn_frame": false,
+
+  // ---- Tabs at the side: right-click the frame, "Show tabs on the side"
+  // How wide they are until you drag their edge.
+  "side_tabs_width": 140,
+  // The empty space around all of them, and between two.
+  "side_tabs_margin": 3,
+  "side_tab_gap": 2,
+  "side_tab_height": 27,
+  "side_tab_corner_radius": 5,
+  // Only the corners at the left are round.
+  "side_tab_is_round_at_the_left": true,
+  // Between the icon and the title.
+  "side_tab_title_gap": 4,
+  // How solid the color of a background tab is, in percent, and under the
+  // mouse.
+  "side_tab_opacity": 67,
+  "side_tab_hover_opacity": 67,
+  // The row "New Tab" is above the tabs, not below them.
+  "side_new_tab_is_first": false,
+  // Today's buttons above them: to make them narrow, and to search tabs. You
+  // can also make them narrow by dragging their edge.
+  "side_tabs_have_buttons": false,
+  // The x on a side tab is only there while the mouse is over the tab.
+  "side_tab_close_only_under_mouse": true,
+  // These don't count with a theme.
+  "side_tab_color": "#FFFFFF",
+  "side_tab_text_color": "#000000",
+  // Behind the tabs. 0: the window's frame.
+  "side_tabs_background_color": 0,
+
+  // ---- Incognito's spy and the user's picture, left of the tabs
+  // With more than one user, windows have a picture of theirs.
+  "has_user_picture": false,
+  // Or a button next to the minimize button instead, with a figure or a name.
+  "has_user_button": false,
+  // A round figure without a box around it, if there are no other users.
+  "user_button_is_round": false,
+  // Between the spy and the first tab. Negative is under the tab.
+  "incognito_avatar_gap": 2,
+  // The empty rows above it in a maximized window, where it's cut to fit.
+  "incognito_avatar_top_maximized": 1,
+
+  // ---- Toolbar
+  // The height of the toolbar's button pictures.
+  "toolbar_button_height": 29,
+  // The space around everything on the toolbar.
+  "toolbar_top": 4,
+  "toolbar_left": 3,
+  "toolbar_bottom": 4,
+  "toolbar_right": 2,
+  // Before the reload and home buttons.
+  "toolbar_button_gap": 4,
+  // Before the first of the extensions' buttons. You can drag it, to hide some.
+  "extension_buttons_gap": 15,
+  // The grip there has a picture, and there is a line after the buttons.
+  "extension_buttons_have_lines": true,
+  // The small text on such a button: its box from the top, the size of the
+  // letters, and the line they stand on in the box.
+  "extension_badge_top": 18,
+  "extension_badge_text_size": 10.0,
+  "extension_badge_text_y": 9.0,
+  "extension_badge_text_is_extra_bold": false,
+  // Before the page menu or, without one, the main menu.
+  "toolbar_menu_button_gap": 0,
+  // Before the address bar (or the star, if that comes first).
+  "toolbar_address_bar_gap": 4,
+
+  // ---- Address bar
+  "address_bar_height": 29,
+  // From the edges of the bar to what's in it.
+  "address_bar_vertical_margin": 2,
+  "address_bar_edge_padding": 3,
+  // How much lower the icons are than the middle of the bar, and how much
+  // further out the last one is.
+  "address_bar_icon_y": 0,
+  "address_bar_last_icon_x": 0,
+  // Between the text and the icons next to it.
+  "address_bar_text_gap": 3,
+  // The size of the letters, in pixels.
+  "address_bar_font_size": 15,
+  // "Secure" next to the lock and "Chromium" on Chromium's own pages, with a
+  // line after it. If not, only the company names some certificates have.
+  "has_security_text": false,
+  // The list of suggestions: a gray line for the chosen one, and blue
+  // addresses. If not: Windows' colors, and green ones.
+  "suggestions_are_gray": false,
+  // Google's buttons for questions about a page: "Ask" (Lens) and "AI Mode".
+  "has_ask_button": false,
+
+  // ---- Bookmark bar
+  "bookmark_button_height": 26,
+  // Between the icon and the name.
+  "bookmark_icon_gap": 5,
+  // Names that are too long fade out. If not, they end with "...".
+  "bookmark_names_fade": false,
+  // Before the first button and after the last one.
+  "bookmark_bar_left": 1,
+  "bookmark_bar_right": 1,
+  // Above the buttons.
+  "bookmark_bar_top": 1,
+  // The line before "Other bookmarks": short and gray, or one that fades out
+  // at both ends.
+  "has_short_bookmark_line": false,
+  // How far the bar reaches over the bottom of the toolbar.
+  "bookmark_toolbar_overlap": 4,
+  // "Apps" in front of the bookmarks. Right-click the bar to hide it.
+  "has_apps_button": false,
+
+  // How a tab shows that it plays sound, by the Chrome version that did it so:
+  // 27: moving bars over its whole icon.
+  // 30: small bars in the icon's corner.
+  // 32: a speaker at the tab's end.
+  // A click on the bars or the speaker mutes.
+  "tab_audio_sign": 27,
+  // How the browser shows that a page uses the microphone or the camera, by the
+  // Chrome version that did it so:
+  // 25: a red dot comes and goes on the tab's icon, and there's a sign next to
+  //     Windows' clock. A tab that is being captured has a projector screen.
+  // 32: a sign at the tab's end, and a camera at the end of the address bar.
+  "tab_recording_sign": 25,
+  // What turns while a page loads:
+  // 5: pictures, IDR_CLASSIC_THROBBER and IDR_CLASSIC_THROBBER_WAITING. Square
+  //    ones next to each other, 30 milliseconds each, as many as you like.
+  // 47: an arc that grows and shrinks. 66: the same in the toolbar icons'
+  // shade. 0: today's, around the page's icon.
+  "tab_loading_icon": 5,
+
+  // ---- Find bar
+  // From the page's scroll bar to the find bar, in a window that isn't
+  // maximized.
+  "find_bar_right_space": 3,
+  // How much of the toolbar's bottom edge it covers.
+  "find_bar_toolbar_overlap": 0,
+  // How far "1 of 5" is moved down. The typed text always is by 1.
+  "find_bar_count_offset": 0,
+  // Chrome 66: a white box with a shadow, instead of a part of the toolbar.
+  "find_bar_is_box": false,
+  // The text field and the space before the close button. Not for the box.
+  // "About 300px" for the text and the number in it, as 43 letters: in the font
+  // of Chrome 5's time that was 258.
+  "find_bar_text_width": 258,
+  "find_bar_button_gap": 3,
+  // The size of that box, without its shadow.
+  "find_bar_box_width": 340,
+  "find_bar_box_height": 44,
+
+  // ---- Download bar
+  // From the window's left edge to the first download, between two of them, and
+  // from the close button to the right edge.
+  "download_bar_left_space": 2,
+  "download_bar_gap": 10,
+  "download_bar_right_space": 10,
+
+  // Dialogs: the free space beside and below their buttons.
+  "dialog_button_side_margin": 7,
+  "dialog_button_bottom_margin": 6,
+  // "The page at http://www.google.com/ says:", or without the "http://".
+  "dialog_title_has_http": true,
+  // "Allow this time" in the window that asks for the microphone, your place
+  // and so on, and a picture of the camera.
+  "question_has_allow_once": false,
+  // The window for a user name and a password has a sentence with the server's
+  // own name for it, and the fields are moved in.
+  "sign_in_names_realm": true,
+  // The free space at the sides of dialogs and bubbles, and above their title.
+  "dialog_margin": 13,
+  // The size of their title.
+  "dialog_title_size": 15,
+  // The window that asks if you want an extension: Chrome 25 has the icon on
+  // the right.
+  "install_icon_on_the_right": false,
+  // Dialogs are white and drawn by us, with flat buttons and text fields. If
+  // not, they're windows with Windows' own buttons.
+  "dialogs_are_flat": false,
+  // In those: the button for the Enter key is blue. If not, its text is bold.
+  "default_button_is_blue": false,
+  // Which old developer tools: 66 is classic/devtools/66. 0: today's.
+  // #classic-devtools in chrome://flags wins.
+  "devtools_version": 5,
+  // A crashed page. 5: white on dark blue, everything in the middle. 25: also a
+  // "Reload" button, and violet if the page was killed. 47: gray on the color
+  // of dialogs, from the left. 66: the same with less space.
+  "sad_tab_style": 5,
+
+  // ---- Bubbles
+  "bubble_corner_radius": 4,
+  // From the inside of the bubble to the tip of its arrow.
+  "bubble_arrow_height": 7,
+  // Bubbles that belong to a window's own button (the star) have no arrow.
+  "star_bubble_has_arrow": true,
+  // How much of what it points at the picture of the arrow covers. Most of
+  // that is empty.
+  "bubble_overlap": 10,
+
+  // Under the text in a bubble. It's 6 at the other sides.
+  "bubble_bottom_margin": 9,
+  // "X is now installed", without how to use it.
+  "installed_bubble_is_short": true,
+  // "Show all" in the download bar is a button instead of a link.
+  "download_shelf_has_button": false,
+
+  // Page info: a window, "Security Information", or a bubble with two tabs.
+  "page_info_is_window": true,
+  // Page info: no tabs, only who it is, the connection and the visits.
+  "page_info_is_list": false,
+  // A ripple when a button is clicked, see ui/views/controls/classic_ripple.h.
+  "has_ripples": false,
+  // Dots around the button or link that has the keyboard focus, not a blue
+  // ring.
+  "focus_is_dotted": true,
+  // How far inside the edge they are, on buttons in the toolbar.
+  "toolbar_focus_inset": 0,
+  "menu_button_focus_inset": 0,
+  // Tab stops at the page icon (unless it's a new tab or you're typing) and at
+  // the other icons in the address bar.
+  "tab_stops_at_address_icons": false,
+  // Whose bubbles about a page they are: 25, 47 or 66. Page info, blocked
+  // pop-ups and saving a password. (5: like 25.)
+  "bubble_style": 5,
+  // The bubble about a page, from the icon in the address bar. Chrome 25 and
+  // 47: only the least, the permissions can need more.
+  "page_info_width": 300,
+
+  // The task manager. A list of Windows, without 156's tabs and search.
+  "task_manager_is_a_list": true,
+  // Of the list, with what is around it.
+  "task_manager_height": 233,
+  // Between the list and the button.
+  "task_manager_button_gap": 7,
+  // "Page" above the first column, not "Task".
+  "task_manager_says_page": true,
+  // Until you choose the columns yourself.
+  "task_manager_shows_process_id": false,
+  // "About" in the menu opens a small window. If not: chrome://help.
+  "about_is_window": true,
+  // "Options" in the menu opens a window with three tabs. If not:
+  // chrome://settings.
+  "options_is_window": true,
+
+  // Pages that hang: a window with a frozen folder, "Wait" and "Kill pages". If
+  // not: today's.
+  "hung_window_has_picture": true,
+  // The cookies of a page, from page info or the icon in the address bar.
+  // 25: two tabs, a tree and what's in a cookie. 47: also a button to remove
+  // them. 0: today's list of sites.
+  "cookie_window_style": 25,
+
+  // ---- Info bars, the bars between the toolbar and a page
+  "info_bar_height": 36,
+  // How much further right the text of a bar without an icon starts.
+  "info_bar_no_icon_indent": 6,
+  // The buttons at the right end of the bar and the link after the text, or the
+  // other way around.
+  "info_bar_buttons_at_end": true,
+  // Buttons like Windows draws them, or the infobarbutton pictures.
+  "info_bar_windows_buttons": true,
+  // What's written on the infobarbutton pictures.
+  "info_bar_button_text_color": "#000000",
+  // The small arrow that points at the icon in the address bar.
+  "has_info_bar_arrow": false,
+  // May a page know where you are, save the password and so on are asked in a
+  // bar. If not: in Chromium's own bubbles.
+  "asks_in_info_bars": true,
+  // "http://example.com/ wants to track your physical location", not
+  // "example.com wants to use your computer's location."
+  "questions_have_whole_address": true,
+
+  // ---- What appears under the mouse
+  // Tooltips as Windows draws them. #classic-tooltips in chrome://flags wins.
+  "has_native_tooltips": true,
+  // The card with a picture of the page under a tab. If not, a tooltip with the
+  // title. #classic-tab-preview in chrome://flags wins.
+  "has_tab_preview": false,
+  // That tooltip only appears if the title doesn't fit on the tab.
+  "tab_tooltip_only_if_cut": true,
+  // "Close" on the X of a tab.
+  "has_close_tab_tooltip": true,
+
+  // ---- Notifications and PDF
+  // The popups of sites and extensions. #classic-notifications in
+  // chrome://flags wins.
+  // 5: a blue bar with "Options" and "Dismiss" under them. 25: a gray bar over
+  // them. 47: a white card with a small icon. 66: the same with a big icon.
+  // 0: Windows' own.
+  "notification_style": 5,
+  // The buttons of the PDF viewer. #classic-pdf in chrome://flags wins.
+  // 25: a row of blue ones at the bottom right. 47: a dark toolbar and round
+  // zoom buttons, and all that goes away when you read. 66: the same with other
+  // buttons. 0: today's.
+  "pdf_toolbar_style": 25,
+
+  // ---- Small things in the address bar and around the page
+  // The magnifying glass on a page that's bigger or smaller than usual.
+  // #classic-zoom in chrome://flags wins.
+  "has_zoom_icon": false,
+  // "Pop-up blocked" next to the icon for a moment.
+  "shows_blocked_text": false,
+  // The full screen message. 5: black at the top edge. 25: white below it. 47:
+  // the same, larger. 66: dark, with the key in a box.
+  "full_screen_message_style": 5,
+
+  // ---- Form controls in pages
+  // Colors and sizes are in the era's pages/controls/controls.css.
+  // Buttons, checkboxes, scrollbars and so on like Windows draws them.
+  "windows_controls": true,
+  // Or gray ones that Chrome drew itself, like Chrome 66. If neither: today's.
+  // #classic-controls in chrome://flags wins.
+  "old_chrome_controls": false,
+  // The width of a text field is so many characters. If yes: of whole pixels.
+  "text_field_whole_pixels": true,
+
+  // ---- Players in pages, <audio> and <video>
+  // Everything else about them is in the era's pages/player/player.css.
+  // The height of an <audio>, unless the page says something else.
+  "player_audio_height": 32,
+  // How the time is written, by the Chrome version that did it so:
+  // 5: 00:05.
+  // 25: 0:05, or 00:05 and 0:00:05 when the whole length needs that many
+  // digits.
+  "player_time_format": 5,
+  // A smaller player leaves out the time.
+  "player_time_min_width": 239,
+  // Over a playing video, a mouse that doesn't move for a moment hides the
+  // buttons. Or only a mouse that leaves the video does.
+  "player_hides_under_still_mouse": false,
+
+  // ---- Printing
+  // "Print..." shows Chrome's own window with a preview. If not, Windows' print
+  // dialog comes right away.
+  "has_print_preview": false,
+
+  // ---- Menus
+  // Menus as Windows draws them, with the old entries. If not: Chromium's own,
+  // and the rest here doesn't count. #classic-menus in chrome://flags wins.
+  "has_old_menus": true,
+  // Drawn by us instead: white and flat. What's in the menus isn't a number:
+  // see menus.json.
+  "menus_are_flat": false,
+  // In those: the height of a row, small triangles at submenus (and the old
+  // full screen picture) or today's arrows, and the row under the mouse.
+  "flat_menu_row_height": 24,
+  // The same, in menus with icons and in the main menu.
+  "flat_menu_icon_row_height": 24,
+  "flat_menu_has_triangles": false,
+  "flat_menu_selected_color": "#EBEBEB",
+  "flat_menu_selected_text_color": "#000000",
+  // Shortcuts for everything when you right-click a page, not only for text.
+  "context_menu_has_shortcuts": false,
+  // And when you right-click a tab.
+  "tab_menu_has_shortcuts": false,
+  // Items with the names of Chrome 47 and newer: "Copy image address" and not
+  // "Copy image URL".
+  "context_menu_is_newer": false,
+  // The main menu is one that Windows draws, like the page menu. If not, it can
+  // have rows of buttons: "edit_buttons" and "zoom_buttons" in menus.json.
+  "main_menu_is_native": true,
+  // In menus without icons: the space with a line between two items, ...
+  "menu_line_height": 8,
+  // ... the least space after a text and before a shortcut, and after those.
+  "menu_space_after_text": 34,
+  "menu_space_before_shortcut": 0,
+  "menu_space_at_end": 17,
+  "menu_shortcut_color": "#000000",
+
+  // ---- What the toolbar has
+  // The go button after the address bar.
+  "has_go_button": true,
+  // The page menu. Without it the wrench menu holds everything.
+  "has_page_menu": true,
+  // The star at the end of the address bar, or a button in front of it.
+  "star_inside_address_bar": false,
+  // The page, lock or warning icon in front of the address, or only a lock or
+  // warning behind it.
+  "icon_before_address": false,
+  // "www.google.com" instead of "http://www.google.com/".
+  "hides_http": false,
+  // The gray "(Type to search)".
+  "has_type_to_search_hint": true,
+  // The new tab button's picture is only the edge, and the frame's tab picture
+  // goes inside it. Or it's a complete picture.
+  "has_filled_new_tab_button": false,
+  // The light line and round corners in the toolbar's top rows.
+  "has_toolbar_shine": false,
+  // A theme can paint behind the toolbar's buttons: theme_button_background.
+  "theme_paints_behind_buttons": true,
+
+  // ---- Colors
+  // "1 of 5" in the find bar.
+  "find_bar_count_color": "#B2B2B2",
+  // The toolbar where its picture (theme_toolbar) isn't drawn. To change the
+  // toolbar itself, change the picture.
+  "toolbar_color": "#D2E1F6",
+  // The line under the toolbar.
+  "toolbar_line_color": "#B6BAC0",
+  // The line at the top of the download shelf.
+  "download_shelf_line_color": "#D6D6D6",
+  // Selected text in dialogs.
+  "text_selection_color": "#3399FF",
+  "text_selection_text_color": "#FFFFFF",
+  // Info bars go from one color at the top to another at the bottom. Most of
+  // them are warnings.
+  "info_bar_warning_top_color": "#FFF2B7",
+  "info_bar_warning_bottom_color": "#FAE691",
+  // Something was done, like "Installed theme".
+  "info_bar_notice_top_color": "#FFF2B7",
+  "info_bar_notice_bottom_color": "#FAE691",
+  // A page uses something or asks for it.
+  "info_bar_permission_top_color": "#AAD670",
+  "info_bar_permission_bottom_color": "#92CD72",
+  // The window's frame, for the parts its picture doesn't reach.
+  "frame_color": "#4D8BD9",
+  "frame_inactive_color": "#98BCE9",
+  // The same in incognito windows.
+  "incognito_frame_color": "#536A8B",
+  "incognito_frame_inactive_color": "#7E8B9C",
+  // The toolbar, address bar and tabs are dark in incognito windows without a
+  // theme, with light icons.
+  "incognito_is_dark": false,
+  // The text on background tabs.
+  "background_tab_text_color": "#404040",
+  "bookmark_text_color": "#123272",
+  // The line around the bookmark bar on a new tab. A theme's ntp_header wins.
+  "new_tab_bar_outline_color": "#4B8CDC",
+  // There, the bar is a box with round corners. If not: a flat bar with these
+  // two colors, and the space around the buttons is empty.
+  "new_tab_bar_is_box": true,
+  "new_tab_bar_flat_color": "#FFFFFF",
+  "new_tab_bar_flat_line_color": "#DFDFDF",
+  // How high it is there, and the space around the box.
+  "new_tab_bar_height": 57,
+  "new_tab_bar_margin_x": 8,
+  "new_tab_bar_margin_y": 12,
+  // How much of the toolbar it covers there.
+  "new_tab_bar_toolbar_overlap": 0,
+  // The address bar on secure pages, and the word "https" there.
+  "secure_background_color": "#FFF5C3",
+  "secure_scheme_color": "#009614",
+  // The "https" of a page with a bad certificate, and the slash through it.
+  "insecure_scheme_color": "#C80000",
+  "insecure_slash_color": "#D20000",
+}

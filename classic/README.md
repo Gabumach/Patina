@@ -74,6 +74,10 @@ Makes Chromium look like an old Chrome, and moves that look to newer Chromiums.
   like before.
 - This is for our own builds: the files are read from this source folder and aren't
   part of a build you give away. (`--classic-files=<folder>` is for tests.)
+- In an installed browser `new.py` works too: `classic/new_data` has the built-in
+  numbers, pictures and page templates. After changing `era_chrome*.cc`,
+  `era_numbers.h`, a built-in picture or a page in `components/resources/classic`,
+  run `python classic/update.py newdata` and commit `classic/new_data`.
 
 The code: `ui/classic/era_files.h`, `chrome/browser/ui/views/classic_era_reloader.cc`
 (hot reload), `chrome/browser/ui/webui/classic_pages/`. Which

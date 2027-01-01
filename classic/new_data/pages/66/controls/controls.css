@@ -1,0 +1,98 @@
+/* Copyright 2015 The Chromium Authors
+   Use of this source code is governed by a BSD-style license that can be
+   found in the LICENSE file. */
+
+/* Form controls like Chrome 66's. Added to html.css: what the browser says about every
+   page's look, before the page says anything itself. From Chrome 47's html.css and
+   themeWin.css.
+
+   What the controls look like isn't in here, see old_chrome_controls.cc in
+   third_party/blink/renderer/platform/theme. This is only for the colors and sizes around
+   them.
+
+   light-dark(): the second color is for pages that asked for dark controls. Those keep
+   156's.
+   -internal-auto-base(): the second one is for "appearance: base-select". */
+
+@namespace "http://www.w3.org/1999/xhtml";
+
+/* Only for buttons with a color or border of their own. */
+input[type="button" i],
+input[type="submit" i],
+input[type="reset" i],
+input[type="file" i]::-webkit-file-upload-button,
+button {
+  background-color: -internal-auto-base(light-dark(#ddd, #6b6b6b), revert-rule);
+  border-color: -internal-auto-base(light-dark(#ddd, #6b6b6b), revert-rule);
+}
+
+input[type="button" i]:disabled,
+input[type="submit" i]:disabled,
+input[type="reset" i]:disabled,
+input[type="file" i]:disabled::-webkit-file-upload-button,
+button:disabled {
+  color: -internal-auto-base(light-dark(#808080, rgb(255 255 255 / 30%)), revert-rule);
+  background-color: -internal-auto-base(light-dark(#ddd, rgb(19 1 1 / 30%)), revert-rule);
+  border-color: -internal-auto-base(light-dark(#ddd, rgb(195 195 195 / 30%)), revert-rule);
+}
+
+input:is(:not([type]), [type="email" i], [type="number" i], [type="password" i],
+    [type="tel" i], [type="text" i], [type="url" i]) {
+  padding: -internal-auto-base(1px 0, revert-rule);
+}
+
+input[type="search" i] {
+  padding: -internal-auto-base(1px, revert-rule);
+}
+
+input:disabled,
+textarea:disabled {
+  background-color: -internal-auto-base(light-dark(#ebebe4, rgb(59 59 59 / 30%)), revert-rule);
+}
+
+textarea,
+select {
+  border-color: -internal-auto-base(light-dark(#a9a9a9, #858585), revert-rule);
+}
+
+select:disabled {
+  opacity: 1;
+  color: -internal-auto-base(light-dark(#808080, #aaa), revert-rule);
+  border-color: -internal-auto-base(light-dark(#a9a9a9, #858585), revert-rule);
+}
+
+select:-internal-list-box {
+  border-radius: 0;
+}
+
+::placeholder {
+  color: light-dark(#a9a9a9, #858585);
+}
+
+:focus-visible {
+  outline-color: light-dark(#4d90fe, #99c8ff);
+}
+
+/* <meter>, without the round corners. */
+meter::-webkit-meter-bar:-internal-shadow-host-has-non-auto-appearance {
+  grid-row: 1 / -1;
+  block-size: 100%;
+  background: linear-gradient(to bottom, #ddd, #eee 20%, #ccc 45%, #ccc 55%, #ddd);
+  border: none;
+  border-radius: 0;
+}
+
+meter::-webkit-meter-optimum-value:-internal-shadow-host-has-non-auto-appearance {
+  background: linear-gradient(to bottom, #ad7, #cea 20%, #7a3 45%, #7a3 55%, #ad7);
+  border-radius: 0;
+}
+
+meter::-webkit-meter-suboptimum-value:-internal-shadow-host-has-non-auto-appearance {
+  background: linear-gradient(to bottom, #fe7, #ffc 20%, #db3 45%, #db3 55%, #fe7);
+  border-radius: 0;
+}
+
+meter::-webkit-meter-even-less-good-value:-internal-shadow-host-has-non-auto-appearance {
+  background: linear-gradient(to bottom, #f77, #fcc 20%, #d44 45%, #d44 55%, #f77);
+  border-radius: 0;
+}

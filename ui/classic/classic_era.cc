@@ -137,11 +137,21 @@ std::string SetNumber(EraNumbers& numbers,
     numbers.member = *color;                                 \
     return std::string();                                    \
   }
+#define CLASSIC_FLOAT(member)                                    \
+  if (name == #member) {                                         \
+    if (!value.is_double() && !value.is_int()) {                 \
+      return "has to be a number";                              \
+    }                                                            \
+    numbers.member = static_cast<float>(                        \
+        value.is_int() ? value.GetInt() : value.GetDouble());    \
+    return std::string();                                        \
+  }
 // Made from era_numbers.h by era_numbers_table.py.
 #include "ui/classic/era_numbers_table.inc"
 #undef CLASSIC_NUMBER
 #undef CLASSIC_YES_NO
 #undef CLASSIC_COLOR
+#undef CLASSIC_FLOAT
   return "isn't in ui/classic/era_numbers.h";
 }
 

@@ -202,6 +202,7 @@ def CopyClassicFilesToStagingDir(staging_dir, build_dir, classic_dir):
         'MENUS.md',
         'origins.json',
         'new.py',
+        'new_data',
     ]
     names = (
         subprocess.check_output(

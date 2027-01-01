@@ -10,6 +10,8 @@
                                                 sync removed them
   python classic/update.py menus                writes MENUS.md again, after a change in
                                                 menu_commands.cc
+  python classic/update.py newdata              writes classic/new_data for new.py in
+                                                installed browsers
 
 Only committed work counts.
 """
@@ -248,11 +250,37 @@ def menus():
     print('Written: ' + path)
 
 
+def newdata():
+    """classic/new_data: what new.py needs, for installed browsers that have no
+    source. Run after changing era_chrome*.cc, era_numbers.h, the pictures of a
+    built-in era, or the pages in components/resources/classic."""
+    sys.path.insert(0, HERE)
+    import new
+    data = os.path.join(HERE, 'new_data')
+    shutil.rmtree(data, ignore_errors=True)
+    for era in new.BUILT_IN:
+        path = os.path.join(data, 'eras', era + '.json')
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(new.era_json(era))
+        for picture, file in new.pictures(era).items():
+            dst = os.path.join(data, 'pictures', era, picture + '.png')
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copyfile(file, dst)
+    pages = os.path.join(SRC, 'components', 'resources', 'classic')
+    for era in new.BUILT_IN:
+        for name in ('ssl-error', 'malware', 'net-error', 'player', 'controls'):
+            src = os.path.join(pages, era, name)
+            if os.path.isdir(src):
+                shutil.copytree(src, os.path.join(data, 'pages', era, name))
+    print('Written: ' + data)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('what', choices=('check', 'export', 'apply', 'deps',
-                                     'menus'))
+                                     'menus', 'newdata'))
     p.add_argument('version', nargs='?')
     p.add_argument('--out', default=HERE if os.path.exists(
         os.path.join(HERE, 'manifest.json')) else PATCHES)
@@ -265,6 +293,8 @@ def main():
         export(os.path.abspath(a.out))
     elif a.what == 'menus':
         menus()
+    elif a.what == 'newdata':
+        newdata()
     elif a.what == 'deps':
         deps()
     else:

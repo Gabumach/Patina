@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<!-- Chrome 5's ssl_roadblock.html and ssl_error.html: they only differed in
+     their buttons. All other warnings of today's Chrome, except for malware,
+     use this page too, with their own texts. -->
+<html>
+<head>
+<meta charset="utf-8">
+<title></title>
+<style>
+body {
+  background-color: #500;
+  font-family: Helvetica, Arial, sans-serif;
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+.background {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+.cell {
+  padding: 40px;
+}
+.box {
+  width: 80%;
+  background-color: white;
+  color: black;
+  font-size: 10pt;
+  line-height: 16pt;
+  text-align: left;
+  padding: 20px;
+  position: relative;
+  box-shadow: 3px 3px 8px #200;
+  border-radius: 5px;
+}
+html[dir='rtl'] .box {
+  text-align: right;
+}
+.icon {
+  position: absolute;
+}
+.title {
+  margin: 0 77px 6pt;
+  font-size: 18pt;
+  line-height: 140%;
+  font-weight: bold;
+  color: #600;
+}
+.main {
+  margin: 0 80px;
+}
+.submission {
+  margin: 15px 5px 15px 0;
+  padding: 0;
+}
+/* What Windows' own buttons looked like then. */
+button {
+  background: linear-gradient(#f2f2f2, #ebebeb 50%, #ddd 50%, #cfcfcf);
+  border: 1px solid #707070;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .8);
+  color: black;
+  font: 13.333px Arial, sans-serif;
+  height: 18px;
+  line-height: 14px;
+  margin: 0 3px 0 1px;
+  padding: 0 6px 1px;
+}
+button:hover {
+  background: linear-gradient(#eaf6fd, #d9f0fc 50%, #bee6fd 50%, #a7d9f5);
+  border-color: #3c7fb1;
+}
+button:active {
+  background: linear-gradient(#e5f4fc, #c4e5f6 50%, #98d1ef 50%, #68b3db);
+  border-color: #2c628b;
+}
+.example {
+  margin: 30px 80px 0;
+  border-top: 1px solid #ccc;
+  padding-top: 6px;
+}
+.example > a {
+  color: #00e;
+}
+.moreinfotitle {
+  margin-left: 5px;
+  margin-right: 5px;
+}
+</style>
+<script src="texts.js"></script>
+<script>
+function toggleMoreInfo(open) {
+  document.getElementById('more_info_long').hidden = !open;
+  document.getElementById('more_info_short').hidden = open;
+  if (open) {
+    classic.commands.openedMore();
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const page = classic.warning();
+  const certificate = classic.certificate(TEXTS);
+  const {overridable} = classic.data;
+  if (certificate) {
+    Object.assign(page, certificate, {
+      title: overridable ? TEXTS.SSL_BLOCKING_PAGE_TITLE :
+                           TEXTS.SSL_ERROR_PAGE_TITLE,
+      mainButton: '',
+      backButton: overridable ? TEXTS.SSL_BLOCKING_PAGE_EXIT :
+                                TEXTS.SSL_ERROR_PAGE_BACK,
+    });
+  }
+  if (overridable) {
+    page.proceedButton ||= TEXTS.SSL_BLOCKING_PAGE_PROCEED;
+  }
+  page.moreInfoTitle = TEXTS.EXTRA_INFO_TITLE;
+  page.more = page.more.map((text) => `<p>${text}</p>`).join('');
+  classic.fill(page);
+
+  const rtl = classic.data.textdirection === 'rtl';
+  document.documentElement.dir = rtl ? 'rtl' : 'ltr';
+  document.getElementById('twisty_closed').hidden = rtl;
+  document.getElementById('twisty_closed_rtl').hidden = !rtl;
+  document.getElementById('more_info_long').hidden = true;
+});
+</script>
+</head>
+<body oncontextmenu="return false;">
+<div class="background"><img src="background.png" width="100%" height="100%" alt="" onmousedown="return false;"></div>
+<table width="100%" cellspacing="0" cellpadding="0">
+  <td class="cell" valign="middle" align="center">
+    <div class="box">
+      <div class="icon"><img src="icon.png" alt="" onmousedown="return false;"></div>
+      <div class="title" data-html="headLine"></div>
+      <div class="main" data-html="description"></div>
+      <div class="main">
+        <div class="submission">
+          <button data-do="proceed" data-if="proceedButton" data-text="proceedButton"></button><button data-do="goBack" data-if="backButton" data-text="backButton"></button><button data-do="main" data-if="mainButton" data-text="mainButton"></button>
+        </div>
+      </div>
+      <div data-if="more">
+        <div class="example" id="more_info_short">
+          <a href="#" onclick="toggleMoreInfo(true)" onmousedown="return false;"><img id="twisty_closed" src="twisty_closed.png"><img id="twisty_closed_rtl" src="twisty_closed_rtl.png" hidden><span data-text="moreInfoTitle" class="moreinfotitle"></span></a>
+        </div>
+        <div class="example" id="more_info_long" hidden>
+          <a href="#" onclick="toggleMoreInfo(false)" onmousedown="return false;"><img src="twisty_open.png"><span data-text="moreInfoTitle" class="moreinfotitle"></span></a>
+          <div data-html="more"></div>
+        </div>
+      </div>
+    </div>
+  </td>
+</table>
+</body>
+</html>

@@ -25,6 +25,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.dirname(HERE)
 ERAS = os.path.join(HERE, 'eras')
 THEME = os.path.join(SRC, 'chrome', 'app', 'theme')
+# Copied from the source tree for installed browsers, which have no source.
+# python classic/update.py newdata writes it.
+DATA = os.path.join(HERE, 'new_data')
 BUILT_IN = ('5', '25', '47', '66')
 ERROR_PAGES = ('ssl-error', 'malware', 'net-error')
 PLAYER = 'player'
@@ -50,20 +53,31 @@ def check_name(name):
 def era_json(built_in):
     """era.json with everything a built-in era says, explained by the comments of
     era_numbers.h."""
+    source = os.path.join(SRC, 'ui', 'classic', 'era_chrome%s.cc' % built_in)
+    header_path = os.path.join(SRC, 'ui', 'classic', 'era_numbers.h')
+    if not (os.path.exists(source) and os.path.exists(header_path)):
+        path = os.path.join(DATA, 'eras', built_in + '.json')
+        if os.path.exists(path):
+            return read(path)
+        sys.exit('Missing %s. Run python classic/update.py newdata in the source '
+                 'folder.' % path)
     values = {}
     for name, value in re.findall(r'\.(\w+) =\s*([^;]*?),(?=\s*(?://|\.|\n|\}))',
-                                  read(os.path.join(SRC, 'ui', 'classic',
-                                                    'era_chrome%s.cc' % built_in))):
+                                  read(source)):
         rgb = re.fullmatch(r'Rgb\((\d+),\s*(\d+),\s*(\d+)\)', value)
-        values[name] = '"#%02X%02X%02X"' % tuple(map(int, rgb.groups())) if rgb else value
+        if rgb:
+            value = '"#%02X%02X%02X"' % tuple(map(int, rgb.groups()))
+        elif value.endswith('f'):
+            value = value[:-1]
+        values[name] = value
 
     out = ['// The numbers of this era. Change one and save: Chrome shows it right away.',
            '// Remove a line, and it comes from the era in "based_on".',
            '{', '  "based_on": %s,' % json.dumps(built_in)]
-    header = read(os.path.join(SRC, 'ui', 'classic', 'era_numbers.h'))
+    header = read(header_path)
     body = header[header.index('struct EraNumbers {'):header.rindex('};')]
     for line in body.split('\n')[1:]:
-        member = re.fullmatch(r'  (?:int|bool|uint32_t) (\w+);', line)
+        member = re.fullmatch(r'  (?:int|bool|uint32_t|float) (\w+);', line)
         if member:
             out.append('  "%s": %s,' % (member[1], values.pop(member[1])))
         elif line.startswith('  //') or not line:
@@ -77,14 +91,18 @@ def era_json(built_in):
 
 def pictures(built_in):
     """{'tab_close': file} for every picture of a built-in era."""
+    grd = os.path.join(THEME, 'theme_resources.grd')
+    swaps_path = os.path.join(SRC, 'chrome', 'browser', 'ui', 'classic_era',
+                              'era_pictures.cc')
+    if not (os.path.exists(grd) and os.path.exists(swaps_path)):
+        return {}
     files = dict(re.findall(r'<structure [^>]*name="IDR_(\w+)"\s+file="(classic/[^"]+)"',
-                            read(os.path.join(THEME, 'theme_resources.grd'))))
+                            read(grd)))
     found = {n: f for n, f in files.items() if f.startswith('classic/5/')}
     if built_in != '5':
         mine = 'classic/%s/' % built_in
         swaps = dict(re.findall(r'ReplacePicture\(\s*IDR_(\w+),\s*IDR_(\w+)\)',
-                                read(os.path.join(SRC, 'chrome', 'browser', 'ui',
-                                                  'classic_era', 'era_pictures.cc'))))
+                                read(swaps_path)))
         swaps = {n: s for n, s in swaps.items() if files.get(s, '').startswith(mine)}
         found.update({n: files[s] for n, s in swaps.items()})
         # The ones only this era has are used by their own name.
@@ -103,8 +121,18 @@ def new_era(name, start):
     if start in BUILT_IN:
         write(os.path.join(folder, 'era.json'), era_json(start))
         os.makedirs(os.path.join(folder, 'pictures'))
-        for picture, file in pictures(start).items():
-            shutil.copyfile(file, os.path.join(folder, 'pictures', picture + '.png'))
+        found = pictures(start)
+        if found:
+            for picture, file in found.items():
+                shutil.copyfile(file, os.path.join(folder, 'pictures',
+                                                   picture + '.png'))
+        else:
+            data_pictures = os.path.join(DATA, 'pictures', start)
+            if os.path.isdir(data_pictures):
+                for file in os.listdir(data_pictures):
+                    if file.endswith('.png'):
+                        shutil.copyfile(os.path.join(data_pictures, file),
+                                        os.path.join(folder, 'pictures', file))
         # Changes that were made to the built-in era with files.
         if os.path.isdir(os.path.join(source, 'pictures')):
             shutil.copytree(os.path.join(source, 'pictures'),
@@ -146,8 +174,20 @@ def new_page(name, era):
     if os.path.exists(folder):
         sys.exit('It already exists: ' + folder)
     if name in ERROR_PAGES + (PLAYER, CONTROLS):
-        shutil.copytree(os.path.join(SRC, 'components', 'resources', 'classic',
-                                     built_in_below(era), name), folder)
+        template = None
+        for built_in in (built_in_below(era), '25', '5'):
+            for base in (os.path.join(SRC, 'components', 'resources', 'classic'),
+                         os.path.join(DATA, 'pages')):
+                path = os.path.join(base, built_in, name)
+                if os.path.isdir(path):
+                    template = path
+                    break
+            if template:
+                break
+        if not template:
+            sys.exit('Missing the built-in %s page. Run python classic/update.py '
+                     'newdata in the source folder.' % name)
+        shutil.copytree(template, folder)
         print('Made ' + folder)
         if name == PLAYER:
             print('Look at it: any page with <video controls> or <audio controls>.')

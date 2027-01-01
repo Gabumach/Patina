@@ -1,0 +1,340 @@
+/* Copyright 2009 The Chromium Authors
+   Use of this source code is governed by a BSD-style license that can be
+   found in the LICENSE file. */
+
+/* Chrome 25's player for <audio controls> and <video controls>.
+   From WebKit's mediaControlsChromium.css and RenderMediaControlsChromium.cpp.
+   What all the names mean is in Chrome 5's player.css.
+
+   The pictures are 5 times bigger than they're drawn, for screens with a scale. The
+   _1x ones are the same made smaller, like the old Chrome made them: 156 does it
+   itself too, but it's more blurry. */
+
+@namespace "http://www.w3.org/1999/xhtml";
+
+audio::-webkit-media-controls,
+video::-webkit-media-controls {
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  width: inherit;
+  height: inherit;
+  direction: ltr;
+  writing-mode: horizontal-tb;
+  text-indent: 0;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-transform: none;
+  text-shadow: none;
+  -webkit-user-modify: read-only !important;
+}
+
+audio::-webkit-media-controls-enclosure,
+video::-webkit-media-controls-enclosure {
+  display: block;
+  flex: none;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 800px;
+  height: 30px;
+}
+
+video::-webkit-media-controls-enclosure {
+  height: 35px;
+  padding: 0 5px 5px 5px;
+}
+
+audio::-webkit-media-controls-panel,
+video::-webkit-media-controls-panel {
+  display: flex;
+  align-items: center;
+  height: 30px;
+  overflow: hidden;
+  user-select: none;
+  border-radius: 5px;
+  background: rgba(20, 20, 20, 0.8);
+  opacity: 1;
+  transition: opacity 0.1s linear;
+}
+
+audio::-webkit-media-controls-panel.transparent,
+video::-webkit-media-controls-panel.transparent {
+  opacity: 0;
+  transition: opacity 0.3s linear;
+}
+
+video::-internal-media-controls-button-panel {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  height: 30px;
+}
+
+/* Buttons. */
+
+audio::-webkit-media-controls-play-button,
+video::-webkit-media-controls-play-button,
+audio::-webkit-media-controls-mute-button,
+video::-webkit-media-controls-mute-button,
+video::-webkit-media-controls-toggle-closed-captions-button,
+audio::-webkit-media-controls-fullscreen-button,
+video::-webkit-media-controls-fullscreen-button {
+  appearance: -internal-media-control;
+  display: block;
+  flex: none;
+  box-sizing: border-box;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background: transparent 0 0 / 100% 100% no-repeat;
+}
+
+audio::-webkit-media-controls-play-button,
+video::-webkit-media-controls-play-button {
+  margin: 0 9px;
+  background-image: image-set(url(pause_1x.png) 1x, url(pause.png) 5x);
+}
+
+audio::-webkit-media-controls-play-button.pause,
+video::-webkit-media-controls-play-button.pause {
+  background-image: image-set(url(play_1x.png) 1x, url(play.png) 5x);
+}
+
+audio::-webkit-media-controls-play-button:disabled,
+video::-webkit-media-controls-play-button:disabled {
+  background-image: image-set(url(play_disabled_1x.png) 1x, url(play_disabled.png) 5x);
+}
+
+audio::-webkit-media-controls-mute-button,
+video::-webkit-media-controls-mute-button {
+  width: 35px;
+  margin-right: 6px;
+  background-image: image-set(url(sound_level3_1x.png) 1x, url(sound_level3.png) 5x);
+}
+
+audio::-webkit-media-controls-mute-button.volume-middle,
+video::-webkit-media-controls-mute-button.volume-middle {
+  background-image: image-set(url(sound_level2_1x.png) 1x, url(sound_level2.png) 5x);
+}
+
+audio::-webkit-media-controls-mute-button.volume-low,
+video::-webkit-media-controls-mute-button.volume-low {
+  background-image: image-set(url(sound_level1_1x.png) 1x, url(sound_level1.png) 5x);
+}
+
+audio::-webkit-media-controls-mute-button.muted,
+video::-webkit-media-controls-mute-button.muted {
+  background-image: image-set(url(sound_level0_1x.png) 1x, url(sound_level0.png) 5x);
+}
+
+audio::-webkit-media-controls-mute-button:disabled,
+video::-webkit-media-controls-mute-button:disabled {
+  background-image: image-set(url(sound_disabled_1x.png) 1x, url(sound_disabled.png) 5x);
+}
+
+video::-webkit-media-controls-toggle-closed-captions-button {
+  margin: 0 9px 0 -5px;
+  background-image: image-set(url(closedcaption_disabled_1x.png) 1x, url(closedcaption_disabled.png) 5x);
+}
+
+video::-webkit-media-controls-toggle-closed-captions-button.visible {
+  background-image: image-set(url(closedcaption_1x.png) 1x, url(closedcaption.png) 5x);
+}
+
+audio::-webkit-media-controls-fullscreen-button,
+video::-webkit-media-controls-fullscreen-button {
+  margin: 0 9px 0 -5px;
+  background-image: image-set(url(fullscreen_1x.png) 1x, url(fullscreen.png) 5x);
+}
+
+/* The length. Once you play it: the time instead. */
+
+audio::-webkit-media-controls-current-time-display,
+video::-webkit-media-controls-current-time-display,
+audio::-webkit-media-controls-time-remaining-display,
+video::-webkit-media-controls-time-remaining-display {
+  display: block;
+  flex: none;
+  position: relative;
+  top: 1px;
+  height: 30px;
+  margin-right: 9px;
+  cursor: default;
+  font: bold 13px/30px Arial, Helvetica, sans-serif;
+  /* Digits were a whole number of pixels wide, and a bit narrower than now. */
+  letter-spacing: -0.255px;
+  color: white;
+}
+
+audio::-webkit-media-controls:not(.started) div[pseudo="-webkit-media-controls-current-time-display" i],
+video::-webkit-media-controls:not(.started) div[pseudo="-webkit-media-controls-current-time-display" i],
+audio::-webkit-media-controls.started div[pseudo="-webkit-media-controls-time-remaining-display" i],
+video::-webkit-media-controls.started div[pseudo="-webkit-media-controls-time-remaining-display" i] {
+  display: none;
+}
+
+/* The timeline and the volume */
+
+audio::-webkit-media-controls-timeline,
+video::-webkit-media-controls-timeline,
+audio::-webkit-media-controls-volume-slider,
+video::-webkit-media-controls-volume-slider {
+  appearance: none;
+  display: block;
+  position: relative;
+  z-index: 0;
+  box-sizing: border-box;
+  height: 8px;
+  margin: 0 15px 0 0;
+  border: 0;
+  border-radius: 4px;
+  padding: 0;
+  background: rgb(11, 11, 11);
+}
+
+/* When there isn't enough space, both get smaller by the same number of pixels:
+   129 * 70 is the same as 70 * 129. */
+audio::-webkit-media-controls-timeline,
+video::-webkit-media-controls-timeline {
+  flex: 1 70 129px;
+  min-width: 25px;
+}
+
+audio::-webkit-media-controls-volume-slider,
+video::-webkit-media-controls-volume-slider {
+  flex: 1 129 70px;
+  min-width: 15px;
+  max-width: 70px;
+}
+
+audio::-webkit-media-controls-volume-control-container,
+video::-webkit-media-controls-volume-control-container {
+  display: contents;
+}
+
+input[pseudo="-webkit-media-controls-timeline" i]::-webkit-slider-container,
+input[pseudo="-webkit-media-controls-volume-slider" i]::-webkit-slider-container {
+  height: 8px;
+  border: 1px solid rgba(230, 230, 230, 0.35);
+  border-radius: 4px;
+}
+
+/* The thumbs have a lot of shadow around them, so they can go past both ends. */
+input[pseudo="-webkit-media-controls-timeline" i]::-internal-media-controls-segmented-track,
+input[pseudo="-webkit-media-controls-volume-slider" i]::-internal-media-controls-segmented-track {
+  display: block;
+  flex: 1;
+  align-self: center;
+  margin: 0 -7px;
+}
+
+input[pseudo="-webkit-media-controls-timeline" i]::-webkit-slider-thumb,
+input[pseudo="-webkit-media-controls-volume-slider" i]::-webkit-slider-thumb {
+  appearance: none;
+  width: 32px;
+  height: 24px;
+  background: image-set(url(slider_thumb_1x.png) 1x, url(slider_thumb.png) 5x) 0 0 / 100% 100%;
+}
+
+input[pseudo="-webkit-media-controls-volume-slider" i]::-webkit-slider-thumb {
+  width: 24px;
+  background-image: image-set(url(volume_slider_thumb_1x.png) 1x, url(volume_slider_thumb.png) 5x);
+}
+
+.state-no-source input[pseudo="-webkit-media-controls-timeline" i]::-webkit-slider-thumb {
+  visibility: hidden;
+}
+
+/* Under the border: what's played, and what's loaded. */
+input[pseudo="-webkit-media-controls-timeline" i]::-internal-track-segment-background,
+input[pseudo="-webkit-media-controls-volume-slider" i]::-internal-track-segment-background {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+input[pseudo="-webkit-media-controls-timeline" i]::-internal-track-segment-highlight-before,
+input[pseudo="-webkit-media-controls-timeline" i]::-internal-track-segment-highlight-after,
+input[pseudo="-webkit-media-controls-volume-slider" i]::-internal-track-segment-highlight-after {
+  position: absolute;
+  left: 0;
+  height: 100%;
+  background: linear-gradient(rgb(195, 195, 195), rgb(217, 217, 217));
+}
+
+input[pseudo="-webkit-media-controls-timeline" i]::-internal-track-segment-highlight-before {
+  z-index: 1;
+}
+
+input[pseudo="-webkit-media-controls-timeline" i]::-internal-track-segment-highlight-after {
+  background: linear-gradient(rgb(60, 60, 60), rgb(76, 76, 76));
+}
+
+/* With the keyboard */
+
+audio::-webkit-media-controls input,
+video::-webkit-media-controls input {
+  outline: none;
+}
+
+audio::-webkit-media-controls input:focus-visible,
+video::-webkit-media-controls input:focus-visible {
+  outline: 2px solid rgb(229, 151, 0);
+}
+
+/* The menu to choose captions when a video has more than one. Chrome 25 only had on
+   and off, so this is just made to fit. */
+
+audio::-internal-media-controls-text-track-list,
+video::-internal-media-controls-text-track-list {
+  inset: auto;
+  max-height: 200px;
+  margin: 0 0 28px; /* Above the bar. */
+  border: 0;
+  border-radius: 5px;
+  padding: 5px 0;
+  overflow: hidden auto;
+  background: rgb(43, 43, 43);
+  overlay: auto !important;
+}
+
+video::-internal-media-controls-text-track-list-caption-settings,
+video::-internal-media-controls-text-track-list-item {
+  display: block;
+  padding: 3px 15px 3px 8px;
+  white-space: nowrap;
+  font: bold 13px Arial, Helvetica, sans-serif;
+  color: white;
+}
+
+video::-internal-media-controls-text-track-list-caption-settings:hover,
+video::-internal-media-controls-text-track-list-caption-settings:focus,
+video::-internal-media-controls-text-track-list-item:hover,
+video::-internal-media-controls-text-track-list-item:focus {
+  outline: none;
+  background: rgb(80, 80, 80);
+}
+
+video::-internal-media-controls-text-track-list-header,
+video::-internal-media-controls-text-track-list-kind-captions,
+video::-internal-media-controls-text-track-list-kind-descriptions,
+video::-internal-media-controls-text-track-list-kind-subtitles {
+  display: none;
+}
+
+/* What Chrome 25 didn't have. */
+
+audio::-webkit-media-controls-volume-control-hover-background,
+video::-webkit-media-controls-volume-control-hover-background,
+audio::-webkit-media-controls-overlay-enclosure,
+video::-webkit-media-controls-overlay-enclosure,
+video::-internal-media-controls-loading-panel {
+  display: none;
+}
